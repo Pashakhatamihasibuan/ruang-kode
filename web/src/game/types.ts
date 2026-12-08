@@ -64,3 +64,30 @@ export function elName(e: WebEl) {
   const cls = e.c ? "." + e.c.split(" ").slice(0, 2).join(".") : "";
   return `${e.t}${e.id ? "#" + e.id : ""}${cls}`;
 }
+
+/* ---------- game Git (kebun commit) ---------- */
+/** Keadaan repositori: c = commit [hash, induk[], pesan], r = ref [jenis b/t/r, nama, hash], h = cabang aktif, hc = commit HEAD,
+    files = [nama, status porcelain XY], op = operasi yang sedang berjalan (merge/rebase/bisect). */
+export interface GitState {
+  repo: boolean; c?: [string, string[], string][]; r?: [string, string, string][]; h?: string | null; hc?: string | null;
+  files: [string, string][]; stash?: number; op?: string;
+}
+export interface GitStep { ln: number; cmd: string; out: string; code: number; s: GitState }
+export interface GitRun { s0: GitState; steps: GitStep[]; ok?: boolean }
+interface GitBase { t: string; brief: string; code: string; hint: string; why: string }
+export interface GitIsi extends GitBase { type: "isi"; blanks: [string, string[]][]; goal: { desc: string }; runs: Record<string, GitRun> }
+export interface GitTebak extends GitBase { type: "tebak"; choices: string[]; a: number; run: GitRun }
+export type GitMission = GitIsi | GitTebak;
+export interface GitGame { kind: "git"; intro: string; parts: [string, string][]; gv?: string; main: GitRun & { code: string }; missions: GitMission[] }
+
+/** Status berkas dalam bahasa sehari-hari. area: kerja (direktori kerja), stage (staging), bersih. */
+export function fileState(xy: string): { area: "kerja" | "stage" | "keduanya" | "bersih" | "konflik"; label: string } {
+  if (xy === "??") return { area: "kerja", label: "baru, belum dilacak" };
+  if (xy === "  ") return { area: "bersih", label: "tersimpan" };
+  if (xy.includes("U") || xy === "AA" || xy === "DD") return { area: "konflik", label: "konflik" };
+  const [x, y] = xy;
+  const word = (c: string) => (c === "A" ? "ditambah" : c === "D" ? "dihapus" : c === "R" ? "diganti nama" : "diubah");
+  if (x !== " " && y !== " ") return { area: "keduanya", label: `${word(x)} di staging, diubah lagi` };
+  if (x !== " ") return { area: "stage", label: `${word(x)}, siap di-commit` };
+  return { area: "kerja", label: `${word(y)}, belum di-stage` };
+}

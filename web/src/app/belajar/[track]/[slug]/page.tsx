@@ -12,6 +12,7 @@ import { VizFrame } from "@/components/VizFrame";
 import { Arena } from "@/components/Arena";
 import { SqlArena } from "@/components/SqlArena";
 import { WebArena } from "@/components/WebArena";
+import { GitArena } from "@/components/GitArena";
 import { WebLab } from "@/components/WebLab";
 import { SqlConsole, SqlTasks } from "@/components/SqlLab";
 import { DoneBar, SideToggle } from "@/components/LessonClient";
@@ -184,6 +185,8 @@ export default async function LessonPage({ params }: P) {
               <Section id="main" ic="▶" bg="var(--butter)" title="Main & pahami" className="arena-sec">
                 {"kind" in l.game && l.game.kind === "sql"
                   ? <SqlArena game={l.game} lid={l.id} track={t.k} title={l.title} nextHref={next?.href} nextTitle={next?.l.title} />
+                  : "kind" in l.game && l.game.kind === "git"
+                  ? <GitArena game={l.game} lid={l.id} track={t.k} title={l.title} nextHref={next?.href} nextTitle={next?.l.title} />
                   : "kind" in l.game && l.game.kind === "web"
                   ? <WebArena game={l.game} lid={l.id} track={t.k} title={l.title} nextHref={next?.href} nextTitle={next?.l.title} />
                   : <Arena game={l.game as import("@/game/types").GameData} lid={l.id} track={t.k} title={l.title} nextHref={next?.href} nextTitle={next?.l.title} />}
