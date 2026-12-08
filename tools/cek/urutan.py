@@ -53,6 +53,9 @@ def cek(track, cfg, minimal=2):
         elif gj.get("_kind") == "js":
             import game_js as _gj
             it = _gj.codes(gj)
+        elif gj.get("_kind") == "web":
+            import game_web as _gw
+            it = _gw.codes(gj)
         else:
             it = _game.codes(gj)
         for lid, t_, code in it:

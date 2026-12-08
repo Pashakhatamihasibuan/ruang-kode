@@ -45,3 +45,22 @@ export interface SqlIsi { type: "isi"; t: string; brief: string; code: string; b
 export interface SqlTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: SqlRun; hint: string; why: string }
 export type SqlMission = SqlIsi | SqlTebak;
 export interface SqlGame { kind: "sql"; intro: string; parts: [string, string][]; main: SqlRun & { code: string }; missions: SqlMission[] }
+
+/* ---------- game web (HTML, CSS, Tailwind, Bootstrap, Slicing) ---------- */
+export interface WebEl {
+  t: string; p: number; d: number; x: number; y: number; w: number; h: number; ds: string;
+  id?: string; c?: string; bg?: string; fg?: string; fs?: number; tx?: string;
+  bd?: number[]; bc?: string; pd?: number[]; mg?: number[]; pos?: string; rd?: number;
+}
+export interface WebRun { els: WebEl[]; W: number; H: number; f?: number; err?: [string, string]; ok?: boolean }
+interface WebBase { t: string; brief: string; html: string; css: string; hint: string; why: string }
+export interface WebIsi extends WebBase { type: "isi"; blanks: [string, string[]][]; goal: { desc: string }; runs: Record<string, WebRun> }
+export interface WebTebak extends WebBase { type: "tebak"; choices: string[]; a: number; run: WebRun }
+export type WebMission = WebIsi | WebTebak;
+export interface WebGame { kind: "web"; intro: string; parts: [string, string][]; fw: "tw" | "bs" | null; main: WebRun & { html: string; css: string }; missions: WebMission[] }
+
+/** Nama singkat elemen: tag#id.kelas-pertama */
+export function elName(e: WebEl) {
+  const cls = e.c ? "." + e.c.split(" ").slice(0, 2).join(".") : "";
+  return `${e.t}${e.id ? "#" + e.id : ""}${cls}`;
+}
