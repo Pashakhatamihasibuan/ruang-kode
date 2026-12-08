@@ -4,54 +4,11 @@ import Link from "next/link";
 import type { GameData, Mission, Run, Step, Stations, Val } from "@/game/types";
 import { mergeStations, stationsFor } from "@/game/types";
 import { narrate, tipe } from "@/game/narrate";
-import { award, load, markDone, save, toast } from "@/lib/progress";
+import { award, markDone, toast } from "@/lib/progress";
 import type { World } from "@/game/world";
+import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 
-/* ---------- bintang misi, disimpan di rk-lms.game agar ikut cadangan progres ---------- */
-type Stars = Record<string, Record<string, number>>;
-function readStars(lid: string): Record<string, number> {
-  const g = (load() as { game?: Stars }).game;
-  return (g && typeof g === "object" && g[lid]) || {};
-}
-function writeStars(lid: string, i: number, n: number) {
-  const s = load() as ReturnType<typeof load> & { game?: Stars };
-  const g: Stars = s.game && typeof s.game === "object" ? s.game : {};
-  const cur = g[lid] ?? {};
-  if ((cur[i] ?? 0) >= n) return false;
-  g[lid] = { ...cur, [i]: n };
-  s.game = g;
-  save(s);
-  return true;
-}
-
-const SPEEDS = [{ l: "Lambat", ms: 1500 }, { l: "Sedang", ms: 900 }, { l: "Cepat", ms: 450 }];
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
-
-function useTheme() {
-  const [t, setT] = useState<"light" | "dark">("light");
-  useEffect(() => {
-    const f = () => {
-      const d = document.documentElement.dataset.theme;
-      setT(d === "dark" || (d !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
-    };
-    f();
-    const mo = new MutationObserver(f);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", f);
-    return () => { mo.disconnect(); mq.removeEventListener("change", f); };
-  }, []);
-  return t;
-}
-
-/** Perangkat lemah atau tanpa WebGL memakai panggung 2D. */
-function prefer3D() {
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  if ((nav.deviceMemory ?? 8) <= 2) return false;
-  if ((navigator.hardwareConcurrency ?? 8) <= 2) return false;
-  try { if (localStorage.getItem("rk-game-view") === "2d") return false; } catch {}
-  return true;
-}
 
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();

@@ -1,0 +1,1630 @@
+{
+ "_kind": "sql",
+ "sql-1-1": {
+  "intro": "Basis data relasional menyimpan data dalam tabel. Setiap baris adalah satu catatan (satu produk, satu pelanggan), dan setiap kolom adalah satu sifat catatan itu.",
+  "main": "SELECT * FROM produk;",
+  "missions": [
+   {
+    "t": "Hitung baris pelanggan",
+    "brief": "Tabel pelanggan punya berapa baris?",
+    "code": "SELECT * FROM pelanggan;",
+    "ask": "rows",
+    "choices": [
+     "6",
+     "8",
+     "10"
+    ],
+    "hint": "Satu baris berarti satu pelanggan.",
+    "why": "Toko Nusantara punya 8 pelanggan, jadi tabelnya punya 8 baris."
+   },
+   {
+    "t": "Buka tabel pesanan",
+    "brief": "Pilih tabel agar query menampilkan semua pesanan.",
+    "code": "SELECT * FROM {A};",
+    "blanks": {
+     "A": [
+      "produk",
+      "pesanan",
+      "pelanggan"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT * FROM pesanan;"
+    },
+    "hint": "Nama tabel ditulis setelah FROM.",
+    "why": "FROM menentukan tabel mana yang dibaca."
+   },
+   {
+    "t": "Kolom tabel karyawan",
+    "brief": "Berapa baris yang ada di tabel karyawan?",
+    "code": "SELECT * FROM karyawan;",
+    "ask": "rows",
+    "choices": [
+     "5",
+     "8",
+     "9"
+    ],
+    "hint": "Hitung ubinnya di lantai gudang.",
+    "why": "Ada 8 karyawan, satu baris per orang."
+   }
+  ]
+ },
+ "sql-1-2": {
+  "intro": "Kekuatan RDBMS ada pada relasi: tabel pesanan tidak menyalin nama pelanggan, cukup menyimpan pelanggan_id yang menunjuk ke tabel pelanggan.",
+  "main": "SELECT id, pelanggan_id, tanggal, status FROM pesanan;",
+  "missions": [
+   {
+    "t": "Kolom penghubung",
+    "brief": "Pilih kolom yang menghubungkan pesanan ke pelanggan.",
+    "code": "SELECT id, {A} FROM pesanan;",
+    "blanks": {
+     "A": [
+      "pelanggan_id",
+      "status",
+      "tanggal"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT id, pelanggan_id FROM pesanan;"
+    },
+    "hint": "Kolom yang berakhiran _id biasanya menunjuk ke tabel lain.",
+    "why": "pelanggan_id berisi id dari tabel pelanggan, jadi data pelanggan tidak perlu disalin di setiap pesanan."
+   },
+   {
+    "t": "Detail pesanan",
+    "brief": "Tabel detail_pesanan mencatat produk di setiap pesanan. Berapa barisnya?",
+    "code": "SELECT * FROM detail_pesanan;",
+    "ask": "rows",
+    "choices": [
+     "10",
+     "16",
+     "20"
+    ],
+    "hint": "Satu pesanan bisa berisi beberapa produk.",
+    "why": "Ada 16 baris detail untuk 10 pesanan, karena beberapa pesanan berisi lebih dari satu produk."
+   }
+  ]
+ },
+ "sql-2-1": {
+  "intro": "Query SQL tersusun dari kata kunci seperti SELECT dan FROM. Kata kunci tidak peka huruf besar-kecil, tetapi menulisnya dengan huruf besar membuat query mudah dibaca.",
+  "main": "SELECT nama, kota\nFROM pelanggan;",
+  "missions": [
+   {
+    "t": "Pilih kolom",
+    "brief": "Tampilkan nama dan harga produk saja.",
+    "code": "SELECT {A}\nFROM produk;",
+    "blanks": {
+     "A": [
+      "nama, harga",
+      "nama harga",
+      "*"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk;"
+    },
+    "hint": "Kolom dipisahkan dengan koma.",
+    "why": "Daftar kolom dipisah koma. Tanpa koma, SQL membaca harga sebagai alias nama kolom."
+   },
+   {
+    "t": "Huruf kecil juga jalan",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "select nama from produk;",
+    "ask": "rows",
+    "choices": [
+     "0, karena huruf kecil",
+     "8",
+     "Error"
+    ],
+    "hint": "Kata kunci SQL tidak peka huruf besar-kecil.",
+    "why": "select dan SELECT sama saja, jadi semua 8 produk tampil."
+   }
+  ]
+ },
+ "sql-2-2": {
+  "intro": "Setiap kolom punya tipe data: INTEGER untuk bilangan bulat, TEXT untuk teks, dan DATE untuk tanggal. Tipe menentukan operasi apa yang masuk akal.",
+  "main": "SELECT nama, harga, typeof(harga) AS tipe_harga, typeof(nama) AS tipe_nama\nFROM produk;",
+  "missions": [
+   {
+    "t": "Tipe kolom stok",
+    "brief": "Pilih kolom yang tipenya integer.",
+    "code": "SELECT nama, typeof({A}) AS tipe FROM produk;",
+    "blanks": {
+     "A": [
+      "stok",
+      "kategori",
+      "nama"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, typeof(stok) AS tipe FROM produk;"
+    },
+    "hint": "Kolom angka disimpan sebagai integer.",
+    "why": "stok adalah bilangan bulat, jadi tipenya integer."
+   },
+   {
+    "t": "Tipe kota",
+    "brief": "Apa tipe nilai kota di baris pertama (Andi, Jakarta)? Jawab nilai sel pertama.",
+    "code": "SELECT typeof(kota) FROM pelanggan;",
+    "ask": "val",
+    "choices": [
+     "text",
+     "integer",
+     "null"
+    ],
+    "hint": "Nama kota adalah teks.",
+    "why": "Jakarta disimpan sebagai text. Kota Gita yang kosong bertipe null, lihat baris ketujuh."
+   }
+  ]
+ },
+ "sql-2-3": {
+  "intro": "Operator aritmetika (+, -, *, /) dan perbandingan (=, <, >) bisa dipakai di kolom SELECT untuk menghitung nilai baru di setiap baris.",
+  "main": "SELECT nama, harga, stok, harga * stok AS nilai_stok\nFROM produk;",
+  "missions": [
+   {
+    "t": "Harga setelah diskon",
+    "brief": "Tampilkan harga setelah diskon 10 persen.",
+    "code": "SELECT nama, harga {A} 0.9 AS harga_diskon\nFROM produk;",
+    "blanks": {
+     "A": [
+      "*",
+      "-",
+      "/"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga * 0.9 AS harga_diskon FROM produk;"
+    },
+    "hint": "Diskon 10 persen berarti membayar 90 persen.",
+    "why": "harga * 0.9 menghitung 90 persen dari harga di setiap baris."
+   },
+   {
+    "t": "Hasil perbandingan",
+    "brief": "Apa nilai kolom mahal untuk Kopi Gayo (harga 85000)?",
+    "code": "SELECT harga > 50000 AS mahal FROM produk;",
+    "ask": "val",
+    "choices": [
+     "1",
+     "0",
+     "true"
+    ],
+    "hint": "SQLite menulis benar sebagai 1 dan salah sebagai 0.",
+    "why": "85000 > 50000 benar, dan SQLite menampilkannya sebagai 1."
+   }
+  ]
+ },
+ "sql-3-1": {
+  "intro": "SELECT memilih kolom, FROM memilih tabel. Walau ditulis lebih dulu, SELECT baru dikerjakan setelah FROM mengambil barisnya.",
+  "main": "SELECT nama, kategori, harga\nFROM produk;",
+  "missions": [
+   {
+    "t": "Kolom yang tepat",
+    "brief": "Tampilkan nama dan jabatan karyawan.",
+    "code": "SELECT {A}\nFROM {B};",
+    "blanks": {
+     "A": [
+      "nama, jabatan",
+      "nama, divisi"
+     ],
+     "B": [
+      "karyawan",
+      "pelanggan"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, jabatan FROM karyawan;"
+    },
+    "hint": "Jabatan ada di tabel karyawan.",
+    "why": "SELECT memilih kolom, FROM memilih tabel tempat kolom itu berada."
+   },
+   {
+    "t": "Alias kolom",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT nama AS produk, harga AS rupiah FROM produk;",
+    "ask": "rows",
+    "choices": [
+     "2",
+     "8",
+     "16"
+    ],
+    "hint": "Pertanyaannya tentang baris hasil, hitung ubinnya.",
+    "why": "AS hanya mengganti judul kolom. Jumlah barisnya tetap 8."
+   }
+  ]
+ },
+ "sql-3-2": {
+  "intro": "WHERE menyaring baris. Setiap baris diuji dengan kondisi; yang bernilai benar lolos, sisanya dibuang sebelum SELECT bekerja.",
+  "main": "SELECT nama, kategori, harga\nFROM produk\nWHERE kategori = 'Camilan';",
+  "missions": [
+   {
+    "t": "Produk mahal",
+    "brief": "Tampilkan produk dengan harga di atas 50000.",
+    "code": "SELECT nama, harga\nFROM produk\nWHERE harga {A} 50000;",
+    "blanks": {
+     "A": [
+      ">",
+      "<",
+      "="
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk WHERE harga > 50000;"
+    },
+    "hint": "Di atas berarti lebih besar.",
+    "why": "Hanya baris dengan harga > 50000 yang lolos gerbang WHERE."
+   },
+   {
+    "t": "Dua syarat",
+    "brief": "Berapa produk yang stoknya di bawah 50 DAN harganya di atas 50000?",
+    "code": "SELECT nama, stok, harga\nFROM produk\nWHERE stok < 50 AND harga > 50000;",
+    "ask": "rows",
+    "choices": [
+     "3",
+     "4",
+     "5"
+    ],
+    "hint": "AND butuh kedua syarat benar.",
+    "why": "Kopi Gayo, Kacang Mete, Madu Hutan, dan Rendang Kaleng memenuhi kedua syarat sekaligus."
+   },
+   {
+    "t": "Kota pilihan",
+    "brief": "Tampilkan pelanggan dari Jakarta atau Bandung.",
+    "code": "SELECT nama, kota\nFROM pelanggan\nWHERE kota {A} ('Jakarta', 'Bandung');",
+    "blanks": {
+     "A": [
+      "IN",
+      "NOT IN"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, kota FROM pelanggan WHERE kota IN ('Jakarta', 'Bandung');"
+    },
+    "hint": "IN berarti salah satu dari daftar.",
+    "why": "IN mencocokkan nilai dengan salah satu isi daftar."
+   }
+  ]
+ },
+ "sql-3-3": {
+  "intro": "ORDER BY mengurutkan hasil, LIMIT memotong jumlah baris, dan DISTINCT membuang baris kembar. Ketiganya bekerja di akhir, setelah SELECT.",
+  "main": "SELECT nama, harga\nFROM produk\nORDER BY harga DESC\nLIMIT 3;",
+  "missions": [
+   {
+    "t": "Tiga termurah",
+    "brief": "Tampilkan 3 produk termurah.",
+    "code": "SELECT nama, harga\nFROM produk\nORDER BY harga {A}\nLIMIT {B};",
+    "blanks": {
+     "A": [
+      "ASC",
+      "DESC"
+     ],
+     "B": [
+      "3",
+      "5"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk ORDER BY harga ASC LIMIT 3;"
+    },
+    "hint": "ASC mengurutkan dari kecil ke besar.",
+    "why": "ORDER BY harga ASC menaruh yang termurah di atas, lalu LIMIT 3 memotong sisanya."
+   },
+   {
+    "t": "Kota berbeda",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT DISTINCT kota\nFROM pelanggan;",
+    "ask": "rows",
+    "choices": [
+     "6",
+     "8",
+     "5"
+    ],
+    "hint": "Jakarta dan Bandung muncul dua kali. NULL juga dihitung satu.",
+    "why": "Dari 8 pelanggan ada 6 nilai kota berbeda, termasuk NULL milik Gita."
+   }
+  ]
+ },
+ "sql-3-4": {
+  "intro": "Urutan menulis query berbeda dengan urutan eksekusinya: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, lalu LIMIT. Itu sebabnya alias dari SELECT bisa dipakai di ORDER BY, tetapi tidak di WHERE.",
+  "main": "SELECT nama, harga * stok AS nilai\nFROM produk\nWHERE stok > 30\nORDER BY nilai DESC\nLIMIT 3;",
+  "missions": [
+   {
+    "t": "Alias di ORDER BY",
+    "brief": "Urutkan memakai alias nilai dari yang terbesar.",
+    "code": "SELECT nama, harga * stok AS nilai\nFROM produk\nORDER BY {A} DESC;",
+    "blanks": {
+     "A": [
+      "nilai",
+      "nama"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga * stok AS nilai FROM produk ORDER BY nilai DESC;"
+    },
+    "hint": "ORDER BY dijalankan setelah SELECT, jadi alias sudah ada.",
+    "why": "Alias nilai lahir di tahap SELECT, sehingga ORDER BY yang datang sesudahnya bisa memakainya."
+   },
+   {
+    "t": "Tahap pertama",
+    "brief": "Pada query di bawah, berapa baris yang tersisa setelah WHERE?",
+    "code": "SELECT nama FROM produk WHERE kategori = 'Minuman';",
+    "ask": "rows",
+    "choices": [
+     "2",
+     "3",
+     "8"
+    ],
+    "hint": "Hitung produk berkategori Minuman.",
+    "why": "Kopi Gayo, Teh Melati, dan Madu Hutan lolos WHERE."
+   }
+  ]
+ },
+ "sql-3-5": {
+  "intro": "Proyek mini: menyusun katalog Toko Nusantara dengan gabungan WHERE, ORDER BY, dan LIMIT.",
+  "main": "SELECT nama, kategori, harga\nFROM produk\nWHERE stok > 0\nORDER BY kategori, harga;",
+  "missions": [
+   {
+    "t": "Camilan termahal",
+    "brief": "Tampilkan satu camilan termahal.",
+    "code": "SELECT nama, harga\nFROM produk\nWHERE kategori = '{A}'\nORDER BY harga DESC\nLIMIT {B};",
+    "blanks": {
+     "A": [
+      "Camilan",
+      "Minuman"
+     ],
+     "B": [
+      "1",
+      "2"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk WHERE kategori = 'Camilan' ORDER BY harga DESC LIMIT 1;"
+    },
+    "hint": "Satu produk berarti LIMIT 1.",
+    "why": "Saring camilan, urutkan dari harga tertinggi, lalu ambil baris teratas."
+   },
+   {
+    "t": "Stok habis",
+    "brief": "Berapa produk yang stoknya habis?",
+    "code": "SELECT nama FROM produk WHERE stok = 0;",
+    "ask": "rows",
+    "choices": [
+     "0",
+     "1",
+     "2"
+    ],
+    "hint": "Lihat stok Rendang Kaleng.",
+    "why": "Hanya Rendang Kaleng yang stoknya 0."
+   }
+  ]
+ },
+ "sql-4-1": {
+  "intro": "INSERT menambah baris baru ke tabel. Kolom yang tidak disebut diisi nilai default, misalnya status pesanan bernilai 'baru'.",
+  "main": "INSERT INTO produk (id, nama, kategori, harga, stok)\nVALUES (9, 'Gula Aren', 'Bumbu', 35000, 60);\nSELECT * FROM produk;",
+  "missions": [
+   {
+    "t": "Pelanggan baru",
+    "brief": "Tambahkan pelanggan bernama Intan dari Bali, lalu tampilkan pelanggan dari Bali.",
+    "code": "INSERT INTO pelanggan (id, nama, kota)\nVALUES (9, {A}, 'Bali');\nSELECT nama, kota FROM pelanggan WHERE kota = 'Bali';",
+    "blanks": {
+     "A": [
+      "'Intan'",
+      "Intan"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Intan' AS nama, 'Bali' AS kota;"
+    },
+    "hint": "Teks di SQL ditulis di antara tanda kutip tunggal.",
+    "why": "Tanpa tanda kutip, SQL mengira Intan adalah nama kolom dan berhenti dengan error."
+   },
+   {
+    "t": "Dua baris sekaligus",
+    "brief": "Setelah query ini, berapa baris di tabel produk?",
+    "code": "INSERT INTO produk (id, nama, kategori, harga, stok)\nVALUES (9, 'Gula Aren', 'Bumbu', 35000, 60),\n       (10, 'Kopi Toraja', 'Minuman', 95000, 25);\nSELECT * FROM produk;",
+    "ask": "rows",
+    "choices": [
+     "9",
+     "10",
+     "12"
+    ],
+    "hint": "Satu INSERT bisa membawa beberapa baris.",
+    "why": "8 produk awal ditambah 2 baris baru menjadi 10."
+   }
+  ]
+ },
+ "sql-4-2": {
+  "intro": "UPDATE mengubah isi baris yang cocok dengan WHERE, DELETE menghapusnya. Tanpa WHERE, semua baris ikut berubah atau terhapus.",
+  "main": "UPDATE produk SET stok = stok + 50 WHERE stok < 40;\nSELECT nama, stok FROM produk;",
+  "missions": [
+   {
+    "t": "Hapus pesanan batal",
+    "brief": "Hapus pesanan yang statusnya batal, lalu lihat pesanan yang tersisa.",
+    "code": "DELETE FROM pesanan WHERE status = '{A}';\nSELECT id, status FROM pesanan;",
+    "blanks": {
+     "A": [
+      "batal",
+      "baru"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT id, status FROM pesanan WHERE status <> 'batal';"
+    },
+    "hint": "Cari status yang menandai pesanan dibatalkan.",
+    "why": "Hanya pesanan 105 yang batal, jadi hanya baris itu yang jatuh ke bak Dibuang."
+   },
+   {
+    "t": "Lupa WHERE",
+    "brief": "Berapa baris produk yang berubah menjadi harga 1000?",
+    "code": "UPDATE produk SET harga = 1000;\nSELECT nama, harga FROM produk WHERE harga = 1000;",
+    "ask": "rows",
+    "choices": [
+     "1",
+     "0",
+     "8"
+    ],
+    "hint": "Tidak ada WHERE di UPDATE ini.",
+    "why": "UPDATE tanpa WHERE mengubah semua 8 baris. Selalu cek WHERE sebelum menjalankan UPDATE."
+   }
+  ]
+ },
+ "sql-5-1": {
+  "intro": "Fungsi agregat seperti COUNT, SUM, AVG, MIN, dan MAX meringkas banyak baris menjadi satu nilai.",
+  "main": "SELECT COUNT(*) AS jumlah, SUM(stok) AS total_stok, MAX(harga) AS termahal\nFROM produk;",
+  "missions": [
+   {
+    "t": "Harga rata-rata",
+    "brief": "Hitung rata-rata harga produk.",
+    "code": "SELECT {A}(harga) AS rata_rata\nFROM produk;",
+    "blanks": {
+     "A": [
+      "AVG",
+      "SUM",
+      "MAX"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT AVG(harga) AS rata_rata FROM produk;"
+    },
+    "hint": "Rata-rata dalam bahasa Inggris adalah average.",
+    "why": "AVG menjumlahkan lalu membagi dengan jumlah baris."
+   },
+   {
+    "t": "COUNT kolom",
+    "brief": "Berapa nilai COUNT(kota)?",
+    "code": "SELECT COUNT(kota) FROM pelanggan;",
+    "ask": "val",
+    "choices": [
+     "8",
+     "7",
+     "6"
+    ],
+    "hint": "COUNT(kolom) tidak menghitung NULL.",
+    "why": "Kota Gita NULL, jadi COUNT(kota) hanya menghitung 7 baris."
+   }
+  ]
+ },
+ "sql-5-2": {
+  "intro": "GROUP BY mengelompokkan baris yang nilainya sama, lalu fungsi agregat meringkas setiap kelompok menjadi satu baris.",
+  "main": "SELECT kategori, COUNT(*) AS jumlah, SUM(stok) AS stok\nFROM produk\nGROUP BY kategori;",
+  "missions": [
+   {
+    "t": "Pelanggan per kota",
+    "brief": "Hitung jumlah pelanggan di setiap kota.",
+    "code": "SELECT kota, COUNT(*) AS jumlah\nFROM pelanggan\nGROUP BY {A};",
+    "blanks": {
+     "A": [
+      "kota",
+      "nama"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT kota, COUNT(*) AS jumlah FROM pelanggan GROUP BY kota;"
+    },
+    "hint": "Kelompokkan berdasarkan kolom yang ingin diringkas.",
+    "why": "GROUP BY kota membuat satu kelompok per kota. Mengelompokkan per nama membuat setiap orang jadi kelompok sendiri."
+   },
+   {
+    "t": "Banyaknya kelompok",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT status, COUNT(*)\nFROM pesanan\nGROUP BY status;",
+    "ask": "rows",
+    "choices": [
+     "4",
+     "5",
+     "10"
+    ],
+    "hint": "Hitung status yang berbeda.",
+    "why": "Ada 4 status berbeda: baru, batal, dikirim, dan selesai."
+   }
+  ]
+ },
+ "sql-5-3": {
+  "intro": "HAVING menyaring kelompok setelah GROUP BY. WHERE menyaring baris sebelum dikelompokkan, HAVING menyaring hasil ringkasannya.",
+  "main": "SELECT kategori, COUNT(*) AS jumlah\nFROM produk\nGROUP BY kategori\nHAVING COUNT(*) >= 2;",
+  "missions": [
+   {
+    "t": "Pelanggan setia",
+    "brief": "Tampilkan pelanggan_id yang punya lebih dari 1 pesanan.",
+    "code": "SELECT pelanggan_id, COUNT(*) AS n\nFROM pesanan\nGROUP BY pelanggan_id\n{A} COUNT(*) > 1;",
+    "blanks": {
+     "A": [
+      "HAVING",
+      "WHERE"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT pelanggan_id, COUNT(*) AS n FROM pesanan GROUP BY pelanggan_id HAVING COUNT(*) > 1;"
+    },
+    "hint": "Syarat pada hasil COUNT ditaruh setelah GROUP BY.",
+    "why": "WHERE tidak boleh memakai fungsi agregat dan harus berada sebelum GROUP BY. HAVING bekerja pada kelompok."
+   },
+   {
+    "t": "Kategori berstok besar",
+    "brief": "Berapa kategori yang total stoknya di atas 100?",
+    "code": "SELECT kategori, SUM(stok) AS total\nFROM produk\nGROUP BY kategori\nHAVING SUM(stok) > 100;",
+    "ask": "rows",
+    "choices": [
+     "1",
+     "2",
+     "3"
+    ],
+    "hint": "Jumlahkan stok per kategori dulu.",
+    "why": "Camilan (385) dan Minuman (175) lolos. Bumbu 80 dan Makanan 0 dibuang."
+   }
+  ]
+ },
+ "sql-5-4": {
+  "intro": "Proyek mini: ringkasan stok gudang per kategori, lengkap dengan nilai rupiahnya.",
+  "main": "SELECT kategori, SUM(stok) AS stok, SUM(harga * stok) AS nilai\nFROM produk\nWHERE stok > 0\nGROUP BY kategori\nORDER BY nilai DESC;",
+  "missions": [
+   {
+    "t": "Nilai terbesar dulu",
+    "brief": "Urutkan kategori dari nilai stok terbesar.",
+    "code": "SELECT kategori, SUM(harga * stok) AS nilai\nFROM produk\nGROUP BY kategori\nORDER BY nilai {A};",
+    "blanks": {
+     "A": [
+      "DESC",
+      "ASC"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT kategori, SUM(harga * stok) AS nilai FROM produk GROUP BY kategori ORDER BY nilai DESC;"
+    },
+    "hint": "Terbesar dulu berarti menurun.",
+    "why": "DESC mengurutkan dari nilai terbesar."
+   },
+   {
+    "t": "Kategori teratas",
+    "brief": "Kategori apa yang nilai stoknya terbesar? Jawab nilai sel pertama.",
+    "code": "SELECT kategori\nFROM produk\nGROUP BY kategori\nORDER BY SUM(harga * stok) DESC\nLIMIT 1;",
+    "ask": "val",
+    "choices": [
+     "Camilan",
+     "Minuman",
+     "Bumbu"
+    ],
+    "hint": "Kopi Gayo dan Madu Hutan bernilai besar.",
+    "why": "Minuman bernilai 85000x40 + 25000x120 + 120000x15 = 8.200.000, lebih besar dari Camilan."
+   }
+  ]
+ },
+ "sql-6-1": {
+  "intro": "CREATE TABLE membuat tabel baru lengkap dengan nama kolom dan tipenya. Tabel baru selalu kosong sampai diisi INSERT.",
+  "main": "CREATE TABLE pemasok (\n  id INTEGER,\n  nama TEXT,\n  kota TEXT\n);\nINSERT INTO pemasok VALUES (1, 'CV Kopi Gayo', 'Aceh'), (2, 'UD Madu Lestari', 'Riau');\nSELECT * FROM pemasok;",
+  "missions": [
+   {
+    "t": "Tipe kolom harga",
+    "brief": "Buat tabel promo dengan kolom potongan berupa bilangan bulat, lalu isi satu baris.",
+    "code": "CREATE TABLE promo (\n  kode TEXT,\n  potongan {A}\n);\nINSERT INTO promo VALUES ('HEMAT', 5000);\nSELECT kode, typeof(potongan) AS tipe FROM promo;",
+    "blanks": {
+     "A": [
+      "INTEGER",
+      "TEXT"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'HEMAT' AS kode, 'integer' AS tipe;"
+    },
+    "hint": "Potongan rupiah adalah bilangan bulat.",
+    "why": "Dengan tipe INTEGER, 5000 disimpan sebagai angka sehingga bisa dijumlahkan dan dibandingkan."
+   },
+   {
+    "t": "Tabel kosong",
+    "brief": "Berapa baris tabel ulasan tepat setelah dibuat?",
+    "code": "CREATE TABLE ulasan (produk_id INTEGER, bintang INTEGER, isi TEXT);\nSELECT * FROM ulasan;",
+    "ask": "rows",
+    "choices": [
+     "0",
+     "1",
+     "3"
+    ],
+    "hint": "CREATE TABLE hanya menyiapkan kolom.",
+    "why": "Tabel baru belum punya baris sampai diisi INSERT."
+   }
+  ]
+ },
+ "sql-6-2": {
+  "intro": "ALTER TABLE mengubah struktur tabel yang sudah ada, DROP TABLE menghapus tabel beserta isinya. Di SQLite, TRUNCATE ditulis sebagai DELETE tanpa WHERE.",
+  "main": "ALTER TABLE produk ADD COLUMN berat_gram INTEGER;\nSELECT nama, berat_gram FROM produk;",
+  "missions": [
+   {
+    "t": "Tambah kolom",
+    "brief": "Tambahkan kolom email ke tabel pelanggan, lalu tampilkan nama dan email.",
+    "code": "ALTER TABLE pelanggan {A} email TEXT;\nSELECT nama, email FROM pelanggan;",
+    "blanks": {
+     "A": [
+      "ADD COLUMN",
+      "DROP COLUMN"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, NULL AS email FROM pelanggan;"
+    },
+    "hint": "Kita ingin menambah, bukan menghapus.",
+    "why": "ADD COLUMN menambah kolom baru. Isinya NULL untuk baris lama."
+   },
+   {
+    "t": "Kosongkan tabel",
+    "brief": "Berapa baris rekening setelah semua dihapus?",
+    "code": "DELETE FROM rekening;\nSELECT * FROM rekening;",
+    "ask": "rows",
+    "choices": [
+     "0",
+     "2",
+     "Error, tabel hilang"
+    ],
+    "hint": "DELETE tanpa WHERE menghapus isi, bukan tabelnya.",
+    "why": "Isinya hilang semua, tetapi tabelnya tetap ada. DROP TABLE yang menghapus tabelnya."
+   }
+  ]
+ },
+ "sql-6-3": {
+  "intro": "PRIMARY KEY membuat setiap baris punya identitas unik. FOREIGN KEY memastikan nilai seperti pelanggan_id benar-benar ada di tabel induknya.",
+  "main": "CREATE TABLE kategori (\n  id INTEGER PRIMARY KEY,\n  nama TEXT\n);\nINSERT INTO kategori (nama) VALUES ('Minuman'), ('Camilan'), ('Bumbu');\nSELECT * FROM kategori;",
+  "missions": [
+   {
+    "t": "Id kembar",
+    "brief": "Pilih id agar baris baru berhasil masuk ke produk.",
+    "code": "INSERT INTO produk (id, nama, kategori, harga, stok)\nVALUES ({A}, 'Gula Aren', 'Bumbu', 35000, 60);\nSELECT nama FROM produk WHERE id = {A};",
+    "blanks": {
+     "A": [
+      "9",
+      "1"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Gula Aren' AS nama;"
+    },
+    "hint": "Id 1 sudah dipakai Kopi Gayo.",
+    "why": "PRIMARY KEY menolak id kembar. Id 1 memicu error UNIQUE constraint failed."
+   },
+   {
+    "t": "Id otomatis",
+    "brief": "Berapa id yang diberikan untuk 'Bumbu' (baris ketiga)?",
+    "code": "CREATE TABLE kategori (id INTEGER PRIMARY KEY, nama TEXT);\nINSERT INTO kategori (nama) VALUES ('Minuman'), ('Camilan'), ('Bumbu');\nSELECT id FROM kategori WHERE nama = 'Bumbu';",
+    "ask": "val",
+    "choices": [
+     "1",
+     "3",
+     "NULL"
+    ],
+    "hint": "INTEGER PRIMARY KEY terisi otomatis berurutan.",
+    "why": "SQLite memberi id 1, 2, 3 secara berurutan saat id tidak diisi."
+   }
+  ]
+ },
+ "sql-6-4": {
+  "intro": "Constraint menjaga data tetap masuk akal: NOT NULL melarang kosong, UNIQUE melarang kembar, CHECK menguji syarat seperti harga harus positif.",
+  "main": "CREATE TABLE voucher (\n  kode TEXT UNIQUE NOT NULL,\n  potongan INTEGER CHECK (potongan > 0)\n);\nINSERT INTO voucher VALUES ('HEMAT10', 10000), ('ONGKIR', 15000);\nSELECT * FROM voucher;",
+  "missions": [
+   {
+    "t": "Lolos CHECK",
+    "brief": "Pilih harga yang diterima oleh CHECK (harga > 0).",
+    "code": "INSERT INTO produk (id, nama, kategori, harga, stok)\nVALUES (9, 'Gula Aren', 'Bumbu', {A}, 60);\nSELECT nama, harga FROM produk WHERE id = 9;",
+    "blanks": {
+     "A": [
+      "35000",
+      "0",
+      "-5000"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Gula Aren' AS nama, 35000 AS harga;"
+    },
+    "hint": "Harga harus lebih dari nol.",
+    "why": "CHECK menolak 0 dan angka negatif, jadi INSERT-nya gagal."
+   },
+   {
+    "t": "NOT NULL",
+    "brief": "Berapa baris di tabel anggota setelah query ini?",
+    "code": "CREATE TABLE anggota (nama TEXT NOT NULL);\nINSERT INTO anggota VALUES ('Rani');\nSELECT * FROM anggota;",
+    "ask": "rows",
+    "choices": [
+     "0",
+     "1",
+     "2"
+    ],
+    "hint": "Baris Rani punya nama, jadi diterima.",
+    "why": "Satu baris masuk karena nama terisi. NOT NULL hanya menolak nilai kosong."
+   }
+  ]
+ },
+ "sql-7-1": {
+  "intro": "INNER JOIN menggabungkan baris dua tabel yang kuncinya cocok. Baris yang tidak punya pasangan tidak ikut.",
+  "main": "SELECT p.id, c.nama, p.status\nFROM pesanan p\nJOIN pelanggan c ON c.id = p.pelanggan_id;",
+  "missions": [
+   {
+    "t": "Kunci penghubung",
+    "brief": "Pilih kondisi ON yang benar.",
+    "code": "SELECT p.id, c.nama\nFROM pesanan p\nJOIN pelanggan c ON {A};",
+    "blanks": {
+     "A": [
+      "c.id = p.pelanggan_id",
+      "c.id = p.id"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT p.id, c.nama FROM pesanan p JOIN pelanggan c ON c.id = p.pelanggan_id;"
+    },
+    "hint": "pesanan menunjuk pelanggan lewat pelanggan_id.",
+    "why": "ON menyebut kolom mana yang harus sama. id pesanan (101 dst) tidak pernah sama dengan id pelanggan."
+   },
+   {
+    "t": "Isi pesanan 104",
+    "brief": "Berapa produk di pesanan 104?",
+    "code": "SELECT d.pesanan_id, pr.nama, d.jumlah\nFROM detail_pesanan d\nJOIN produk pr ON pr.id = d.produk_id\nWHERE d.pesanan_id = 104;",
+    "ask": "rows",
+    "choices": [
+     "1",
+     "2",
+     "3"
+    ],
+    "hint": "Lihat baris detail dengan pesanan_id 104.",
+    "why": "Pesanan 104 berisi Kacang Mete, Keripik Singkong, dan Sambal Bawang."
+   }
+  ]
+ },
+ "sql-7-2": {
+  "intro": "LEFT JOIN mempertahankan semua baris tabel kiri. Bila tidak ada pasangan, kolom tabel kanan diisi NULL. Ini cara mencari pelanggan yang belum pernah memesan.",
+  "main": "SELECT c.nama, p.id AS pesanan\nFROM pelanggan c\nLEFT JOIN pesanan p ON p.pelanggan_id = c.id;",
+  "missions": [
+   {
+    "t": "Belum pernah pesan",
+    "brief": "Tampilkan pelanggan yang belum punya pesanan.",
+    "code": "SELECT c.nama\nFROM pelanggan c\n{A} JOIN pesanan p ON p.pelanggan_id = c.id\nWHERE p.id IS NULL;",
+    "blanks": {
+     "A": [
+      "LEFT",
+      "INNER"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Gita' AS nama;"
+    },
+    "hint": "INNER JOIN membuang pelanggan tanpa pasangan.",
+    "why": "LEFT JOIN menyisakan Gita dengan pesanan NULL, lalu WHERE p.id IS NULL memilihnya."
+   },
+   {
+    "t": "Jumlah baris LEFT JOIN",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT c.nama, p.id\nFROM pelanggan c\nLEFT JOIN pesanan p ON p.pelanggan_id = c.id;",
+    "ask": "rows",
+    "choices": [
+     "8",
+     "10",
+     "11"
+    ],
+    "hint": "10 pesanan ditambah pelanggan yang tidak punya pesanan.",
+    "why": "10 baris berpasangan, ditambah Gita yang tidak punya pesanan: 11 baris."
+   }
+  ]
+ },
+ "sql-7-3": {
+  "intro": "Self join menggabungkan tabel dengan dirinya sendiri, misalnya karyawan dengan atasannya. CROSS JOIN memasangkan setiap baris dengan semua baris tabel lain.",
+  "main": "SELECT k.nama, a.nama AS atasan\nFROM karyawan k\nJOIN karyawan a ON a.id = k.atasan_id;",
+  "missions": [
+   {
+    "t": "Bawahan Umi",
+    "brief": "Tampilkan bawahan Umi (id 3).",
+    "code": "SELECT k.nama\nFROM karyawan k\nJOIN karyawan a ON a.id = k.atasan_id\nWHERE a.nama = '{A}';",
+    "blanks": {
+     "A": [
+      "Umi",
+      "Sari"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama FROM karyawan WHERE atasan_id = 3;"
+    },
+    "hint": "Saring berdasarkan nama atasan.",
+    "why": "Yudi, Zahra, dan Rio punya atasan_id 3, yaitu Umi."
+   },
+   {
+    "t": "CROSS JOIN",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT r.pemilik, k.nama\nFROM rekening r\nCROSS JOIN pelanggan k;",
+    "ask": "rows",
+    "choices": [
+     "10",
+     "16",
+     "8"
+    ],
+    "hint": "Setiap rekening dipasangkan dengan setiap pelanggan.",
+    "why": "2 rekening x 8 pelanggan = 16 baris."
+   }
+  ]
+ },
+ "sql-7-4": {
+  "intro": "JOIN bisa disambung beberapa kali: pesanan ke pelanggan, lalu ke detail, lalu ke produk, sampai satu baris berisi cerita lengkap.",
+  "main": "SELECT p.id, c.nama, pr.nama AS produk, d.jumlah\nFROM pesanan p\nJOIN pelanggan c ON c.id = p.pelanggan_id\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nJOIN produk pr ON pr.id = d.produk_id\nWHERE p.status = 'selesai';",
+  "missions": [
+   {
+    "t": "Belanjaan Andi",
+    "brief": "Tampilkan produk yang pernah dibeli Andi.",
+    "code": "SELECT pr.nama, d.jumlah\nFROM pesanan p\nJOIN pelanggan c ON c.id = p.pelanggan_id\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nJOIN produk pr ON pr.id = {A}\nWHERE c.nama = 'Andi';",
+    "blanks": {
+     "A": [
+      "d.produk_id",
+      "d.pesanan_id"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT pr.nama, d.jumlah FROM pesanan p JOIN detail_pesanan d ON d.pesanan_id = p.id JOIN produk pr ON pr.id = d.produk_id WHERE p.pelanggan_id = 1;"
+    },
+    "hint": "Produk dicocokkan dengan kolom produk_id di detail.",
+    "why": "Setiap JOIN butuh kunci yang benar. pesanan_id bukan id produk."
+   },
+   {
+    "t": "Total barang",
+    "brief": "Berapa total jumlah barang di pesanan yang selesai? Jawab nilai sel pertama.",
+    "code": "SELECT SUM(d.jumlah)\nFROM pesanan p\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nWHERE p.status = 'selesai';",
+    "ask": "val",
+    "choices": [
+     "28",
+     "30",
+     "32"
+    ],
+    "hint": "Jumlahkan kolom jumlah dari pesanan 101, 102, 104, 106, dan 109.",
+    "why": "Pesanan 101 (7), 102 (7), 104 (6), 106 (4), dan 109 (6) berjumlah 30 barang."
+   }
+  ]
+ },
+ "sql-7-5": {
+  "intro": "Proyek mini: laporan pesanan per pelanggan, berisi jumlah pesanan dan total belanja.",
+  "main": "SELECT c.nama, COUNT(DISTINCT p.id) AS pesanan, SUM(d.jumlah * pr.harga) AS belanja\nFROM pelanggan c\nJOIN pesanan p ON p.pelanggan_id = c.id\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nJOIN produk pr ON pr.id = d.produk_id\nGROUP BY c.nama\nORDER BY belanja DESC;",
+  "missions": [
+   {
+    "t": "Belanja terbesar",
+    "brief": "Tampilkan 3 pelanggan dengan belanja terbesar.",
+    "code": "SELECT c.nama, SUM(d.jumlah * pr.harga) AS belanja\nFROM pelanggan c\nJOIN pesanan p ON p.pelanggan_id = c.id\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nJOIN produk pr ON pr.id = d.produk_id\nGROUP BY c.nama\nORDER BY belanja {A}\nLIMIT 3;",
+    "blanks": {
+     "A": [
+      "DESC",
+      "ASC"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT c.nama, SUM(d.jumlah * pr.harga) AS belanja FROM pelanggan c JOIN pesanan p ON p.pelanggan_id = c.id JOIN detail_pesanan d ON d.pesanan_id = p.id JOIN produk pr ON pr.id = d.produk_id GROUP BY c.nama ORDER BY belanja DESC LIMIT 3;"
+    },
+    "hint": "Terbesar dulu.",
+    "why": "Urutkan menurun lalu potong tiga teratas."
+   },
+   {
+    "t": "Pelanggan teratas",
+    "brief": "Siapa pelanggan dengan belanja terbesar? Jawab nilai sel pertama.",
+    "code": "SELECT c.nama\nFROM pelanggan c\nJOIN pesanan p ON p.pelanggan_id = c.id\nJOIN detail_pesanan d ON d.pesanan_id = p.id\nJOIN produk pr ON pr.id = d.produk_id\nGROUP BY c.nama\nORDER BY SUM(d.jumlah * pr.harga) DESC\nLIMIT 1;",
+    "ask": "val",
+    "choices": [
+     "Andi",
+     "Budi",
+     "Citra"
+    ],
+    "hint": "Andi punya tiga pesanan, termasuk Madu Hutan.",
+    "why": "Total belanja Andi paling besar di antara semua pelanggan."
+   }
+  ]
+ },
+ "sql-8-1": {
+  "intro": "Subquery adalah query di dalam query. Hasilnya bisa satu nilai (skalar), satu kolom (untuk IN), atau satu tabel (di FROM).",
+  "main": "SELECT nama, harga\nFROM produk\nWHERE harga > (SELECT AVG(harga) FROM produk);",
+  "missions": [
+   {
+    "t": "Di bawah rata-rata",
+    "brief": "Tampilkan produk yang harganya di bawah rata-rata.",
+    "code": "SELECT nama, harga\nFROM produk\nWHERE harga {A} (SELECT AVG(harga) FROM produk);",
+    "blanks": {
+     "A": [
+      "<",
+      ">"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk WHERE harga < 56250;"
+    },
+    "hint": "Rata-rata harga adalah 56.250.",
+    "why": "Subquery menghitung rata-rata sekali, lalu setiap baris dibandingkan dengan angka itu."
+   },
+   {
+    "t": "Subquery IN",
+    "brief": "Berapa pelanggan yang pernah punya pesanan selesai?",
+    "code": "SELECT nama\nFROM pelanggan\nWHERE id IN (SELECT pelanggan_id FROM pesanan WHERE status = 'selesai');",
+    "ask": "rows",
+    "choices": [
+     "4",
+     "5",
+     "6"
+    ],
+    "hint": "Pesanan selesai milik pelanggan 1, 2, 3, 2, dan 5.",
+    "why": "Ada 4 pelanggan berbeda: Andi, Budi, Citra, dan Eko."
+   }
+  ]
+ },
+ "sql-8-2": {
+  "intro": "Correlated subquery dijalankan ulang untuk setiap baris luar. EXISTS hanya bertanya apakah subquery punya setidaknya satu baris.",
+  "main": "SELECT c.nama\nFROM pelanggan c\nWHERE EXISTS (SELECT 1 FROM pesanan p WHERE p.pelanggan_id = c.id AND p.status = 'baru');",
+  "missions": [
+   {
+    "t": "Belum pernah pesan",
+    "brief": "Tampilkan pelanggan yang tidak punya pesanan sama sekali.",
+    "code": "SELECT nama\nFROM pelanggan c\nWHERE {A} (SELECT 1 FROM pesanan p WHERE p.pelanggan_id = c.id);",
+    "blanks": {
+     "A": [
+      "NOT EXISTS",
+      "EXISTS"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Gita' AS nama;"
+    },
+    "hint": "Kita mencari yang tidak punya pasangan.",
+    "why": "NOT EXISTS benar bila subquery kosong, dan itu hanya terjadi untuk Gita."
+   },
+   {
+    "t": "Produk termahal per kategori",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "SELECT kategori, nama, harga\nFROM produk p\nWHERE harga = (SELECT MAX(harga) FROM produk q WHERE q.kategori = p.kategori);",
+    "ask": "rows",
+    "choices": [
+     "3",
+     "4",
+     "8"
+    ],
+    "hint": "Satu produk termahal untuk setiap kategori.",
+    "why": "Ada 4 kategori, masing-masing punya satu produk termahal."
+   }
+  ]
+ },
+ "sql-8-3": {
+  "intro": "Proyek mini: mencari produk istimewa, yaitu produk yang lebih mahal dari rata-rata kategorinya.",
+  "main": "SELECT nama, kategori, harga\nFROM produk p\nWHERE harga > (SELECT AVG(harga) FROM produk q WHERE q.kategori = p.kategori);",
+  "missions": [
+   {
+    "t": "Tidak pernah terjual",
+    "brief": "Tampilkan produk yang tidak pernah muncul di detail pesanan.",
+    "code": "SELECT nama\nFROM produk\nWHERE id {A} (SELECT produk_id FROM detail_pesanan);",
+    "blanks": {
+     "A": [
+      "NOT IN",
+      "IN"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama FROM produk WHERE 1 = 0;"
+    },
+    "hint": "Semua produk ternyata pernah dibeli. Hasil yang benar boleh kosong.",
+    "why": "Semua 8 produk pernah dipesan, jadi NOT IN menghasilkan tabel kosong. Hasil kosong juga sebuah jawaban."
+   },
+   {
+    "t": "Camilan istimewa",
+    "brief": "Produk camilan apa yang lebih mahal dari rata-rata camilan? Jawab nilai sel pertama.",
+    "code": "SELECT nama\nFROM produk p\nWHERE kategori = 'Camilan'\n  AND harga > (SELECT AVG(harga) FROM produk WHERE kategori = 'Camilan');",
+    "ask": "val",
+    "choices": [
+     "Kacang Mete",
+     "Keripik Singkong",
+     "Kerupuk Udang"
+    ],
+    "hint": "Rata-rata camilan sekitar 31.667.",
+    "why": "Hanya Kacang Mete (60.000) yang di atas rata-rata camilan."
+   }
+  ]
+ },
+ "sql-9-1": {
+  "intro": "Fungsi angka seperti ROUND dan fungsi teks seperti UPPER, LENGTH, dan SUBSTR mengubah nilai di setiap baris.",
+  "main": "SELECT UPPER(nama) AS nama_besar, LENGTH(nama) AS panjang, ROUND(harga / 1000.0, 1) AS ribu\nFROM produk;",
+  "missions": [
+   {
+    "t": "Tiga huruf pertama",
+    "brief": "Ambil 3 huruf pertama nama kota sebagai kode.",
+    "code": "SELECT nama, SUBSTR(kota, {A}) AS kode\nFROM pelanggan\nWHERE kota IS NOT NULL;",
+    "blanks": {
+     "A": [
+      "1, 3",
+      "0, 3",
+      "3, 1"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, SUBSTR(kota, 1, 3) AS kode FROM pelanggan WHERE kota IS NOT NULL;"
+    },
+    "hint": "Posisi huruf di SQL dimulai dari 1.",
+    "why": "SUBSTR(teks, 1, 3) mengambil 3 huruf mulai huruf pertama."
+   },
+   {
+    "t": "Panjang nama",
+    "brief": "Berapa nilai LENGTH untuk 'Keripik Singkong'?",
+    "code": "SELECT LENGTH(nama) FROM produk WHERE id = 3;",
+    "ask": "val",
+    "choices": [
+     "15",
+     "16",
+     "17"
+    ],
+    "hint": "Spasi ikut dihitung.",
+    "why": "Keripik (7) + spasi (1) + Singkong (8) = 16 karakter."
+   }
+  ]
+ },
+ "sql-9-2": {
+  "intro": "Fungsi tanggal memecah dan menghitung tanggal. Di SQLite, strftime mengambil bagian tanggal dan julianday menghitung selisih hari.",
+  "main": "SELECT id, tanggal, strftime('%m', tanggal) AS bulan, julianday('2024-12-01') - julianday(tanggal) AS umur_hari\nFROM pesanan;",
+  "missions": [
+   {
+    "t": "Pesanan November",
+    "brief": "Tampilkan pesanan bulan November 2024.",
+    "code": "SELECT id, tanggal\nFROM pesanan\nWHERE strftime('%Y-%m', tanggal) = '{A}';",
+    "blanks": {
+     "A": [
+      "2024-11",
+      "2024-10",
+      "11-2024"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT id, tanggal FROM pesanan WHERE tanggal >= '2024-11-01' AND tanggal < '2024-12-01';"
+    },
+    "hint": "Format %Y-%m menghasilkan tahun-bulan.",
+    "why": "strftime('%Y-%m', ...) mengubah 2024-11-05 menjadi 2024-11."
+   },
+   {
+    "t": "Tahun bergabung",
+    "brief": "Berapa pelanggan yang bergabung pada tahun 2024?",
+    "code": "SELECT nama\nFROM pelanggan\nWHERE strftime('%Y', bergabung) = '2024';",
+    "ask": "rows",
+    "choices": [
+     "3",
+     "4",
+     "5"
+    ],
+    "hint": "Dewi, Eko, Fitri, Gita, dan Hadi?",
+    "why": "Lima pelanggan bergabung pada 2024."
+   }
+  ]
+ },
+ "sql-9-3": {
+  "intro": "CASE memberi label berdasarkan kondisi, COALESCE mengganti NULL dengan nilai cadangan, dan NULLIF mengubah nilai tertentu menjadi NULL.",
+  "main": "SELECT nama, stok,\n  CASE WHEN stok = 0 THEN 'habis'\n       WHEN stok < 50 THEN 'menipis'\n       ELSE 'aman' END AS status_stok\nFROM produk;",
+  "missions": [
+   {
+    "t": "Kota cadangan",
+    "brief": "Ganti kota kosong dengan teks 'Belum diisi'.",
+    "code": "SELECT nama, {A}(kota, 'Belum diisi') AS kota\nFROM pelanggan;",
+    "blanks": {
+     "A": [
+      "COALESCE",
+      "NULLIF"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, IFNULL(kota, 'Belum diisi') AS kota FROM pelanggan;"
+    },
+    "hint": "Fungsi ini mengembalikan nilai pertama yang tidak NULL.",
+    "why": "COALESCE mengganti NULL milik Gita, kota lain tetap."
+   },
+   {
+    "t": "Label harga",
+    "brief": "Berapa produk yang mendapat label 'premium'?",
+    "code": "SELECT nama,\n  CASE WHEN harga >= 75000 THEN 'premium' ELSE 'reguler' END AS kelas\nFROM produk\nWHERE CASE WHEN harga >= 75000 THEN 'premium' ELSE 'reguler' END = 'premium';",
+    "ask": "rows",
+    "choices": [
+     "2",
+     "3",
+     "4"
+    ],
+    "hint": "Kopi Gayo 85000, Madu Hutan 120000, Rendang Kaleng 75000.",
+    "why": "Tiga produk berharga 75.000 ke atas."
+   }
+  ]
+ },
+ "sql-9-4": {
+  "intro": "Proyek mini: merapikan laporan dengan fungsi teks, CASE, dan COALESCE agar siap dibaca manajer.",
+  "main": "SELECT UPPER(SUBSTR(nama, 1, 1)) || LOWER(SUBSTR(nama, 2)) AS nama,\n  COALESCE(kota, '-') AS kota,\n  CASE WHEN bergabung < '2024-01-01' THEN 'lama' ELSE 'baru' END AS jenis\nFROM pelanggan\nORDER BY jenis, nama;",
+  "missions": [
+   {
+    "t": "Rupiah rapi",
+    "brief": "Tampilkan harga dengan awalan Rp.",
+    "code": "SELECT nama, {A} AS harga\nFROM produk;",
+    "blanks": {
+     "A": [
+      "'Rp ' || harga",
+      "'Rp ' + harga"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, 'Rp ' || harga AS harga FROM produk;"
+    },
+    "hint": "Di SQLite, teks digabung dengan ||.",
+    "why": "Operator + mencoba menjumlahkan angka. Penggabung teks di SQLite adalah ||."
+   },
+   {
+    "t": "Pelanggan lama",
+    "brief": "Berapa pelanggan berjenis 'lama'?",
+    "code": "SELECT nama\nFROM pelanggan\nWHERE CASE WHEN bergabung < '2024-01-01' THEN 'lama' ELSE 'baru' END = 'lama';",
+    "ask": "rows",
+    "choices": [
+     "2",
+     "3",
+     "4"
+    ],
+    "hint": "Hitung yang bergabung pada 2023.",
+    "why": "Andi, Budi, dan Citra bergabung pada 2023."
+   }
+  ]
+ },
+ "sql-10-1": {
+  "intro": "VIEW menyimpan query dengan sebuah nama. Isinya tidak disalin, melainkan dihitung ulang dari tabel asal setiap kali dibaca.",
+  "main": "CREATE VIEW produk_menipis AS\nSELECT nama, stok FROM produk WHERE stok < 50;\nSELECT * FROM produk_menipis;",
+  "missions": [
+   {
+    "t": "View ikut berubah",
+    "brief": "Setelah stok Teh Melati diubah, tampilkan isi view.",
+    "code": "CREATE VIEW produk_menipis AS\nSELECT nama, stok FROM produk WHERE stok < 50;\nUPDATE produk SET stok = {A} WHERE nama = 'Teh Melati';\nSELECT * FROM produk_menipis;",
+    "blanks": {
+     "A": [
+      "10",
+      "100"
+     ]
+    },
+    "goal": {
+     "rows": 5
+    },
+    "hint": "View membaca data terbaru dari tabel.",
+    "why": "Teh Melati dengan stok 10 ikut masuk view karena view dihitung ulang dari tabel."
+   },
+   {
+    "t": "Isi view",
+    "brief": "Berapa baris isi view ini?",
+    "code": "CREATE VIEW pesanan_aktif AS\nSELECT id, status FROM pesanan WHERE status IN ('baru', 'dikirim');\nSELECT * FROM pesanan_aktif;",
+    "ask": "rows",
+    "choices": [
+     "3",
+     "4",
+     "5"
+    ],
+    "hint": "Dua pesanan baru dan dua dikirim.",
+    "why": "Pesanan 103, 107 (dikirim) dan 108, 110 (baru)."
+   }
+  ]
+ },
+ "sql-10-2": {
+  "intro": "Index seperti daftar isi buku: database bisa langsung melompat ke baris yang dicari tanpa membaca seluruh tabel. EXPLAIN QUERY PLAN menunjukkan apakah index dipakai.",
+  "main": "CREATE INDEX idx_pesanan_status ON pesanan(status);\nEXPLAIN QUERY PLAN SELECT id FROM pesanan WHERE status = 'baru';",
+  "missions": [
+   {
+    "t": "Perintah membuat index",
+    "brief": "Pilih perintah agar index terbentuk, lalu query mencari Bumbu.",
+    "code": "CREATE {A} idx_produk_kategori ON produk(kategori);\nSELECT nama FROM produk WHERE kategori = 'Bumbu';",
+    "blanks": {
+     "A": [
+      "INDEX",
+      "VIEW"
+     ]
+    },
+    "goal": {
+     "rows": 1
+    },
+    "hint": "Index dibuat dengan CREATE INDEX ... ON tabel(kolom).",
+    "why": "CREATE INDEX nama ON tabel(kolom) membuat index. Index tidak mengubah hasil query, hanya membuatnya lebih cepat."
+   },
+   {
+    "t": "Hasil tetap sama",
+    "brief": "Berapa baris hasil query setelah index dibuat?",
+    "code": "CREATE INDEX idx_kota ON pelanggan(kota);\nSELECT nama FROM pelanggan WHERE kota = 'Jakarta';",
+    "ask": "rows",
+    "choices": [
+     "1",
+     "2",
+     "8"
+    ],
+    "hint": "Index tidak mengubah isi data.",
+    "why": "Andi dan Dewi tetap dua orang dari Jakarta, dengan atau tanpa index."
+   }
+  ]
+ },
+ "sql-11-1": {
+  "intro": "Transaksi menjadikan beberapa perubahan satu paket: COMMIT menyimpan semuanya, ROLLBACK membatalkan semuanya, dan SAVEPOINT memberi titik kembali di tengah jalan.",
+  "main": "BEGIN;\nUPDATE rekening SET saldo = saldo - 100000 WHERE id = 1;\nUPDATE rekening SET saldo = saldo + 100000 WHERE id = 2;\nCOMMIT;\nSELECT * FROM rekening;",
+  "missions": [
+   {
+    "t": "Batalkan transfer",
+    "brief": "Pilih perintah agar transfer dibatalkan dan saldo kembali seperti semula.",
+    "code": "BEGIN;\nUPDATE rekening SET saldo = saldo - 100000 WHERE id = 1;\n{A};\nSELECT * FROM rekening;",
+    "blanks": {
+     "A": [
+      "ROLLBACK",
+      "COMMIT"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 1 AS id, 'Andi' AS pemilik, 500000 AS saldo UNION ALL SELECT 2, 'Budi', 300000;"
+    },
+    "hint": "Kita ingin membatalkan, bukan menyimpan.",
+    "why": "ROLLBACK membuang perubahan sejak BEGIN, jadi saldo Andi kembali 500.000."
+   },
+   {
+    "t": "Saldo akhir",
+    "brief": "Berapa saldo Andi (sel pertama) setelah query ini?",
+    "code": "BEGIN;\nUPDATE rekening SET saldo = saldo - 50000 WHERE id = 1;\nSAVEPOINT s1;\nUPDATE rekening SET saldo = saldo - 200000 WHERE id = 1;\nROLLBACK TO s1;\nCOMMIT;\nSELECT saldo FROM rekening WHERE id = 1;",
+    "ask": "val",
+    "choices": [
+     "500000",
+     "450000",
+     "250000"
+    ],
+    "hint": "ROLLBACK TO s1 hanya membatalkan perubahan setelah savepoint.",
+    "why": "Potongan 50.000 tetap ada, potongan 200.000 dibatalkan, jadi saldonya 450.000."
+   }
+  ]
+ },
+ "sql-11-2": {
+  "intro": "ACID adalah janji transaksi: Atomic (semua atau tidak sama sekali), Consistent (aturan tetap terjaga), Isolated (tidak saling ganggu), dan Durable (tersimpan permanen).",
+  "main": "BEGIN;\nUPDATE rekening SET saldo = saldo - 100000 WHERE id = 1;\nUPDATE rekening SET saldo = saldo + 100000 WHERE id = 2;\nCOMMIT;\nSELECT pemilik, saldo FROM rekening;",
+  "missions": [
+   {
+    "t": "Konsisten",
+    "brief": "Transfer 600.000 melanggar CHECK saldo >= 0. Pilih perintah penutup agar saldo tetap konsisten.",
+    "code": "BEGIN;\nUPDATE rekening SET saldo = saldo + 600000 WHERE id = 2;\n{A};\nSELECT pemilik, saldo FROM rekening;",
+    "blanks": {
+     "A": [
+      "ROLLBACK",
+      "COMMIT"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT 'Andi' AS pemilik, 500000 AS saldo UNION ALL SELECT 'Budi', 300000;"
+    },
+    "hint": "Uang tidak boleh muncul tanpa ada yang berkurang.",
+    "why": "Karena potongan dari Andi tidak bisa dilakukan, seluruh transaksi harus dibatalkan agar total uang tetap sama."
+   },
+   {
+    "t": "Total uang",
+    "brief": "Berapa total saldo semua rekening setelah transfer? Jawab nilai sel pertama.",
+    "code": "BEGIN;\nUPDATE rekening SET saldo = saldo - 100000 WHERE id = 1;\nUPDATE rekening SET saldo = saldo + 100000 WHERE id = 2;\nCOMMIT;\nSELECT SUM(saldo) FROM rekening;",
+    "ask": "val",
+    "choices": [
+     "700000",
+     "800000",
+     "900000"
+    ],
+    "hint": "Transfer hanya memindahkan uang.",
+    "why": "500.000 + 300.000 = 800.000, sebelum maupun sesudah transfer. Itulah konsistensi."
+   }
+  ]
+ },
+ "sql-12-1": {
+  "intro": "SQL injection terjadi saat input pengguna ditempel langsung ke query. Input ' OR '1'='1 membuat WHERE selalu benar sehingga semua data bocor. Solusinya parameter, bukan menempel teks.",
+  "main": "SELECT nama, kota\nFROM pelanggan\nWHERE nama = '' OR '1'='1';",
+  "missions": [
+   {
+    "t": "Input aman",
+    "brief": "Pilih input yang aman sehingga hanya data Budi yang tampil.",
+    "code": "SELECT nama, kota\nFROM pelanggan\nWHERE nama = '{A}';",
+    "blanks": {
+     "A": [
+      "Budi",
+      "Budi' OR '1'='1"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, kota FROM pelanggan WHERE id = 2;"
+    },
+    "hint": "Tanda kutip di dalam input mengubah arti query.",
+    "why": "Input kedua menutup tanda kutip lalu menambah OR yang selalu benar, sehingga semua pelanggan bocor."
+   },
+   {
+    "t": "Kebocoran",
+    "brief": "Berapa baris yang bocor oleh query ini?",
+    "code": "SELECT pemilik, saldo FROM rekening WHERE pemilik = 'x' OR 1=1;",
+    "ask": "rows",
+    "choices": [
+     "0",
+     "1",
+     "2"
+    ],
+    "hint": "1=1 selalu benar.",
+    "why": "Semua rekening tampil karena kondisi OR 1=1 benar untuk setiap baris."
+   }
+  ]
+ },
+ "sql-12-2": {
+  "intro": "Stored procedure menyimpan logika di database. SQLite tidak punya procedure, tetapi TRIGGER bisa menjalankan aksi otomatis saat data berubah, misalnya mencatat riwayat harga.",
+  "main": "CREATE TABLE riwayat_harga (produk_id INTEGER, lama INTEGER, baru INTEGER);\nCREATE TRIGGER catat_harga AFTER UPDATE OF harga ON produk\nBEGIN\n  INSERT INTO riwayat_harga VALUES (OLD.id, OLD.harga, NEW.harga);\nEND;\nUPDATE produk SET harga = 90000 WHERE id = 1;\nSELECT * FROM riwayat_harga;",
+  "missions": [
+   {
+    "t": "Kapan trigger jalan",
+    "brief": "Pilih kolom yang diubah agar trigger mencatat riwayat.",
+    "code": "CREATE TABLE riwayat_harga (produk_id INTEGER, lama INTEGER, baru INTEGER);\nCREATE TRIGGER catat_harga AFTER UPDATE OF harga ON produk\nBEGIN\n  INSERT INTO riwayat_harga VALUES (OLD.id, OLD.harga, NEW.harga);\nEND;\nUPDATE produk SET {A} WHERE id = 2;\nSELECT * FROM riwayat_harga;",
+    "blanks": {
+     "A": [
+      "harga = 27000",
+      "stok = 100"
+     ]
+    },
+    "goal": {
+     "rows": 1
+    },
+    "hint": "Trigger hanya mengawasi kolom harga.",
+    "why": "UPDATE OF harga berarti trigger hanya jalan saat kolom harga diubah."
+   },
+   {
+    "t": "Jumlah catatan",
+    "brief": "Berapa baris riwayat setelah query ini?",
+    "code": "CREATE TABLE riwayat_harga (produk_id INTEGER, lama INTEGER, baru INTEGER);\nCREATE TRIGGER catat_harga AFTER UPDATE OF harga ON produk\nBEGIN\n  INSERT INTO riwayat_harga VALUES (OLD.id, OLD.harga, NEW.harga);\nEND;\nUPDATE produk SET harga = harga + 1000 WHERE kategori = 'Camilan';\nSELECT * FROM riwayat_harga;",
+    "ask": "rows",
+    "choices": [
+     "1",
+     "3",
+     "8"
+    ],
+    "hint": "Trigger jalan sekali untuk setiap baris yang berubah.",
+    "why": "Ada 3 camilan, jadi trigger mencatat 3 baris."
+   }
+  ]
+ },
+ "sql-13-1": {
+  "intro": "Optimasi query dimulai dari membaca rencana eksekusi: SCAN berarti membaca seluruh tabel, SEARCH berarti melompat lewat index.",
+  "main": "EXPLAIN QUERY PLAN SELECT nama FROM pelanggan WHERE kota = 'Jakarta';\nCREATE INDEX idx_kota ON pelanggan(kota);\nEXPLAIN QUERY PLAN SELECT nama FROM pelanggan WHERE kota = 'Jakarta';",
+  "missions": [
+   {
+    "t": "Pilih kolom secukupnya",
+    "brief": "Ambil hanya kolom yang dibutuhkan laporan: nama dan harga.",
+    "code": "SELECT {A}\nFROM produk\nWHERE stok > 0;",
+    "blanks": {
+     "A": [
+      "nama, harga",
+      "*"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, harga FROM produk WHERE stok > 0;"
+    },
+    "hint": "SELECT * mengambil semua kolom, termasuk yang tidak dipakai.",
+    "why": "Mengambil kolom secukupnya mengurangi data yang dibaca dan dikirim."
+   },
+   {
+    "t": "SCAN atau SEARCH",
+    "brief": "Tanpa index, apa isi rencana eksekusi query ini? Jawab kolom terakhir baris pertama.",
+    "code": "EXPLAIN QUERY PLAN SELECT nama FROM pelanggan WHERE kota = 'Jakarta';",
+    "ask": "last",
+    "choices": [
+     "SCAN pelanggan",
+     "SEARCH pelanggan USING INDEX idx_kota (kota=?)",
+     "USE TEMP B-TREE"
+    ],
+    "hint": "Tanpa index, database membaca semua baris.",
+    "why": "SCAN berarti membaca seluruh tabel. Setelah index dibuat, rencananya menjadi SEARCH memakai index."
+   }
+  ]
+ },
+ "sql-14-1": {
+  "intro": "CTE (WITH) memberi nama pada query sementara, sehingga query panjang bisa dibaca seperti langkah-langkah.",
+  "main": "WITH belanja AS (\n  SELECT p.pelanggan_id, SUM(d.jumlah * pr.harga) AS total\n  FROM pesanan p\n  JOIN detail_pesanan d ON d.pesanan_id = p.id\n  JOIN produk pr ON pr.id = d.produk_id\n  GROUP BY p.pelanggan_id\n)\nSELECT pelanggan_id, total FROM belanja WHERE total > 200000;",
+  "missions": [
+   {
+    "t": "Pakai nama CTE",
+    "brief": "Pilih nama tabel yang benar di FROM.",
+    "code": "WITH mahal AS (\n  SELECT nama, harga FROM produk WHERE harga > 50000\n)\nSELECT nama FROM {A};",
+    "blanks": {
+     "A": [
+      "mahal",
+      "produk"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama FROM produk WHERE harga > 50000;"
+    },
+    "hint": "CTE dipakai seperti tabel biasa.",
+    "why": "Nama mahal hanya ada selama query itu, dan isinya sudah tersaring."
+   },
+   {
+    "t": "Isi CTE",
+    "brief": "Berapa baris hasil query ini?",
+    "code": "WITH aktif AS (\n  SELECT * FROM pesanan WHERE status <> 'batal'\n)\nSELECT id FROM aktif;",
+    "ask": "rows",
+    "choices": [
+     "8",
+     "9",
+     "10"
+    ],
+    "hint": "Hanya satu pesanan yang batal.",
+    "why": "10 pesanan dikurangi 1 yang batal menjadi 9."
+   }
+  ]
+ },
+ "sql-14-2": {
+  "intro": "WITH RECURSIVE memanggil dirinya sendiri sampai tidak ada baris baru, cocok untuk struktur bertingkat seperti bagan organisasi.",
+  "main": "WITH RECURSIVE rantai(id, nama, level) AS (\n  SELECT id, nama, 1 FROM karyawan WHERE atasan_id IS NULL\n  UNION ALL\n  SELECT k.id, k.nama, r.level + 1\n  FROM karyawan k JOIN rantai r ON k.atasan_id = r.id\n)\nSELECT nama, level FROM rantai;",
+  "missions": [
+   {
+    "t": "Hitung 1 sampai 5",
+    "brief": "Pilih batas agar deret berhenti di 5.",
+    "code": "WITH RECURSIVE angka(n) AS (\n  SELECT 1\n  UNION ALL\n  SELECT n + 1 FROM angka WHERE n < {A}\n)\nSELECT n FROM angka;",
+    "blanks": {
+     "A": [
+      "5",
+      "6",
+      "4"
+     ]
+    },
+    "goal": {
+     "rows": 5
+    },
+    "hint": "Baris baru dibuat selama n masih kurang dari batas.",
+    "why": "Saat n = 5, syarat n < 5 salah sehingga rekursi berhenti tepat di 5."
+   },
+   {
+    "t": "Kedalaman organisasi",
+    "brief": "Berapa level terdalam di bagan organisasi? Jawab nilai sel pertama.",
+    "code": "WITH RECURSIVE rantai(id, level) AS (\n  SELECT id, 1 FROM karyawan WHERE atasan_id IS NULL\n  UNION ALL\n  SELECT k.id, r.level + 1 FROM karyawan k JOIN rantai r ON k.atasan_id = r.id\n)\nSELECT MAX(level) FROM rantai;",
+    "ask": "val",
+    "choices": [
+     "2",
+     "3",
+     "4"
+    ],
+    "hint": "Direktur, manajer, lalu staf.",
+    "why": "Sari (1), Tono dan Umi (2), staf dan sales (3)."
+   }
+  ]
+ },
+ "sql-14-3": {
+  "intro": "Window function menghitung peringkat tanpa meringkas baris. ROW_NUMBER selalu berurutan, RANK melompati nomor saat seri, DENSE_RANK tidak melompat.",
+  "main": "SELECT nama, divisi, gaji,\n  RANK() OVER (ORDER BY gaji DESC) AS peringkat\nFROM karyawan;",
+  "missions": [
+   {
+    "t": "Peringkat per divisi",
+    "brief": "Beri peringkat gaji di dalam setiap divisi.",
+    "code": "SELECT nama, divisi, gaji,\n  RANK() OVER ({A} ORDER BY gaji DESC) AS peringkat\nFROM karyawan;",
+    "blanks": {
+     "A": [
+      "PARTITION BY divisi",
+      "GROUP BY divisi"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT nama, divisi, gaji, RANK() OVER (PARTITION BY divisi ORDER BY gaji DESC) AS peringkat FROM karyawan;"
+    },
+    "hint": "Di dalam OVER, pembagi kelompok ditulis PARTITION BY.",
+    "why": "PARTITION BY memulai peringkat dari 1 di setiap divisi tanpa meringkas baris."
+   },
+   {
+    "t": "Seri gaji",
+    "brief": "Yudi dan Rio sama-sama bergaji 8.000.000. Berapa DENSE_RANK baris terakhir? Jawab nilai sel pertama.",
+    "code": "SELECT DENSE_RANK() OVER (ORDER BY gaji DESC) AS r\nFROM karyawan\nORDER BY r DESC\nLIMIT 1;",
+    "ask": "val",
+    "choices": [
+     "7",
+     "8",
+     "6"
+    ],
+    "hint": "DENSE_RANK tidak melompati nomor setelah seri.",
+    "why": "Ada 7 nilai gaji berbeda, jadi peringkat terakhir adalah 7."
+   }
+  ]
+ },
+ "sql-14-4": {
+  "intro": "LAG melihat nilai baris sebelumnya, LEAD melihat baris sesudahnya, dan SUM() OVER membuat total berjalan.",
+  "main": "SELECT id, tanggal,\n  LAG(tanggal) OVER (ORDER BY tanggal) AS sebelumnya,\n  COUNT(*) OVER (ORDER BY tanggal) AS total_berjalan\nFROM pesanan;",
+  "missions": [
+   {
+    "t": "Pesanan berikutnya",
+    "brief": "Tampilkan tanggal pesanan berikutnya di setiap baris.",
+    "code": "SELECT id, tanggal,\n  {A}(tanggal) OVER (ORDER BY tanggal) AS berikutnya\nFROM pesanan;",
+    "blanks": {
+     "A": [
+      "LEAD",
+      "LAG"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT id, tanggal, LEAD(tanggal) OVER (ORDER BY tanggal) AS berikutnya FROM pesanan;"
+    },
+    "hint": "Berikutnya berarti baris setelahnya.",
+    "why": "LEAD mengintip ke depan, LAG ke belakang."
+   },
+   {
+    "t": "Baris pertama",
+    "brief": "Apa nilai LAG untuk pesanan paling awal? Jawab nilai sel pertama.",
+    "code": "SELECT LAG(tanggal) OVER (ORDER BY tanggal)\nFROM pesanan\nLIMIT 1;",
+    "ask": "val",
+    "choices": [
+     "NULL",
+     "2024-10-01",
+     "0"
+    ],
+    "hint": "Baris pertama tidak punya baris sebelumnya.",
+    "why": "Tidak ada baris sebelum pesanan pertama, jadi LAG menghasilkan NULL."
+   }
+  ]
+ },
+ "sql-14-5": {
+  "intro": "Pivot memutar baris menjadi kolom. Di SQLite, pivot dibuat dengan SUM(CASE WHEN ...) untuk setiap kolom tujuan.",
+  "main": "SELECT kategori,\n  SUM(CASE WHEN stok = 0 THEN 1 ELSE 0 END) AS habis,\n  SUM(CASE WHEN stok BETWEEN 1 AND 49 THEN 1 ELSE 0 END) AS menipis,\n  SUM(CASE WHEN stok >= 50 THEN 1 ELSE 0 END) AS aman\nFROM produk\nGROUP BY kategori;",
+  "missions": [
+   {
+    "t": "Pesanan per bulan",
+    "brief": "Pilih bulan untuk kolom nov.",
+    "code": "SELECT status,\n  SUM(CASE WHEN strftime('%m', tanggal) = '10' THEN 1 ELSE 0 END) AS okt,\n  SUM(CASE WHEN strftime('%m', tanggal) = '{A}' THEN 1 ELSE 0 END) AS nov\nFROM pesanan\nGROUP BY status;",
+    "blanks": {
+     "A": [
+      "11",
+      "10"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT status, SUM(tanggal < '2024-11-01') AS okt, SUM(tanggal >= '2024-11-01') AS nov FROM pesanan GROUP BY status;"
+    },
+    "hint": "November adalah bulan ke-11.",
+    "why": "Setiap CASE menyalakan angka 1 hanya untuk bulan kolomnya, lalu SUM menghitungnya."
+   },
+   {
+    "t": "Jumlah kolom pivot",
+    "brief": "Berapa baris hasil pivot ini?",
+    "code": "SELECT kota,\n  SUM(CASE WHEN bergabung < '2024-01-01' THEN 1 ELSE 0 END) AS lama,\n  SUM(CASE WHEN bergabung >= '2024-01-01' THEN 1 ELSE 0 END) AS baru\nFROM pelanggan\nGROUP BY kota;",
+    "ask": "rows",
+    "choices": [
+     "6",
+     "7",
+     "8"
+    ],
+    "hint": "Satu baris per kota, termasuk NULL.",
+    "why": "Ada 6 nilai kota berbeda (termasuk NULL), jadi 6 baris."
+   }
+  ]
+ },
+ "sql-14-6": {
+  "intro": "Proyek mini: peringkat produk terlaris dan tren penjualan, memadukan CTE, JOIN, dan window function.",
+  "main": "WITH laku AS (\n  SELECT pr.nama, SUM(d.jumlah) AS terjual\n  FROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id\n  GROUP BY pr.nama\n)\nSELECT nama, terjual, RANK() OVER (ORDER BY terjual DESC) AS peringkat\nFROM laku;",
+  "missions": [
+   {
+    "t": "Tiga terlaris",
+    "brief": "Ambil 3 produk terlaris.",
+    "code": "WITH laku AS (\n  SELECT pr.nama, SUM(d.jumlah) AS terjual\n  FROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id\n  GROUP BY pr.nama\n)\nSELECT nama, terjual FROM laku ORDER BY terjual {A} LIMIT 3;",
+    "blanks": {
+     "A": [
+      "DESC",
+      "ASC"
+     ]
+    },
+    "goal": {
+     "sql": "SELECT pr.nama, SUM(d.jumlah) AS terjual FROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id GROUP BY pr.nama ORDER BY terjual DESC LIMIT 3;"
+    },
+    "hint": "Terlaris berarti terjual paling banyak.",
+    "why": "Urutkan menurun lalu ambil tiga teratas."
+   },
+   {
+    "t": "Juara penjualan",
+    "brief": "Produk apa yang paling banyak terjual? Jawab nilai sel pertama.",
+    "code": "SELECT pr.nama\nFROM detail_pesanan d JOIN produk pr ON pr.id = d.produk_id\nGROUP BY pr.nama\nORDER BY SUM(d.jumlah) DESC\nLIMIT 1;",
+    "ask": "val",
+    "choices": [
+     "Kerupuk Udang",
+     "Keripik Singkong",
+     "Kopi Gayo"
+    ],
+    "hint": "Pesanan 107 membeli 10 Kerupuk Udang.",
+    "why": "Kerupuk Udang terjual 14, paling banyak."
+   }
+  ]
+ }
+}

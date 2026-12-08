@@ -268,6 +268,9 @@ def terapkan(root, track, bodies):
     if not f.exists():
         return 0
     src = json.loads(f.read_text())
+    if src.get("_kind") == "sql":
+        from . import game_sql
+        return game_sql.terapkan(root, track, src, bodies)
     byid = {b["id"]: b for b in bodies.values()}
     for lid, s in src.items():
         b = byid.get(lid)
