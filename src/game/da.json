@@ -1,0 +1,318 @@
+{
+ "_lang": "data",
+ "da-3-8": {
+  "intro": "API mengirim data terstruktur (biasanya JSON), sedangkan scraping mengambil data dari HTML halaman web. Di game ini respons API dan HTML-nya disiapkan sebagai teks agar tidak perlu internet.",
+  "main": "import json\nimport pandas as pd\nrespons = '{\"data\": [{\"mata_uang\": \"USD\", \"kurs\": 16250}, {\"mata_uang\": \"SGD\", \"kurs\": 12100}]}'\ndata = json.loads(respons)['data']\nkurs = pd.json_normalize(data)\nprint(kurs.loc[kurs['kurs'].idxmax(), 'mata_uang'])",
+  "missions": [
+   {
+    "t": "Ambil daftar dari JSON",
+    "brief": "Respons API membungkus daftar di kunci 'data'. Lengkapi agar tabelnya berisi 2 baris.",
+    "code": "import json\nimport pandas as pd\nrespons = '{\"status\": \"ok\", \"data\": [{\"kota\": \"Solo\", \"harga\": 14000}, {\"kota\": \"Medan\", \"harga\": 15500}]}'\ndf = pd.json_normalize(json.loads(respons){A})\nprint(len(df))",
+    "blanks": {
+     "A": [
+      "['data']",
+      "['status']",
+      ""
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Barisnya ada di dalam kunci data.",
+    "why": "json.loads(...)['data'] adalah list berisi 2 objek, sehingga menjadi 2 baris."
+   },
+   {
+    "t": "Scraping tabel",
+    "brief": "Apa yang tampil di layar?",
+    "code": "from bs4 import BeautifulSoup\nhtml = '<table><tr><th>Komoditas</th><th>Harga</th></tr><tr><td>Beras</td><td>14000</td></tr><tr><td>Gula</td><td>17500</td></tr></table>'\nsoup = BeautifulSoup(html, 'html.parser')\nbaris = [[td.get_text() for td in tr.select('td')] for tr in soup.select('tr')[1:]]\nprint(baris[1])",
+    "choices": [
+     "['Gula', '17500']",
+     "['Beras', '14000']",
+     "['Komoditas', 'Harga']"
+    ],
+    "hint": "[1:] melewati baris judul.",
+    "why": "Baris pertama berisi th (judul) dan dilewati. baris[1] adalah baris data kedua: Gula."
+   }
+  ]
+ },
+ "da-4-8": {
+  "intro": "Data kotor punya penulisan yang berbeda untuk hal yang sama: huruf besar kecil, spasi, awalan. Standarkan dengan .str (strip, title, replace) sebelum menghitung.",
+  "main": "import pandas as pd\ndf = pd.DataFrame({'kota': ['medan', 'MEDAN ', 'Kota Medan', 'bandung', ' Bandung']})\ndf['kota'] = df['kota'].str.strip().str.title().str.replace(r'^Kota ', '', regex=True)\nprint(df['kota'].value_counts().to_dict())",
+  "missions": [
+   {
+    "t": "Spasi tersembunyi",
+    "brief": "Lengkapi agar 'Solo ' dan 'Solo' dihitung sama.",
+    "code": "import pandas as pd\ns = pd.Series(['Solo ', 'Solo', ' solo'])\nbersih = s.str.{A}().str.title()\nprint(bersih.nunique())",
+    "blanks": {
+     "A": [
+      "strip",
+      "upper",
+      "len"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Buang spasi di kedua ujung.",
+    "why": "strip membuang spasi, lalu title menyamakan huruf, sehingga hanya tersisa satu nilai unik: Solo."
+   },
+   {
+    "t": "Nomor HP",
+    "brief": "Apa yang tampil di layar?",
+    "code": "import pandas as pd\nhp = pd.Series(['0812-3456-7890', '+62 812 3456 7891'])\nrapi = hp.str.replace(r'\\D', '', regex=True).str.replace(r'^(62|0)', '+62', regex=True)\nprint(rapi.tolist())",
+    "choices": [
+     "['+6281234567890', '+6281234567891']",
+     "['081234567890', '6281234567891']",
+     "['+62-812-3456-7890', '+62 812 3456 7891']"
+    ],
+    "hint": "\\D berarti semua yang bukan angka.",
+    "why": "Semua tanda dibuang, lalu awalan 0 atau 62 diganti +62."
+   }
+  ]
+ },
+ "da-5-2": {
+  "intro": "Rentang, varians, dan standar deviasi mengukur sebaran. Skewness menunjukkan kemiringan: positif berarti ekor panjang ke kanan, dan mean lebih besar dari median.",
+  "main": "import pandas as pd\nbelanja = pd.Series([45, 60, 62, 70, 75, 80, 85, 95, 110, 150, 320])\nprint('rentang:', belanja.max() - belanja.min())\nprint('std:', round(belanja.std(), 1))\nprint('mean > median:', belanja.mean() > belanja.median())\nprint('skew:', round(belanja.skew(), 2))",
+  "missions": [
+   {
+    "t": "Sebaran dalam satuan asli",
+    "brief": "Pilih ukuran sebaran yang satuannya sama dengan data (ribu rupiah).",
+    "code": "import pandas as pd\ns = pd.Series([10, 20, 30])\nprint(s.{A}())",
+    "blanks": {
+     "A": [
+      "std",
+      "var",
+      "sum"
+     ]
+    },
+    "goal": {
+     "out": "10.0"
+    },
+    "hint": "Varians memakai satuan kuadrat.",
+    "why": "Standar deviasi adalah akar varians, sehingga satuannya kembali ke ribu rupiah: 10."
+   },
+   {
+    "t": "Arah kemiringan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "import pandas as pd\ns = pd.Series([1, 1, 2, 2, 3, 20])\nprint(s.skew() > 0, s.mean() > s.median())",
+    "choices": [
+     "True True",
+     "False False",
+     "True False"
+    ],
+    "hint": "Satu nilai sangat besar di kanan.",
+    "why": "Nilai 20 membuat ekor kanan panjang: skew positif dan mean tertarik di atas median."
+   }
+  ]
+ },
+ "da-5-5": {
+  "intro": "Regresi linear sederhana menarik garis y = a + b·x yang paling dekat ke titik data. b adalah kemiringan (tambahan y per satu x), R² mengukur seberapa baik garisnya menjelaskan data.",
+  "main": "import numpy as np\niklan = np.array([1, 2, 3, 4, 5, 6])\npengunjung = np.array([120, 190, 260, 300, 390, 450])\nb, a = np.polyfit(iklan, pengunjung, 1)\nprint(round(a, 1), round(b, 1))\nprint('prediksi iklan 8 juta:', round(a + b * 8))",
+  "missions": [
+   {
+    "t": "Rumus prediksi",
+    "brief": "Lengkapi rumus prediksi dari intercept a dan kemiringan b.",
+    "code": "a, b = 50, 65\nx = 4\nprint({A})",
+    "blanks": {
+     "A": [
+      "a + b * x",
+      "a * x + b",
+      "(a + b) * x"
+     ]
+    },
+    "goal": {
+     "out": "310"
+    },
+    "hint": "y = a + b·x.",
+    "why": "50 + 65 × 4 = 310."
+   },
+   {
+    "t": "Kemiringan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "import numpy as np\nx = np.array([1, 2, 3, 4])\ny = np.array([5, 8, 11, 14])\nb, a = np.polyfit(x, y, 1)\nprint(round(b), round(a))",
+    "choices": [
+     "3 2",
+     "2 3",
+     "3 5"
+    ],
+    "hint": "y naik 3 setiap x naik 1.",
+    "why": "Kemiringan 3 dan saat x = 0, y = 2."
+   }
+  ]
+ },
+ "da-5-6": {
+  "intro": "Persentil ke-p adalah nilai yang membatasi p% data terbawah. Median = persentil 50, Q1 = 25, Q3 = 75. Pada data dengan outlier, median lebih jujur daripada rata-rata.",
+  "main": "import pandas as pd\nomzet = pd.Series([120, 95, 130, 88, 2100, 101, 115, 99, 140, 105])\nprint('rata-rata:', omzet.mean())\nprint('median:', omzet.median())\nprint('Q1, Q3:', omzet.quantile(0.25), omzet.quantile(0.75))",
+  "missions": [
+   {
+    "t": "Persentil 90",
+    "brief": "Tampilkan batas 10% omzet teratas.",
+    "code": "import pandas as pd\ns = pd.Series(range(1, 11))\nprint(s.quantile({A}))",
+    "blanks": {
+     "A": [
+      "0.9",
+      "90",
+      "0.1"
+     ]
+    },
+    "goal": {
+     "out": "9.1"
+    },
+    "hint": "quantile memakai pecahan 0 sampai 1.",
+    "why": "quantile(0.9) memberi persentil ke-90. quantile(90) ditolak karena di luar 0 sampai 1."
+   },
+   {
+    "t": "Median data genap",
+    "brief": "Apa yang tampil di layar?",
+    "code": "import pandas as pd\nprint(pd.Series([4, 1, 9, 6]).median())",
+    "choices": [
+     "5.0",
+     "6",
+     "1"
+    ],
+    "hint": "Urutkan dulu: 1, 4, 6, 9.",
+    "why": "Median data genap adalah rata-rata dua nilai tengah: (4 + 6) / 2 = 5."
+   }
+  ]
+ },
+ "da-6-6": {
+  "intro": "Funnel menunjukkan berapa pengguna yang bertahan di setiap tahap. Persentase dari tahap sebelumnya menunjukkan di mana kebocoran terbesar.",
+  "main": "import pandas as pd\nf = pd.DataFrame({'tahap': ['Kunjungan', 'Lihat produk', 'Keranjang', 'Checkout', 'Bayar'],\n                  'pengguna': [10000, 6200, 1900, 1100, 820]})\nf['lanjut_%'] = (f['pengguna'] / f['pengguna'].shift() * 100).round(1)\nprint(f.loc[f['lanjut_%'].idxmin(), 'tahap'])",
+  "missions": [
+   {
+    "t": "Dari tahap sebelumnya",
+    "brief": "Lengkapi agar persentase dihitung terhadap tahap sebelumnya.",
+    "code": "import pandas as pd\np = pd.Series([1000, 400, 300])\nprint((p / p.{A}() * 100).dropna().tolist())",
+    "blanks": {
+     "A": [
+      "shift",
+      "cumsum",
+      "max"
+     ]
+    },
+    "goal": {
+     "out": "[40.0, 75.0]"
+    },
+    "hint": "shift menggeser nilai satu baris ke bawah.",
+    "why": "400/1000 = 40% dan 300/400 = 75%."
+   },
+   {
+    "t": "Konversi total",
+    "brief": "Apa yang tampil di layar?",
+    "code": "import pandas as pd\np = pd.Series([10000, 6200, 1900, 1100, 820])\nprint(round(p.iloc[-1] / p.iloc[0] * 100, 1))",
+    "choices": [
+     "8.2",
+     "74.5",
+     "82.0"
+    ],
+    "hint": "Bayar dibagi kunjungan.",
+    "why": "820 dari 10.000 kunjungan = 8,2%."
+   }
+  ]
+ },
+ "da-7-1": {
+  "intro": "MapReduce memecah pekerjaan besar: map mengubah setiap potongan data menjadi pasangan (kunci, nilai), shuffle mengelompokkan menurut kunci, dan reduce meringkas tiap kelompok. Spark memakai ide yang sama di banyak mesin.",
+  "main": "from collections import defaultdict\npotongan = ['kopi enak', 'kopi wangi', 'teh enak']\npasangan = [(kata, 1) for teks in potongan for kata in teks.split()]\nkelompok = defaultdict(list)\nfor kata, n in pasangan:\n    kelompok[kata].append(n)\nhasil = {kata: sum(ns) for kata, ns in kelompok.items()}\nprint(hasil)",
+  "missions": [
+   {
+    "t": "Tahap reduce",
+    "brief": "Lengkapi reduce agar setiap kata dihitung.",
+    "code": "kelompok = {'kopi': [1, 1, 1], 'teh': [1]}\nhasil = {k: {A}(v) for k, v in kelompok.items()}\nprint(hasil)",
+    "blanks": {
+     "A": [
+      "sum",
+      "len",
+      "max"
+     ]
+    },
+    "goal": {
+     "out": "{'kopi': 3, 'teh': 1}"
+    },
+    "hint": "Jumlahkan semua angka 1.",
+    "why": "sum menjumlahkan isi daftar. len juga memberi 3 di sini, tetapi salah bila map mengirim angka selain 1."
+   },
+   {
+    "t": "Hasil map",
+    "brief": "Apa yang tampil di layar?",
+    "code": "teks = ['a b', 'b c b']\npasangan = [(k, 1) for t in teks for k in t.split()]\nprint(len(pasangan))",
+    "choices": [
+     "5",
+     "3",
+     "2"
+    ],
+    "hint": "Satu pasangan untuk setiap kata.",
+    "why": "a, b dari teks pertama dan b, c, b dari teks kedua: 5 pasangan."
+   }
+  ]
+ },
+ "da-7-2": {
+  "intro": "Model klasifikasi dinilai dengan confusion matrix: TP, TN, FP, FN. Akurasi bisa menipu bila kelasnya tidak seimbang, jadi lihat juga presisi dan recall.",
+  "main": "aktual = [1, 0, 1, 1, 0, 0, 1, 0, 1, 0]\nprediksi = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0]\ntp = sum(a == 1 and p == 1 for a, p in zip(aktual, prediksi))\nfp = sum(a == 0 and p == 1 for a, p in zip(aktual, prediksi))\nfn = sum(a == 1 and p == 0 for a, p in zip(aktual, prediksi))\nprint('presisi', tp / (tp + fp), 'recall', tp / (tp + fn))",
+  "missions": [
+   {
+    "t": "Recall",
+    "brief": "Lengkapi rumus recall: dari semua yang benar-benar positif, berapa yang tertangkap.",
+    "code": "tp, fp, fn = 8, 2, 4\nprint(round(tp / ({A}), 2))",
+    "blanks": {
+     "A": [
+      "tp + fn",
+      "tp + fp",
+      "fp + fn"
+     ]
+    },
+    "goal": {
+     "out": "0.67"
+    },
+    "hint": "Penyebutnya semua kasus positif sungguhan.",
+    "why": "Positif sungguhan = TP + FN = 12, jadi recall 8/12 = 0,67."
+   },
+   {
+    "t": "Akurasi yang menipu",
+    "brief": "Model selalu menebak 0. Apa yang tampil?",
+    "code": "aktual = [0] * 95 + [1] * 5\nprediksi = [0] * 100\nbenar = sum(a == p for a, p in zip(aktual, prediksi))\nprint(benar / len(aktual))",
+    "choices": [
+     "0.95",
+     "0.05",
+     "1.0"
+    ],
+    "hint": "95 dari 100 tebakan cocok.",
+    "why": "Akurasi 95% padahal tidak satu pun kasus positif tertangkap (recall 0)."
+   }
+  ]
+ },
+ "da-8-1": {
+  "intro": "Investigasi penurunan konversi: bandingkan periode, pecah per segmen (perangkat, kanal), dan cari segmen yang paling menyumbang penurunan.",
+  "main": "import pandas as pd\ndf = pd.DataFrame({\n    'minggu': ['lalu', 'lalu', 'ini', 'ini'],\n    'perangkat': ['mobile', 'desktop', 'mobile', 'desktop'],\n    'kunjungan': [8000, 2000, 8200, 2100],\n    'order': [240, 80, 164, 84],\n})\ndf['konversi'] = df['order'] / df['kunjungan']\npv = df.pivot_table(index='perangkat', columns='minggu', values='konversi')\npv['turun'] = pv['ini'] - pv['lalu']\nprint(pv['turun'].idxmin())",
+  "missions": [
+   {
+    "t": "Konversi",
+    "brief": "Lengkapi rumus tingkat konversi.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({'kunjungan': [1000, 500], 'order': [30, 20]})\ndf['konversi'] = {A}\nprint(df['konversi'].tolist())",
+    "blanks": {
+     "A": [
+      "df['order'] / df['kunjungan']",
+      "df['kunjungan'] / df['order']",
+      "df['order'] - df['kunjungan']"
+     ]
+    },
+    "goal": {
+     "out": "[0.03, 0.04]"
+    },
+    "hint": "Order dibagi kunjungan.",
+    "why": "30/1000 = 3% dan 20/500 = 4%."
+   },
+   {
+    "t": "Efek campuran",
+    "brief": "Apa yang tampil di layar?",
+    "code": "order = 164 + 84\nkunjungan = 8200 + 2100\nprint(round(order / kunjungan * 100, 1))",
+    "choices": [
+     "2.4",
+     "3.2",
+     "2.0"
+    ],
+    "hint": "Konversi total minggu ini.",
+    "why": "248 / 10.300 ≈ 2,4%, turun dari 3,2% minggu lalu karena segmen mobile."
+   }
+  ]
+ }
+}

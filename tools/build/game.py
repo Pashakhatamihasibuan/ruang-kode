@@ -33,7 +33,7 @@ class _Stop(Exception):
 
 
 def _short(v, n=40):
-    r = repr(v)
+    r = re.sub(r" at 0x[0-9a-fA-F]+", "", repr(v))  # alamat memori berubah tiap build
     return r if len(r) <= n else r[: n - 3] + "..."
 
 
@@ -46,6 +46,10 @@ def _val(v, depth=0):
         return ["fungsi", "function"]
     if isinstance(v, type):
         return [f"<class '{v.__name__}'>", "type"]
+    if mod_of(v) in ("pandas", "numpy"):
+        dv = _val_data(v, t)
+        if dv:
+            return dv
     r = _short(v, 60)
     if depth:
         return [_short(v, 24), t]
@@ -61,6 +65,41 @@ def _val(v, depth=0):
         attrs = [[k, _short(x, 18), type(x).__name__] for k, x in list(vars(v).items())[:5] if not k.startswith("__")]
         return [r if not r.startswith("<__main__.") else f"<{t}>", "obj", {"cls": t, "attrs": attrs}]
     return [r, t]
+
+
+def mod_of(v):
+    return (getattr(type(v), "__module__", "") or "").split(".")[0]
+
+
+def _cell(x):
+    if mod_of(x) == "numpy" and hasattr(x, "item"):
+        x = x.item()
+    if isinstance(x, float):
+        return f"{x:.4g}"
+    if isinstance(x, str):
+        return x if len(x) <= 14 else x[:13] + "…"
+    return _short(x, 14)
+
+
+def _val_data(v, t):
+    """DataFrame, Series, dan ndarray untuk jalur data: tabel kecil atau deret angka."""
+    try:
+        if t == "DataFrame":
+            cols = [str(c) for c in list(v.columns)[:6]]
+            rows = [[_cell(x) for x in r[:6]] for r in v.head(6).itertuples(index=False, name=None)]
+            idx = [_short(i, 10) for i in list(v.index[:6])]
+            return [f"DataFrame {v.shape[0]}×{v.shape[1]}", t, {"df": {"cols": cols, "rows": rows, "idx": idx, "nr": int(v.shape[0]), "nc": int(v.shape[1])}}]
+        if t == "Series":
+            items = [[_cell(x), type(x).__name__] for x in list(v.values[:9])]
+            return [_short(v.tolist()[:6], 60) + (f" ({v.name})" if v.name is not None else ""), t, {"items": items, "n": int(len(v)), "keys": [_short(i, 10) for i in list(v.index[:9])]}]
+        if t == "ndarray" and v.ndim == 1:
+            items = [[_cell(x), type(x).__name__] for x in list(v[:9])]
+            return [_short(v.tolist(), 60), t, {"items": items, "n": int(v.shape[0])}]
+        if t == "ndarray" and v.ndim == 2:
+            return [f"array {v.shape[0]}×{v.shape[1]}", t, {"df": {"cols": [str(i) for i in range(min(v.shape[1], 6))], "rows": [[_cell(x) for x in r[:6]] for r in v[:6].tolist()], "idx": [str(i) for i in range(min(v.shape[0], 6))], "nr": int(v.shape[0]), "nc": int(v.shape[1])}}]
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def _vars(d):
