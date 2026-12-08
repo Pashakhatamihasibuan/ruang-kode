@@ -12,11 +12,12 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
-export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean }
+export interface GameData { lang?: "js" | "ts" | "dsa"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
+export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
 export function stationsFor(code: string, lang = "py"): Stations {
+  if (lang === "dsa") return { ...stationsFor(code, "py"), board: /\[\s*-?\d/.test(code) };
   if (lang !== "py") return {
     gate: /\b(if|while|switch)\s*\(/.test(code),
     belt: /\b(for|while)\s*\(|\bdo\s*\{/.test(code),
@@ -30,7 +31,7 @@ export function stationsFor(code: string, lang = "py"): Stations {
   };
 }
 export function mergeStations(...s: Stations[]): Stations {
-  return { gate: s.some((x) => x.gate), belt: s.some((x) => x.belt), machine: s.some((x) => x.machine), loop: s.some((x) => !!x.loop) };
+  return { gate: s.some((x) => x.gate), belt: s.some((x) => x.belt), machine: s.some((x) => x.machine), loop: s.some((x) => !!x.loop), board: s.some((x) => !!x.board) };
 }
 
 /* ---------- jalur SQL (dibuat tools/build/game_sql.py dari SQLite sungguhan) ---------- */

@@ -1,6 +1,7 @@
 /* Dunia 3D pelajaran Python: rak memori, layar, gerbang keputusan, ban berjalan, mesin fungsi, dan robot Kodi.
    Semua model dibuat dari bentuk sederhana (tanpa aset luar) agar ringan dan sesuai gaya Ruang Kode. */
 import * as THREE from "three";
+import { fmt, frac, pickBoard, range } from "./board";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Stations, Step, Val } from "./types";
 
@@ -18,7 +19,7 @@ const TYPE_COLOR: Record<string, number> = {
 };
 const LIGHT = ["bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
 const INDEXED = ["list", "tuple", "deque", "array"];
-type Kind = "py" | "js";
+type Kind = "py" | "js" | "dsa";
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
@@ -77,6 +78,8 @@ export class World {
 
   private kind: Kind;
   private loop!: THREE.Group; private ring!: THREE.Mesh;
+  /** DSA: papan data berisi batang untuk list angka */
+  private board?: { g: THREE.Group; bars: { pivot: THREE.Group; mat: THREE.MeshLambertMaterial }[]; strip: { cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture }; label: ReturnType<World["sign"]>; name?: string };
   private chips: Record<"st" | "api" | "mac" | "mic", Chip[]> = { st: [], api: [], mac: [], mic: [] };
 
   constructor(private canvas: HTMLCanvasElement, theme: Theme, kind: Kind = "py") {
@@ -163,7 +166,7 @@ export class World {
     shelf.position.set(-4.9, 0.15, -3.6);
     this.scene.add(shelf);
     this.statics.push(shelf);
-    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : "MEMORI · variabel", 3.6, 0.6);
+    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "dsa" ? "MEMORI · struktur data" : "MEMORI · variabel", 3.6, 0.6);
     ms.mesh.position.set(-4.9, 0.32, -1.45); ms.mesh.rotation.x = -Math.PI / 2.6;
     this.scene.add(ms.mesh);
 
@@ -223,7 +226,7 @@ export class World {
 
     // mesin fungsi
     this.machine = new THREE.Group();
-    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : BLUE);
+    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "dsa" ? 0x6a3fb5 : BLUE);
     this.machineBody.position.set(0, 1, 0);
     const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
@@ -243,6 +246,7 @@ export class World {
     this.scene.add(this.alarm);
 
     if (this.kind === "js") { this.buildJeka(); this.buildLoop(); return; }
+    if (this.kind === "dsa") this.buildBoard();
     // robot Kodi
     this.bot = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -301,6 +305,79 @@ export class World {
     this.scene.add(this.loop);
   }
 
+  /** Lab algoritma: papan batang di depan pabrik. Tinggi batang = nilai, kuning = baru berubah, biru = ditunjuk penunjuk indeks. */
+  private buildBoard() {
+    const g = new THREE.Group();
+    const base = this.box(17, 0.5, 5.6, this.groundMat); base.position.set(0, -0.25, 0);
+    const deck = this.box(15.6, 0.16, 4.4, 0x1f3b45); deck.position.set(0, 0.08, 0);
+    g.add(base, deck);
+    const bars: { pivot: THREE.Group; mat: THREE.MeshLambertMaterial }[] = [];
+    for (let i = 0; i < 9; i++) {
+      const mat = new THREE.MeshLambertMaterial({ color: 0x3fb6a8 });
+      const geo = new THREE.BoxGeometry(1, 1, 1);
+      const m = new THREE.Mesh(geo, mat);
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), this.edgeMat));
+      m.position.y = 0.5;
+      const pivot = new THREE.Group();
+      pivot.add(m);
+      pivot.position.set(-6.4 + i * 1.6, 0.16, -0.9);
+      pivot.scale.set(1.1, 0.01, 1.1);
+      pivot.visible = false;
+      g.add(pivot);
+      bars.push({ pivot, mat });
+    }
+    const { cv, tex, ctx } = canvasTex(1536, 256);
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(15.2, 2.53), new THREE.MeshBasicMaterial({ map: tex }));
+    strip.rotation.x = -Math.PI / 2; strip.position.set(0, 0.17, 1.0);
+    const label = this.sign("PAPAN DATA", 4.6, 0.6);
+    label.mesh.rotation.x = -Math.PI / 2; label.mesh.position.set(-5.2, 0.18, -2.45);
+    g.add(strip, label.mesh);
+    g.position.set(0, 0, 9.4);
+    g.visible = false;
+    this.scene.add(g);
+    this.board = { g, bars, strip: { cv, ctx, tex }, label };
+    this.drawBoard(null, null);
+  }
+
+  private drawBoard(s: Step | null, prev: Step | null) {
+    const B = this.board;
+    if (!B) return;
+    const b = pickBoard(s, prev, B.name);
+    B.name = b?.name;
+    B.label.set(b ? `PAPAN DATA · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : "PAPAN DATA · belum ada list angka");
+    const vals = b?.vals ?? [];
+    const rg = range(vals);
+    const ptrAt = new Map<number, string[]>();
+    for (const [k, i] of b?.ptrs ?? []) ptrAt.set(i, [...(ptrAt.get(i) ?? []), k]);
+    B.bars.forEach((bar, i) => {
+      if (i >= vals.length) { bar.pivot.visible = false; return; }
+      bar.pivot.visible = true;
+      bar.pivot.position.x = -6.4 + (i + (9 - vals.length) / 2) * 1.6;
+      const h = 0.25 + 3.4 * frac(vals[i], rg);
+      bar.mat.color.setHex(b!.changed.includes(i) ? YELLOW : ptrAt.has(i) ? 0x5b8def : 0x3fb6a8);
+      this.tween(bar.pivot, "scale", new THREE.Vector3(1.1, h, 1.1), 320);
+    });
+    const { cv, ctx, tex } = B.strip;
+    const P = PAL[this.theme];
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 8; ctx.strokeRect(4, 4, cv.width - 8, cv.height - 8);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const cw = cv.width / 9.5, off = (9 - vals.length) / 2;
+    vals.forEach((v, i) => {
+      const x = (1.2 + (i + off) * 1.6) * (cv.width / 15.2);
+      ctx.fillStyle = P.ink;
+      const t = fmt(v);
+      ctx.font = fitText(ctx, t, cw - 18, 64, 800, true);
+      ctx.fillText(t, x, 52);
+      ctx.fillStyle = this.theme === "dark" ? "#a59f93" : "#6b655a"; ctx.font = "600 36px ui-monospace, Menlo, monospace";
+      ctx.fillText(`[${i}]`, x, 116);
+      const pt = ptrAt.get(i);
+      if (pt) { ctx.fillStyle = "#1d4fc4"; ctx.font = fitText(ctx, "▲ " + pt.join(","), cw - 8, 44, 800, true); ctx.fillText("▲ " + pt.join(","), x, 190); }
+    });
+    if (!vals.length) { ctx.fillStyle = P.ink; ctx.font = "600 52px Jost, system-ui, sans-serif"; ctx.fillText("List angka akan tampil di sini sebagai batang", cv.width / 2, cv.height / 2); }
+    tex.needsUpdate = true;
+  }
+
   private chip(text: string, color: number, w: number): Chip {
     const g = new THREE.Group();
     const m = this.box(w, 0.42, 0.8, color); m.position.y = 0.21;
@@ -352,13 +429,14 @@ export class World {
     this.belt.visible = s.belt;
     this.machine.visible = s.machine;
     if (this.loop) this.loop.visible = !!s.loop;
+    if (this.board) this.board.g.visible = !!s.board;
     this.frameAll();
   }
 
   /** Arahkan kamera ke stasiun yang terlihat agar panggung memenuhi kanvas. */
   private frameAll() {
     const box = new THREE.Box3();
-    for (const o of [...this.statics, this.gate, this.belt, this.machine, ...(this.loop ? [this.loop] : [])]) if (o.visible) box.expandByObject(o);
+    for (const o of [...this.statics, this.gate, this.belt, this.machine, ...(this.loop ? [this.loop] : []), ...(this.board ? [this.board.g] : [])]) if (o.visible) box.expandByObject(o);
     box.expandByPoint(new THREE.Vector3(0, 0, 2.2)); // tempat Kodi menunggu
     const dir = new THREE.Vector3(14, 13, 16).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
@@ -537,6 +615,7 @@ export class World {
       this.setLamp(null);
       this.gateLabel.set(this.kind === "js" ? "if (kondisi)" : "if kondisi");
       this.syncLoop(null);
+      this.drawBoard(null, null);
       this.beltLabel.set("PERULANGAN · putaran 0");
       this.machineLabel.set("FUNGSI");
       this.tokens.forEach((t) => { this.scene.remove(t); this.disposeObj(t); }); this.tokens = [];
@@ -556,6 +635,7 @@ export class World {
     mb.emissive.setHex(s.fn ? 0x14306e : 0x000000);
     this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : "FUNGSI");
     if (s.q) this.syncLoop(s.q);
+    if (this.board) this.drawBoard(s, prev);
 
     const P = this.stationPos(s);
     this.botTarget.copy(P);
