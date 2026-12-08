@@ -282,6 +282,10 @@ def build(src_lesson, body, lid):
 def codes(src):
     """Semua kode misi (untuk pemeriksa urutan konsep)."""
     for lid, s in src.items():
+        if lid.startswith("_"):
+            continue
+        if s.get("main"):
+            yield lid, "contoh utama game", s["main"]
         for m in s.get("missions") or []:
             if m.get("blanks"):
                 for vals in itertools.product(*m["blanks"].values()):
@@ -304,10 +308,17 @@ def terapkan(root, track, bodies):
     if src.get("_kind") == "web":
         from . import game_web
         return game_web.terapkan(root, track, src, bodies)
+    if src.get("_kind") == "git":
+        from . import game_git
+        return game_git.terapkan(root, track, src, bodies)
     byid = {b["id"]: b for b in bodies.values()}
+    lang = src.get("_lang")  # "dsa": tampilan lab algoritma (papan data batang)
+    src = {k: v for k, v in src.items() if not k.startswith("_")}
     for lid, s in src.items():
         b = byid.get(lid)
         if not b:
             raise SystemExit(f"src/game/{track}.json: id pelajaran tidak dikenal: {lid}")
         b["game"] = build(s, b, lid)
+        if lang:
+            b["game"]["lang"] = lang
     return len(src)

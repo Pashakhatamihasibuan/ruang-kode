@@ -1,0 +1,545 @@
+{
+ "_kind": "git",
+ "git-1-2": {
+  "intro": "git status adalah kompas: ia memberi tahu berkas mana yang baru, berubah, atau siap di-commit. Di kebun commit, berkas tampil di meja Direktori kerja dengan warna statusnya.",
+  "parts": [
+   [
+    "??",
+    "berkas baru yang belum dilacak Git"
+   ],
+   [
+    " M",
+    "berkas terlacak yang diubah tetapi belum di-stage"
+   ],
+   [
+    "M  / A ",
+    "perubahan yang sudah masuk staging"
+   ]
+  ],
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'",
+  "main": "echo '<p>Promo akhir pekan</p>' >> index.html\necho '<svg></svg>' > logo.svg\ngit status --short\ngit status",
+  "missions": [
+   {
+    "t": "Berkas baru",
+    "brief": "Apa yang ditulis git status --short untuk logo.svg?",
+    "code": "echo '<svg></svg>' > logo.svg\ngit status --short",
+    "ask": "git status --short",
+    "choices": [
+     "?? logo.svg",
+     "A  logo.svg",
+     "M  logo.svg"
+    ],
+    "hint": "Git belum pernah melihat berkas ini.",
+    "why": "?? berarti untracked: berkas ada di folder, tetapi belum pernah ditambahkan ke Git.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   },
+   {
+    "t": "Hitung perubahan",
+    "brief": "Berapa baris yang ditampilkan git status --short?",
+    "code": "echo '.tombol { color: brown; }' >> gaya.css\necho 'catatan rapat' > catatan.txt\ngit status --short",
+    "ask": "git status --short | wc -l | tr -d ' '",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "",
+    "why": "Setiap berkas yang berubah atau baru mendapat satu baris: gaya.css (diubah) dan catatan.txt (baru).",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   }
+  ]
+ },
+ "git-2-1": {
+  "intro": "Tiga langkah dasar: git init membuat repositori, git add memasukkan perubahan ke staging, dan git commit menyimpannya sebagai titik riwayat. Di kebun, commit tumbuh sebagai batu bernomor hash.",
+  "parts": [
+   [
+    "Direktori kerja",
+    "berkas yang sedang kamu edit"
+   ],
+   [
+    "Staging (index)",
+    "daftar perubahan yang akan masuk commit berikutnya"
+   ],
+   [
+    "Repositori",
+    "rangkaian commit yang tersimpan permanen"
+   ]
+  ],
+  "main": "git init\necho '<h1>Toko Nusantara</h1>' > index.html\ngit status --short\ngit add index.html\ngit status --short\ngit commit -m 'feat: halaman awal toko'\ngit log --oneline",
+  "missions": [
+   {
+    "t": "Commit semuanya",
+    "brief": "Pilih isian agar kedua berkas masuk ke satu commit.",
+    "code": "git add {A}\ngit commit -m 'feat: halaman dan gaya'",
+    "blanks": {
+     "A": [
+      ".",
+      "index.html",
+      "gaya.txt"
+     ]
+    },
+    "goal": {
+     "test": "test -z \"$(git status --porcelain)\" && git rev-parse -q --verify HEAD >/dev/null",
+     "desc": "direktori kerja bersih setelah commit"
+    },
+    "hint": "Titik berarti folder ini.",
+    "why": "git add . menambahkan semua perubahan di folder. Menyebut index.html saja meninggalkan gaya.css di luar commit.",
+    "pre": "git init -q\necho '<h1>Toko</h1>' > index.html\necho 'body { margin: 0; }' > gaya.css"
+   },
+   {
+    "t": "Yang tertinggal",
+    "brief": "Setelah commit, apa isi git status --short?",
+    "code": "echo 'a' > a.txt\ngit add a.txt\necho 'b' > b.txt\ngit commit -m 'feat: tambah a'",
+    "ask": "git status --short",
+    "choices": [
+     "?? b.txt",
+     "A  b.txt",
+     "?? a.txt"
+    ],
+    "hint": "",
+    "why": "Commit hanya menyimpan isi staging. b.txt dibuat setelah git add, jadi masih untracked.",
+    "pre": "git init -q"
+   }
+  ]
+ },
+ "git-2-2": {
+  "intro": "git log menampilkan riwayat commit, sedangkan git diff menunjukkan baris yang berubah. Di kebun, setiap commit adalah batu di jalur, dari yang tertua sampai terbaru.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho '<ul id=\"produk\"></ul>' >> index.html\ngit commit -qam 'feat: daftar produk'",
+  "main": "git log --oneline\necho '.tombol { color: brown; }' > gaya.css\ngit diff\ngit diff --stat",
+  "missions": [
+   {
+    "t": "Lihat yang di-stage",
+    "brief": "gaya.css sudah di-stage. Pilih opsi agar git diff tetap menampilkan baris yang ditambahkan.",
+    "code": "echo '.harga { font-weight: 700; }' >> gaya.css\ngit add gaya.css\ngit diff {A}",
+    "blanks": {
+     "A": [
+      "--staged",
+      "--stat",
+      ""
+     ]
+    },
+    "goal": {
+     "test": "grep -q '^+.harga' ../keluaran.txt",
+     "desc": "keluaran memuat baris +.harga"
+    },
+    "hint": "git diff biasa hanya membandingkan direktori kerja dengan staging.",
+    "why": "git diff --staged membandingkan staging dengan commit terakhir. Tanpa opsi, hasilnya kosong karena perubahan sudah di-stage.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho '<ul id=\"produk\"></ul>' >> index.html\ngit commit -qam 'feat: daftar produk'"
+   },
+   {
+    "t": "Panjang riwayat",
+    "brief": "Berapa baris yang ditampilkan git log --oneline?",
+    "code": "echo '<footer>Kontak</footer>' >> index.html\ngit commit -qam 'feat: footer'\ngit log --oneline",
+    "ask": "git log --oneline | wc -l | tr -d ' '",
+    "choices": [
+     "3",
+     "2",
+     "1"
+    ],
+    "hint": "",
+    "why": "Riwayat berisi halaman awal, daftar produk, dan footer: tiga commit, satu baris per commit.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho '<ul id=\"produk\"></ul>' >> index.html\ngit commit -qam 'feat: daftar produk'"
+   }
+  ]
+ },
+ "git-2-3": {
+  "intro": ".gitignore berisi pola berkas yang tidak boleh dilacak, misalnya rahasia (.env), dependensi, dan log. Berkas yang cocok tidak lagi muncul di git status.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'",
+  "main": "echo 'API_KEY=rahasia' > .env\nmkdir -p node_modules && echo 'x' > node_modules/lib.js\ngit status --short\nprintf '.env\\nnode_modules/\\n' > .gitignore\ngit status --short",
+  "missions": [
+   {
+    "t": "Abaikan log",
+    "brief": "Pilih pola agar semua berkas .log diabaikan.",
+    "code": "echo '{A}' > .gitignore\ngit status --short",
+    "blanks": {
+     "A": [
+      "*.log",
+      "debug",
+      ".log"
+     ]
+    },
+    "goal": {
+     "test": "! git status --porcelain | grep -q 'debug.log'",
+     "desc": "debug.log tidak muncul di status"
+    },
+    "hint": "Bintang cocok dengan nama apa saja.",
+    "why": "*.log cocok dengan semua nama yang berakhiran .log. Pola debug hanya cocok dengan berkas bernama persis debug.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho 'galat' > debug.log"
+   },
+   {
+    "t": "Yang tersisa",
+    "brief": "Apa isi git status --short sekarang?",
+    "code": "echo '.env' > .gitignore\necho 'API_KEY=rahasia' > .env\ngit status --short",
+    "ask": "git status --short",
+    "choices": [
+     "?? .gitignore",
+     "?? .env",
+     "?? .env\n?? .gitignore"
+    ],
+    "hint": "",
+    "why": ".env diabaikan, tetapi .gitignore sendiri adalah berkas baru yang sebaiknya ikut di-commit.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   }
+  ]
+ },
+ "git-2-4": {
+  "intro": "Ada tiga cara membatalkan: git restore membuang editan atau mengeluarkan dari staging, git reset memindahkan cabang mundur, dan git revert membuat commit baru yang membalik commit lama.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho '<ul id=\"produk\"></ul>' >> index.html\ngit commit -qam 'feat: daftar produk'",
+  "main": "echo 'rusak' > gaya.css\ngit status --short\ngit restore gaya.css\ngit status --short\ngit revert --no-edit HEAD\ngit log --oneline",
+  "missions": [
+   {
+    "t": "Keluarkan dari staging",
+    "brief": "Pilih opsi agar index.html keluar dari staging, tetapi editannya tetap ada.",
+    "code": "echo '<p>salah</p>' >> index.html\ngit add index.html\ngit restore {A} index.html",
+    "blanks": {
+     "A": [
+      "--staged",
+      "--worktree",
+      "--source=HEAD"
+     ]
+    },
+    "goal": {
+     "test": "git diff --cached --quiet && ! git diff --quiet",
+     "desc": "staging kosong, editan masih ada"
+    },
+    "hint": "",
+    "why": "--staged hanya mengosongkan staging. Opsi lain memulihkan berkas di direktori kerja sehingga editanmu hilang.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   },
+   {
+    "t": "Reset lunak",
+    "brief": "Berapa commit yang tersisa di riwayat main?",
+    "code": "git reset --soft HEAD~1\ngit status --short",
+    "ask": "git log --oneline | wc -l | tr -d ' '",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "HEAD~1 berarti satu commit sebelum HEAD.",
+    "why": "reset --soft memindahkan main mundur satu commit. Perubahannya kembali ke staging, jadi tidak hilang.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\necho '<ul id=\"produk\"></ul>' >> index.html\ngit commit -qam 'feat: daftar produk'"
+   }
+  ]
+ },
+ "git-2-5": {
+  "intro": "Tag memberi nama tetap pada satu commit, biasanya nomor versi MAYOR.MINOR.PATCH. Di kebun, tag tampil sebagai papan kecil yang tertancap di batu commit.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'",
+  "main": "git tag -a v1.0.0 -m 'Rilis pertama'\necho '<p>Filter harga</p>' >> index.html\ngit commit -qam 'feat: filter harga'\ngit tag -a v1.1.0 -m 'Fitur filter'\ngit tag --list\ngit describe --tags",
+  "missions": [
+   {
+    "t": "Versi perbaikan",
+    "brief": "Commit ini hanya memperbaiki bug. Pilih tag versi berikutnya setelah v1.3.2.",
+    "code": "echo 'perbaikan total' >> index.html\ngit commit -qam 'fix: total keranjang'\ngit tag {A}",
+    "blanks": {
+     "A": [
+      "v1.3.3",
+      "v1.4.0",
+      "v2.0.0"
+     ]
+    },
+    "goal": {
+     "test": "git tag --list | grep -qx v1.3.3",
+     "desc": "naik PATCH"
+    },
+    "hint": "",
+    "why": "Perbaikan bug menaikkan PATCH. MINOR untuk fitur baru, MAYOR untuk perubahan yang merusak kompatibilitas.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit tag v1.3.2"
+   },
+   {
+    "t": "Sejak rilis",
+    "brief": "Berapa commit yang dibuat sejak tag v1.0.0?",
+    "code": "echo 'a' >> index.html\ngit commit -qam 'feat: promo'\necho 'b' >> index.html\ngit commit -qam 'fix: teks promo'\ngit describe --tags",
+    "ask": "git rev-list --count v1.0.0..HEAD",
+    "choices": [
+     "2",
+     "0",
+     "3"
+    ],
+    "hint": "",
+    "why": "git describe menulis v1.0.0-2-g…, artinya dua commit setelah v1.0.0.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit tag -a v1.0.0 -m 'Rilis pertama'"
+   }
+  ]
+ },
+ "git-3-1": {
+  "intro": "Cabang adalah label yang menunjuk ke satu commit. Kamu bekerja di cabang fitur, lalu menggabungkannya ke main dengan git merge. HEAD (penanda kuning) menunjukkan cabang yang sedang aktif.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'",
+  "main": "git switch -c fitur-keranjang\necho '<button>Tambah ke keranjang</button>' >> index.html\ngit commit -am 'feat: tombol keranjang'\ngit switch main\ngit merge fitur-keranjang\ngit branch -d fitur-keranjang\ngit log --oneline",
+  "missions": [
+   {
+    "t": "Kerja di cabang baru",
+    "brief": "Pilih perintah agar commit ongkir masuk ke cabang baru dan main tidak berubah.",
+    "code": "git {A} fitur-ongkir\necho 'ongkir' >> index.html\ngit commit -qam 'feat: ongkir'",
+    "blanks": {
+     "A": [
+      "switch -c",
+      "branch",
+      "switch"
+     ]
+    },
+    "goal": {
+     "test": "git rev-parse -q --verify fitur-ongkir >/dev/null && test \"$(git rev-list --count main)\" = 1",
+     "desc": "commit hanya di fitur-ongkir"
+    },
+    "hint": "",
+    "why": "switch -c membuat cabang sekaligus pindah ke sana. git branch hanya membuat cabang, HEAD tetap di main, jadi commit jatuh ke main.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   },
+   {
+    "t": "Merge commit",
+    "brief": "Kedua cabang sudah punya commit masing-masing. Berapa commit di riwayat main setelah merge?",
+    "code": "git merge --no-edit fitur\ngit log --oneline",
+    "ask": "git log --oneline | wc -l | tr -d ' '",
+    "choices": [
+     "4",
+     "3",
+     "2"
+    ],
+    "hint": "",
+    "why": "Cabang yang sudah bercabang tidak bisa fast-forward, jadi Git membuat merge commit baru: awal, fitur, warna, dan merge.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit switch -qc fitur\necho 'f' > fitur.txt\ngit add .\ngit commit -qm 'feat: fitur'\ngit switch -q main\necho '.harga { color: red; }' >> gaya.css\ngit commit -qam 'style: warna harga'"
+   }
+  ]
+ },
+ "git-3-2": {
+  "intro": "Konflik terjadi saat dua cabang mengubah baris yang sama. Git berhenti, menandai berkas dengan <<<<<<< dan >>>>>>>, lalu menunggu kamu memilih isi akhirnya.",
+  "pre": "git init -q\necho '<button class=\"tombol\">Beli</button>' > index.html\ngit add .\ngit commit -qm 'feat: tombol beli'\ngit switch -qc fitur-keranjang\necho '<button class=\"tombol tombol--utama\">Tambah ke keranjang</button>' > index.html\ngit commit -qam 'feat: tombol utama'\ngit switch -q main\necho '<button class=\"tombol\">Beli sekarang</button>' > index.html\ngit commit -qam 'copy: teks tombol'",
+  "main": "git merge fitur-keranjang\ngit status --short\ncat index.html\necho '<button class=\"tombol tombol--utama\">Beli sekarang</button>' > index.html\ngit add index.html\ngit commit --no-edit\ngit log --oneline --graph",
+  "missions": [
+   {
+    "t": "Tanda konflik",
+    "brief": "Apa yang ditulis git status --short untuk index.html?",
+    "code": "git merge fitur-keranjang",
+    "ask": "git status --short",
+    "choices": [
+     "UU index.html",
+     "M  index.html",
+     "?? index.html"
+    ],
+    "hint": "",
+    "why": "UU berarti unmerged: kedua sisi mengubah berkas ini dan Git menunggu keputusanmu.",
+    "pre": "git init -q\necho '<button class=\"tombol\">Beli</button>' > index.html\ngit add .\ngit commit -qm 'feat: tombol beli'\ngit switch -qc fitur-keranjang\necho '<button class=\"tombol tombol--utama\">Tambah ke keranjang</button>' > index.html\ngit commit -qam 'feat: tombol utama'\ngit switch -q main\necho '<button class=\"tombol\">Beli sekarang</button>' > index.html\ngit commit -qam 'copy: teks tombol'"
+   },
+   {
+    "t": "Tandai selesai",
+    "brief": "Konflik sudah diperbaiki di editor. Pilih perintah agar merge bisa diselesaikan.",
+    "code": "echo '<button class=\"tombol tombol--utama\">Beli sekarang</button>' > index.html\ngit {A} index.html\ngit commit --no-edit",
+    "blanks": {
+     "A": [
+      "add",
+      "restore",
+      "diff"
+     ]
+    },
+    "goal": {
+     "test": "test -z \"$(git status --porcelain)\" && ! test -f .git/MERGE_HEAD",
+     "desc": "merge selesai, direktori kerja bersih"
+    },
+    "hint": "",
+    "why": "git add menandai konflik sudah diselesaikan. Setelah itu git commit membuat merge commit.",
+    "pre": "git init -q\necho '<button class=\"tombol\">Beli</button>' > index.html\ngit add .\ngit commit -qm 'feat: tombol beli'\ngit switch -qc fitur-keranjang\necho '<button class=\"tombol tombol--utama\">Tambah ke keranjang</button>' > index.html\ngit commit -qam 'feat: tombol utama'\ngit switch -q main\necho '<button class=\"tombol\">Beli sekarang</button>' > index.html\ngit commit -qam 'copy: teks tombol'\ngit merge fitur-keranjang || true"
+   }
+  ]
+ },
+ "git-3-3": {
+  "intro": "git stash menyimpan editan setengah jadi ke laci sementara. git rebase memindahkan commit cabangmu ke ujung main sehingga riwayat tetap lurus.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit switch -qc fitur-ongkir\necho 'export const ongkir = 0;' > ongkir.js\ngit add .\ngit commit -qm 'feat: hitung ongkir'\necho '// belum selesai' >> ongkir.js",
+  "main": "git stash\ngit switch main\necho '.harga { color: green; }' >> gaya.css\ngit commit -am 'fix: warna harga'\ngit switch fitur-ongkir\ngit rebase main\ngit stash pop\ngit log --oneline --graph",
+  "missions": [
+   {
+    "t": "Ambil dari laci",
+    "brief": "Pilih perintah agar editan kembali dan laci stash kosong.",
+    "code": "git stash\ngit switch main\ngit switch fitur-ongkir\ngit stash {A}",
+    "blanks": {
+     "A": [
+      "pop",
+      "apply",
+      "list"
+     ]
+    },
+    "goal": {
+     "test": "! git diff --quiet && test -z \"$(git stash list)\"",
+     "desc": "editan kembali, stash kosong"
+    },
+    "hint": "",
+    "why": "pop mengembalikan editan lalu menghapusnya dari laci. apply mengembalikan, tetapi salinannya tetap tersimpan.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit switch -qc fitur-ongkir\necho 'export const ongkir = 0;' > ongkir.js\ngit add .\ngit commit -qm 'feat: hitung ongkir'\necho '// belum selesai' >> ongkir.js"
+   },
+   {
+    "t": "Riwayat lurus",
+    "brief": "Setelah rebase, berapa merge commit di riwayat?",
+    "code": "git stash\ngit rebase main\ngit log --oneline --graph",
+    "ask": "git log --merges --oneline | wc -l | tr -d ' '",
+    "choices": [
+     "0",
+     "1",
+     "2"
+    ],
+    "hint": "",
+    "why": "Rebase menulis ulang commit fitur di atas main, jadi tidak ada merge commit dan riwayatnya satu garis.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit switch -qc fitur-ongkir\necho 'export const ongkir = 0;' > ongkir.js\ngit add .\ngit commit -qm 'feat: hitung ongkir'\necho '// belum selesai' >> ongkir.js\ngit stash -q\ngit switch -q main\necho '.harga { color: green; }' >> gaya.css\ngit commit -qam 'fix: warna harga'\ngit switch -q fitur-ongkir\ngit stash pop -q"
+   }
+  ]
+ },
+ "git-3-4": {
+  "intro": "GitHub Flow: main selalu siap rilis, setiap pekerjaan dibuat di cabang pendek bernama jenis/ringkasan, lalu digabung kembali dan cabangnya dihapus.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'",
+  "main": "git switch -c fitur/filter-harga\necho 'filter' > filter.js\ngit add filter.js\ngit commit -m 'feat: filter harga'\ngit switch main\ngit merge fitur/filter-harga\ngit branch -d fitur/filter-harga\ngit branch",
+  "missions": [
+   {
+    "t": "Nama cabang",
+    "brief": "Pilih nama cabang yang mengikuti pola jenis/ringkasan.",
+    "code": "git switch -c {A}",
+    "blanks": {
+     "A": [
+      "fitur/filter-harga",
+      "Filter Harga",
+      "filterhargafinal2"
+     ]
+    },
+    "goal": {
+     "test": "git symbolic-ref --short HEAD | grep -Eq '^[a-z]+/[a-z0-9-]+$'",
+     "desc": "nama jenis/ringkasan"
+    },
+    "hint": "",
+    "why": "Nama dengan spasi ditolak Git. Pola jenis/ringkasan membuat tujuan cabang terbaca di daftar PR.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   },
+   {
+    "t": "Setelah digabung",
+    "brief": "Cabang apa saja yang tersisa?",
+    "code": "git switch -c fitur/promo\necho 'promo' > promo.js\ngit add promo.js\ngit commit -qm 'feat: promo'\ngit switch main\ngit merge fitur/promo\ngit branch -d fitur/promo",
+    "ask": "git branch --format='%(refname:short)'",
+    "choices": [
+     "main",
+     "fitur/promo\nmain",
+     "fitur/promo"
+    ],
+    "hint": "",
+    "why": "Setelah digabung, cabang fitur dihapus. Commit-nya tetap ada di main.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'"
+   }
+  ]
+ },
+ "git-4-1": {
+  "intro": "Remote adalah salinan repositori di server, misalnya GitHub. git push mengirim commit, git fetch mengambil kabar terbaru, dan git pull mengambil lalu menggabungkan. Papan abu-abu menandai posisi origin/main.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../origin.git\ngit remote add origin ../origin.git",
+  "main": "git push -u origin main\ngit branch -vv\necho '<p>Promo</p>' >> index.html\ngit commit -am 'feat: promo'\ngit status\ngit push\ngit log --oneline --all",
+  "missions": [
+   {
+    "t": "Upstream",
+    "brief": "Pilih opsi agar push berikutnya cukup ditulis git push.",
+    "code": "git push {A} origin main\necho '<p>x</p>' >> index.html\ngit commit -qam 'feat: x'\ngit push",
+    "blanks": {
+     "A": [
+      "-u",
+      "-f",
+      "--tags"
+     ]
+    },
+    "goal": {
+     "test": "test \"$(git rev-parse HEAD)\" = \"$(git -C ../origin.git rev-parse main)\"",
+     "desc": "commit terakhir sampai di origin"
+    },
+    "hint": "",
+    "why": "-u (--set-upstream) menghubungkan main dengan origin/main, sehingga push dan pull berikutnya tahu tujuannya.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../origin.git\ngit remote add origin ../origin.git"
+   },
+   {
+    "t": "Kabar dari rekan",
+    "brief": "Rekanmu sudah push README. Setelah fetch, berapa commit di origin/main yang belum ada di cabangmu?",
+    "code": "git fetch\ngit status",
+    "ask": "git rev-list --count HEAD..origin/main",
+    "choices": [
+     "1",
+     "0",
+     "2"
+    ],
+    "hint": "",
+    "why": "fetch hanya memperbarui origin/main. Cabangmu baru ikut maju setelah git pull atau git merge.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../origin.git\ngit remote add origin ../origin.git\ngit push -qu origin main\ngit clone -q ../origin.git ../rekan\ncd ../rekan && echo '# Toko Nusantara' > README.md && git add . && git commit -qm 'docs: README' && git push -q"
+   }
+  ]
+ },
+ "git-4-2": {
+  "intro": "Untuk berkontribusi ke proyek orang lain: fork ke akunmu (origin), tambahkan repositori asli sebagai upstream, kerjakan di cabang sendiri, push ke fork, lalu buka pull request.",
+  "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../upstream.git\ngit init -q --bare ../fork.git\ngit push -q ../upstream.git main\ngit remote add origin ../fork.git\ngit push -qu origin main\ngit clone -q ../upstream.git ../pengelola\ncd ../pengelola && echo 'Panduan kontribusi' > CONTRIBUTING.md && git add . && git commit -qm 'docs: panduan kontribusi' && git push -q",
+  "main": "git remote add upstream ../upstream.git\ngit remote -v\ngit fetch upstream\ngit switch -c tambah-bahasa-sunda upstream/main\necho 'wilujeng sumping' > sunda.txt\ngit add sunda.txt\ngit commit -m 'feat: kosakata Sunda'\ngit push -u origin tambah-bahasa-sunda",
+  "missions": [
+   {
+    "t": "Mulai dari yang terbaru",
+    "brief": "Pengelola baru menambah panduan. Pilih titik awal cabang agar panduan itu ikut.",
+    "code": "git remote add upstream ../upstream.git\ngit fetch upstream\ngit switch -c bahasa-jawa {A}",
+    "blanks": {
+     "A": [
+      "upstream/main",
+      "origin/main",
+      "main"
+     ]
+    },
+    "goal": {
+     "test": "test -f CONTRIBUTING.md",
+     "desc": "cabang memuat CONTRIBUTING.md"
+    },
+    "hint": "",
+    "why": "Fork-mu (origin) dan main lokal belum punya commit terbaru. upstream/main adalah keadaan repositori asli.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../upstream.git\ngit init -q --bare ../fork.git\ngit push -q ../upstream.git main\ngit remote add origin ../fork.git\ngit push -qu origin main\ngit clone -q ../upstream.git ../pengelola\ncd ../pengelola && echo 'Panduan kontribusi' > CONTRIBUTING.md && git add . && git commit -qm 'docs: panduan kontribusi' && git push -q"
+   },
+   {
+    "t": "Dua remote",
+    "brief": "Berapa remote yang tercatat?",
+    "code": "git remote add upstream ../upstream.git\ngit remote -v",
+    "ask": "git remote | wc -l | tr -d ' '",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "",
+    "why": "origin menunjuk ke fork milikmu, upstream ke repositori asli.",
+    "pre": "git init -q\necho '<h1>Toko Nusantara</h1>' > index.html\necho '.tombol { color: blue; }' > gaya.css\ngit add .\ngit commit -qm 'feat: halaman awal'\ngit init -q --bare ../upstream.git\ngit init -q --bare ../fork.git\ngit push -q ../upstream.git main\ngit remote add origin ../fork.git\ngit push -qu origin main\ngit clone -q ../upstream.git ../pengelola\ncd ../pengelola && echo 'Panduan kontribusi' > CONTRIBUTING.md && git add . && git commit -qm 'docs: panduan kontribusi' && git push -q"
+   }
+  ]
+ },
+ "git-5-4": {
+  "intro": "git bisect mencari commit penyebab bug dengan pencarian biner: tandai satu commit rusak dan satu commit baik, lalu Git melompat ke tengah sampai pelakunya ketemu.",
+  "pre": "git init -q\necho 'total = harga * jumlah' > keranjang.js\ngit add .\ngit commit -qm 'feat: keranjang'\ngit tag v1.0\necho 'diskon' >> keranjang.js && git commit -qam 'feat: diskon'\necho 'ongkir' >> keranjang.js && git commit -qam 'feat: ongkir'\necho 'bug' > bug.txt && git add . && git commit -qm 'refactor: hitung total'\necho 'kupon' >> keranjang.js && git commit -qam 'feat: kupon'\necho 'pajak' >> keranjang.js && git commit -qam 'feat: pajak'",
+  "main": "git bisect start\ngit bisect bad\ngit bisect good v1.0\ngit bisect run sh -c '! test -f bug.txt'\ngit bisect reset",
+  "missions": [
+   {
+    "t": "Pelakunya",
+    "brief": "Commit mana yang ditemukan sebagai penyebab bug?",
+    "code": "git bisect start\ngit bisect bad\ngit bisect good v1.0\ngit bisect run sh -c '! test -f bug.txt'",
+    "ask": "git log -1 --format=%s refs/bisect/bad",
+    "choices": [
+     "refactor: hitung total",
+     "feat: ongkir",
+     "feat: kupon"
+    ],
+    "hint": "",
+    "why": "Pengujian gagal pertama kali di commit yang menambahkan bug.txt.",
+    "pre": "git init -q\necho 'total = harga * jumlah' > keranjang.js\ngit add .\ngit commit -qm 'feat: keranjang'\ngit tag v1.0\necho 'diskon' >> keranjang.js && git commit -qam 'feat: diskon'\necho 'ongkir' >> keranjang.js && git commit -qam 'feat: ongkir'\necho 'bug' > bug.txt && git add . && git commit -qm 'refactor: hitung total'\necho 'kupon' >> keranjang.js && git commit -qam 'feat: kupon'\necho 'pajak' >> keranjang.js && git commit -qam 'feat: pajak'"
+   },
+   {
+    "t": "Kembali normal",
+    "brief": "Pilih perintah agar kembali ke main setelah pencarian selesai.",
+    "code": "git bisect start\ngit bisect bad\ngit bisect good v1.0\ngit bisect run sh -c '! test -f bug.txt'\ngit bisect {A}",
+    "blanks": {
+     "A": [
+      "reset",
+      "good",
+      "stop"
+     ]
+    },
+    "goal": {
+     "test": "test \"$(git symbolic-ref -q --short HEAD)\" = main && ! test -f .git/BISECT_LOG",
+     "desc": "kembali ke main, bisect selesai"
+    },
+    "hint": "",
+    "why": "git bisect reset mengakhiri sesi dan mengembalikan HEAD ke cabang semula.",
+    "pre": "git init -q\necho 'total = harga * jumlah' > keranjang.js\ngit add .\ngit commit -qm 'feat: keranjang'\ngit tag v1.0\necho 'diskon' >> keranjang.js && git commit -qam 'feat: diskon'\necho 'ongkir' >> keranjang.js && git commit -qam 'feat: ongkir'\necho 'bug' > bug.txt && git add . && git commit -qm 'refactor: hitung total'\necho 'kupon' >> keranjang.js && git commit -qam 'feat: kupon'\necho 'pajak' >> keranjang.js && git commit -qam 'feat: pajak'"
+   }
+  ]
+ }
+}

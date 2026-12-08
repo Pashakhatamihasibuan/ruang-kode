@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameData, Mission, Run, Step, Stations, Val } from "@/game/types";
 import { mergeStations, stationsFor } from "@/game/types";
+import { fmt, frac, pickBoard, range } from "@/game/board";
 import { narrate, tipe } from "@/game/narrate";
 import { award, markDone, toast } from "@/lib/progress";
 import type { World } from "@/game/world";
@@ -14,6 +15,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const theme = useTheme();
   const js = game.lang === "js" || game.lang === "ts";
   const lang = js ? "js" : "py";
+  const kind = js ? "js" : game.lang === "dsa" ? "dsa" : "py";
+  const slang = kind === "dsa" ? "dsa" : lang;
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
@@ -27,8 +30,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [ready, setReady] = useState(false);
 
   const stations: Stations = useMemo(
-    () => mergeStations(stationsFor(game.main?.code ?? "", lang), ...game.missions.map((m) => stationsFor(m.code, lang))),
-    [game, lang],
+    () => mergeStations(stationsFor(game.main?.code ?? "", slang), ...game.missions.map((m) => stationsFor(m.code, slang))),
+    [game, slang],
   );
 
   // apa yang sedang diputar: contoh utama atau salah satu misi
@@ -42,6 +45,9 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const steps = run?.s ?? [];
   const step: Step | null = i >= 0 ? steps[i] ?? null : null;
   const prev: Step | null = i > 0 ? steps[i - 1] : null;
+  const boardName = useRef<string | undefined>(undefined);
+  const board = stations.board ? pickBoard(step, prev, boardName.current) : null;
+  boardName.current = board?.name;
 
   // misi
   const [mi, setMi] = useState(0);
@@ -83,7 +89,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       if (!alive || !cv.current) return;
       if (!m.webglOk()) { setFailed(true); return; }
       try {
-        w = new m.World(cv.current, theme, lang);
+        w = new m.World(cv.current, theme, kind);
         w.setStations(stations);
         world.current = w;
         w.start();
@@ -91,7 +97,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       } catch { setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { alive = false; setReady(false); world.current = null; w?.dispose(); };
-  }, [near, want, use3d, theme, stations, lang]);
+  }, [near, want, use3d, theme, stations, kind]);
 
   useEffect(() => { if (ready) world.current?.show(step, prev); }, [ready, step, prev]);
 
@@ -205,7 +211,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                     <path d="M112 96l14 7-14 7-14-7z M112 103v10l-14-7v-10z M112 103v10l14-7v-10z" fill="var(--yellow)" stroke="var(--edge)" strokeWidth="1.5" />
                     <circle cx="112" cy="88" r="6" fill="#fff" stroke="var(--edge)" strokeWidth="1.5" />
                   </svg>
-                  <button type="button" className="btn primary" onClick={enter3d}>▶ Masuk dunia 3D</button>
+                  <button type="button" className="btn primary" onClick={enter3d}>{kind === "dsa" ? "▶ Masuk lab algoritma 3D" : "▶ Masuk dunia 3D"}</button>
                   <p className="small muted" style={{ margin: 0 }}>Sekitar 600 KB, dimuat sekali lalu tersimpan.</p>
                 </div>
               ) : !ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
@@ -251,6 +257,29 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                   <div className="a2-q"><small>Web API</small>{(step?.q?.api ?? []).map(([a, ms], k) => <span key={k} className="a2-chip">{a.split(" · ")[0]} · {ms == null ? "menunggu" : `${ms} ms lagi`}</span>)}</div>
                   <div className="a2-q"><small>Macrotask</small>{(step?.q?.mac ?? []).map((a, k) => <span key={k} className="a2-chip">{a.split(" · ")[0]}</span>)}</div>
                   <div className="a2-q"><small>Microtask</small>{(step?.q?.mic ?? []).map((a, k) => <span key={k} className="a2-chip mic">{a}</span>)}</div>
+                </div>
+              )}
+              {stations.board && (
+                <div className="a2-st a2-board">
+                  <b className="a2-h">Papan data{board ? ` · ${board.name}` : ""}</b>
+                  {board ? (() => {
+                    const rg = range(board.vals);
+                    return (
+                      <ol className="a2-bars" aria-label={`${board.name}: ${board.vals.map(fmt).join(", ")}`}>
+                        {board.vals.map((v, k) => {
+                          const pt = board.ptrs.filter(([, x]) => x === k).map(([n]) => n);
+                          return (
+                            <li key={k} className={board.changed.includes(k) ? "ch" : pt.length ? "pt" : ""}>
+                              <span className="a2-bar" style={{ height: `${12 + 88 * frac(v, rg)}%` }} />
+                              <code>{fmt(v)}</code>
+                              <small>[{k}]</small>
+                              <small className="a2-ptr">{pt.length ? "▲ " + pt.join(",") : "\u00a0"}</small>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    );
+                  })() : <span className="muted small">list angka akan tampil di sini sebagai batang</span>}
                 </div>
               )}
               <div className="a2-st a2-screen">
@@ -306,6 +335,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 </> : <>
                 <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Namanya di atas, isinya di depan. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-float mini">float</span> <span className="a2-crate t-str mini">str</span> <span className="a2-crate t-bool mini">bool</span> <span className="a2-crate t-NoneType mini">None</span>.</li>
                 <li><b>Layar</b>: semua yang ditampilkan <code>print</code>. Berubah merah bila program error.</li>
+                {stations.board && <li><b>Papan data</b>: list angka digambar sebagai batang setinggi nilainya. Batang <b>kuning</b> baru saja berubah, batang <b>biru</b> sedang ditunjuk penunjuk indeks seperti <code>i</code>, <code>j</code>, <code>lo</code>, <code>hi</code>, atau <code>mid</code>.</li>}
                 {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti True, merah berarti False.</li>}
                 </>}
                 {stations.belt && <li><b>Ban berjalan</b>: setiap putaran perulangan menaruh satu barang di ban, lengkap dengan hitungan putarannya.</li>}
