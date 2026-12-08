@@ -50,6 +50,9 @@ def cek(track, cfg, minimal=2):
         if gj.get("_kind") == "sql":
             import game_sql as _gs
             it = _gs.codes(gj)
+        elif gj.get("_kind") == "js":
+            import game_js as _gj
+            it = _gj.codes(gj)
         else:
             it = _game.codes(gj)
         for lid, t_, code in it:

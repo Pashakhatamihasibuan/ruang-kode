@@ -12,7 +12,15 @@ const PAL = {
 const TYPE_COLOR: Record<string, number> = {
   int: 0x1d4fc4, float: 0x6e93e8, str: 0xd8301f, bool: 0xf5c400, NoneType: 0x9a948a,
   list: 0xfffcf5, tuple: 0xe8dcc0, dict: 0xcfe6d5, set: 0xf7c0b5, function: 0x2b2b2b, type: 0x7a7468, obj: 0x1d4fc4, deque: 0xfffcf5,
+  // JavaScript / TypeScript
+  number: 0x1d4fc4, bigint: 0x14306e, string: 0xd8301f, boolean: 0xf5c400, undefined: 0x9a948a, null: 0x7a7468, symbol: 0xe8dcc0,
+  array: 0xfffcf5, object: 0xcfe6d5, Map: 0xcfe6d5, Set: 0xf7c0b5, Promise: 0xc9b3f5, Error: 0xff9a90, class: 0x7a7468, Date: 0xe8dcc0,
 };
+const LIGHT = ["bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
+const INDEXED = ["list", "tuple", "deque", "array"];
+type Kind = "py" | "js";
+const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
+interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
 
 interface Tween { o: THREE.Object3D; from: THREE.Vector3; to: THREE.Vector3; t0: number; dur: number; prop: "position" | "scale"; done?: () => void }
@@ -67,8 +75,13 @@ export class World {
   private fit = { cx: new THREE.Vector3(0, 0.6, 0), w: 18, h: 10 };
   private statics: THREE.Object3D[] = [];
 
-  constructor(private canvas: HTMLCanvasElement, theme: Theme) {
+  private kind: Kind;
+  private loop!: THREE.Group; private ring!: THREE.Mesh;
+  private chips: Record<"st" | "api" | "mac" | "mic", Chip[]> = { st: [], api: [], mac: [], mic: [] };
+
+  constructor(private canvas: HTMLCanvasElement, theme: Theme, kind: Kind = "py") {
     this.theme = theme;
+    this.kind = kind;
     this.motion = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -150,7 +163,7 @@ export class World {
     shelf.position.set(-4.9, 0.15, -3.6);
     this.scene.add(shelf);
     this.statics.push(shelf);
-    const ms = this.sign("MEMORI · variabel", 3.6, 0.6);
+    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : "MEMORI · variabel", 3.6, 0.6);
     ms.mesh.position.set(-4.9, 0.32, -1.45); ms.mesh.rotation.x = -Math.PI / 2.6;
     this.scene.add(ms.mesh);
 
@@ -163,7 +176,7 @@ export class World {
     this.screen = { cv, tex, ctx };
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.95), new THREE.MeshBasicMaterial({ map: tex }));
     scr.position.set(3.9, 3, -4.41);
-    const sl = this.sign("LAYAR · keluaran", 3, 0.55);
+    const sl = this.sign(this.kind === "js" ? "KONSOL · console.log" : "LAYAR · keluaran", 3, 0.55);
     sl.mesh.position.set(3.9, 0.04, -3.6); sl.mesh.rotation.x = -Math.PI / 2;
     this.scene.add(stand, mon, scr, sl.mesh);
     this.statics.push(mon, stand);
@@ -171,7 +184,8 @@ export class World {
 
     // gerbang keputusan
     this.gate = new THREE.Group();
-    const pl = this.box(0.5, 2.6, 0.5, RED), pr = this.box(0.5, 2.6, 0.5, RED), top = this.box(3.4, 0.5, 0.6, RED);
+    const GC = this.kind === "js" ? BLUE : RED;
+    const pl = this.box(0.5, 2.6, 0.5, GC), pr = this.box(0.5, 2.6, 0.5, GC), top = this.box(3.4, 0.5, 0.6, GC);
     pl.position.set(-1.45, 1.3, 0); pr.position.set(1.45, 1.3, 0); top.position.set(0, 2.85, 0);
     this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshLambertMaterial({ color: 0x9a948a, emissive: 0x000000 }));
     this.lamp.position.set(0, 3.55, 0);
@@ -179,7 +193,7 @@ export class World {
     this.gateLabel.mesh.position.set(0, 2.85, 0.31);
     const tT = this.box(1.6, 0.08, 2, GREEN), tF = this.box(1.6, 0.08, 2, 0x9a948a);
     tT.position.set(-0.85, 0.04, 2.1); tF.position.set(0.85, 0.04, 2.1);
-    const lT = this.sign("True", 1.4, 0.5, "#2f9e5b"), lF = this.sign("False", 1.4, 0.5, "#7a7468");
+    const lT = this.sign(this.kind === "js" ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(this.kind === "js" ? "false" : "False", 1.4, 0.5, "#7a7468");
     lT.mesh.rotation.x = lF.mesh.rotation.x = -Math.PI / 2;
     lT.mesh.position.set(-0.85, 0.1, 2.6); lF.mesh.position.set(0.85, 0.1, 2.6);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -209,9 +223,9 @@ export class World {
 
     // mesin fungsi
     this.machine = new THREE.Group();
-    this.machineBody = this.box(2.6, 2, 2, BLUE);
+    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : BLUE);
     this.machineBody.position.set(0, 1, 0);
-    const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: YELLOW, side: THREE.DoubleSide }));
+    const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
     hop.add(new THREE.LineSegments(new THREE.EdgesGeometry(hop.geometry), this.edgeMat));
     const chute = this.box(1, 0.5, 0.9, 0x2b2b2b); chute.position.set(0, 0.3, 1.3);
@@ -228,6 +242,7 @@ export class World {
     this.alarm.position.set(6.3, 5.1, -4.6);
     this.scene.add(this.alarm);
 
+    if (this.kind === "js") { this.buildJeka(); this.buildLoop(); return; }
     // robot Kodi
     this.bot = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -246,19 +261,104 @@ export class World {
     this.scene.add(this.bot);
   }
 
+  /** Robot Jeka (dunia JavaScript): badan kotak kuning, kepala layar hitam, topi koki dapur event loop. */
+  private buildJeka() {
+    this.bot = new THREE.Group();
+    const body = this.box(0.95, 0.95, 0.7, YELLOW); body.position.y = 0.6;
+    const head = new THREE.Group();
+    const face = this.box(0.85, 0.6, 0.6, 0x1d1d1d);
+    const eyeM = new THREE.MeshBasicMaterial({ color: YELLOW });
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), eyeM), e2 = e1.clone();
+    e1.position.set(-0.17, 0.04, 0.31); e2.position.set(0.17, 0.04, 0.31);
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.45, 18), new THREE.MeshLambertMaterial({ color: 0xfffcf5 }));
+    hat.position.y = 0.52; hat.add(new THREE.LineSegments(new THREE.EdgesGeometry(hat.geometry, 30), this.edgeMat));
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 10), new THREE.MeshLambertMaterial({ color: 0xfffcf5 }));
+    puff.position.y = 0.8;
+    head.add(face, e1, e2, hat, puff);
+    head.position.y = 1.4;
+    this.bot.add(body, head);
+    this.bot.position.set(0, 0, 1.6);
+    this.botTarget.copy(this.bot.position);
+    this.scene.add(this.bot);
+  }
+
+  /** Dapur event loop: call stack, Web API, antrean macrotask dan microtask. */
+  private buildLoop() {
+    this.loop = new THREE.Group();
+    const base = this.box(17, 0.5, 6.6, this.groundMat); base.position.set(0, -0.25, 0);
+    const pad = this.box(2.8, 0.2, 2, 0x2b2b2b); pad.position.set(-6, 0.1, -0.4);
+    const oven = this.box(3.8, 0.9, 3, 0x2b2b2b); oven.position.set(-2.1, 0.45, -0.4);
+    const mac = this.box(8, 0.24, 1.3, 0x2b2b2b); mac.position.set(4.3, 0.12, -1.5);
+    const mic = this.box(8, 0.24, 1.3, YELLOW); mic.position.set(4.3, 0.12, 1.3);
+    const sgn = (t: string, x: number, z: number, w = 3.4) => { const a = this.sign(t, w, 0.55); a.mesh.rotation.x = -Math.PI / 2; a.mesh.position.set(x, 0.03, z); return a.mesh; };
+    this.ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 10, 32), new THREE.MeshLambertMaterial({ color: BLUE }));
+    this.ring.rotation.x = -Math.PI / 2; this.ring.position.set(0.9, 0.3, -0.1);
+    this.loop.add(base, pad, oven, mac, mic, this.ring, sgn("event loop", 0.9, 1.0, 1.9),
+      sgn("CALL STACK", -6, 1.4, 2.8), sgn("WEB API · timer", -2.1, 1.75, 3.4),
+      sgn("ANTREAN MACROTASK", 4.3, -0.4, 4.2), sgn("ANTREAN MICROTASK · didahulukan", 4.3, 2.45, 5.4));
+    this.loop.position.set(0, 0, 9.6);
+    this.loop.visible = false;
+    this.scene.add(this.loop);
+  }
+
+  private chip(text: string, color: number, w: number): Chip {
+    const g = new THREE.Group();
+    const m = this.box(w, 0.42, 0.8, color); m.position.y = 0.21;
+    const lab = this.sign(text, w + 0.3, 0.5);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: (lab.mesh.material as THREE.MeshBasicMaterial).map, depthTest: false }));
+    lab.mesh.geometry.dispose();
+    sp.scale.set(w + 0.3, 0.5, 1);
+    sp.position.set(0, 0.55, 0.3);
+    sp.renderOrder = 6;
+    g.add(m, sp);
+    return { key: text, g, set: (t) => lab.set(t) };
+  }
+
+  private syncZone(zone: "st" | "api" | "mac" | "mic", items: { key: string; text: string }[], pos: (i: number) => THREE.Vector3, color: number, w: number, from?: THREE.Vector3) {
+    const old = this.chips[zone];
+    const used = new Set<Chip>();
+    const next: Chip[] = [];
+    items.forEach((it, i) => {
+      let c = old.find((x) => x.key === it.key && !used.has(x));
+      const p = pos(i).add(this.loop.position);
+      if (!c) {
+        c = this.chip(it.text, color, w);
+        c.key = it.key;
+        c.g.position.copy(from ? from.clone().add(this.loop.position) : p.clone().add(new THREE.Vector3(0, 2.5, 0)));
+        this.scene.add(c.g);
+      }
+      c.set(it.text);
+      used.add(c);
+      this.tween(c.g, "position", p, 420);
+      next.push(c);
+    });
+    for (const c of old) if (!used.has(c)) { this.scene.remove(c.g); this.disposeObj(c.g); }
+    this.chips[zone] = next;
+  }
+
+  private syncLoop(q: NonNullable<Step["q"]> | null) {
+    if (!this.loop?.visible) return;
+    const z = q ?? { st: [], api: [], mac: [], mic: [], t: 0 };
+    this.syncZone("st", z.st.map((x, i) => ({ key: `${i}:${x}`, text: x })), (i) => new THREE.Vector3(-6, 0.22 + i * 0.5, -0.4), 0x6e93e8, 2.6);
+    this.syncZone("api", z.api.map(([a, ms]) => ({ key: a, text: ms == null ? `${a.split(" · ")[0]} · menunggu` : `${a.split(" · ")[0]} · ${ms} ms lagi` })), (i) => new THREE.Vector3(-3.0 + (i % 2) * 1.85, 0.92, -1.35 + Math.floor(i / 2) * 0.95), 0xf5f0e6, 1.8);
+    this.syncZone("mac", z.mac.map((a) => ({ key: a, text: a.split(" · ")[0] })), (i) => new THREE.Vector3(1.1 + i * 1.85, 0.26, -1.5), 0xfffcf5, 1.8, new THREE.Vector3(-2.1, 1, -0.4));
+    this.syncZone("mic", z.mic.map((a) => ({ key: a, text: a })), (i) => new THREE.Vector3(1.1 + i * 1.85, 0.26, 1.3), 0xfffcf5, 1.8);
+  }
+
   /* ---------- stasiun ---------- */
   setStations(s: Stations) {
     this.stations = s;
     this.gate.visible = s.gate;
     this.belt.visible = s.belt;
     this.machine.visible = s.machine;
+    if (this.loop) this.loop.visible = !!s.loop;
     this.frameAll();
   }
 
   /** Arahkan kamera ke stasiun yang terlihat agar panggung memenuhi kanvas. */
   private frameAll() {
     const box = new THREE.Box3();
-    for (const o of [...this.statics, this.gate, this.belt, this.machine]) if (o.visible) box.expandByObject(o);
+    for (const o of [...this.statics, this.gate, this.belt, this.machine, ...(this.loop ? [this.loop] : [])]) if (o.visible) box.expandByObject(o);
     box.expandByPoint(new THREE.Vector3(0, 0, 2.2)); // tempat Kodi menunggu
     const dir = new THREE.Vector3(14, 13, 16).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
@@ -326,7 +426,7 @@ export class World {
     const ctx = c.cv.getContext("2d")!;
     const S = c.cv.width;
     const x = val[2];
-    const light = ["bool", "list", "tuple", "dict", "set", "obj", "deque"].includes(val[1]) || !(val[1] in TYPE_COLOR);
+    const light = LIGHT.includes(val[1]) || !(val[1] in TYPE_COLOR);
     ctx.fillStyle = val[1] === "obj" ? "#fffcf5" : "#" + (TYPE_COLOR[val[1]] ?? 0xfffcf5).toString(16).padStart(6, "0");
     ctx.fillRect(0, 0, S, S);
     ctx.fillStyle = light ? "#121212" : "#ffffff";
@@ -340,12 +440,12 @@ export class World {
         ctx.fillStyle = "#fffcf5"; ctx.fillRect(cx + 4, cy + 4, cw - 8, ch - 8);
         ctx.strokeStyle = "#121212"; ctx.lineWidth = 3; ctx.strokeRect(cx + 4, cy + 4, cw - 8, ch - 8);
         ctx.fillStyle = "#6b655a"; ctx.font = "600 22px ui-monospace, Menlo, monospace"; ctx.textAlign = "left";
-        if (val[1] === "list" || val[1] === "tuple" || val[1] === "deque") ctx.fillText(String(i), cx + 12, cy + 22);
+        if (INDEXED.includes(val[1])) ctx.fillText(String(i), cx + 12, cy + 22);
         ctx.fillStyle = "#121212"; ctx.textAlign = "center";
         ctx.font = fitText(ctx, v, cw - 22, Math.min(54, ch * 0.42), 700, true);
         ctx.fillText(v, cx + cw / 2, cy + ch / 2 + 6);
       });
-      if (!n) { ctx.font = "700 60px ui-monospace, Menlo, monospace"; ctx.fillText(val[1] === "dict" ? "{}" : val[1] === "tuple" ? "()" : "[]", S / 2, S / 2 - 30); }
+      if (!n) { ctx.font = "700 60px ui-monospace, Menlo, monospace"; ctx.fillText(val[1] === "dict" ? "{}" : val[1] === "tuple" ? "()" : val[1] === "Set" ? "Set{}" : "[]", S / 2, S / 2 - 30); }
       ctx.fillStyle = "#121212"; ctx.font = "600 38px Jost, system-ui, sans-serif";
       ctx.fillText(`${val[1]} · ${x.n ?? n} isi${(x.n ?? n) > n ? " (sebagian)" : ""}`, S / 2, S - 40);
     } else if (x?.pairs) {
@@ -362,7 +462,7 @@ export class World {
       });
       if (!x.pairs.length) { ctx.font = "700 60px ui-monospace, Menlo, monospace"; ctx.fillText("{}", S / 2, S / 2 - 30); }
       ctx.font = "600 38px Jost, system-ui, sans-serif";
-      ctx.fillText(`dict · ${x.n ?? 0} pasang`, S / 2, S - 40);
+      ctx.fillText(`${val[1]} · ${x.n ?? 0} pasang`, S / 2, S - 40);
     } else if (x?.cls) {
       // objek: kartu cetak biru kelas
       ctx.fillStyle = "#1d4fc4"; ctx.fillRect(0, 0, S, 78);
@@ -435,7 +535,8 @@ export class World {
       this.syncCrates(this.locals, {}, (i) => this.localSlot(i), true);
       this.drawScreen("", null);
       this.setLamp(null);
-      this.gateLabel.set("if kondisi");
+      this.gateLabel.set(this.kind === "js" ? "if (kondisi)" : "if kondisi");
+      this.syncLoop(null);
       this.beltLabel.set("PERULANGAN · putaran 0");
       this.machineLabel.set("FUNGSI");
       this.tokens.forEach((t) => { this.scene.remove(t); this.disposeObj(t); }); this.tokens = [];
@@ -453,13 +554,14 @@ export class World {
     (this.alarm.material as THREE.MeshLambertMaterial).emissive.setHex(s.k === "error" ? 0xd8301f : 0x000000);
     const mb = this.machineBody.material as THREE.MeshLambertMaterial;
     mb.emissive.setHex(s.fn ? 0x14306e : 0x000000);
-    this.machineLabel.set(s.fn ? `${s.fn}()` : fns.length ? `${fns[fns.length - 1]}()` : "FUNGSI");
+    this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : "FUNGSI");
+    if (s.q) this.syncLoop(s.q);
 
     const P = this.stationPos(s);
     this.botTarget.copy(P);
 
     if ((s.k === "if" || s.k === "while" || s.k === "case") && s.cond != null) {
-      this.gateLabel.set(`${s.k === "case" ? "case" : s.k} ${s.cond}`);
+      this.gateLabel.set(this.kind === "js" ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
       this.setLamp(!!s.c);
       const b = this.ball.position;
       b.set(0, 0.3, -1.2);
@@ -484,7 +586,8 @@ export class World {
     if (s.k === "leave") {
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); }
       const m = this.machine.position;
-      const rt = this.token(s.ret ? s.ret[0] : "None", TYPE_COLOR[s.ret?.[1] ?? "NoneType"] ?? YELLOW);
+      const none = this.kind === "js" ? "undefined" : "None";
+      const rt = this.token(s.ret ? s.ret[0] : none, TYPE_COLOR[s.ret?.[1] ?? "NoneType"] ?? YELLOW);
       rt.position.set(m.x, 0.3, m.z + 1.4);
       this.scene.add(rt);
       this.retToken = rt;
@@ -497,6 +600,7 @@ export class World {
   private stationPos(s: Step) {
     const v = new THREE.Vector3();
     if (s.k === "error" || s.k === "print") v.set(3.9, 0, -2.6);
+    else if (this.loop?.visible && s.q && s.k === "enter" && s.q.st.length === 1) v.set(-4.2, 0, 10.6);
     else if ((s.k === "if" || s.k === "case" || s.k === "while") && this.stations.gate) v.set(-4.6, 0, 0.2);
     else if (s.k === "for" && this.stations.belt) v.set(3.9, 0, 4.4);
     else if ((s.fn || s.k === "enter" || s.k === "leave" || s.k === "def") && this.stations.machine) v.set(-0.9, 0, 1.6);
@@ -540,7 +644,8 @@ export class World {
     }
     if (this.motion) {
       this.spin += dt;
-      this.bot.children[1].position.y = 1.45 + Math.sin(this.spin * 4) * 0.04;
+      this.bot.children[1].position.y = (this.kind === "js" ? 1.4 : 1.45) + Math.sin(this.spin * 4) * 0.04;
+      if (this.loop?.visible && this.tweens.length) this.ring.rotation.z -= dt * 3;
       if (this.belt.visible && this.tokens.length) this.beltTex.offset.x -= dt * 0.6;
       const am = this.alarm.material as THREE.MeshLambertMaterial;
       if (am.emissive.getHex() !== 0) this.alarm.rotation.y += dt * 6;
