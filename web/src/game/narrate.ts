@@ -2,6 +2,10 @@ import type { Step, Val } from "./types";
 
 const v = (x?: Val) => (x ? x[0] : "?");
 const TIPE: Record<string, string> = { int: "bilangan bulat", float: "pecahan", str: "teks", bool: "boolean", NoneType: "kosong (None)", list: "list", tuple: "tuple", dict: "dict", set: "set", function: "fungsi", type: "kelas", obj: "objek", deque: "deque",
+  long: "bilangan bulat 64-bit", short: "bilangan bulat kecil", byte: "byte", double: "pecahan", char: "karakter", String: "teks (String)", StringBuilder: "StringBuilder",
+  Integer: "Integer (int dalam objek)", Long: "Long", Double: "Double", Boolean: "Boolean", Character: "Character",
+  "int[]": "array int", "double[]": "array double", "String[]": "array String", "char[]": "array char", "boolean[]": "array boolean", "long[]": "array long",
+  ArrayList: "ArrayList", HashMap: "HashMap", HashSet: "HashSet", TreeMap: "TreeMap", TreeSet: "TreeSet", LinkedList: "LinkedList", ArrayDeque: "ArrayDeque", List: "List", Optional: "Optional",
   number: "angka", string: "teks", boolean: "boolean", undefined: "undefined", null: "null", bigint: "bigint", symbol: "symbol", array: "array", object: "objek", Map: "Map", Set: "Set", Promise: "Promise", Error: "Error", class: "kelas", Date: "Date" };
 const same = (a: Val, b: Val) => a[0] === b[0] && JSON.stringify(a[2] ?? null) === JSON.stringify(b[2] ?? null);
 const show = (x: Val) => (x[1] === "obj" && x[2]?.cls ? `objek ${x[2].cls}(${(x[2].attrs ?? []).map(([k, y]) => `${k}=${y}`).join(", ")})` : x[0]);
@@ -9,7 +13,7 @@ export const tipe = (t: string) => TIPE[t] ?? t;
 
 /** Kalimat penjelasan satu langkah, dalam bahasa sehari-hari. */
 export function narrate(s: Step, prev: Step | undefined, code: string, lang = "py"): string {
-  if (lang !== "py") return narrateJs(s, prev, code);
+  if (lang !== "py") return narrateJs(s, prev, code, lang);
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
   const scope = s.fn ? s.l ?? {} : s.g;
@@ -40,7 +44,9 @@ export function narrate(s: Step, prev: Step | undefined, code: string, lang = "p
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 
 /** Narasi untuk JavaScript/TypeScript, termasuk event loop. */
-function narrateJs(s: Step, prev: Step | undefined, code: string): string {
+function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): string {
+  const java = lang === "java";
+  const con = java ? "System.out" : "console.log";
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
   const scope = s.fn ? s.l ?? {} : s.g;
@@ -60,7 +66,9 @@ function narrateJs(s: Step, prev: Step | undefined, code: string): string {
       }
       return `${src}${lbl} masuk call stack${args ? " dengan " + args : ""}.`;
     }
-    case "leave": return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
+    case "leave":
+      if (java && s.fn.startsWith("new ")) return `Konstruktor ${s.fn.slice(4)} selesai. Objek baru siap dipakai, alamatnya disimpan di variabel.`;
+      return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
     case "def": return /^(export\s+)?(abstract\s+)?class\b/.test(line)
       ? `${at}: kelas ${line.replace(/^(export\s+)?(abstract\s+)?class\s+/, "").split(/[\s{<]/)[0]} didefinisikan.`
       : `${at}: deklarasi fungsi ${line.replace(/^(export\s+)?(async\s+)?function\*?\s*/, "").split("(")[0]}() sudah di-hoist, jadi bisa dipanggil sebelum barisnya. Isinya belum dijalankan.`;
@@ -70,12 +78,12 @@ function narrateJs(s: Step, prev: Step | undefined, code: string): string {
       if (s.var != null) return s.it ? `${at}: putaran ke-${s.it}, ${s.var} = ${v(scope[s.var.replace(/[[\]{}\s]/g, "").split(",")[0]])}.` : `${at}: semua isi ${s.iter} sudah dilewati, perulangan selesai.`;
       if (s.cond != null) return s.c ? `${at}: ${s.cond} bernilai true, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} bernilai false, perulangan selesai.`;
       break;
-    case "print": return newOut ? `${at}: console.log menulis ${JSON.stringify(newOut.replace(/\n$/, ""))} ke konsol.` : `${at}: console.log dijalankan.`;
+    case "print": return newOut ? `${at}: ${con} menulis ${JSON.stringify(newOut.replace(/\n$/, ""))} ke konsol.` : `${at}: ${con} dijalankan.`;
     case "break": return `${at}: break, keluar dari perulangan sekarang juga.`;
     case "continue": return `${at}: continue, lompat ke putaran berikutnya.`;
     case "return": return `${at}: return menyiapkan nilai yang dikembalikan.`;
-    case "throw": return `${at}: throw melempar error. Eksekusi melompat ke catch terdekat.`;
-    case "switch": return `${at}: switch mencari case yang sama persis (===) dengan nilainya.`;
+    case "throw": return `${at}: throw melempar ${java ? "exception" : "error"}. Eksekusi melompat ke catch terdekat.`;
+    case "switch": return java ? `${at}: switch mencari case yang cocok dengan nilainya.` : `${at}: switch mencari case yang sama persis (===) dengan nilainya.`;
   }
   const parts: string[] = [];
   if (prev?.k === "leave" && prev.fn !== s.fn) {
