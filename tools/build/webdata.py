@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import site
 from .contoh import muat, terapkan
+from . import game as _game
 
 KIND = site.KIND
 
@@ -105,6 +106,7 @@ def export(root, app_js, data, keys, deep):
                         "mark": marks.get(t["k"], t["k"][:2].upper()).replace("&lt;", "<").replace("&gt;", ">"),
                         "c": light.get(t["k"], "#C9D2F0"), "cd": dark.get(t["k"], "#C9D2F0"), "mods": mods_meta})
         _contoh(root, t, bodies)
+        _game.terapkan(root, t["k"], bodies)
         _v3(root, t, bodies)
         (out / "t" / f"{t['k']}.json").write_text(json.dumps(bodies, ensure_ascii=False, separators=(",", ":")))
 

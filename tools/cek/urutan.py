@@ -1,7 +1,7 @@
 """Pemeriksa contoh bertahap.
 
 1. Urutan konsep: menandai contoh (contoh utama, contoh lain, dan kasus Pendalaman) yang memakai konsep
-   sebelum konsep itu diajarkan di jalurnya.
+   sebelum konsep itu diajarkan di jalurnya. Kode misi game (src/game/<jalur>.json) ikut dicek.
 2. Jumlah contoh: menandai pelajaran berkode yang belum punya minimal 2 contoh lain.
 
 Aturan per jalur ada di tools/cek/aturan/<jalur>.json:
@@ -23,6 +23,7 @@ DATA = ROOT / "web" / "src" / "data"
 ATURAN = Path(__file__).resolve().parent / "aturan"
 sys.path.insert(0, str(ROOT / "tools" / "build"))
 from contoh import muat, terapkan  # noqa: E402
+import game as _game  # noqa: E402
 
 
 def isi(track):
@@ -42,6 +43,11 @@ def cek(track, cfg, minimal=2):
         for name, _, title_rx in rules:
             if name not in intro and re.search(title_rx, l["title"], re.I):
                 intro[name] = i
+    gsrc = ROOT / "src" / "game" / f"{track}.json"
+    misi = {}
+    if gsrc.exists():
+        for lid, t_, code in _game.codes(json.loads(gsrc.read_text())):
+            misi.setdefault(lid, []).append((f"misi {t_}", code))
     lompat, kurang = [], []
     skip = set(cfg.get("abaikan") or [])
     for i, l in enumerate(order):
@@ -50,6 +56,7 @@ def cek(track, cfg, minimal=2):
         codes += [(f"contoh {j + 2}", e.get("code", "")) for j, e in enumerate(b.get("exs") or [])]
         codes += [(f"konsol {j + 1}", e[1]) for j, e in enumerate(b.get("ex") or []) if isinstance(e, list) and len(e) == 2]
         codes += [(f"pendalaman {j + 1}", e.get("code", "")) for j, e in enumerate((b.get("deep") or {}).get("cx") or [])]
+        codes += misi.get(b.get("id"), [])
         for label, code in codes:
             if not code:
                 continue

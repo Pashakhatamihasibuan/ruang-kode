@@ -1,0 +1,385 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import type { GameData, Mission, Run, Step, Stations, Val } from "@/game/types";
+import { mergeStations, stationsFor } from "@/game/types";
+import { narrate, tipe } from "@/game/narrate";
+import { award, load, markDone, save, toast } from "@/lib/progress";
+import type { World } from "@/game/world";
+
+/* ---------- bintang misi, disimpan di rk-lms.game agar ikut cadangan progres ---------- */
+type Stars = Record<string, Record<string, number>>;
+function readStars(lid: string): Record<string, number> {
+  const g = (load() as { game?: Stars }).game;
+  return (g && typeof g === "object" && g[lid]) || {};
+}
+function writeStars(lid: string, i: number, n: number) {
+  const s = load() as ReturnType<typeof load> & { game?: Stars };
+  const g: Stars = s.game && typeof s.game === "object" ? s.game : {};
+  const cur = g[lid] ?? {};
+  if ((cur[i] ?? 0) >= n) return false;
+  g[lid] = { ...cur, [i]: n };
+  s.game = g;
+  save(s);
+  return true;
+}
+
+const SPEEDS = [{ l: "Lambat", ms: 1500 }, { l: "Sedang", ms: 900 }, { l: "Cepat", ms: 450 }];
+type Tab = "ringkas" | "komponen" | "langkah" | "misi";
+
+function useTheme() {
+  const [t, setT] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const f = () => {
+      const d = document.documentElement.dataset.theme;
+      setT(d === "dark" || (d !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+    };
+    f();
+    const mo = new MutationObserver(f);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", f);
+    return () => { mo.disconnect(); mq.removeEventListener("change", f); };
+  }, []);
+  return t;
+}
+
+/** Perangkat lemah atau tanpa WebGL memakai panggung 2D. */
+function prefer3D() {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  if ((nav.deviceMemory ?? 8) <= 2) return false;
+  if ((navigator.hardwareConcurrency ?? 8) <= 2) return false;
+  try { if (localStorage.getItem("rk-game-view") === "2d") return false; } catch {}
+  return true;
+}
+
+export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const world = useRef<World | null>(null);
+  const [near, setNear] = useState(false);
+  const [use3d, setUse3d] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  const stations: Stations = useMemo(
+    () => mergeStations(stationsFor(game.main?.code ?? ""), ...game.missions.map((m) => stationsFor(m.code))),
+    [game],
+  );
+
+  // apa yang sedang diputar: contoh utama atau salah satu misi
+  const [run, setRun] = useState<Run | null>(game.main ?? null);
+  const [code, setCode] = useState(game.main?.code ?? "");
+  const [label, setLabel] = useState(game.main ? "Contoh utama" : "");
+  const [i, setI] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [tab, setTab] = useState<Tab>("ringkas");
+  const steps = run?.s ?? [];
+  const step: Step | null = i >= 0 ? steps[i] ?? null : null;
+  const prev: Step | null = i > 0 ? steps[i - 1] : null;
+
+  // misi
+  const [mi, setMi] = useState(0);
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [choice, setChoice] = useState<number | null>(null);
+  const [tries, setTries] = useState<Record<number, number>>({});
+  const [result, setResult] = useState<null | { ok: boolean; run: Run; msg: string }>(null);
+  const [stars, setStars] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const f = () => setStars(readStars(lid));
+    f();
+    window.addEventListener("rk-lms", f);
+    return () => window.removeEventListener("rk-lms", f);
+  }, [lid]);
+
+  /* ---------- muat dunia 3D saat mendekati layar ---------- */
+  useEffect(() => {
+    setUse3d(prefer3D());
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver((es) => {
+      const vis = es.some((x) => x.isIntersecting);
+      if (vis) setNear(true);
+      if (world.current) { if (vis) world.current.start(); else world.current.stop(); }
+    }, { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near || !use3d || !cv.current) return;
+    let alive = true;
+    let w: World | null = null;
+    import("@/game/world").then((m) => {
+      if (!alive || !cv.current) return;
+      if (!m.webglOk()) { setFailed(true); return; }
+      try {
+        w = new m.World(cv.current, theme);
+        w.setStations(stations);
+        world.current = w;
+        w.start();
+        setReady(true);
+      } catch { setFailed(true); }
+    }).catch(() => setFailed(true));
+    return () => { alive = false; setReady(false); world.current = null; w?.dispose(); };
+  }, [near, use3d, theme, stations]);
+
+  useEffect(() => { if (ready) world.current?.show(step, prev); }, [ready, step, prev]);
+
+  /* ---------- pemutar langkah ---------- */
+  useEffect(() => {
+    if (!playing) return;
+    if (i >= steps.length - 1) { setPlaying(false); return; }
+    const t = setTimeout(() => setI((x) => x + 1), i < 0 ? 250 : SPEEDS[speed].ms);
+    return () => clearTimeout(t);
+  }, [playing, i, steps.length, speed]);
+
+  const load_ = useCallback((r: Run, c: string, lbl: string, autoplay: boolean) => {
+    setRun(r); setCode(c); setLabel(lbl); setI(-1); setPlaying(autoplay);
+  }, []);
+
+  const finished = steps.length > 0 && i >= steps.length - 1;
+  /* ---------- misi ---------- */
+  const M: Mission | undefined = game.missions[mi];
+  const total = game.missions.length;
+  const doneCount = game.missions.filter((_, k) => (stars[k] ?? 0) > 0).length;
+  const starSum = game.missions.reduce((a, _, k) => a + (stars[k] ?? 0), 0);
+
+  function filled(m: Mission) {
+    if (m.type !== "isi") return m.code;
+    let c = m.code;
+    for (const [n] of m.blanks) c = c.replaceAll(`{${n}}`, pick[n] ?? `▢${n}`);
+    return c;
+  }
+
+  function finishMission(ok: boolean, r: Run, msg: string) {
+    setResult({ ok, run: r, msg });
+    if (!ok) { setTries((t) => ({ ...t, [mi]: (t[mi] ?? 0) + 1 })); return; }
+    const wrong = tries[mi] ?? 0;
+    const n = wrong === 0 ? 3 : wrong === 1 ? 2 : 1;
+    if (writeStars(lid, mi, n)) {
+      award(`game:${lid}:${mi}`, 5 * n);
+      toast(`${"★".repeat(n)} Misi selesai · +${5 * n} XP`);
+    }
+    const all = readStars(lid);
+    if (game.missions.every((_, k) => (all[k] ?? 0) > 0) && markDone(lid, track)) toast("+10 XP · Semua misi selesai, sub materi tuntas");
+  }
+
+  function runMission() {
+    if (!M) return;
+    if (M.type === "isi") {
+      if (M.blanks.some(([n]) => !pick[n])) return;
+      const key = M.blanks.map(([n]) => pick[n]).join("|");
+      const r = M.runs[key];
+      load_(r, filled(M), `Misi ${mi + 1}`, true);
+      const msg = r.err ? `Program berhenti dengan ${r.err[0]}.` : r.ok ? "Hasilnya sesuai target." : M.goal.out != null
+        ? `Keluaran belum sesuai. Target: ${JSON.stringify(M.goal.out)}, hasilmu: ${JSON.stringify(r.o.replace(/\n$/, ""))}.`
+        : `Isi kotak belum sesuai target (${Object.entries(M.goal.vars ?? {}).map(([k, v]) => `${k} = ${v}`).join(", ")}).`;
+      finishMission(!!r.ok, r, msg);
+    } else {
+      if (choice == null) return;
+      load_(M.run, M.code, `Misi ${mi + 1}`, true);
+      const ok = choice === M.a;
+      finishMission(ok, M.run, ok ? "Tebakanmu benar. Lihat bagaimana komputer sampai ke jawaban itu." : "Belum tepat. Putar langkahnya dan perhatikan setiap kotak berubah.");
+    }
+  }
+
+  function openMission(k: number) {
+    setMi(k); setPick({}); setChoice(null); setResult(null);
+    const m = game.missions[k];
+    setTab("misi");
+    if (m.type === "tebak") { setRun(null); setCode(m.code); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false); }
+    else { setRun(null); setCode(m.code); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false); }
+  }
+
+  /* ---------- tampilan ---------- */
+  const narr = step ? narrate(step, prev ?? undefined, code) : run ? "Tekan Putar untuk menjalankan program langkah demi langkah." : "Pilih isian lalu tekan Jalankan.";
+  const lines = code.split("\n");
+  const vars2d: [string, Val][] = step ? Object.entries(step.g).filter(([, v]) => v[1] !== "function") : [];
+  const locals2d: [string, Val][] = step?.fn ? Object.entries(step.l ?? {}) : [];
+
+  function setView(v3: boolean) {
+    try { localStorage.setItem("rk-game-view", v3 ? "3d" : "2d"); } catch {}
+    setUse3d(v3);
+    setFailed(false);
+  }
+
+  const show3d = use3d && !failed;
+
+  return (
+    <div className="arena" ref={box}>
+      <div className="arena-top">
+        <div>
+          <span className="eyebrow">Main &amp; pahami · {title}</span>
+          <p className="small muted" style={{ margin: 0 }}>{label ? `${label} · ` : ""}{steps.length ? `langkah ${Math.max(i + 1, 0)} dari ${steps.length}` : "belum dijalankan"}</p>
+        </div>
+        {total > 0 && (
+          <div className="arena-score" aria-label={`${starSum} dari ${total * 3} bintang, ${doneCount} dari ${total} misi selesai`}>
+            <span className="arena-stars" aria-hidden="true">{"★".repeat(starSum)}<span>{"☆".repeat(total * 3 - starSum)}</span></span>
+            <span className="small">{doneCount}/{total} misi</span>
+          </div>
+        )}
+      </div>
+
+      <div className="arena-grid">
+        <div className="arena-stage">
+          {show3d ? (
+            <div className="arena-canvas">
+              <canvas ref={cv} aria-label={`Dunia 3D: ${narr}`} role="img" />
+              {!ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
+              <div className="arena-cam" role="group" aria-label="Kamera">
+                <button type="button" className="btn sm" onClick={() => world.current?.rotateBy(-Math.PI / 8)} aria-label="Putar kamera ke kiri">⟲</button>
+                <button type="button" className="btn sm" onClick={() => world.current?.rotateBy(Math.PI / 8)} aria-label="Putar kamera ke kanan">⟳</button>
+                <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
+                <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
+                <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
+              </div>
+            </div>
+          ) : (
+            <div className="arena-2d" aria-label="Panggung 2D">
+              <div className="a2-st">
+                <b className="a2-h">Memori</b>
+                <div className="a2-crates">
+                  {vars2d.length ? vars2d.map(([k, v]) => <span key={k} className={`a2-crate t-${v[1]}`} title={tipe(v[1])}><small>{k}</small><code>{v[0]}</code></span>) : <span className="muted small">kosong</span>}
+                </div>
+              </div>
+              {stations.machine && (
+                <div className={`a2-st ${step?.fn ? "on" : ""}`}>
+                  <b className="a2-h">Fungsi {step?.fn ? `${step.fn}()` : ""}</b>
+                  <div className="a2-crates">{locals2d.map(([k, v]) => <span key={k} className={`a2-crate t-${v[1]}`}><small>{k}</small><code>{v[0]}</code></span>)}
+                    {step?.k === "leave" && <span className="a2-crate t-ret"><small>kembali</small><code>{step.ret?.[0]}</code></span>}</div>
+                </div>
+              )}
+              {stations.gate && (
+                <div className="a2-st">
+                  <b className="a2-h">Gerbang</b>
+                  {step?.cond != null ? <p className="small" style={{ margin: 0 }}><code>{step.cond}</code> → <b className={step.c ? "a2-t" : "a2-f"}>{step.c ? "True" : "False"}</b></p> : <span className="muted small">menunggu kondisi</span>}
+                </div>
+              )}
+              {stations.belt && (
+                <div className="a2-st">
+                  <b className="a2-h">Perulangan</b>
+                  <span className="small">{step && (step.k === "for" || step.k === "while") ? (step.it ? `putaran ke-${step.it}` : "selesai") : "–"}</span>
+                </div>
+              )}
+              <div className="a2-st a2-screen">
+                <b className="a2-h">Layar</b>
+                <pre className={`out ${step?.err ? "err" : ""}`}>{(step?.o ?? "") + (step?.err ? `\n${step.err[0]}: ${step.err[1]}` : "") || "(belum ada keluaran)"}</pre>
+              </div>
+            </div>
+          )}
+
+          <div className="arena-bar">
+            <button type="button" className="btn sm" onClick={() => { setPlaying(false); setI(-1); }} disabled={!run} aria-label="Ke awal">⏮</button>
+            <button type="button" className="btn sm" onClick={() => { setPlaying(false); setI((x) => Math.max(x - 1, -1)); }} disabled={!run || i < 0} aria-label="Mundur satu langkah">◀</button>
+            <button type="button" className="btn sm primary" onClick={() => { if (finished) setI(-1); setPlaying((p) => !p); }} disabled={!run}>
+              {playing ? "❚❚ Jeda" : finished ? "↻ Ulang" : "▶ Putar"}
+            </button>
+            <button type="button" className="btn sm" onClick={() => { setPlaying(false); setI((x) => Math.min(x + 1, steps.length - 1)); }} disabled={!run || finished} aria-label="Maju satu langkah">▶</button>
+            <button type="button" className="btn sm" onClick={() => { setPlaying(false); setI(steps.length - 1); }} disabled={!run} aria-label="Ke akhir">⏭</button>
+            <label className="small arena-speed">Kecepatan
+              <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>{SPEEDS.map((s, k) => <option key={k} value={k}>{s.l}</option>)}</select>
+            </label>
+            <button type="button" className="btn sm" style={{ marginLeft: "auto" }} onClick={() => setView(!show3d)}>{show3d ? "Tampilan 2D" : "Tampilan 3D"}</button>
+          </div>
+          <p className="arena-narr" aria-live="polite">{narr}</p>
+          {failed && use3d && <p className="small muted">Perangkat ini tidak mendukung 3D, jadi ditampilkan versi 2D.</p>}
+        </div>
+
+        <div className="arena-panel">
+          <div className="arena-tabs" role="tablist" aria-label="Panel pelajaran">
+            {([["ringkas", "Ringkasan"], ["komponen", "Komponen"], ["langkah", "Langkah"], ["misi", `Misi (${total})`]] as [Tab, string][]).map(([k, l]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={`arena-tab ${tab === k ? "on" : ""}`} onClick={() => setTab(k)}>{l}</button>
+            ))}
+          </div>
+
+          {tab === "ringkas" && (
+            <div className="arena-pane" role="tabpanel">
+              {game.intro && <p>{game.intro}</p>}
+              <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
+              {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
+              {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}
+            </div>
+          )}
+
+          {tab === "komponen" && (
+            <div className="arena-pane" role="tabpanel">
+              <ul className="arena-parts">
+                <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Namanya di atas, isinya di depan. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-float mini">float</span> <span className="a2-crate t-str mini">str</span> <span className="a2-crate t-bool mini">bool</span> <span className="a2-crate t-NoneType mini">None</span>.</li>
+                <li><b>Layar</b>: semua yang ditampilkan <code>print</code>. Berubah merah bila program error.</li>
+                {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti True, merah berarti False.</li>}
+                {stations.belt && <li><b>Ban berjalan</b>: setiap putaran perulangan menaruh satu barang di ban, lengkap dengan hitungan putarannya.</li>}
+                {stations.machine && <li><b>Mesin fungsi</b>: menyala saat fungsi dipanggil. Variabel lokalnya ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
+                <li><b>Kodi</b>: robot yang berjalan ke stasiun yang sedang dipakai baris saat ini.</li>
+                {game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {tab === "langkah" && (
+            <div className="arena-pane" role="tabpanel">
+              <p className="small muted" style={{ marginTop: 0 }}>{label || "Belum ada program"} · baris yang menyala baru saja dijalankan.</p>
+              <ol className="arena-code" aria-label="Kode program">
+                {lines.map((ln, k) => <li key={k} className={step && step.ln === k + 1 ? "on" : ""} aria-current={step && step.ln === k + 1 ? "step" : undefined}><code>{ln || " "}</code></li>)}
+              </ol>
+              {!run && game.main && <button type="button" className="btn sm" onClick={() => load_(game.main!, game.main!.code, "Contoh utama", true)}>▶ Putar contoh utama</button>}
+            </div>
+          )}
+
+          {tab === "misi" && (
+            <div className="arena-pane" role="tabpanel">
+              <div className="arena-mlist" role="list">
+                {game.missions.map((m, k) => (
+                  <button key={k} type="button" role="listitem" className={`arena-m ${k === mi ? "on" : ""}`} onClick={() => openMission(k)} aria-current={k === mi ? "true" : undefined}>
+                    <span>{k + 1}</span>{m.t}<b aria-label={`${stars[k] ?? 0} bintang`}>{"★".repeat(stars[k] ?? 0) || "·"}</b>
+                  </button>
+                ))}
+              </div>
+              {M && (
+                <div className="arena-mission">
+                  <p style={{ marginTop: 0 }}><b>{M.brief}</b></p>
+                  <pre className="arena-mcode"><code>{M.type === "isi" ? filled(M) : M.code}</code></pre>
+                  {M.type === "isi" ? (
+                    <div className="arena-blanks">
+                      {M.blanks.map(([n, opts]) => (
+                        <div key={n} className="arena-blank" role="radiogroup" aria-label={`Isian ${n}`}>
+                          <span className="small"><b>▢{n}</b></span>
+                          {opts.map((o) => (
+                            <button key={o} type="button" role="radio" aria-checked={pick[n] === o} className={`chip-btn ${pick[n] === o ? "on" : ""}`} onClick={() => { setPick((p) => ({ ...p, [n]: o })); setResult(null); }}><code>{o}</code></button>
+                          ))}
+                        </div>
+                      ))}
+                      {M.goal.out != null && <p className="small" style={{ margin: 0 }}>Target keluaran: <code>{M.goal.out}</code></p>}
+                    </div>
+                  ) : (
+                    <div className="arena-blanks" role="radiogroup" aria-label="Pilihan jawaban">
+                      {M.choices.map((c, k) => (
+                        <button key={k} type="button" role="radio" aria-checked={choice === k} className={`chip-btn wide ${choice === k ? "on" : ""}`} onClick={() => { setChoice(k); setResult(null); }}><code>{c.split("\n").join(" ⏎ ")}</code></button>
+                      ))}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                    <button type="button" className="btn primary" onClick={runMission} disabled={M.type === "isi" ? M.blanks.some(([n]) => !pick[n]) : choice == null}>
+                      {M.type === "isi" ? "▶ Jalankan" : "Kunci jawaban"}
+                    </button>
+                    {M.hint && (tries[mi] ?? 0) > 0 && <span className="small muted" style={{ alignSelf: "center" }}>Petunjuk: {M.hint}</span>}
+                  </div>
+                  {result && (
+                    <div className={`arena-result ${result.ok ? "ok" : "bad"}`} role="status">
+                      <b>{result.ok ? `Berhasil ${"★".repeat(stars[mi] ?? 0)}` : "Belum berhasil"}</b> {result.msg}
+                      {result.ok && M.why && <p className="small" style={{ margin: "6px 0 0" }}>{M.why}</p>}
+                      {result.ok && mi < total - 1 && <div><button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => openMission(mi + 1)}>Misi berikutnya →</button></div>}
+                      {result.ok && doneCount === total && nextHref && <div><Link className="btn sm ok" style={{ marginTop: 8 }} href={nextHref}>Lanjut: {nextTitle} →</Link></div>}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

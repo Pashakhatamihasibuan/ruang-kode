@@ -41,8 +41,10 @@ export interface Body {
   task?: Task; tasks?: Task[]; ex?: [string, string][]; db?: string; syn?: [string, string];
   brief?: string; stack?: string; feats?: string[]; steps?: string[]; files?: [string, string, string][];
   sql?: { db: string; file: number }; fc?: unknown; run?: boolean; vq?: string; vj?: string;
+  game?: import("@/game/types").GameData;
   dl?: { k: string; p: string }[]; hp?: { c: string; n: string; s: { t: string; d: string }[] };
 }
+export type { GameData } from "@/game/types";
 export interface Task { q: string; a?: string; order?: boolean; check?: string; hint?: string; test?: string }
 export interface GlossaryItem { id: string; t: string; en?: string; c: string; d: string; ex?: string; [k: string]: unknown }
 
