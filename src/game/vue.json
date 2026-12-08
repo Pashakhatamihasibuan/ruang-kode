@@ -1,0 +1,427 @@
+{
+ "_kind": "js",
+ "vue-1-1": {
+  "intro": "Vue membuat tampilan reaktif: data dibungkus ref, dan setiap kali nilainya berubah, bagian tampilan yang memakainya diperbarui otomatis. Proyek dibuat dengan npm create vue@latest.",
+  "main": "const efek = [];\nconst ref = (awal) => ({ value: awal });\nconst ubah = (r, v) => { r.value = v; efek.forEach((f) => f()); };\nconst computed = (fn) => fn;\nconst jumlah = ref(0);\nconst total = computed(() => jumlah.value * 25000);\nefek.push(() => console.log(`render: ${jumlah.value} item, Rp${total()}`));\nubah(jumlah, jumlah.value + 1);\nubah(jumlah, jumlah.value + 1);",
+  "missions": [
+   {
+    "t": "Baca ref",
+    "brief": "Ambil isi ref.",
+    "code": "const nama = { value: \"Ani\" };\nconsole.log(nama.{A});",
+    "blanks": {
+     "A": [
+      "value",
+      "nama"
+     ]
+    },
+    "goal": {
+     "out": "Ani"
+    },
+    "hint": "Isi ref ada di properti khusus.",
+    "why": "Di script, ref dibaca lewat .value; di template cukup {{ nama }}."
+   },
+   {
+    "t": "computed",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let harga = 10000;\nconst total = () => harga * 3;\nharga = 12000;\nconsole.log(total());",
+    "choices": [
+     "36000",
+     "30000",
+     "12000"
+    ],
+    "hint": "Dihitung saat dibaca.",
+    "why": "computed selalu mengikuti nilai terbaru sumbernya."
+   }
+  ]
+ },
+ "vue-1-2": {
+  "intro": "Template Vue memakai interpolasi {{ }} dan direktif: v-if untuk menampilkan bersyarat, v-for untuk daftar, v-bind (:) untuk atribut, dan v-on (@) untuk event.",
+  "main": "const data = { judul: \"Menu\", tersedia: true, menu: [\"Kopi\", \"Teh\", \"Cokelat\"] };\nconst tpl = (d) =>\n  `<h1>${d.judul}</h1>` +\n  (d.tersedia ? `<ul>${d.menu.map((m, i) => `<li :key=\"${i}\">${m}</li>`).join(\"\")}</ul>` : \"<p>Habis</p>\");\nconsole.log(\"{{ judul }}, v-if, v-for ->\", tpl(data));\ndata.tersedia = false;\nconsole.log(\"setelah tersedia = false ->\", tpl(data));",
+  "missions": [
+   {
+    "t": "v-if",
+    "brief": "Tampilkan Habis bila stok 0.",
+    "code": "const stok = 0;\nconsole.log(stok {A} 0 ? \"Habis\" : \"Tersedia\");",
+    "blanks": {
+     "A": [
+      "===",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "Habis"
+    },
+    "hint": "Habis bila stok tepat nol.",
+    "why": "v-if=\"stok > 0\" menghapus elemen dari DOM bila salah."
+   },
+   {
+    "t": "v-for",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const menu = [\"Kopi\", \"Teh\"];\nconsole.log(menu.map((m, i) => i + \":\" + m).join(\" \"));",
+    "choices": [
+     "0:Kopi 1:Teh",
+     "1:Kopi 2:Teh",
+     "Kopi Teh"
+    ],
+    "hint": "Indeks mulai dari 0.",
+    "why": "v-for=\"(m, i) in menu\" memberi item dan indeksnya."
+   }
+  ]
+ },
+ "vue-1-3": {
+  "intro": "v-model mengikat input dua arah: ketikan pengguna memperbarui data, dan perubahan data memperbarui input. Modifier .trim dan .number merapikan nilai secara otomatis.",
+  "main": "const form = { nama: \"\", jumlah: 1 };\nconst vModel = (field, mod) => (masukan) => {\n  let v = masukan;\n  if (mod === \"trim\") v = v.trim();\n  if (mod === \"number\") v = Number(v);\n  form[field] = v;\n  console.log(\"input\", JSON.stringify(masukan), \"-> form.\" + field, \"=\", JSON.stringify(v));\n};\nvModel(\"nama\", \"trim\")(\"  Ani  \");\nvModel(\"jumlah\", \"number\")(\"3\");\nconsole.log(\"total:\", form.jumlah * 25000);",
+  "missions": [
+   {
+    "t": "Modifier",
+    "brief": "Ubah teks input menjadi angka.",
+    "code": "const masukan = \"4\";\nconsole.log({A}(masukan) + 2);",
+    "blanks": {
+     "A": [
+      "Number",
+      "String"
+     ]
+    },
+    "goal": {
+     "out": "6"
+    },
+    "hint": "Seperti v-model.number.",
+    "why": "Tanpa konversi, \"4\" + 2 menjadi \"42\"."
+   },
+   {
+    "t": "trim",
+    "brief": "Apa yang tampil di layar?",
+    "code": "console.log(\"  Ani \".trim().length);",
+    "choices": [
+     "3",
+     "6",
+     "4"
+    ],
+    "hint": "Spasi di tepi dibuang.",
+    "why": "v-model.trim mencegah nama tersimpan dengan spasi."
+   }
+  ]
+ },
+ "vue-2-1": {
+  "intro": "ref untuk nilai tunggal, reactive untuk objek, computed untuk nilai turunan yang di-cache, dan watch untuk efek samping saat data berubah (misalnya menyimpan ke server).",
+  "main": "const efek = [];\nconst ref = (awal) => ({ value: awal });\nconst ubah = (r, v) => { r.value = v; efek.forEach((f) => f()); };\nconst computed = (fn) => fn;\nfunction watch(sumber, fn) { let lama = sumber.value; efek.push(() => { const baru = sumber.value; if (baru !== lama) { fn(baru, lama); lama = baru; } }); }\nconst kata = ref(\"\");\nconst hasil = computed(() => [\"kopi gayo\", \"kopi toraja\", \"teh\"].filter((x) => x.includes(kata.value)));\nwatch(kata, (baru, lama) => console.log(`watch: \"${lama}\" -> \"${baru}\", ${hasil().length} hasil`));\nubah(kata, \"kopi\");\nubah(kata, \"teh\");",
+  "missions": [
+   {
+    "t": "watch",
+    "brief": "Jalankan efek hanya bila nilai berubah.",
+    "code": "let lama = \"a\", jalan = 0;\nfor (const baru of [\"b\", \"b\", \"c\"]) {\n  if (baru {A} lama) { jalan++; lama = baru; }\n}\nconsole.log(jalan);",
+    "blanks": {
+     "A": [
+      "!==",
+      "==="
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Bandingkan dengan nilai lama.",
+    "why": "watch hanya terpanggil saat nilainya benar-benar berubah."
+   },
+   {
+    "t": "computed vs method",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let hitung = 0, cache, lalu;\nconst total = (x) => { if (x !== lalu) { hitung++; cache = x * 2; lalu = x; } return cache; };\ntotal(5); total(5); total(5);\nconsole.log(hitung);",
+    "choices": [
+     "1",
+     "3",
+     "0"
+    ],
+    "hint": "Hasil disimpan.",
+    "why": "computed tidak menghitung ulang selama sumbernya sama."
+   }
+  ]
+ },
+ "vue-2-2": {
+  "intro": "Props mengirim data dari induk ke anak, emit mengirim event dari anak ke induk, dan slot memberi tempat bagi konten dari induk di dalam komponen anak.",
+  "main": "function Penghitung(props, emit) {\n  return { klik: () => emit(\"ubah\", props.nilai + 1), html: `<button>${props.nilai}</button>` };\n}\nlet nilai = 0;\nconst emit = (nama, v) => { console.log(\"anak emit\", nama, v); nilai = v; };\nfor (let i = 0; i < 2; i++) Penghitung({ nilai }, emit).klik();\nconsole.log(\"induk sekarang:\", nilai);\nconst Kartu = (slot) => `<div class=\"kartu\">${slot}</div>`;\nconsole.log(Kartu(\"<p>isi dari induk</p>\"));",
+  "missions": [
+   {
+    "t": "Arah data",
+    "brief": "Anak memberi tahu induk lewat event.",
+    "code": "let induk = 0;\nconst emit = (v) => { induk = v; };\nconst anak = { props: { nilai: 3 } };\nemit(anak.props.nilai {A} 1);\nconsole.log(induk);",
+    "blanks": {
+     "A": [
+      "+",
+      "-"
+     ]
+    },
+    "goal": {
+     "out": "4"
+    },
+    "hint": "Naik satu.",
+    "why": "Anak tidak mengubah props; ia meminta induk mengubahnya lewat emit."
+   },
+   {
+    "t": "Slot",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const Kartu = (slot = \"<p>kosong</p>\") => `<div>${slot}</div>`;\nconsole.log(Kartu());",
+    "choices": [
+     "<div><p>kosong</p></div>",
+     "<div></div>",
+     "<div>undefined</div>"
+    ],
+    "hint": "Konten cadangan slot.",
+    "why": "Slot bisa punya isi bawaan bila induk tidak mengisinya."
+   }
+  ]
+ },
+ "vue-2-3": {
+  "lang": "js",
+  "intro": "Lifecycle hooks menjalankan kode pada saat tertentu: onMounted setelah komponen tampil, onUnmounted sebelum dilepas. Composable (useX) membungkus logika reaktif yang bisa dipakai ulang.",
+  "main": "const kait = { mounted: [], unmounted: [] };\nconst onMounted = (f) => kait.mounted.push(f);\nconst onUnmounted = (f) => kait.unmounted.push(f);\nfunction useJam() {\n  let detik = 0, id;\n  onMounted(() => { id = \"timer-1\"; console.log(\"mulai\", id); });\n  onUnmounted(() => console.log(\"hentikan\", id, \"setelah\", detik, \"detik\"));\n  return { tik: () => detik++ };\n}\nconst jam = useJam();\nkait.mounted.forEach((f) => f());\njam.tik(); jam.tik(); jam.tik();\nkait.unmounted.forEach((f) => f());",
+  "missions": [
+   {
+    "t": "Bersih-bersih",
+    "brief": "Hentikan timer saat komponen dilepas.",
+    "code": "const log = [];\nconst hooks = { mounted: () => log.push(\"mulai\"), {A}: () => log.push(\"berhenti\") };\nhooks.mounted();\nhooks.unmounted?.();\nconsole.log(log.join(\",\"));",
+    "blanks": {
+     "A": [
+      "unmounted",
+      "updated"
+     ]
+    },
+    "goal": {
+     "out": "mulai,berhenti"
+    },
+    "hint": "Saat komponen dilepas.",
+    "why": "Timer yang tidak dihentikan terus berjalan dan membocorkan memori."
+   },
+   {
+    "t": "Urutan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const urutan = [\"setup\", \"onMounted\", \"onUnmounted\"];\nconsole.log(urutan.indexOf(\"onMounted\"));",
+    "choices": [
+     "1",
+     "0",
+     "2"
+    ],
+    "hint": "setup dulu.",
+    "why": "Kode di setup jalan sebelum komponen tampil; onMounted setelahnya."
+   }
+  ]
+ },
+ "vue-3-1": {
+  "lang": "js",
+  "intro": "Vue Router memetakan URL ke komponen. Rute bisa punya parameter (:id), rute bersarang, dan navigation guard (beforeEach) untuk mencegah akses tanpa login.",
+  "main": "const rute = { \"/\": \"Beranda\", \"/akun\": \"Akun\", \"/produk/:id\": \"Produk\" };\nlet login = false;\nfunction beforeEach(ke) {\n  if (ke === \"/akun\" && !login) return \"/masuk\";\n  return ke;\n}\nfor (const ke of [\"/\", \"/akun\"]) console.log(\"navigasi\", ke, \"->\", beforeEach(ke));\nlogin = true;\nconsole.log(\"setelah login, /akun ->\", beforeEach(\"/akun\"));",
+  "missions": [
+   {
+    "t": "Guard",
+    "brief": "Pengguna yang sudah login boleh membuka /akun.",
+    "code": "const login = true;\nconst ke = \"/akun\";\nconsole.log(!login {A} ke === \"/akun\" ? \"/masuk\" : ke);",
+    "blanks": {
+     "A": [
+      "&&",
+      "||"
+     ]
+    },
+    "goal": {
+     "out": "/akun"
+    },
+    "hint": "Alihkan hanya bila belum login DAN membuka /akun.",
+    "why": "Guard hanya mengalihkan halaman yang butuh login."
+   },
+   {
+    "t": "Parameter",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const pola = \"/produk/:id\".split(\"/\");\nconst url = \"/produk/7\".split(\"/\");\nconsole.log(pola[2].startsWith(\":\") ? url[2] : null);",
+    "choices": [
+     "7",
+     ":id",
+     "null"
+    ],
+    "hint": "Segmen ber-titik-dua.",
+    "why": "route.params.id berisi \"7\"."
+   }
+  ]
+ },
+ "vue-3-2": {
+  "lang": "js",
+  "intro": "Pinia menyimpan state bersama: state (data), getters (nilai turunan), dan actions (fungsi yang mengubah data). Komponen mana pun bisa memakai store yang sama.",
+  "main": "function defineStore(id, def) {\n  const s = def.state();\n  const store = { ...s };\n  for (const [k, g] of Object.entries(def.getters)) Object.defineProperty(store, k, { get: () => g(store) });\n  for (const [k, a] of Object.entries(def.actions)) store[k] = a.bind(store);\n  return () => store;\n}\nconst useKeranjang = defineStore(\"keranjang\", {\n  state: () => ({ items: [] }),\n  getters: { total: (s) => s.items.reduce((a, x) => a + x.harga, 0) },\n  actions: { tambah(item) { this.items.push(item); } },\n});\nuseKeranjang().tambah({ nama: \"Kopi\", harga: 85000 });\nuseKeranjang().tambah({ nama: \"Teh\", harga: 25000 });\nconsole.log(\"Header melihat total:\", useKeranjang().total);",
+  "missions": [
+   {
+    "t": "Getter",
+    "brief": "Hitung jumlah item.",
+    "code": "const store = { items: [\"Kopi\", \"Teh\"] };\nconst getters = { jumlah: (s) => s.items.{A} };\nconsole.log(getters.jumlah(store));",
+    "blanks": {
+     "A": [
+      "length",
+      "size"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Panjang array.",
+    "why": "Getter adalah computed milik store."
+   },
+   {
+    "t": "Store bersama",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const store = { n: 0 };\nconst pakaiStore = () => store;\npakaiStore().n++;\npakaiStore().n++;\nconsole.log(pakaiStore().n);",
+    "choices": [
+     "2",
+     "1",
+     "0"
+    ],
+    "hint": "Objek yang sama.",
+    "why": "Setiap komponen yang memanggil useStore mendapat instance yang sama."
+   }
+  ]
+ },
+ "vue-3-3": {
+  "intro": "Mengambil data dari API: simpan status (memuat, error, data) di ref, panggil fetch saat komponen tampil, dan tampilkan keadaan yang sesuai di template.",
+  "api": {
+   "GET /api/menu": [
+    {
+     "nama": "Kopi",
+     "harga": 18000
+    },
+    {
+     "nama": "Teh",
+     "harga": 12000
+    }
+   ]
+  },
+  "main": "const status = { memuat: true, error: null, data: [] };\nconsole.log(\"render: memuat...\");\ntry {\n  const res = await fetch(\"https://kafe.contoh/api/menu\");\n  if (!res.ok) throw new Error(\"HTTP \" + res.status);\n  status.data = await res.json();\n} catch (e) {\n  status.error = e.message;\n} finally {\n  status.memuat = false;\n}\nconsole.log(\"render:\", status.error ?? status.data.map((m) => m.nama).join(\", \"));",
+  "missions": [
+   {
+    "t": "finally",
+    "brief": "Matikan status memuat apa pun hasilnya.",
+    "code": "let memuat = true;\ntry { throw new Error(\"x\"); } catch (e) {} {A} { memuat = false; }\nconsole.log(memuat);",
+    "blanks": {
+     "A": [
+      "finally",
+      "else"
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Selalu dijalankan.",
+    "why": "Tanpa finally, spinner bisa berputar selamanya saat error."
+   },
+   {
+    "t": "Data",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const data = [{ nama: \"Kopi\" }, { nama: \"Teh\" }];\nconsole.log(data.map((m) => m.nama).join(\", \"));",
+    "choices": [
+     "Kopi, Teh",
+     "Kopi,Teh",
+     "[object Object]"
+    ],
+    "hint": "join dengan koma dan spasi.",
+    "why": "Ini yang dirender v-for di template."
+   }
+  ]
+ },
+ "vue-4-1": {
+  "lang": "js",
+  "intro": "Vitest dan Vue Test Utils me-mount komponen, memicu event, lalu memeriksa hasil render dengan expect.",
+  "main": "const expect = (n) => ({ toBe: (h) => console.log(n === h ? \"  ✓\" : \"  ✗\", JSON.stringify(n), \"harus\", JSON.stringify(h)) });\nfunction mount() {\n  let n = 0;\n  return { text: () => `Jumlah: ${n}`, trigger: () => { n++; } };\n}\nconsole.log(\"describe Penghitung\");\nconst w = mount();\nexpect(w.text()).toBe(\"Jumlah: 0\");\nw.trigger(\"click\");\nexpect(w.text()).toBe(\"Jumlah: 1\");",
+  "missions": [
+   {
+    "t": "Harapan",
+    "brief": "Setelah dua klik, teks harus Jumlah: 2.",
+    "code": "let n = 0;\nn++; n++;\nconsole.log(`Jumlah: ${n}` === {A});",
+    "blanks": {
+     "A": [
+      "\"Jumlah: 2\"",
+      "\"Jumlah: 1\""
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Dua klik.",
+    "why": "Tes memeriksa teks yang dilihat pengguna."
+   },
+   {
+    "t": "await nextTick",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let dom = \"0\";\nlet n = 0;\nn = 1;\nqueueMicrotask(() => { dom = String(n); });\nconsole.log(dom);",
+    "choices": [
+     "0",
+     "1",
+     "undefined"
+    ],
+    "hint": "DOM diperbarui belakangan.",
+    "why": "Vue memperbarui DOM secara asinkron; di tes, tunggu dengan await sebelum memeriksa."
+   }
+  ]
+ },
+ "vue-4-2": {
+  "intro": "Nuxt menambahkan render di server, routing berbasis file, dan pengaturan SEO (useSeoMeta) ke Vue. Halaman dikirim dalam bentuk HTML lengkap sehingga mesin pencari langsung membaca isinya.",
+  "main": "const halaman = { \"pages/index.vue\": \"/\", \"pages/produk/[id].vue\": \"/produk/:id\", \"pages/tentang.vue\": \"/tentang\" };\nfor (const [file, rute] of Object.entries(halaman)) console.log(file.padEnd(22), \"->\", rute);\nconst seo = { title: \"Kopi Gayo | Toko\", description: \"Arabika Gayo 250 g\" };\nconsole.log(`<head><title>${seo.title}</title><meta name=\"description\" content=\"${seo.description}\"></head>`);",
+  "missions": [
+   {
+    "t": "Rute dari file",
+    "brief": "Ubah nama file menjadi rute.",
+    "code": "const file = \"pages/tentang.vue\";\nconsole.log(\"/\" + file.replace(\"pages/\", \"\").replace({A}, \"\"));",
+    "blanks": {
+     "A": [
+      "\".vue\"",
+      "\"pages\""
+     ]
+    },
+    "goal": {
+     "out": "/tentang"
+    },
+    "hint": "Buang ekstensi.",
+    "why": "Nuxt membuat rute dari struktur folder pages."
+   },
+   {
+    "t": "SEO",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const html = \"<title>Kopi Gayo</title>\";\nconsole.log(html.includes(\"Kopi Gayo\"));",
+    "choices": [
+     "true",
+     "false",
+     "Kopi Gayo"
+    ],
+    "hint": "HTML dari server.",
+    "why": "Dengan SSR, judul sudah ada di HTML yang dibaca mesin pencari."
+   }
+  ]
+ },
+ "vue-4-3": {
+  "intro": "Build dan deploy: npm run build menghasilkan folder dist, variabel lingkungan berawalan VITE_ disisipkan saat build, lalu dist diunggah ke hosting statis.",
+  "main": "const env = { VITE_API_URL: \"https://api.toko.id\", RAHASIA_DB: \"jangan-bocor\" };\nconst disisipkan = Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith(\"VITE_\")));\nconsole.log(\"masuk ke bundle:\", disisipkan);\nconst dist = [\"index.html\", \"assets/index-4f2a.js\", \"assets/index-9c1d.css\"];\nconsole.log(\"diunggah:\", dist.length, \"file\");",
+  "missions": [
+   {
+    "t": "Awalan aman",
+    "brief": "Hanya variabel berawalan VITE_ yang masuk bundle.",
+    "code": "const env = [\"VITE_API_URL\", \"DB_PASSWORD\"];\nconsole.log(env.filter((k) => k.startsWith({A})));",
+    "blanks": {
+     "A": [
+      "\"VITE_\"",
+      "\"DB_\""
+     ]
+    },
+    "goal": {
+     "out": "[ 'VITE_API_URL' ]"
+    },
+    "hint": "Awalan publik.",
+    "why": "Semua yang masuk bundle bisa dilihat siapa pun; rahasia jangan diberi awalan VITE_."
+   },
+   {
+    "t": "Hash",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const f = \"assets/index-4f2a.js\";\nconsole.log(/-[0-9a-f]{4}\\.js$/.test(f));",
+    "choices": [
+     "true",
+     "false",
+     "4f2a"
+    ],
+    "hint": "Nama memuat hash isi.",
+    "why": "Hash membuat file aman di-cache lama."
+   }
+  ]
+ }
+}

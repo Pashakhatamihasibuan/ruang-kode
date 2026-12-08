@@ -1,0 +1,841 @@
+{
+ "_kind": "js",
+ "react-1-1": {
+  "intro": "Komponen React adalah fungsi yang mengembalikan tampilan. JSX seperti <h1>Halo</h1> diubah menjadi pemanggilan fungsi yang membuat elemen. Di dunia ini, tampilan ditiru sebagai teks HTML.",
+  "main": "function Judul() {\n  return \"<h1>Toko Nusantara</h1>\";\n}\nfunction Halaman() {\n  return \"<main>\" + Judul() + \"<p>Selamat datang</p></main>\";\n}\nconsole.log(Halaman());",
+  "missions": [
+   {
+    "t": "Komponen di dalam komponen",
+    "brief": "Pakai komponen Tombol di dalam Kartu.",
+    "code": "function Tombol() { return \"<button>Beli</button>\"; }\nfunction Kartu() { return \"<div>\" + {A} + \"</div>\"; }\nconsole.log(Kartu());",
+    "blanks": {
+     "A": [
+      "Tombol()",
+      "Tombol",
+      "\"Tombol\""
+     ]
+    },
+    "goal": {
+     "out": "<div><button>Beli</button></div>"
+    },
+    "hint": "Panggil fungsinya.",
+    "why": "Di JSX ditulis <Tombol />, yang artinya memanggil komponen itu."
+   },
+   {
+    "t": "Satu akar",
+    "brief": "Apa yang tampil di layar?",
+    "code": "function App() { return \"<>\" + \"<h1>A</h1>\" + \"<p>B</p>\" + \"</>\"; }\nconsole.log(App().startsWith(\"<>\"));",
+    "choices": [
+     "true",
+     "false",
+     "<>"
+    ],
+    "hint": "Fragment membungkus beberapa elemen.",
+    "why": "Komponen harus mengembalikan satu akar; fragment <>...</> tidak menambah elemen ke DOM."
+   }
+  ]
+ },
+ "react-1-2": {
+  "intro": "Props adalah data yang dikirim induk ke komponen anak, seperti argumen fungsi. Props hanya dibaca, tidak diubah oleh anak.",
+  "main": "function Kartu({ nama, harga }) {\n  return `<div>${nama}: Rp${harga}</div>`;\n}\nconst produk = [{ nama: \"Kopi\", harga: 85000 }, { nama: \"Teh\", harga: 25000 }];\nconsole.log(produk.map((p) => Kartu(p)).join(\"\"));",
+  "missions": [
+   {
+    "t": "Kirim prop",
+    "brief": "Kirim nama Ani ke komponen Sapa.",
+    "code": "function Sapa({ nama }) { return \"Halo, \" + nama; }\nconsole.log(Sapa({A}));",
+    "blanks": {
+     "A": [
+      "{ nama: \"Ani\" }",
+      "\"Ani\"",
+      "{ name: \"Ani\" }"
+     ]
+    },
+    "goal": {
+     "out": "Halo, Ani"
+    },
+    "hint": "Props selalu berupa objek.",
+    "why": "<Sapa nama=\"Ani\" /> sama dengan Sapa({ nama: \"Ani\" })."
+   },
+   {
+    "t": "Nilai bawaan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "function Lencana({ warna = \"abu\" }) { return warna; }\nconsole.log(Lencana({}));",
+    "choices": [
+     "abu",
+     "undefined",
+     "warna"
+    ],
+    "hint": "Prop tidak dikirim.",
+    "why": "Nilai bawaan di destructuring dipakai saat prop kosong."
+   }
+  ]
+ },
+ "react-1-3": {
+  "intro": "useState menyimpan data yang berubah di dalam komponen. Memanggil fungsi set memicu render ulang dengan nilai baru. Di sini useState ditiru agar setiap render terlihat di konsol.",
+  "main": "let state = [], idx = 0, App;\nfunction useState(awal) {\n  const i = idx++;\n  if (!(i in state)) state[i] = awal;\n  const set = (v) => { state[i] = typeof v === \"function\" ? v(state[i]) : v; render(); };\n  return [state[i], set];\n}\nfunction render() { idx = 0; console.log(App()); }\nApp = function Penghitung() {\n  const [n, setN] = useState(0);\n  App.tambah = () => setN(n + 1);\n  return `<button>Diklik ${n} kali</button>`;\n};\nrender();\nApp.tambah();\nApp.tambah();",
+  "missions": [
+   {
+    "t": "Updater",
+    "brief": "Tambah dua kali dalam satu klik dengan bentuk fungsi.",
+    "code": "let n = 0;\nconst antre = [];\nconst setN = (v) => antre.push(v);\nsetN({A});\nsetN({A});\nfor (const v of antre) n = typeof v === \"function\" ? v(n) : v;\nconsole.log(n);",
+    "blanks": {
+     "A": [
+      "(x) => x + 1",
+      "n + 1"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Pakai nilai terbaru, bukan nilai saat render.",
+    "why": "setN(n + 1) dua kali sama-sama memakai n = 0, jadi hasilnya 1."
+   },
+   {
+    "t": "State tidak langsung berubah",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let n = 0;\nconst setN = (v) => setTimeout(() => { n = v; }, 0);\nsetN(5);\nconsole.log(n);",
+    "choices": [
+     "0",
+     "5",
+     "undefined"
+    ],
+    "hint": "Perubahan dijadwalkan.",
+    "why": "Nilai baru baru terlihat di render berikutnya."
+   }
+  ]
+ },
+ "react-1-4": {
+  "intro": "Event seperti klik memanggil fungsi handler. Render bersyarat memakai && atau ternary, dan daftar dibuat dengan map; setiap item butuh key unik agar React tahu item mana yang berubah.",
+  "main": "const tugas = [{ id: 1, teks: \"Beli kopi\", selesai: true }, { id: 2, teks: \"Bayar listrik\", selesai: false }];\nfunction Daftar({ items }) {\n  if (items.length === 0) return \"<p>Kosong</p>\";\n  return \"<ul>\" + items.map((t) => `<li key=${t.id}>${t.selesai ? \"✓ \" : \"\"}${t.teks}</li>`).join(\"\") + \"</ul>\";\n}\nconsole.log(Daftar({ items: tugas }));\nconsole.log(Daftar({ items: [] }));",
+  "missions": [
+   {
+    "t": "Key unik",
+    "brief": "Pilih key yang stabil untuk setiap item.",
+    "code": "const items = [{ id: 7, teks: \"A\" }, { id: 9, teks: \"B\" }];\nconst keys = items.map((t, i) => {A});\nconsole.log(new Set(keys).size === items.length && keys[0] === 7);",
+    "blanks": {
+     "A": [
+      "t.id",
+      "i",
+      "t.teks"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Id dari data.",
+    "why": "Indeks bisa berubah saat urutan berubah, dan nama bisa kembar."
+   },
+   {
+    "t": "Render bersyarat",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const jumlah = 0;\nconsole.log(jumlah && \"ada item\");",
+    "choices": [
+     "0",
+     "ada item",
+     "false"
+    ],
+    "hint": "&& mengembalikan nilai kiri bila falsy.",
+    "why": "Inilah jebakan klasik: {jumlah && ...} menampilkan angka 0 di layar."
+   }
+  ]
+ },
+ "react-2-1": {
+  "intro": "useEffect menjalankan efek samping setelah render, misalnya mengambil data atau memasang listener. Array dependensi menentukan kapan efek dijalankan ulang, dan fungsi cleanup dijalankan sebelum efek berikutnya.",
+  "main": "const efekLalu = {};\nfunction useEffect(nama, fn, deps) {\n  const lalu = efekLalu[nama];\n  const berubah = !lalu || deps.some((d, i) => d !== lalu.deps[i]);\n  if (!berubah) return console.log(\"  lewati efek\", nama);\n  if (lalu && lalu.cleanup) lalu.cleanup();\n  efekLalu[nama] = { deps, cleanup: fn() };\n}\nfor (const kota of [\"Bandung\", \"Bandung\", \"Medan\"]) {\n  console.log(\"render kota =\", kota);\n  useEffect(\"cuaca\", () => { console.log(\"  ambil cuaca\", kota); return () => console.log(\"  batalkan\", kota); }, [kota]);\n}",
+  "missions": [
+   {
+    "t": "Dependensi",
+    "brief": "Efek harus jalan ulang saat id berubah.",
+    "code": "let jalan = 0;\nlet lalu;\nfor (const id of [1, 1, 2]) {\n  const deps = [{A}];\n  if (!lalu || deps[0] !== lalu[0]) jalan++;\n  lalu = deps;\n}\nconsole.log(jalan);",
+    "blanks": {
+     "A": [
+      "id",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Masukkan nilai yang dipakai efek.",
+    "why": "Dengan [id], efek jalan saat id pertama kali 1 dan saat berubah ke 2."
+   },
+   {
+    "t": "Cleanup",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const log = [];\nlet cleanup;\nfor (const k of [\"A\", \"B\"]) {\n  if (cleanup) cleanup();\n  log.push(\"pasang \" + k);\n  cleanup = () => log.push(\"lepas \" + k);\n}\nconsole.log(log.join(\", \"));",
+    "choices": [
+     "pasang A, lepas A, pasang B",
+     "pasang A, pasang B",
+     "lepas A, pasang A, pasang B"
+    ],
+    "hint": "Cleanup efek lama dulu.",
+    "why": "React membersihkan efek lama sebelum memasang yang baru."
+   }
+  ]
+ },
+ "react-2-2": {
+  "intro": "useRef menyimpan nilai yang bertahan antar-render tanpa memicu render ulang. useMemo menyimpan hasil perhitungan mahal, dan useCallback menyimpan fungsi yang sama selama dependensinya tidak berubah.",
+  "main": "let hitungMahal = 0;\nconst memo = { deps: null, nilai: null };\nfunction useMemo(fn, deps) {\n  if (memo.deps && deps.every((d, i) => d === memo.deps[i])) return memo.nilai;\n  memo.deps = deps;\n  memo.nilai = fn();\n  return memo.nilai;\n}\nconst useRef = (() => { const r = { current: 0 }; return () => r; })();\nfor (const [filter, tema] of [[\"kopi\", \"terang\"], [\"kopi\", \"gelap\"], [\"teh\", \"gelap\"]]) {\n  const hasil = useMemo(() => { hitungMahal++; return filter.toUpperCase(); }, [filter]);\n  useRef().current++;\n  console.log(\"render\", tema, hasil, \"| hitung mahal:\", hitungMahal, \"| render ke-\" + useRef().current);\n}",
+  "missions": [
+   {
+    "t": "Kapan dihitung ulang",
+    "brief": "useMemo hanya menghitung ulang bila filter berubah.",
+    "code": "let n = 0, lalu;\nfor (const f of [\"a\", \"a\", \"b\", \"c\"]) {\n  if (f {A} lalu) n++;\n  lalu = f;\n}\nconsole.log(n);",
+    "blanks": {
+     "A": [
+      "!==",
+      "==="
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Hitung saat berbeda.",
+    "why": "Tiga kali menghitung: saat a pertama, saat berubah ke b, dan saat berubah ke c."
+   },
+   {
+    "t": "ref tidak memicu render",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let render = 1;\nconst ref = { current: 0 };\nref.current = 10;\nref.current = 20;\nconsole.log(render, ref.current);",
+    "choices": [
+     "1 20",
+     "3 20",
+     "1 0"
+    ],
+    "hint": "Mengubah ref tidak merender ulang.",
+    "why": "ref.current berubah diam-diam; layar tidak dirender ulang."
+   }
+  ]
+ },
+ "react-2-3": {
+  "intro": "useReducer memusatkan perubahan state dalam satu fungsi reducer: (state, action) => state baru. Context mengirim nilai ke komponen jauh di bawah tanpa meneruskan props di setiap tingkat.",
+  "main": "function reducer(state, action) {\n  switch (action.type) {\n    case \"tambah\": return { ...state, items: [...state.items, action.item] };\n    case \"hapus\": return { ...state, items: state.items.filter((x) => x !== action.item) };\n    default: return state;\n  }\n}\nlet state = { items: [] };\nfor (const a of [{ type: \"tambah\", item: \"Kopi\" }, { type: \"tambah\", item: \"Teh\" }, { type: \"hapus\", item: \"Kopi\" }]) {\n  state = reducer(state, a);\n  console.log(a.type, a.item, \"->\", state.items);\n}\nconst TemaContext = { nilai: \"gelap\" };\nconst Tombol = () => `<button class=\"${TemaContext.nilai}\">OK</button>`;\nconsole.log(Tombol());",
+  "missions": [
+   {
+    "t": "Action",
+    "brief": "Kirim action yang menambah jumlah.",
+    "code": "const reducer = (s, a) => (a.type === \"naik\" ? s + 1 : a.type === \"turun\" ? s - 1 : s);\nconsole.log(reducer(5, { type: {A} }));",
+    "blanks": {
+     "A": [
+      "\"naik\"",
+      "\"turun\"",
+      "\"reset\""
+     ]
+    },
+    "goal": {
+     "out": "6"
+    },
+    "hint": "Nama action.",
+    "why": "Reducer memilih perubahan berdasarkan type."
+   },
+   {
+    "t": "State tidak dimutasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const lama = { items: [\"A\"] };\nconst baru = { ...lama, items: [...lama.items, \"B\"] };\nconsole.log(lama.items.length, baru.items.length, lama === baru);",
+    "choices": [
+     "1 2 false",
+     "2 2 true",
+     "1 2 true"
+    ],
+    "hint": "Salinan baru.",
+    "why": "Reducer membuat objek baru sehingga React tahu ada perubahan."
+   }
+  ]
+ },
+ "react-2-4": {
+  "intro": "Custom hook adalah fungsi berawalan use yang menggabungkan hook lain menjadi logika yang bisa dipakai ulang, misalnya useToggle atau useFetch.",
+  "main": "let state = [], idx = 0, App;\nfunction useState(awal) {\n  const i = idx++;\n  if (!(i in state)) state[i] = awal;\n  const set = (v) => { state[i] = typeof v === \"function\" ? v(state[i]) : v; render(); };\n  return [state[i], set];\n}\nfunction render() { idx = 0; console.log(App()); }\nfunction useToggle(awal = false) {\n  const [nyala, setNyala] = useState(awal);\n  return [nyala, () => setNyala((x) => !x)];\n}\nApp = function Lampu() {\n  const [nyala, toggle] = useToggle();\n  App.toggle = toggle;\n  return `<p>Lampu ${nyala ? \"menyala\" : \"mati\"}</p>`;\n};\nrender();\nApp.toggle();\nApp.toggle();",
+  "missions": [
+   {
+    "t": "Nama hook",
+    "brief": "Custom hook wajib diawali use.",
+    "code": "const nama = [\"toggleHook\", \"useToggle\", \"Toggle\"];\nconsole.log(nama.filter((n) => n.startsWith({A})));",
+    "blanks": {
+     "A": [
+      "\"use\"",
+      "\"Toggle\""
+     ]
+    },
+    "goal": {
+     "out": "[ 'useToggle' ]"
+    },
+    "hint": "Awalan khusus.",
+    "why": "Awalan use memberi tahu React dan linter bahwa fungsi ini memakai hook."
+   },
+   {
+    "t": "State terpisah",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const buatToggle = () => { let n = false; return () => (n = !n); };\nconst a = buatToggle();\nconst b = buatToggle();\na();\nconsole.log(a(), b());",
+    "choices": [
+     "false true",
+     "true true",
+     "false false"
+    ],
+    "hint": "Setiap pemakaian punya state sendiri.",
+    "why": "Dua komponen yang memakai hook sama tidak berbagi state."
+   }
+  ]
+ },
+ "react-2-5": {
+  "intro": "useTransition menandai pembaruan sebagai tidak mendesak, sehingga input tetap responsif saat daftar besar dirender ulang. useDeferredValue menunda nilai turunan dengan cara serupa.",
+  "main": "const antrean = [];\nfunction startTransition(fn) { antrean.push(fn); }\nlet ketikan = \"\", hasil = \"\";\nfor (const huruf of [\"k\", \"o\", \"p\"]) {\n  ketikan += huruf;\n  console.log(\"mendesak: input =\", ketikan);\n  const nilai = ketikan;\n  startTransition(() => { hasil = `filter 10.000 produk dengan \"${nilai}\"`; });\n}\nconst terakhir = antrean.pop();\nterakhir();\nconsole.log(\"tidak mendesak, hanya yang terakhir:\", hasil);",
+  "missions": [
+   {
+    "t": "Mana yang mendesak",
+    "brief": "Input harus diperbarui segera.",
+    "code": "const pembaruan = { input: \"mendesak\", daftar: \"transition\" };\nconsole.log(pembaruan.{A});",
+    "blanks": {
+     "A": [
+      "input",
+      "daftar"
+     ]
+    },
+    "goal": {
+     "out": "mendesak"
+    },
+    "hint": "Yang diketik pengguna.",
+    "why": "Ketikan harus langsung terlihat; daftar boleh menyusul."
+   },
+   {
+    "t": "Yang terakhir menang",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const antre = [\"k\", \"ko\", \"kop\"];\nconsole.log(antre[antre.length - 1]);",
+    "choices": [
+     "kop",
+     "k",
+     "ko"
+    ],
+    "hint": "Pembaruan lama dibuang.",
+    "why": "React bisa membatalkan render transisi lama dan hanya menyelesaikan yang terbaru."
+   }
+  ]
+ },
+ "react-3-1": {
+  "intro": "Komposisi menggabungkan komponen kecil lewat children. Render props dan higher-order component (HOC) adalah pola lama untuk berbagi logika; kini custom hook lebih sering dipakai.",
+  "main": "const Kartu = ({ judul, children }) => `<section><h2>${judul}</h2>${children}</section>`;\nconst denganLog = (Komponen) => (props) => { console.log(\"render\", props.judul); return Komponen(props); };\nconst KartuLog = denganLog(Kartu);\nconsole.log(KartuLog({ judul: \"Promo\", children: \"<p>Diskon 10%</p>\" }));\nconst Mouse = ({ render }) => render({ x: 40, y: 12 });\nconsole.log(Mouse({ render: ({ x, y }) => `<p>posisi ${x},${y}</p>` }));",
+  "missions": [
+   {
+    "t": "children",
+    "brief": "Isi kartu dengan konten dari luar.",
+    "code": "const Kotak = ({ children }) => \"[\" + children + \"]\";\nconsole.log(Kotak({ {A}: \"isi\" }));",
+    "blanks": {
+     "A": [
+      "children",
+      "isi",
+      "konten"
+     ]
+    },
+    "goal": {
+     "out": "[isi]"
+    },
+    "hint": "Nama prop khusus.",
+    "why": "Konten di antara tag pembuka dan penutup dikirim sebagai children."
+   },
+   {
+    "t": "HOC",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const tebal = (K) => (p) => \"<b>\" + K(p) + \"</b>\";\nconst Nama = ({ n }) => n;\nconsole.log(tebal(Nama)({ n: \"Ani\" }));",
+    "choices": [
+     "<b>Ani</b>",
+     "Ani",
+     "<b>undefined</b>"
+    ],
+    "hint": "Komponen dibungkus.",
+    "why": "HOC menerima komponen dan mengembalikan komponen baru."
+   }
+  ]
+ },
+ "react-3-2": {
+  "intro": "Portal merender elemen di luar induk DOM-nya (cocok untuk modal). Error boundary menangkap error render anak dan menampilkan cadangan. Suspense menampilkan fallback selama komponen atau data dimuat.",
+  "main": "function ErrorBoundary(anak, cadangan) {\n  try { return anak(); } catch (e) { console.log(\"tertangkap:\", e.message); return cadangan; }\n}\nconst Rusak = () => { throw new Error(\"data kosong\"); };\nconst Aman = () => \"<p>Grafik penjualan</p>\";\nconsole.log(ErrorBoundary(Aman, \"<p>Gagal memuat</p>\"));\nconsole.log(ErrorBoundary(Rusak, \"<p>Gagal memuat</p>\"));\nconst body = [];\nconst createPortal = (el, wadah) => wadah.push(el);\ncreatePortal(\"<div class=modal>Konfirmasi</div>\", body);\nconsole.log(\"isi body:\", body);",
+  "missions": [
+   {
+    "t": "Fallback",
+    "brief": "Tampilkan cadangan bila anak error.",
+    "code": "const batas = (fn) => { try { return fn(); } catch { return {A}; } };\nconsole.log(batas(() => { throw new Error(\"x\"); }));",
+    "blanks": {
+     "A": [
+      "\"Coba lagi\"",
+      "fn()"
+     ]
+    },
+    "goal": {
+     "out": "Coba lagi"
+    },
+    "hint": "Jangan panggil ulang yang rusak.",
+    "why": "Error boundary menahan error agar seluruh halaman tidak kosong."
+   },
+   {
+    "t": "Suspense",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const siap = false;\nconsole.log(siap ? \"<Produk />\" : \"<Spinner />\");",
+    "choices": [
+     "<Spinner />",
+     "<Produk />",
+     "false"
+    ],
+    "hint": "Data belum siap.",
+    "why": "Suspense menampilkan fallback sampai komponen siap."
+   }
+  ]
+ },
+ "react-3-3": {
+  "intro": "Pecah komponen ketika satu bagian punya tanggung jawab sendiri, dipakai ulang, atau terlalu panjang. Simpan state di induk terdekat yang membutuhkannya (lifting state up).",
+  "main": "const Cari = ({ kata }) => `<input value=\"${kata}\">`;\nconst Daftar = ({ items }) => \"<ul>\" + items.map((x) => `<li>${x}</li>`).join(\"\") + \"</ul>\";\nfunction Halaman({ kata }) {\n  const semua = [\"Kopi Gayo\", \"Kopi Toraja\", \"Teh Melati\"];\n  const cocok = semua.filter((x) => x.toLowerCase().includes(kata));\n  return Cari({ kata }) + Daftar({ items: cocok });\n}\nconsole.log(Halaman({ kata: \"kopi\" }));",
+  "missions": [
+   {
+    "t": "Angkat state",
+    "brief": "Kata pencarian disimpan di komponen yang memakai keduanya.",
+    "code": "const pemakai = { Cari: [\"kata\"], Daftar: [\"kata\"] };\nconsole.log({A});",
+    "blanks": {
+     "A": [
+      "\"Halaman\"",
+      "\"Cari\"",
+      "\"Daftar\""
+     ]
+    },
+    "goal": {
+     "out": "Halaman"
+    },
+    "hint": "Induk bersama.",
+    "why": "State dipindah ke induk terdekat yang membutuhkannya."
+   },
+   {
+    "t": "Filter",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const semua = [\"Kopi Gayo\", \"Teh Melati\"];\nconsole.log(semua.filter((x) => x.toLowerCase().includes(\"teh\")));",
+    "choices": [
+     "[ 'Teh Melati' ]",
+     "[]",
+     "[ 'Kopi Gayo' ]"
+    ],
+    "hint": "Huruf kecil dulu.",
+    "why": "toLowerCase membuat pencarian tidak peka huruf besar."
+   }
+  ]
+ },
+ "react-4-1": {
+  "intro": "Input terkendali: nilai input disimpan di state dan diperbarui di onChange, sehingga React selalu tahu isinya dan bisa memvalidasi saat itu juga.",
+  "main": "let form = { email: \"\", setuju: false };\nconst onChange = (nama, nilai) => { form = { ...form, [nama]: nilai }; validasi(); };\nconst validasi = () => {\n  const error = !form.email.includes(\"@\") ? \"email belum valid\" : !form.setuju ? \"centang persetujuan\" : \"siap dikirim\";\n  console.log(JSON.stringify(form), \"->\", error);\n};\nonChange(\"email\", \"ani\");\nonChange(\"email\", \"ani@x.id\");\nonChange(\"setuju\", true);",
+  "missions": [
+   {
+    "t": "Perbarui field",
+    "brief": "Ubah hanya field email tanpa menghapus field lain.",
+    "code": "let form = { email: \"\", nama: \"Ani\" };\nform = { {A}, email: \"a@x.id\" };\nconsole.log(form.nama);",
+    "blanks": {
+     "A": [
+      "...form",
+      "form"
+     ]
+    },
+    "goal": {
+     "out": "Ani"
+    },
+    "hint": "Salin semua field dulu.",
+    "why": "Spread mempertahankan field lain saat satu field diubah."
+   },
+   {
+    "t": "Tombol aktif",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const form = { email: \"ani@x.id\", setuju: false };\nconsole.log(form.email.includes(\"@\") && form.setuju);",
+    "choices": [
+     "false",
+     "true",
+     "ani@x.id"
+    ],
+    "hint": "Kedua syarat.",
+    "why": "Tombol kirim tetap nonaktif sampai persetujuan dicentang."
+   }
+  ]
+ },
+ "react-4-2": {
+  "lang": "js",
+  "intro": "React Hook Form mengelola form dengan sedikit render ulang, dan Zod mendefinisikan skema validasi yang sama untuk frontend dan backend. Di sini skema ditiru dengan fungsi sederhana.",
+  "main": "const skema = {\n  nama: (v) => (v.trim().length >= 2 ? null : \"minimal 2 huruf\"),\n  umur: (v) => (Number.isInteger(v) && v >= 17 ? null : \"minimal 17 tahun\"),\n};\nfunction parse(data) {\n  const error = {};\n  for (const [k, cek] of Object.entries(skema)) { const e = cek(data[k]); if (e) error[k] = e; }\n  return Object.keys(error).length ? { success: false, error } : { success: true, data };\n}\nconsole.log(parse({ nama: \"A\", umur: 15 }));\nconsole.log(parse({ nama: \"Ani\", umur: 20 }));",
+  "missions": [
+   {
+    "t": "Aturan umur",
+    "brief": "Umur 17 harus lolos.",
+    "code": "const cek = (v) => v {A} 17;\nconsole.log(cek(17));",
+    "blanks": {
+     "A": [
+      ">=",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Batas bawah termasuk.",
+    "why": "Skema yang jelas mencegah bug batas."
+   },
+   {
+    "t": "Semua error sekaligus",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const error = { nama: \"minimal 2 huruf\", umur: \"minimal 17 tahun\" };\nconsole.log(Object.keys(error).length);",
+    "choices": [
+     "2",
+     "1",
+     "0"
+    ],
+    "hint": "Dua field gagal.",
+    "why": "Menampilkan semua error sekaligus lebih ramah daripada satu per satu."
+   }
+  ]
+ },
+ "react-5-1": {
+  "intro": "React Router memetakan URL ke komponen. Parameter seperti /produk/:id dibaca dengan useParams, dan Link berpindah halaman tanpa memuat ulang seluruh situs.",
+  "main": "const rute = [\n  { pola: \"/\", el: () => \"<Beranda />\" },\n  { pola: \"/produk/:id\", el: (p) => `<Produk id=${p.id} />` },\n];\nfunction cocokkan(url) {\n  for (const r of rute) {\n    const a = r.pola.split(\"/\"), b = url.split(\"/\");\n    if (a.length !== b.length) continue;\n    const p = {};\n    if (a.every((s, i) => (s.startsWith(\":\") ? ((p[s.slice(1)] = b[i]), true) : s === b[i]))) return r.el(p);\n  }\n  return \"<Halaman404 />\";\n}\n[\"/\", \"/produk/42\", \"/keranjang\"].forEach((u) => console.log(u, \"->\", cocokkan(u)));",
+  "missions": [
+   {
+    "t": "Baca parameter",
+    "brief": "Ambil id dari /produk/42.",
+    "code": "const url = \"/produk/42\";\nconsole.log(url.split(\"/\")[{A}]);",
+    "blanks": {
+     "A": [
+      "2",
+      "1",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "42"
+    },
+    "hint": "Bagian ketiga (indeks 2).",
+    "why": "Segmen pertama kosong karena URL diawali garis miring."
+   },
+   {
+    "t": "Tidak cocok",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const rute = [\"/\", \"/produk/:id\"];\nconsole.log(rute.includes(\"/keranjang\") ? \"ada\" : \"404\");",
+    "choices": [
+     "404",
+     "ada",
+     "/keranjang"
+    ],
+    "hint": "Rute tidak terdaftar.",
+    "why": "Sediakan rute cadangan (*) untuk halaman tidak ditemukan."
+   }
+  ]
+ },
+ "react-5-2": {
+  "intro": "Zustand, Jotai, dan Redux Toolkit menyimpan state global di luar komponen. Komponen berlangganan bagian state yang dibutuhkan saja, sehingga hanya komponen itu yang dirender ulang.",
+  "main": "function buatStore(awal) {\n  let state = awal;\n  const pendengar = [];\n  return {\n    get: () => state,\n    set: (fn) => { state = { ...state, ...fn(state) }; pendengar.forEach((p) => p(state)); },\n    subscribe: (p) => pendengar.push(p),\n  };\n}\nconst keranjang = buatStore({ items: 0, tema: \"terang\" });\nkeranjang.subscribe((s) => console.log(\"Ikon keranjang render:\", s.items));\nkeranjang.set((s) => ({ items: s.items + 1 }));\nkeranjang.set((s) => ({ items: s.items + 2 }));\nconsole.log(\"state akhir:\", keranjang.get());",
+  "missions": [
+   {
+    "t": "Update",
+    "brief": "Tambah 1 item ke store.",
+    "code": "let state = { items: 2 };\nconst set = (fn) => { state = { ...state, ...fn(state) }; };\nset((s) => ({ items: s.items {A} 1 }));\nconsole.log(state.items);",
+    "blanks": {
+     "A": [
+      "+",
+      "-"
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Bertambah.",
+    "why": "Store memperbarui state lalu memberi tahu pelanggan."
+   },
+   {
+    "t": "Pelanggan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const pendengar = [];\npendengar.push(() => {});\npendengar.push(() => {});\nconsole.log(pendengar.length);",
+    "choices": [
+     "2",
+     "1",
+     "0"
+    ],
+    "hint": "Dua komponen berlangganan.",
+    "why": "Setiap perubahan memanggil kedua pendengar."
+   }
+  ]
+ },
+ "react-6-1": {
+  "intro": "Mengambil data di komponen: mulai dengan status memuat, panggil fetch di dalam efek, simpan hasil atau error ke state, dan batalkan permintaan bila komponen dilepas.",
+  "api": {
+   "GET /api/produk": [
+    {
+     "id": 1,
+     "nama": "Kopi"
+    },
+    {
+     "id": 2,
+     "nama": "Teh"
+    }
+   ]
+  },
+  "main": "let status = \"memuat\", data = null;\nconsole.log(\"render:\", status);\ntry {\n  const res = await fetch(\"https://toko.contoh/api/produk\");\n  if (!res.ok) throw new Error(\"HTTP \" + res.status);\n  data = await res.json();\n  status = \"sukses\";\n} catch (e) {\n  status = \"error: \" + e.message;\n}\nconsole.log(\"render:\", status, data && data.map((p) => p.nama));",
+  "missions": [
+   {
+    "t": "Cek ok",
+    "brief": "Lempar error bila status bukan 2xx.",
+    "code": "const res = { ok: false, status: 500 };\ntry {\n  if ({A}) throw new Error(\"HTTP \" + res.status);\n  console.log(\"aman\");\n} catch (e) { console.log(e.message); }",
+    "blanks": {
+     "A": [
+      "!res.ok",
+      "res.ok"
+     ]
+    },
+    "goal": {
+     "out": "HTTP 500"
+    },
+    "hint": "fetch tidak melempar untuk 500.",
+    "why": "Periksa res.ok sendiri."
+   },
+   {
+    "t": "Status awal",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let status = \"memuat\";\nconsole.log(status);",
+    "choices": [
+     "memuat",
+     "sukses",
+     "undefined"
+    ],
+    "hint": "Sebelum data datang.",
+    "why": "Render pertama selalu menampilkan keadaan memuat."
+   }
+  ]
+ },
+ "react-6-2": {
+  "intro": "TanStack Query dan SWR menyimpan hasil fetch dalam cache berkunci, menghapus permintaan ganda, dan memperbarui data di latar (stale-while-revalidate).",
+  "main": "const cache = {};\nlet panggilServer = 0;\nfunction useQuery(kunci, ambil, detik) {\n  const c = cache[kunci];\n  if (c && detik - c.waktu < 30) return { data: c.data, sumber: \"cache\" };\n  panggilServer++;\n  cache[kunci] = { data: ambil(), waktu: detik };\n  return { data: cache[kunci].data, sumber: c ? \"data basi ditampilkan, diperbarui di latar\" : \"server\" };\n}\nconst ambil = () => [\"Kopi\", \"Teh\"];\nfor (const t of [0, 5, 10, 45]) console.log(\"detik\", t, useQuery(\"produk\", ambil, t).sumber);\nconsole.log(\"panggilan server:\", panggilServer);",
+  "missions": [
+   {
+    "t": "Kunci cache",
+    "brief": "Pakai kunci yang memuat id agar setiap produk punya cache sendiri.",
+    "code": "const kunci = (id) => {A};\nconsole.log(kunci(1) === kunci(2));",
+    "blanks": {
+     "A": [
+      "\"produk-\" + id",
+      "\"produk\""
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Bedakan per id.",
+    "why": "Kunci yang sama untuk semua id akan menampilkan produk yang salah."
+   },
+   {
+    "t": "Deduplikasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const komponen = [\"Header\", \"Sidebar\", \"Halaman\"];\nconst kunci = new Set(komponen.map(() => \"pengguna\"));\nconsole.log(kunci.size);",
+    "choices": [
+     "1",
+     "3",
+     "0"
+    ],
+    "hint": "Kunci yang sama.",
+    "why": "Tiga komponen meminta data sama, tetapi hanya satu permintaan dikirim."
+   }
+  ]
+ },
+ "react-6-3": {
+  "intro": "Setiap tampilan data punya empat keadaan: memuat, error, kosong, dan ada data. Rancang semuanya, jangan hanya keadaan berhasil.",
+  "main": "function Daftar({ status, items }) {\n  if (status === \"memuat\") return \"<Skeleton />\";\n  if (status === \"error\") return \"<p>Gagal memuat. <button>Coba lagi</button></p>\";\n  if (items.length === 0) return \"<p>Belum ada pesanan. <a>Mulai belanja</a></p>\";\n  return `<ul>${items.map((x) => `<li>${x}</li>`).join(\"\")}</ul>`;\n}\nconsole.log(Daftar({ status: \"memuat\", items: [] }));\nconsole.log(Daftar({ status: \"error\", items: [] }));\nconsole.log(Daftar({ status: \"sukses\", items: [] }));\nconsole.log(Daftar({ status: \"sukses\", items: [\"#101\", \"#102\"] }));",
+  "missions": [
+   {
+    "t": "Keadaan kosong",
+    "brief": "Tampilkan ajakan saat daftar kosong.",
+    "code": "const items = [];\nconsole.log(items.length {A} 0 ? \"Mulai belanja\" : \"daftar\");",
+    "blanks": {
+     "A": [
+      "===",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "Mulai belanja"
+    },
+    "hint": "Tidak ada item.",
+    "why": "Keadaan kosong harus mengajak pengguna bertindak."
+   },
+   {
+    "t": "Urutan cek",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const status = \"error\";\nconst items = [];\nconsole.log(status === \"error\" ? \"error\" : items.length === 0 ? \"kosong\" : \"data\");",
+    "choices": [
+     "error",
+     "kosong",
+     "data"
+    ],
+    "hint": "Error diperiksa lebih dulu.",
+    "why": "Tanpa urutan ini, error akan tampil seolah datanya kosong."
+   }
+  ]
+ },
+ "react-7-1": {
+  "intro": "Cara menata komponen: CSS Modules (kelas lokal per file), Tailwind (kelas utilitas), atau CSS-in-JS. clsx dan cva membantu menyusun kelas berdasarkan varian dan keadaan.",
+  "main": "const clsx = (...xs) => xs.flatMap((x) => (typeof x === \"object\" && x ? Object.keys(x).filter((k) => x[k]) : x ? [x] : [])).join(\" \");\nconst varian = { utama: \"bg-blue-600 text-white\", garis: \"border border-blue-600\" };\nfunction Tombol({ jenis = \"utama\", nonaktif = false }) {\n  return `<button class=\"${clsx(\"px-4 py-2 rounded\", varian[jenis], { \"opacity-50\": nonaktif })}\">`;\n}\nconsole.log(Tombol({}));\nconsole.log(Tombol({ jenis: \"garis\", nonaktif: true }));",
+  "missions": [
+   {
+    "t": "Kelas bersyarat",
+    "brief": "Tambahkan kelas aktif hanya saat terpilih.",
+    "code": "const pilih = true;\nconsole.log([\"tab\", pilih {A} \"aktif\"].filter(Boolean).join(\" \"));",
+    "blanks": {
+     "A": [
+      "&&",
+      "||"
+     ]
+    },
+    "goal": {
+     "out": "tab aktif"
+    },
+    "hint": "Hanya bila benar.",
+    "why": "Pola ini yang disederhanakan oleh clsx."
+   },
+   {
+    "t": "CSS Modules",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const styles = { tombol: \"Tombol_tombol__x7a2\" };\nconsole.log(styles.tombol.startsWith(\"Tombol_\"));",
+    "choices": [
+     "true",
+     "false",
+     "tombol"
+    ],
+    "hint": "Nama kelas dibuat unik.",
+    "why": "CSS Modules menambah awalan dan hash agar kelas tidak bentrok."
+   }
+  ]
+ },
+ "react-7-2": {
+  "intro": "Pustaka komponen (shadcn/ui, Radix, MUI) memberi komponen yang sudah aksesibel. Pustaka animasi (Motion) menganimasikan masuk-keluar elemen; hormati preferensi gerak berkurang pengguna.",
+  "main": "function animasi(dari, ke, kurangiGerak) {\n  if (kurangiGerak) return [ke];\n  const langkah = 4;\n  return Array.from({ length: langkah + 1 }, (_, i) => +(dari + ((ke - dari) * i) / langkah).toFixed(2));\n}\nconsole.log(\"opacity dengan gerak penuh   :\", animasi(0, 1, false));\nconsole.log(\"opacity dengan gerak dikurangi:\", animasi(0, 1, true));",
+  "missions": [
+   {
+    "t": "Durasi",
+    "brief": "Pilih durasi transisi UI yang wajar.",
+    "code": "const durasi = {A};\nconsole.log(durasi >= 150 && durasi <= 300);",
+    "blanks": {
+     "A": [
+      "200",
+      "1200",
+      "20"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Sekitar 150 sampai 300 ms.",
+    "why": "Transisi terlalu lambat terasa berat, terlalu cepat tidak terlihat."
+   },
+   {
+    "t": "Aksesibel",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const dialog = { role: \"dialog\", fokusTerkunci: true, escMenutup: true };\nconsole.log(Object.values(dialog).filter((v) => v === true).length);",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Hitung yang bernilai true.",
+    "why": "Pustaka seperti Radix sudah menangani fokus dan tombol Esc."
+   }
+  ]
+ },
+ "react-8-1": {
+  "intro": "Testing Library menguji komponen seperti pengguna: cari elemen lewat peran dan teks, lakukan klik dengan userEvent, lalu periksa apa yang tampil.",
+  "main": "let layar = \"\";\nlet n = 0;\nconst render = () => { layar = `<button>Tambah</button><p>Jumlah: ${n}</p>`; };\nconst klik = () => { n++; render(); };\nconst getByText = (t) => { if (!layar.includes(t)) throw new Error(\"tidak ditemukan: \" + t); return t; };\nrender();\nklik();\nklik();\ntry { getByText(\"Jumlah: 2\"); console.log(\"✓ menampilkan jumlah setelah dua klik\"); }\ncatch (e) { console.log(\"✗\", e.message); }",
+  "missions": [
+   {
+    "t": "Cari teks",
+    "brief": "Periksa teks yang dilihat pengguna.",
+    "code": "const layar = \"<p>Jumlah: 3</p>\";\nconsole.log(layar.includes({A}));",
+    "blanks": {
+     "A": [
+      "\"Jumlah: 3\"",
+      "\"n = 3\""
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Teks di layar, bukan nama variabel.",
+    "why": "Tes yang memeriksa tampilan tidak rusak saat implementasi diubah."
+   },
+   {
+    "t": "Gagal",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const layar = \"<p>Jumlah: 1</p>\";\ntry { if (!layar.includes(\"Jumlah: 2\")) throw new Error(\"tidak ditemukan\"); }\ncatch (e) { console.log(e.message); }",
+    "choices": [
+     "tidak ditemukan",
+     "Jumlah: 1",
+     "undefined"
+    ],
+    "hint": "Teks tidak ada.",
+    "why": "Pesan error membantu melihat apa yang sebenarnya tampil."
+   }
+  ]
+ },
+ "react-8-2": {
+  "lang": "js",
+  "intro": "React dipakai di banyak tempat: Next.js untuk web dengan render di server, React Native untuk aplikasi ponsel, dan TypeScript untuk mengetik props sehingga kesalahan tertangkap sebelum dijalankan.",
+  "main": "const platform = {\n  \"Next.js\": { target: \"web\", render: \"server + client\" },\n  \"React Native\": { target: \"Android & iOS\", render: \"komponen native\" },\n};\nfor (const [nama, p] of Object.entries(platform)) console.log(nama.padEnd(13), \"->\", p.target, \"|\", p.render);\nconst cekProps = (props) => (typeof props.harga === \"number\" ? \"tipe benar\" : \"TS error: harga harus number\");\nconsole.log(cekProps({ harga: 85000 }));\nconsole.log(cekProps({ harga: \"85000\" }));",
+  "missions": [
+   {
+    "t": "Tipe prop",
+    "brief": "Harga harus berupa angka.",
+    "code": "const harga = 85000;\nconsole.log(typeof harga === {A});",
+    "blanks": {
+     "A": [
+      "\"number\"",
+      "\"string\""
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Tipe angka di JavaScript.",
+    "why": "TypeScript menangkap harga \"85000\" (teks) sebelum aplikasi berjalan."
+   },
+   {
+    "t": "Target",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const target = { \"Next.js\": \"web\", \"React Native\": \"ponsel\" };\nconsole.log(target[\"React Native\"]);",
+    "choices": [
+     "ponsel",
+     "web",
+     "undefined"
+    ],
+    "hint": "Aplikasi Android dan iOS.",
+    "why": "React Native memakai komponen native, bukan HTML."
+   }
+  ]
+ },
+ "react-9-1": {
+  "intro": "Proyek: toko online mini. Daftar produk, keranjang di state global, total yang dihitung dari keranjang, dan checkout dengan validasi.",
+  "main": "const produk = [{ id: 1, nama: \"Kopi\", harga: 85000 }, { id: 2, nama: \"Teh\", harga: 25000 }];\nlet keranjang = {};\nconst tambah = (id) => { keranjang = { ...keranjang, [id]: (keranjang[id] || 0) + 1 }; };\nconst total = () => Object.entries(keranjang).reduce((s, [id, q]) => s + produk.find((p) => p.id === +id).harga * q, 0);\ntambah(1); tambah(2); tambah(2);\nconsole.log(\"keranjang:\", keranjang);\nconsole.log(\"total: Rp\" + total().toLocaleString(\"id-ID\"));\nconst checkout = (alamat) => (alamat.trim() ? \"pesanan dibuat\" : \"alamat wajib diisi\");\nconsole.log(checkout(\"\"), \"|\", checkout(\"Jl. Merdeka 5\"));",
+  "missions": [
+   {
+    "t": "Tambah jumlah",
+    "brief": "Item yang sama menambah jumlah, bukan baris baru.",
+    "code": "let k = { 2: 1 };\nk = { ...k, 2: (k[2] || 0) {A} 1 };\nconsole.log(k[2]);",
+    "blanks": {
+     "A": [
+      "+",
+      "*"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Bertambah satu.",
+    "why": "Keranjang menyimpan jumlah per id produk."
+   },
+   {
+    "t": "Total",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const harga = { 1: 85000, 2: 25000 };\nconst k = { 1: 1, 2: 2 };\nconsole.log(Object.entries(k).reduce((s, [id, q]) => s + harga[id] * q, 0));",
+    "choices": [
+     "135000",
+     "110000",
+     "3"
+    ],
+    "hint": "85.000 + 2 × 25.000.",
+    "why": "Total dihitung dari isi keranjang, bukan disimpan terpisah."
+   }
+  ]
+ }
+}

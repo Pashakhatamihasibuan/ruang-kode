@@ -1,0 +1,659 @@
+{
+ "_lang": "data",
+ "bi-1-1": {
+  "intro": "BI analyst mengubah data menjadi laporan dan dashboard yang membantu keputusan rutin: berapa penjualan minggu ini, produk mana yang turun, cabang mana yang perlu perhatian. Bedanya dengan data scientist: fokus pada metrik dan pemantauan, bukan model prediksi.",
+  "main": "penjualan = {'Senin': 12, 'Selasa': 15, 'Rabu': 9, 'Kamis': 18, 'Jumat': 22}\ntotal = sum(penjualan.values())\nrata = total / len(penjualan)\nterendah = min(penjualan, key=penjualan.get)\nprint('total minggu ini:', total, 'juta')\nprint('rata-rata harian:', rata, 'juta')\nprint('perlu perhatian :', terendah, penjualan[terendah], 'juta')",
+  "missions": [
+   {
+    "t": "Hari terendah",
+    "brief": "Temukan hari dengan penjualan paling kecil.",
+    "code": "penjualan = {'Senin': 12, 'Rabu': 9, 'Jumat': 22}\nprint({A}(penjualan, key=penjualan.get))",
+    "blanks": {
+     "A": [
+      "min",
+      "max",
+      "sorted"
+     ]
+    },
+    "goal": {
+     "out": "Rabu"
+    },
+    "hint": "Nilai terkecil.",
+    "why": "BI menyorot titik lemah agar tim bertindak."
+   },
+   {
+    "t": "Rata-rata",
+    "brief": "Apa yang tampil di layar?",
+    "code": "nilai = [12, 15, 9, 18, 22]\nprint(sum(nilai) / len(nilai))",
+    "choices": [
+     "15.2",
+     "76",
+     "15"
+    ],
+    "hint": "Total dibagi jumlah hari.",
+    "why": "76 dibagi 5 hari = 15,2 juta per hari."
+   }
+  ]
+ },
+ "bi-1-2": {
+  "intro": "Berpikir seperti pemilik bisnis: mulai dari keputusan yang ingin diambil, lalu tentukan angka yang dibutuhkan. Laba lebih penting dari omzet, dan setiap angka perlu pembanding (target, bulan lalu, cabang lain).",
+  "main": "cabang = {'Bandung': (500, 410), 'Medan': (420, 300), 'Bali': (380, 350)}\nfor nama, (omzet, biaya) in cabang.items():\n    laba = omzet - biaya\n    print(nama.ljust(8), 'omzet', omzet, '| laba', laba, '| margin', round(100 * laba / omzet), '%')\nterbaik = max(cabang, key=lambda n: cabang[n][0] - cabang[n][1])\nprint('laba terbesar:', terbaik)",
+  "missions": [
+   {
+    "t": "Laba",
+    "brief": "Hitung laba dari omzet dan biaya.",
+    "code": "omzet, biaya = 420, 300\nprint(omzet {A} biaya)",
+    "blanks": {
+     "A": [
+      "-",
+      "+",
+      "/"
+     ]
+    },
+    "goal": {
+     "out": "120"
+    },
+    "hint": "Omzet dikurangi biaya.",
+    "why": "Medan beromzet lebih kecil dari Bandung, tetapi labanya lebih besar."
+   },
+   {
+    "t": "Omzet vs laba",
+    "brief": "Apa yang tampil di layar?",
+    "code": "cabang = {'Bandung': (500, 410), 'Medan': (420, 300)}\nprint(max(cabang, key=lambda n: cabang[n][0]), max(cabang, key=lambda n: cabang[n][0] - cabang[n][1]))",
+    "choices": [
+     "Bandung Medan",
+     "Bandung Bandung",
+     "Medan Medan"
+    ],
+    "hint": "Juara omzet belum tentu juara laba.",
+    "why": "Bandung unggul omzet, Medan unggul laba."
+   }
+  ]
+ },
+ "bi-2-1": {
+  "intro": "Metrik adalah angka yang diukur; KPI adalah metrik yang dipilih untuk menilai tujuan. Skema bintang menyimpan fakta (transaksi, angka) di tengah dan dimensi (waktu, produk, toko) di sekelilingnya.",
+  "main": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.executescript('''\nCREATE TABLE dim_produk (id INTEGER, kategori TEXT);\nCREATE TABLE fakta_jual (produk_id INTEGER, bulan TEXT, nilai INTEGER);\nINSERT INTO dim_produk VALUES (1, 'Kopi'), (2, 'Teh');\nINSERT INTO fakta_jual VALUES (1, '2026-01', 120), (2, '2026-01', 60), (1, '2026-02', 150), (2, '2026-02', 50);\n''')\nhasil = db.execute('''SELECT d.kategori, SUM(f.nilai) FROM fakta_jual f\n                      JOIN dim_produk d ON d.id = f.produk_id GROUP BY d.kategori''').fetchall()\nprint(hasil)",
+  "missions": [
+   {
+    "t": "Agregasi fakta",
+    "brief": "Jumlahkan nilai penjualan per kategori.",
+    "code": "fakta = [('Kopi', 120), ('Teh', 60), ('Kopi', 150)]\ntotal = {}\nfor kat, n in fakta:\n    total[kat] = total.get(kat, 0) {A} n\nprint(total)",
+    "blanks": {
+     "A": [
+      "+",
+      "-",
+      "*"
+     ]
+    },
+    "goal": {
+     "out": "{'Kopi': 270, 'Teh': 60}"
+    },
+    "hint": "Seperti SUM di SQL.",
+    "why": "Fakta dijumlahkan, dimensi dipakai untuk mengelompokkan."
+   },
+   {
+    "t": "Fakta atau dimensi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "kolom = {'nilai': 'fakta', 'kategori': 'dimensi', 'jumlah': 'fakta'}\nprint(sum(1 for v in kolom.values() if v == 'fakta'))",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "Angka yang dijumlahkan.",
+    "why": "nilai dan jumlah adalah ukuran; kategori adalah sudut pandang."
+   }
+  ]
+ },
+ "bi-2-2": {
+  "intro": "Pertumbuhan dibanding periode lalu (MoM, YoY), margin (laba dibagi omzet), dan kontribusi (porsi setiap bagian terhadap total) adalah tiga hitungan paling sering di laporan BI.",
+  "main": "bulan = {'Jan': 120, 'Feb': 150, 'Mar': 135}\nnama = list(bulan)\nfor i in range(1, len(nama)):\n    lalu, kini = bulan[nama[i - 1]], bulan[nama[i]]\n    print(nama[i], 'MoM', round(100 * (kini - lalu) / lalu, 1), '%')\nkategori = {'Kopi': 270, 'Teh': 110, 'Cokelat': 20}\ntotal = sum(kategori.values())\nfor k, v in kategori.items():\n    print(k.ljust(8), 'kontribusi', round(100 * v / total), '%')",
+  "missions": [
+   {
+    "t": "MoM",
+    "brief": "Hitung pertumbuhan dari 120 ke 150 dalam persen.",
+    "code": "lalu, kini = 120, 150\nprint(100 * (kini - lalu) / {A})",
+    "blanks": {
+     "A": [
+      "lalu",
+      "kini",
+      "100"
+     ]
+    },
+    "goal": {
+     "out": "25.0"
+    },
+    "hint": "Dibagi nilai periode sebelumnya.",
+    "why": "Pertumbuhan selalu relatif terhadap titik awal."
+   },
+   {
+    "t": "Turun lalu naik",
+    "brief": "Apa yang tampil di layar?",
+    "code": "awal = 100\nturun = awal * 0.8\nnaik = turun * 1.2\nprint(naik)",
+    "choices": [
+     "96.0",
+     "100.0",
+     "120.0"
+    ],
+    "hint": "Persen dihitung dari dasar yang berbeda.",
+    "why": "Turun 20% lalu naik 20% tidak kembali ke 100."
+   }
+  ]
+ },
+ "bi-2-3": {
+  "intro": "Customer lifetime value (CLV) memperkirakan nilai seorang pelanggan selama berlangganan. Analisis kohort mengelompokkan pelanggan berdasarkan bulan bergabung lalu melacak berapa yang masih aktif.",
+  "main": "kohort = {'Jan': [100, 62, 48, 41], 'Feb': [120, 80, 66], 'Mar': [90, 50]}\nfor bulan, aktif in kohort.items():\n    retensi = [round(100 * a / aktif[0]) for a in aktif]\n    print(bulan, 'retensi %:', retensi)\nbelanja_bulanan, margin, bulan_bertahan = 150000, 0.3, 8\nprint('CLV kira-kira: Rp', int(belanja_bulanan * margin * bulan_bertahan))",
+  "missions": [
+   {
+    "t": "Retensi",
+    "brief": "Hitung persen pelanggan Jan yang aktif di bulan ke-2.",
+    "code": "aktif = [100, 62, 48]\nprint(round(100 * aktif[{A}] / aktif[0]))",
+    "blanks": {
+     "A": [
+      "1",
+      "0",
+      "2"
+     ]
+    },
+    "goal": {
+     "out": "62"
+    },
+    "hint": "Indeks bulan kedua.",
+    "why": "62% pelanggan Januari masih aktif sebulan kemudian."
+   },
+   {
+    "t": "CLV",
+    "brief": "Apa yang tampil di layar?",
+    "code": "print(int(100000 * 0.25 * 12))",
+    "choices": [
+     "300000",
+     "1200000",
+     "25000"
+    ],
+    "hint": "Belanja × margin × lama.",
+    "why": "CLV membantu menentukan batas biaya akuisisi pelanggan."
+   }
+  ]
+ },
+ "bi-2-4": {
+  "intro": "Lagging indicator mencatat hasil yang sudah terjadi (omzet bulan lalu). Leading indicator memberi tanda lebih awal (jumlah keranjang, kunjungan toko) sehingga tim sempat bertindak sebelum hasilnya jatuh.",
+  "main": "minggu = [1, 2, 3, 4, 5, 6]\nkeranjang = [500, 480, 400, 330, 320, 310]\nomzet = [100, 101, 99, 95, 82, 70]\nfor i in range(1, len(minggu)):\n    t_kr = (keranjang[i] - keranjang[i - 1]) / keranjang[i - 1]\n    t_om = (omzet[i] - omzet[i - 1]) / omzet[i - 1]\n    print('minggu', minggu[i], '| keranjang', round(100 * t_kr), '% | omzet', round(100 * t_om), '%')",
+  "missions": [
+   {
+    "t": "Sinyal awal",
+    "brief": "Pilih indikator yang turun lebih dulu.",
+    "code": "turun_mulai = {'keranjang': 3, 'omzet': 5}\nprint(min(turun_mulai, key={A}))",
+    "blanks": {
+     "A": [
+      "turun_mulai.get",
+      "len"
+     ]
+    },
+    "goal": {
+     "out": "keranjang"
+    },
+    "hint": "Minggu turun paling awal.",
+    "why": "Keranjang turun di minggu 3, omzet baru jatuh di minggu 5."
+   },
+   {
+    "t": "Jenis indikator",
+    "brief": "Apa yang tampil di layar?",
+    "code": "jenis = {'omzet bulan lalu': 'lagging', 'kunjungan toko': 'leading'}\nprint(jenis['kunjungan toko'])",
+    "choices": [
+     "leading",
+     "lagging",
+     "None"
+    ],
+    "hint": "Terjadi sebelum transaksi.",
+    "why": "Kunjungan adalah tanda awal penjualan."
+   }
+  ]
+ },
+ "bi-3-4": {
+  "intro": "Sampel mewakili populasi bila diambil acak. P-value mengukur seberapa mungkin perbedaan sebesar itu muncul bila sebenarnya tidak ada efek. Selang kepercayaan memberi rentang nilai yang masuk akal, bukan satu angka.",
+  "main": "import statistics, math\nrata_A = [52, 48, 55, 50, 49, 53, 51, 47, 54, 50]\nrata = statistics.mean(rata_A)\nsd = statistics.stdev(rata_A)\nse = sd / math.sqrt(len(rata_A))\nprint('rata-rata belanja:', rata, 'ribu')\nprint('selang 95%:', round(rata - 1.96 * se, 1), 'sampai', round(rata + 1.96 * se, 1))",
+  "missions": [
+   {
+    "t": "Galat baku",
+    "brief": "Hitung SE dari sd 4 dan 16 sampel.",
+    "code": "import math\nsd, n = 4, 16\nprint(sd / math.{A}(n))",
+    "blanks": {
+     "A": [
+      "sqrt",
+      "log",
+      "exp"
+     ]
+    },
+    "goal": {
+     "out": "1.0"
+    },
+    "hint": "Akar dari ukuran sampel.",
+    "why": "Sampel 4 kali lebih besar membuat SE setengahnya."
+   },
+   {
+    "t": "p-value",
+    "brief": "Apa yang tampil di layar?",
+    "code": "p = 0.03\nalpha = 0.05\nprint('signifikan' if p < alpha else 'belum cukup bukti')",
+    "choices": [
+     "signifikan",
+     "belum cukup bukti",
+     "0.03"
+    ],
+    "hint": "Bandingkan dengan 0,05.",
+    "why": "p di bawah alpha berarti perbedaan sebesar itu jarang muncul karena kebetulan."
+   }
+  ]
+ },
+ "bi-3-5": {
+  "intro": "Data penjualan punya pola musiman (Ramadan, akhir tahun, gajian). Rata-rata bergerak (moving average) menghaluskan naik-turun harian, dan peramalan sederhana memakai rata-rata musim yang sama tahun lalu dikali tren.",
+  "main": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE jual (hari INTEGER, nilai INTEGER)')\ndb.executemany('INSERT INTO jual VALUES (?, ?)', enumerate([10, 14, 9, 30, 12, 15, 11], 1))\nq = '''SELECT hari, nilai, ROUND(AVG(nilai) OVER (ORDER BY hari ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1)\n       FROM jual'''\nfor baris in db.execute(q):\n    print(baris)",
+  "missions": [
+   {
+    "t": "Rata-rata 3 hari",
+    "brief": "Hitung rata-rata bergerak 3 hari terakhir.",
+    "code": "nilai = [10, 14, 9, 30]\nprint(sum(nilai[{A}]) / 3)",
+    "blanks": {
+     "A": [
+      "-3:",
+      ":3",
+      "1:"
+     ]
+    },
+    "goal": {
+     "out": "17.666666666666668"
+    },
+    "hint": "Tiga nilai terakhir.",
+    "why": "Lonjakan 30 diredam menjadi sekitar 17,7."
+   },
+   {
+    "t": "Ramalan musiman",
+    "brief": "Apa yang tampil di layar?",
+    "code": "tahun_lalu_desember = 200\ntren = 1.1\nprint(round(tahun_lalu_desember * tren))",
+    "choices": [
+     "220",
+     "200",
+     "110"
+    ],
+    "hint": "Musim sama dikali tren.",
+    "why": "Peramalan sederhana yang mudah dijelaskan ke pemilik bisnis."
+   }
+  ]
+ },
+ "bi-4-1": {
+  "intro": "Tabel fakta berisi kejadian yang bisa dijumlah (penjualan, kunjungan) dengan kunci ke dimensi. Tabel dimensi berisi atribut deskriptif (nama produk, kota, kategori) yang dipakai untuk menyaring dan mengelompokkan.",
+  "main": "dim_toko = {1: {'kota': 'Bandung', 'wilayah': 'Jawa'}, 2: {'kota': 'Medan', 'wilayah': 'Sumatra'},\n            3: {'kota': 'Bogor', 'wilayah': 'Jawa'}}\nfakta = [(1, 120), (2, 80), (3, 60), (1, 40)]\nper_wilayah = {}\nfor toko_id, nilai in fakta:\n    w = dim_toko[toko_id]['wilayah']\n    per_wilayah[w] = per_wilayah.get(w, 0) + nilai\nprint(per_wilayah)",
+  "missions": [
+   {
+    "t": "Lookup dimensi",
+    "brief": "Ambil kota dari toko id 2.",
+    "code": "dim = {1: {'kota': 'Bandung'}, 2: {'kota': 'Medan'}}\nprint(dim[{A}]['kota'])",
+    "blanks": {
+     "A": [
+      "2",
+      "1"
+     ]
+    },
+    "goal": {
+     "out": "Medan"
+    },
+    "hint": "Pakai kunci dari fakta.",
+    "why": "Fakta menyimpan id; nama kota diambil dari dimensi."
+   },
+   {
+    "t": "Grain",
+    "brief": "Apa yang tampil di layar?",
+    "code": "fakta = [(1, 120), (2, 80), (1, 40)]\nprint(len(fakta))",
+    "choices": [
+     "3",
+     "2",
+     "240"
+    ],
+    "hint": "Satu baris per transaksi.",
+    "why": "Grain tabel fakta ini adalah satu transaksi per baris."
+   }
+  ]
+ },
+ "bi-4-2": {
+  "intro": "Sebelum membuat dashboard, periksa kualitas data: baris duplikat, nilai kosong, nilai mustahil (harga negatif, tanggal di masa depan), dan total yang tidak cocok dengan sistem sumber.",
+  "main": "baris = [(1, 'Kopi', 85000), (2, 'Teh', None), (2, 'Teh', None), (3, 'Gula', -5000), (4, 'Susu', 22000)]\nid_terlihat, masalah = set(), []\nfor id_, nama, harga in baris:\n    if id_ in id_terlihat:\n        masalah.append((id_, 'duplikat'))\n    id_terlihat.add(id_)\n    if harga is None:\n        masalah.append((id_, 'harga kosong'))\n    elif harga < 0:\n        masalah.append((id_, 'harga negatif'))\nprint(masalah)",
+  "missions": [
+   {
+    "t": "Nilai kosong",
+    "brief": "Hitung baris yang harganya kosong.",
+    "code": "harga = [85000, None, 22000, 9000, None]\nprint(sum(1 for h in harga if h {A} None))",
+    "blanks": {
+     "A": [
+      "is",
+      "is not"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Cari yang kosong.",
+    "why": "Dua baris tidak punya harga dan perlu ditelusuri ke sumber."
+   },
+   {
+    "t": "Rekonsiliasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "total_dashboard = 1_250_000\ntotal_kasir = 1_310_000\nprint(total_kasir - total_dashboard)",
+    "choices": [
+     "60000",
+     "-60000",
+     "0"
+    ],
+    "hint": "Selisih dengan sumber.",
+    "why": "Selisih Rp60.000 harus dijelaskan sebelum dashboard dipercaya."
+   }
+  ]
+ },
+ "bi-4-3": {
+  "intro": "Warehouse menyimpan data rapi untuk analisis, lake menyimpan data mentah, dan ETL/ELT memindahkan data di antaranya. Alat seperti dbt menulis transformasi sebagai SQL yang bisa diuji dan didokumentasikan.",
+  "main": "mentah = [{'tgl': '2026-01-05', 'nilai': '120.000'}, {'tgl': '2026-01-05', 'nilai': '80.000'},\n          {'tgl': '2026-01-06', 'nilai': '95.000'}]\nstaging = [{'tgl': r['tgl'], 'nilai': int(r['nilai'].replace('.', ''))} for r in mentah]\nmart = {}\nfor r in staging:\n    mart[r['tgl']] = mart.get(r['tgl'], 0) + r['nilai']\nprint('staging:', staging[0])\nprint('mart penjualan harian:', mart)",
+  "missions": [
+   {
+    "t": "Bersihkan angka",
+    "brief": "Ubah teks '120.000' menjadi angka.",
+    "code": "teks = '120.000'\nprint(int(teks.replace({A}, '')))",
+    "blanks": {
+     "A": [
+      "'.'",
+      "','",
+      "'0'"
+     ]
+    },
+    "goal": {
+     "out": "120000"
+    },
+    "hint": "Buang pemisah ribuan.",
+    "why": "Tahap staging merapikan format sebelum dijumlah."
+   },
+   {
+    "t": "Lapisan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "lapisan = ['mentah', 'staging', 'mart']\nprint(lapisan[-1])",
+    "choices": [
+     "mart",
+     "mentah",
+     "staging"
+    ],
+    "hint": "Lapisan yang dibaca dashboard.",
+    "why": "Dashboard membaca mart yang sudah siap pakai."
+   }
+  ]
+ },
+ "bi-5-8": {
+  "intro": "Running total menjumlahkan nilai dari awal sampai baris sekarang; perubahan bulan ke bulan membandingkan setiap baris dengan baris sebelumnya. Di SQL keduanya memakai window function SUM() OVER dan LAG().",
+  "main": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE bulanan (bulan TEXT, omzet INTEGER)')\ndb.executemany('INSERT INTO bulanan VALUES (?, ?)', [('Jan', 120), ('Feb', 150), ('Mar', 135), ('Apr', 160)])\nq = '''SELECT bulan, omzet,\n              SUM(omzet) OVER (ORDER BY rowid) AS kumulatif,\n              omzet - LAG(omzet) OVER (ORDER BY rowid) AS mom\n       FROM bulanan'''\nfor baris in db.execute(q):\n    print(baris)",
+  "missions": [
+   {
+    "t": "Running total",
+    "brief": "Jumlah kumulatif sampai bulan ke-3.",
+    "code": "nilai = [120, 150, 135]\nprint(sum(nilai[:{A}]))",
+    "blanks": {
+     "A": [
+      "3",
+      "2",
+      "1"
+     ]
+    },
+    "goal": {
+     "out": "405"
+    },
+    "hint": "Tiga bulan pertama.",
+    "why": "SUM() OVER (ORDER BY bulan) menghasilkan 120, 270, 405."
+   },
+   {
+    "t": "LAG",
+    "brief": "Apa yang tampil di layar?",
+    "code": "nilai = [120, 150, 135]\nprint([None] + [nilai[i] - nilai[i - 1] for i in range(1, 3)])",
+    "choices": [
+     "[None, 30, -15]",
+     "[30, -15]",
+     "[0, 30, -15]"
+    ],
+    "hint": "Bulan pertama tidak punya pembanding.",
+    "why": "LAG pada baris pertama bernilai NULL."
+   }
+  ]
+ },
+ "bi-6-2": {
+  "intro": "Merancang dashboard: mulai dari pertanyaan pengguna, letakkan KPI terpenting di kiri atas, beri pembanding pada setiap angka, dan batasi isi satu layar agar bisa dibaca dalam lima detik.",
+  "main": "kpi = {'Omzet': (1.25, 1.10, 'M'), 'Pesanan': (4120, 4300, ''), 'Margin': (31, 29, '%')}\nfor nama, (kini, lalu, satuan) in kpi.items():\n    arah = 'naik' if kini > lalu else 'turun'\n    selisih = round(100 * (kini - lalu) / lalu, 1)\n    print(nama.ljust(8), kini, satuan, '|', arah, abs(selisih), '% dari bulan lalu')",
+  "missions": [
+   {
+    "t": "Arah",
+    "brief": "Tandai naik atau turun dibanding bulan lalu.",
+    "code": "kini, lalu = 4120, 4300\nprint('naik' if kini {A} lalu else 'turun')",
+    "blanks": {
+     "A": [
+      ">",
+      "<"
+     ]
+    },
+    "goal": {
+     "out": "turun"
+    },
+    "hint": "Bandingkan dengan bulan lalu.",
+    "why": "Angka tanpa pembanding tidak memberi tahu apakah keadaan baik."
+   },
+   {
+    "t": "Jumlah KPI",
+    "brief": "Apa yang tampil di layar?",
+    "code": "kpi = ['Omzet', 'Pesanan', 'Margin', 'Retensi', 'NPS', 'Stok', 'Retur', 'CAC']\nprint(len(kpi[:4]))",
+    "choices": [
+     "4",
+     "8",
+     "3"
+    ],
+    "hint": "Pilih yang terpenting.",
+    "why": "Batasi KPI utama sekitar 3 sampai 5 agar dashboard fokus."
+   }
+  ]
+ },
+ "bi-6-3": {
+  "intro": "Grafik bisa menyesatkan: sumbu y yang tidak mulai dari nol memperbesar perbedaan kecil, skala ganda bisa memaksakan hubungan, dan grafik pai dengan banyak irisan sulit dibandingkan.",
+  "main": "a, b = 98, 100\nfor mulai in [0, 95]:\n    tinggi_a = a - mulai\n    tinggi_b = b - mulai\n    print('sumbu mulai', mulai, '-> batang B terlihat', round(tinggi_b / tinggi_a, 2), 'kali batang A')\nprint('selisih sebenarnya:', round(100 * (b - a) / a, 1), '%')",
+  "missions": [
+   {
+    "t": "Sumbu jujur",
+    "brief": "Mulai sumbu dari nol untuk grafik batang.",
+    "code": "a, b, mulai = 98, 100, {A}\nprint(round((b - mulai) / (a - mulai), 2))",
+    "blanks": {
+     "A": [
+      "0",
+      "95",
+      "97"
+     ]
+    },
+    "goal": {
+     "out": "1.02"
+    },
+    "hint": "Perbandingan sebenarnya.",
+    "why": "Dengan sumbu dari nol, B memang hanya 2% lebih tinggi."
+   },
+   {
+    "t": "Kesan berlebihan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "print((100 - 95) / (98 - 95))",
+    "choices": [
+     "1.6666666666666667",
+     "1.02",
+     "5.0"
+    ],
+    "hint": "Sumbu dipotong di 95.",
+    "why": "Perbedaan 2% tampak seperti 67%."
+   }
+  ]
+ },
+ "bi-6-4": {
+  "intro": "Warna, urutan, dan angka di dashboard: pakai satu warna aksen untuk yang penting, urutkan batang dari besar ke kecil, bulatkan angka secukupnya, dan jangan mengandalkan merah-hijau saja.",
+  "main": "kategori = {'Teh': 110, 'Kopi': 270, 'Cokelat': 20, 'Susu': 95}\nurut = sorted(kategori.items(), key=lambda x: x[1], reverse=True)\nfor nama, nilai in urut:\n    warna = 'aksen' if nama == 'Kopi' else 'abu'\n    print(nama.ljust(8), '#' * (nilai // 20), nilai, warna)\nprint('format ringkas:', f'Rp{1_254_300_000 / 1e9:.2f} M')",
+  "missions": [
+   {
+    "t": "Urutkan",
+    "brief": "Urutkan dari terbesar.",
+    "code": "nilai = {'Teh': 110, 'Kopi': 270, 'Susu': 95}\nprint([k for k, _ in sorted(nilai.items(), key=lambda x: x[1], reverse={A})])",
+    "blanks": {
+     "A": [
+      "True",
+      "False"
+     ]
+    },
+    "goal": {
+     "out": "['Kopi', 'Teh', 'Susu']"
+    },
+    "hint": "Besar ke kecil.",
+    "why": "Batang terurut membuat peringkat langsung terbaca."
+   },
+   {
+    "t": "Bulatkan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "print(f'{1_254_300_000 / 1e9:.1f} M')",
+    "choices": [
+     "1.3 M",
+     "1.2 M",
+     "1254300000 M"
+    ],
+    "hint": "Satu angka desimal.",
+    "why": "1,25 dibulatkan menjadi 1,3 milyar; cukup untuk dashboard."
+   }
+  ]
+ },
+ "bi-7-1": {
+  "intro": "Power BI (DAX), Tableau (LOD), dan Looker (LookML) adalah alat BI populer. Konsepnya mirip: measure yang dihitung sesuai konteks filter. Di sini measure ditiru dengan fungsi Python.",
+  "main": "data = [('Jawa', 'Kopi', 120), ('Jawa', 'Teh', 60), ('Sumatra', 'Kopi', 80), ('Sumatra', 'Teh', 40)]\ndef total(filter_wilayah=None):\n    return sum(n for w, p, n in data if filter_wilayah in (None, w))\ndef porsi(wilayah):\n    return round(100 * total(wilayah) / total(), 1)\nfor w in ['Jawa', 'Sumatra']:\n    print(w, 'total', total(w), '| porsi dari semua', porsi(w), '%')",
+  "missions": [
+   {
+    "t": "Konteks filter",
+    "brief": "Hitung total untuk Sumatra saja.",
+    "code": "data = [('Jawa', 150), ('Sumatra', 80), ('Sumatra', 40)]\nprint(sum(n for w, n in data if w == {A}))",
+    "blanks": {
+     "A": [
+      "'Sumatra'",
+      "'Jawa'"
+     ]
+    },
+    "goal": {
+     "out": "120"
+    },
+    "hint": "Filter wilayah.",
+    "why": "Measure dihitung ulang sesuai filter yang dipilih pengguna."
+   },
+   {
+    "t": "Abaikan filter",
+    "brief": "Apa yang tampil di layar?",
+    "code": "data = [('Jawa', 120), ('Sumatra', 80)]\nsemua = sum(n for _, n in data)\nprint(round(100 * 80 / semua))",
+    "choices": [
+     "40",
+     "80",
+     "67"
+    ],
+    "hint": "Penyebut tanpa filter.",
+    "why": "Porsi butuh total yang mengabaikan filter, seperti ALL di DAX."
+   }
+  ]
+ },
+ "bi-8-1": {
+  "intro": "UU PDP berlaku penuh: data pribadi hanya dipakai sesuai tujuan dan persetujuan. Di dashboard, tampilkan agregat, sembunyikan identitas, dan jangan tampilkan kelompok yang terlalu kecil karena bisa dikenali.",
+  "main": "per_kecamatan = {'Coblong': 420, 'Sukajadi': 310, 'Cidadap': 3}\nambang = 10\nfor kec, n in per_kecamatan.items():\n    tampil = n if n >= ambang else f'< {ambang}'\n    print(kec.ljust(9), tampil)\nemail = 'ani.lestari@contoh.id'\nprint('tampilan email:', email[0] + '***@' + email.split('@')[1])",
+  "missions": [
+   {
+    "t": "Sembunyikan kelompok kecil",
+    "brief": "Tampilkan '< 10' untuk kelompok kecil.",
+    "code": "n = 3\nprint(n if n {A} 10 else '< 10')",
+    "blanks": {
+     "A": [
+      ">=",
+      "<"
+     ]
+    },
+    "goal": {
+     "out": "< 10"
+    },
+    "hint": "Kecil berarti di bawah 10.",
+    "why": "Tiga orang di satu kecamatan bisa dikenali; angka disembunyikan."
+   },
+   {
+    "t": "Masking",
+    "brief": "Apa yang tampil di layar?",
+    "code": "email = 'budi@contoh.id'\nprint(email[0] + '***@' + email.split('@')[1])",
+    "choices": [
+     "b***@contoh.id",
+     "budi@contoh.id",
+     "***@contoh.id"
+    ],
+    "hint": "Huruf pertama saja.",
+    "why": "Masking menjaga privasi tetapi tetap membantu verifikasi."
+   }
+  ]
+ },
+ "bi-8-2": {
+  "intro": "Portofolio BI yang kuat menunjukkan pertanyaan bisnis, data yang dipakai, dashboard, dan keputusan yang dihasilkan. Saat wawancara, siapkan SQL (JOIN, window function), cerita satu proyek, dan cara menjelaskan angka ke orang non-teknis.",
+  "main": "proyek = {'pertanyaan bisnis': True, 'sumber data': True, 'SQL': True, 'dashboard': True, 'dampak keputusan': False}\nskor = sum(proyek.values())\nprint('kelengkapan:', skor, '/', len(proyek))\nprint('tambahkan:', [k for k, v in proyek.items() if not v])",
+  "missions": [
+   {
+    "t": "Yang kurang",
+    "brief": "Tampilkan bagian portofolio yang belum ada.",
+    "code": "proyek = {'SQL': True, 'dashboard': True, 'dampak': False}\nprint([k for k, v in proyek.items() if {A}])",
+    "blanks": {
+     "A": [
+      "not v",
+      "v"
+     ]
+    },
+    "goal": {
+     "out": "['dampak']"
+    },
+    "hint": "Nilai False.",
+    "why": "Dampak keputusan sering dilupakan, padahal paling dicari perekrut."
+   },
+   {
+    "t": "Skor",
+    "brief": "Apa yang tampil di layar?",
+    "code": "print(sum([True, True, True, False]))",
+    "choices": [
+     "3",
+     "4",
+     "True"
+    ],
+    "hint": "True dihitung 1.",
+    "why": "Python menganggap True sebagai 1 saat dijumlah."
+   }
+  ]
+ },
+ "bi-9-1": {
+  "intro": "Proyek: dashboard kinerja penjualan semester 1. Hitung omzet per bulan, pertumbuhan, kontribusi kategori, dan cabang yang tertinggal dari target.",
+  "main": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE jual (bulan INTEGER, cabang TEXT, nilai INTEGER)')\ndata = [(b, c, n) for b, (bdg, mdn) in enumerate([(120, 80), (130, 70), (125, 90), (140, 85), (150, 75), (160, 95)], 1)\n        for c, n in (('Bandung', bdg), ('Medan', mdn))]\ndb.executemany('INSERT INTO jual VALUES (?, ?, ?)', data)\nper_bulan = db.execute('SELECT bulan, SUM(nilai) FROM jual GROUP BY bulan').fetchall()\nprint('omzet per bulan:', per_bulan)\ntarget = 500\nfor cabang, total in db.execute('SELECT cabang, SUM(nilai) FROM jual GROUP BY cabang'):\n    print(cabang, total, 'tercapai' if total >= target else 'di bawah target')",
+  "missions": [
+   {
+    "t": "Target",
+    "brief": "Tandai cabang yang mencapai target 500.",
+    "code": "total = {'Bandung': 825, 'Medan': 495}\nprint([c for c, t in total.items() if t {A} 500])",
+    "blanks": {
+     "A": [
+      ">=",
+      "<"
+     ]
+    },
+    "goal": {
+     "out": "['Bandung']"
+    },
+    "hint": "Mencapai atau melebihi.",
+    "why": "Medan tertinggal tipis dan perlu perhatian."
+   },
+   {
+    "t": "Pertumbuhan semester",
+    "brief": "Apa yang tampil di layar?",
+    "code": "jan, jun = 200, 255\nprint(round(100 * (jun - jan) / jan, 1))",
+    "choices": [
+     "27.5",
+     "55",
+     "21.6"
+    ],
+    "hint": "Dari Januari ke Juni.",
+    "why": "Omzet tumbuh 27,5% dalam satu semester."
+   }
+  ]
+ }
+}

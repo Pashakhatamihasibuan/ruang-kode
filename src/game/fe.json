@@ -1,0 +1,767 @@
+{
+ "_kind": "js",
+ "fe-1-2": {
+  "intro": "HTTP adalah percakapan permintaan dan respons; HTTPS mengenkripsinya. Header Cache-Control menentukan berapa lama browser boleh memakai salinan lokal, sehingga kunjungan berikutnya tidak perlu mengunduh ulang.",
+  "main": "const cache = {};\nlet detik = 0;\nfunction ambil(url, maxAge) {\n  const salinan = cache[url];\n  if (salinan && detik - salinan.waktu < maxAge) return `${url} dari cache`;\n  cache[url] = { waktu: detik };\n  return `${url} diunduh dari server`;\n}\nconsole.log(ambil(\"/app.3f9a.js\", 31536000));\ndetik = 60;\nconsole.log(ambil(\"/app.3f9a.js\", 31536000));\nconsole.log(ambil(\"/berita.json\", 30));\ndetik = 120;\nconsole.log(ambil(\"/berita.json\", 30));",
+  "missions": [
+   {
+    "t": "Masih segar",
+    "brief": "Salinan boleh dipakai bila umurnya kurang dari max-age.",
+    "code": "const umur = 20;\nconst maxAge = 30;\nconsole.log(umur {A} maxAge ? \"cache\" : \"server\");",
+    "blanks": {
+     "A": [
+      "<",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "cache"
+    },
+    "hint": "Belum kedaluwarsa.",
+    "why": "Salinan berumur 20 detik masih segar untuk max-age 30."
+   },
+   {
+    "t": "Nama file ber-hash",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const lama = \"/app.3f9a.js\";\nconst baru = \"/app.81c2.js\";\nconsole.log(lama === baru);",
+    "choices": [
+     "false",
+     "true",
+     "undefined"
+    ],
+    "hint": "Isi berubah, nama ikut berubah.",
+    "why": "Hash di nama file membuat versi baru selalu diunduh, sehingga file lama aman di-cache setahun."
+   }
+  ]
+ },
+ "fe-1-3": {
+  "intro": "Browser menggambar halaman lewat tahapan: HTML menjadi DOM, CSS menjadi CSSOM, keduanya digabung menjadi render tree, lalu layout menghitung posisi dan paint mewarnai piksel. Mengubah ukuran memicu layout ulang yang mahal.",
+  "main": "const tahap = [\"parse HTML -> DOM\", \"parse CSS -> CSSOM\", \"render tree\", \"layout\", \"paint\", \"composite\"];\ntahap.forEach((t, i) => console.log(i + 1, t));\nconst biaya = { transform: [\"composite\"], color: [\"paint\", \"composite\"], width: [\"layout\", \"paint\", \"composite\"] };\nfor (const [properti, kerja] of Object.entries(biaya)) {\n  console.log(`ubah ${properti.padEnd(9)} -> ${kerja.length} tahap diulang`);\n}",
+  "missions": [
+   {
+    "t": "Animasi murah",
+    "brief": "Pilih properti yang hanya memicu composite.",
+    "code": "const biaya = { transform: 1, width: 3, color: 2 };\nconsole.log(biaya.{A});",
+    "blanks": {
+     "A": [
+      "transform",
+      "width",
+      "color"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Pindah posisi tanpa layout.",
+    "why": "Animasi dengan transform paling ringan bagi browser."
+   },
+   {
+    "t": "Urutan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const tahap = [\"DOM\", \"CSSOM\", \"render tree\", \"layout\", \"paint\"];\nconsole.log(tahap.indexOf(\"layout\") < tahap.indexOf(\"paint\"));",
+    "choices": [
+     "true",
+     "false",
+     "3"
+    ],
+    "hint": "Posisi dihitung sebelum mewarnai.",
+    "why": "Layout menentukan ukuran dan posisi, baru kemudian paint."
+   }
+  ]
+ },
+ "fe-3-7": {
+  "intro": "Event loop: kode sinkron jalan dulu sampai habis. Setelah itu semua microtask (Promise) dijalankan, baru satu macrotask (setTimeout) diambil dari antrean, dan seterusnya.",
+  "main": "console.log(\"1 sinkron\");\nsetTimeout(() => console.log(\"4 setTimeout\"), 0);\nPromise.resolve().then(() => console.log(\"3 microtask\"));\nconsole.log(\"2 sinkron\");",
+  "missions": [
+   {
+    "t": "Microtask lebih dulu",
+    "brief": "Pilih cara menjadwalkan agar B tampil sebelum C.",
+    "code": "setTimeout(() => console.log(\"C\"), 0);\n{A}(() => console.log(\"B\"));\nconsole.log(\"A\");",
+    "blanks": {
+     "A": [
+      "queueMicrotask",
+      "setTimeout"
+     ]
+    },
+    "goal": {
+     "out": "A\nB\nC"
+    },
+    "hint": "Microtask didahulukan.",
+    "why": "queueMicrotask masuk antrean microtask yang dikosongkan sebelum timer."
+   },
+   {
+    "t": "Tebak urutan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "setTimeout(() => console.log(\"x\"), 0);\nPromise.resolve().then(() => console.log(\"y\"));\nconsole.log(\"z\");",
+    "choices": [
+     "z\ny\nx",
+     "x\ny\nz",
+     "z\nx\ny"
+    ],
+    "hint": "Sinkron, microtask, lalu timer.",
+    "why": "Timer 0 ms tetap menunggu kode sinkron dan semua microtask selesai."
+   }
+  ]
+ },
+ "fe-3-8": {
+  "intro": "Modul ES memecah kode per file dengan export dan import. Setiap modul punya cakupan sendiri dan hanya dievaluasi sekali, walau diimpor dari banyak tempat.",
+  "main": "let dievaluasi = 0;\nconst registri = {};\nfunction muat(nama, pabrik) {\n  if (!registri[nama]) { dievaluasi++; registri[nama] = pabrik(); }\n  return registri[nama];\n}\nconst pabrikFormat = () => ({ rupiah: (n) => \"Rp\" + n.toLocaleString(\"id-ID\") });\nconst a = muat(\"./format.js\", pabrikFormat);\nconst b = muat(\"./format.js\", pabrikFormat);\nconsole.log(a.rupiah(1250000));\nconsole.log(\"sama persis?\", a === b, \"| dievaluasi\", dievaluasi, \"kali\");",
+  "missions": [
+   {
+    "t": "Hanya sekali",
+    "brief": "Muat modul dari cache bila sudah ada.",
+    "code": "const registri = { \"./a.js\": { x: 1 } };\nlet muat = 0;\nconst ambil = (n) => registri[n] {A} (muat++, {});\nambil(\"./a.js\");\nconsole.log(muat);",
+    "blanks": {
+     "A": [
+      "??",
+      "&&"
+     ]
+    },
+    "goal": {
+     "out": "0"
+    },
+    "hint": "Pakai yang sudah ada.",
+    "why": "Modul yang sudah dimuat tidak dievaluasi ulang."
+   },
+   {
+    "t": "Cakupan modul",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const modul = (() => { const rahasia = 1; return { publik: 2 }; })();\nconsole.log(Object.keys(modul).join(\",\"));",
+    "choices": [
+     "publik",
+     "rahasia,publik",
+     "rahasia"
+    ],
+    "hint": "Hanya yang diekspor.",
+    "why": "Variabel di modul tidak bocor ke luar kecuali diekspor."
+   }
+  ]
+ },
+ "fe-3-9": {
+  "intro": "Web API browser: localStorage menyimpan teks yang bertahan setelah halaman ditutup, IntersectionObserver memberi tahu saat elemen masuk layar, dan clipboard untuk salin-tempel. Di sini localStorage ditiru agar langkahnya terlihat.",
+  "main": "const localStorage = (() => {\n  const data = {};\n  return { setItem: (k, v) => { data[k] = String(v); }, getItem: (k) => data[k] ?? null };\n})();\nconst keranjang = [{ id: 1, jumlah: 2 }];\nlocalStorage.setItem(\"keranjang\", JSON.stringify(keranjang));\nconst dibaca = JSON.parse(localStorage.getItem(\"keranjang\"));\nconsole.log(\"dipulihkan:\", dibaca);\nconsole.log(\"kunci tidak ada:\", localStorage.getItem(\"tema\"));\nlocalStorage.setItem(\"angka\", 5);\nconsole.log(\"tipe yang tersimpan:\", typeof localStorage.getItem(\"angka\"));",
+  "missions": [
+   {
+    "t": "Simpan objek",
+    "brief": "Ubah objek menjadi teks sebelum disimpan.",
+    "code": "const simpan = {};\nsimpan.profil = {A}({ nama: \"Ani\" });\nconsole.log(simpan.profil);",
+    "blanks": {
+     "A": [
+      "JSON.stringify",
+      "String"
+     ]
+    },
+    "goal": {
+     "out": "{\"nama\":\"Ani\"}"
+    },
+    "hint": "localStorage hanya menyimpan teks.",
+    "why": "String(objek) menghasilkan [object Object] dan datanya hilang."
+   },
+   {
+    "t": "Masuk layar",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const tinggiLayar = 800;\nconst posisi = [100, 750, 1200];\nconsole.log(posisi.map((y) => y < tinggiLayar));",
+    "choices": [
+     "[ true, true, false ]",
+     "[ true, false, false ]",
+     "[ false, false, true ]"
+    ],
+    "hint": "Elemen di bawah 800 px belum terlihat.",
+    "why": "IntersectionObserver akan memberi tahu saat elemen ketiga digulir masuk."
+   }
+  ]
+ },
+ "fe-3-10": {
+  "intro": "Closure: fungsi yang dibuat di dalam fungsi lain tetap mengingat variabel di sekitarnya, bahkan setelah fungsi luar selesai. Cocok untuk penghitung, cache, dan data privat.",
+  "missions": [
+   {
+    "t": "Penghitung",
+    "brief": "Lengkapi agar setiap panggilan menambah 1.",
+    "code": "function buatPenghitung() {\n  let n = 0;\n  return () => {A};\n}\nconst hitung = buatPenghitung();\nhitung(); hitung();\nconsole.log(hitung());",
+    "blanks": {
+     "A": [
+      "++n",
+      "n + 1",
+      "n"
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Ubah dan kembalikan n.",
+    "why": "++n mengubah variabel yang diingat closure; n + 1 tidak menyimpan perubahan."
+   },
+   {
+    "t": "Terpisah",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const buat = () => { let n = 0; return () => ++n; };\nconst a = buat();\nconst b = buat();\na(); a();\nconsole.log(a(), b());",
+    "choices": [
+     "3 1",
+     "3 3",
+     "1 1"
+    ],
+    "hint": "Setiap panggilan buat punya n sendiri.",
+    "why": "Closure a dan b mengingat variabel yang berbeda."
+   }
+  ]
+ },
+ "fe-5-2": {
+  "intro": "Bundler seperti Vite menggabungkan modul, membuang kode yang tidak dipakai (tree shaking), dan memecah bundle (code splitting) agar halaman pertama mengunduh sesedikit mungkin.",
+  "main": "const modul = { \"utils.js\": [\"rupiah\", \"tanggal\", \"slug\"], \"grafik.js\": [\"gambar\"] };\nconst dipakai = [\"rupiah\", \"slug\"];\nconst bundle = modul[\"utils.js\"].filter((f) => dipakai.includes(f));\nconsole.log(\"tree shaking utils.js:\", bundle);\nconst rute = { \"/\": [\"utils.js\"], \"/laporan\": [\"utils.js\", \"grafik.js\"] };\nfor (const [r, m] of Object.entries(rute)) console.log(\"rute\", r, \"memuat\", m);",
+  "missions": [
+   {
+    "t": "Tree shaking",
+    "brief": "Pertahankan hanya fungsi yang diimpor.",
+    "code": "const ekspor = [\"a\", \"b\", \"c\"];\nconst diimpor = [\"c\"];\nconsole.log(ekspor.filter((f) => diimpor.{A}(f)));",
+    "blanks": {
+     "A": [
+      "includes",
+      "indexOf"
+     ]
+    },
+    "goal": {
+     "out": "[ 'c' ]"
+    },
+    "hint": "Benar atau salah.",
+    "why": "indexOf mengembalikan posisi: 0 untuk c (dianggap salah) dan -1 untuk yang lain (dianggap benar), sehingga filter keliru menyimpan a dan b."
+   },
+   {
+    "t": "Code splitting",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const ukuran = { \"app.js\": 60, \"grafik.js\": 140 };\nconsole.log(ukuran[\"app.js\"]);",
+    "choices": [
+     "60",
+     "200",
+     "140"
+    ],
+    "hint": "Halaman awal tidak butuh grafik.",
+    "why": "Bagian grafik dimuat nanti saat dibutuhkan, jadi halaman awal hanya 60 KB."
+   }
+  ]
+ },
+ "fe-5-3": {
+  "intro": "Linter (ESLint, Biome) menemukan pola kode yang berisiko seperti variabel tak terpakai atau == yang longgar. Formatter (Prettier) merapikan gaya penulisan sehingga tim tidak berdebat soal spasi.",
+  "main": "const kode = [\"let total = 0\", \"const sisa = 5\", \"if (a == b) {}\", \"console.log(total)\"];\nconst temuan = [];\nkode.forEach((baris, i) => {\n  if (baris.includes(\" == \")) temuan.push(`baris ${i + 1}: pakai === (eqeqeq)`);\n  const nama = baris.match(/^(?:const|let) (\\w+)/)?.[1];\n  if (nama && !kode.some((b, j) => j !== i && b.includes(nama))) temuan.push(`baris ${i + 1}: ${nama} tidak dipakai`);\n});\nconsole.log(temuan.join(\"\\n\"));",
+  "missions": [
+   {
+    "t": "Aturan eqeqeq",
+    "brief": "Temukan baris yang memakai perbandingan longgar.",
+    "code": "const kode = [\"a === b\", \"c == d\", \"e !== f\"];\nconsole.log(kode.findIndex((k) => k.includes({A})));",
+    "blanks": {
+     "A": [
+      "\" == \"",
+      "\"===\""
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Dua tanda sama dengan dikelilingi spasi.",
+    "why": "== melakukan konversi tipe diam-diam; linter menyarankan ===."
+   },
+   {
+    "t": "Formatter",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const kasar = \"const   x=1\";\nconsole.log(kasar.replace(/\\s+/g, \" \").replace(\"=\", \" = \"));",
+    "choices": [
+     "const x = 1",
+     "const   x = 1",
+     "const x=1"
+    ],
+    "hint": "Spasi dirapikan.",
+    "why": "Formatter membuat gaya seragam tanpa mengubah perilaku."
+   }
+  ]
+ },
+ "fe-6-3": {
+  "intro": "Memilih framework bergantung pada kebutuhan: SEO dan konten (Next.js, Nuxt, Astro), aplikasi interaktif (React, Vue, Svelte), ukuran tim, dan ekosistem. Tidak ada satu jawaban untuk semua proyek.",
+  "main": "const kandidat = {\n  \"Next.js\": { seo: 3, interaktif: 3, ekosistem: 3, ringan: 2 },\n  \"Astro\": { seo: 3, interaktif: 1, ekosistem: 2, ringan: 3 },\n  \"Vue + Vite\": { seo: 1, interaktif: 3, ekosistem: 2, ringan: 3 },\n};\nconst bobot = { seo: 3, interaktif: 2, ekosistem: 2, ringan: 1 };\nfor (const [nama, nilai] of Object.entries(kandidat)) {\n  const skor = Object.keys(bobot).reduce((s, k) => s + bobot[k] * nilai[k], 0);\n  console.log(nama.padEnd(11), skor);\n}",
+  "missions": [
+   {
+    "t": "Skor berbobot",
+    "brief": "Hitung skor: nilai dikali bobot lalu dijumlah.",
+    "code": "const nilai = { seo: 3, ringan: 1 };\nconst bobot = { seo: 2, ringan: 1 };\nconsole.log(nilai.seo * bobot.seo {A} nilai.ringan * bobot.ringan);",
+    "blanks": {
+     "A": [
+      "+",
+      "-",
+      "*"
+     ]
+    },
+    "goal": {
+     "out": "7"
+    },
+    "hint": "Jumlahkan kontribusi.",
+    "why": "Matriks keputusan membuat alasan memilih framework terlihat."
+   },
+   {
+    "t": "Prioritas",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const kebutuhan = { blog: \"Astro\", dasbor: \"React\", toko: \"Next.js\" };\nconsole.log(kebutuhan.blog);",
+    "choices": [
+     "Astro",
+     "React",
+     "Next.js"
+    ],
+    "hint": "Situs konten yang hampir statis.",
+    "why": "Astro mengirim sangat sedikit JavaScript untuk situs konten."
+   }
+  ]
+ },
+ "fe-7-3": {
+  "lang": "js",
+  "intro": "Tes end-to-end dengan Playwright membuka browser sungguhan, berinteraksi seperti pengguna, dan memeriksa hasil. Pilih elemen dengan getByRole dan getByLabel, dan biarkan Playwright menunggu otomatis.",
+  "main": "const halaman = { email: \"\", sandi: \"\", pesan: \"\" };\nconst page = {\n  isi: (label, nilai) => { halaman[label] = nilai; },\n  klikMasuk: () => {\n    halaman.pesan = halaman.email === \"ani@x.id\" && halaman.sandi === \"rahasia\" ? \"Halo, Ani\" : \"Gagal masuk\";\n  },\n};\npage.isi(\"email\", \"ani@x.id\");\npage.isi(\"sandi\", \"rahasia\");\npage.klikMasuk();\nconsole.log(\"terlihat:\", halaman.pesan);\nconsole.log(halaman.pesan.includes(\"Halo\") ? \"tes lulus\" : \"tes gagal\");",
+  "missions": [
+   {
+    "t": "Assertion",
+    "brief": "Periksa bahwa pesan sambutan muncul.",
+    "code": "const pesan = \"Halo, Ani\";\nconsole.log(pesan.{A}(\"Halo\") ? \"lulus\" : \"gagal\");",
+    "blanks": {
+     "A": [
+      "includes",
+      "endsWith"
+     ]
+    },
+    "goal": {
+     "out": "lulus"
+    },
+    "hint": "Teks memuat kata Halo.",
+    "why": "Tes memeriksa teks yang benar-benar dilihat pengguna."
+   },
+   {
+    "t": "Selector",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const pilihan = [\"getByRole('button', { name: 'Masuk' })\", \"locator('#btn-91x')\"];\nconsole.log(pilihan[0].startsWith(\"getByRole\"));",
+    "choices": [
+     "true",
+     "false",
+     "getByRole"
+    ],
+    "hint": "Selector berbasis peran.",
+    "why": "Selector berbasis peran tahan perubahan id dan kelas CSS."
+   }
+  ]
+ },
+ "fe-8-1": {
+  "intro": "CORS: browser memblokir respons dari origin lain kecuali server mengizinkannya lewat header Access-Control-Allow-Origin. CSP membatasi sumber skrip yang boleh dijalankan di halaman.",
+  "main": "const izin = [\"https://toko.id\", \"https://admin.toko.id\"];\nfunction cors(origin) {\n  return izin.includes(origin) ? { \"Access-Control-Allow-Origin\": origin } : {};\n}\nfor (const o of [\"https://toko.id\", \"https://jahat.example\"]) {\n  const h = cors(o);\n  console.log(o, \"->\", h[\"Access-Control-Allow-Origin\"] ? \"diizinkan\" : \"diblokir browser\");\n}\nconst csp = \"script-src 'self'\";\nconst skrip = [\"/app.js\", \"https://cdn.asing/x.js\"];\nskrip.forEach((s) => console.log(s, \"->\", s.startsWith(\"/\") ? \"jalan\" : \"diblokir CSP (\" + csp + \")\"));",
+  "missions": [
+   {
+    "t": "Daftar origin",
+    "brief": "Izinkan hanya origin yang terdaftar.",
+    "code": "const izin = [\"https://toko.id\"];\nconst origin = \"https://jahat.example\";\nconsole.log(izin.{A}(origin) ? \"izinkan\" : \"tolak\");",
+    "blanks": {
+     "A": [
+      "includes",
+      "concat"
+     ]
+    },
+    "goal": {
+     "out": "tolak"
+    },
+    "hint": "Periksa keanggotaan.",
+    "why": "Jangan memantulkan origin apa pun tanpa memeriksa daftar."
+   },
+   {
+    "t": "CSP self",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const sumber = [\"/app.js\", \"https://cdn.asing/x.js\", \"/vendor.js\"];\nconsole.log(sumber.filter((s) => s.startsWith(\"/\")).length);",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Hanya dari domain sendiri.",
+    "why": "script-src 'self' memblokir skrip dari domain lain."
+   }
+  ]
+ },
+ "fe-8-2": {
+  "intro": "XSS terjadi bila input pengguna dimasukkan ke HTML tanpa di-escape sehingga menjadi skrip. Pakai textContent alih-alih innerHTML, atau sanitasi HTML dengan pustaka seperti DOMPurify.",
+  "main": "const escapeHtml = (s) => s.replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" })[c]);\nconst komentar = '<img src=x onerror=\"curi()\">';\nconsole.log(\"innerHTML mentah :\", komentar);\nconsole.log(\"setelah escape   :\", escapeHtml(komentar));\nconst owasp = [\"Broken Access Control\", \"Security Misconfiguration\", \"Software Supply Chain Failures\"];\nconsole.log(\"OWASP 2025 teratas:\", owasp[0]);",
+  "missions": [
+   {
+    "t": "Escape <",
+    "brief": "Ganti < agar tidak dibaca sebagai tag.",
+    "code": "const s = \"<b>\";\nconsole.log(s.replace(\"<\", {A}).replace(\">\", \"&gt;\"));",
+    "blanks": {
+     "A": [
+      "\"&lt;\"",
+      "\"<\""
+     ]
+    },
+    "goal": {
+     "out": "&lt;b&gt;"
+    },
+    "hint": "Entitas HTML untuk kurang dari.",
+    "why": "&lt; ditampilkan sebagai < tanpa membuka tag."
+   },
+   {
+    "t": "textContent",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const el = { textContent: \"\" };\nel.textContent = \"<script>alert(1)</script>\";\nconsole.log(el.textContent.length);",
+    "choices": [
+     "25",
+     "0",
+     "8"
+    ],
+    "hint": "textContent menyimpan teks apa adanya.",
+    "why": "Teksnya utuh 25 karakter, tetapi ditampilkan sebagai teks, bukan dijalankan."
+   }
+  ]
+ },
+ "fe-8-3": {
+  "intro": "Strategi autentikasi frontend: sesi berbasis cookie HttpOnly lebih aman dari XSS karena tidak bisa dibaca JavaScript. Token JWT di localStorage praktis, tapi bisa dicuri bila ada XSS.",
+  "main": "const opsi = [\n  { nama: \"cookie HttpOnly + SameSite\", bisaDibacaJS: false, butuhCSRF: false },\n  { nama: \"JWT di localStorage\", bisaDibacaJS: true, butuhCSRF: false },\n  { nama: \"cookie biasa\", bisaDibacaJS: true, butuhCSRF: true },\n];\nfor (const o of opsi) {\n  const risiko = [o.bisaDibacaJS && \"dicuri lewat XSS\", o.butuhCSRF && \"CSRF\"].filter(Boolean);\n  console.log(o.nama.padEnd(27), \"->\", risiko.length ? risiko.join(\", \") : \"risiko rendah\");\n}",
+  "missions": [
+   {
+    "t": "Paling aman",
+    "brief": "Pilih opsi yang tidak bisa dibaca JavaScript.",
+    "code": "const opsi = { httpOnly: false, localStorage: true };\nconsole.log(Object.keys(opsi).find((k) => opsi[k] === {A}));",
+    "blanks": {
+     "A": [
+      "false",
+      "true"
+     ]
+    },
+    "goal": {
+     "out": "httpOnly"
+    },
+    "hint": "bisaDibacaJS bernilai false.",
+    "why": "Cookie HttpOnly tidak terlihat oleh skrip, sehingga XSS tidak bisa mencurinya."
+   },
+   {
+    "t": "Kedaluwarsa",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const exp = 1700000600;\nconst sekarang = 1700000900;\nconsole.log(sekarang > exp ? \"minta token baru\" : \"pakai token\");",
+    "choices": [
+     "minta token baru",
+     "pakai token",
+     "300"
+    ],
+    "hint": "Bandingkan waktu.",
+    "why": "Token pendek usia mengurangi dampak bila bocor; pakai refresh untuk memperbarui."
+   }
+  ]
+ },
+ "fe-9-1": {
+  "intro": "Core Web Vitals: LCP (seberapa cepat konten utama tampil, baik di bawah 2,5 detik), INP (respons interaksi, baik di bawah 200 ms), dan CLS (pergeseran tata letak, baik di bawah 0,1).",
+  "main": "const ambang = { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25] };\nconst ukur = { LCP: 2100, INP: 340, CLS: 0.02 };\nfor (const [m, nilai] of Object.entries(ukur)) {\n  const [baik, buruk] = ambang[m];\n  const status = nilai <= baik ? \"baik\" : nilai <= buruk ? \"perlu perbaikan\" : \"buruk\";\n  console.log(m.padEnd(4), String(nilai).padStart(5), \"->\", status);\n}",
+  "missions": [
+   {
+    "t": "Ambang LCP",
+    "brief": "LCP 2.400 ms termasuk baik bila di bawah atau sama dengan 2.500.",
+    "code": "const lcp = 2400;\nconsole.log(lcp {A} 2500 ? \"baik\" : \"perlu perbaikan\");",
+    "blanks": {
+     "A": [
+      "<=",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "baik"
+    },
+    "hint": "Batas baik 2,5 detik.",
+    "why": "Konten utama tampil dalam 2,4 detik."
+   },
+   {
+    "t": "CLS",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const geser = [0.05, 0.08];\nconst cls = geser.reduce((a, b) => a + b, 0);\nconsole.log(cls > 0.1);",
+    "choices": [
+     "true",
+     "false",
+     "0.13"
+    ],
+    "hint": "Jumlah pergeseran.",
+    "why": "0,13 melewati batas 0,1; beri ukuran tetap pada gambar dan iklan."
+   }
+  ]
+ },
+ "fe-9-3": {
+  "intro": "Debounce menunda fungsi sampai pengguna berhenti mengetik selama beberapa milidetik. Throttle membatasi fungsi paling banyak sekali per interval. Keduanya mengurangi panggilan yang tidak perlu.",
+  "missions": [
+   {
+    "t": "Debounce",
+    "brief": "Pilih jeda agar hanya ketikan terakhir yang memicu pencarian.",
+    "code": "let panggil = 0;\nlet t;\nconst cari = () => { clearTimeout(t); t = setTimeout(() => panggil++, {A}); };\ncari(); setTimeout(cari, 100); setTimeout(cari, 200);\nsetTimeout(() => console.log(panggil), 1000);",
+    "blanks": {
+     "A": [
+      "300",
+      "50"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Jeda lebih panjang dari jarak antarketikan.",
+    "why": "Dengan 50 ms, setiap ketikan sempat memicu pencarian sendiri."
+   },
+   {
+    "t": "Throttle",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let terakhir = -Infinity, jalan = 0;\nconst scroll = (t) => { if (t - terakhir >= 100) { terakhir = t; jalan++; } };\n[0, 30, 60, 90, 120, 150, 210].forEach(scroll);\nconsole.log(jalan);",
+    "choices": [
+     "3",
+     "7",
+     "2"
+    ],
+    "hint": "Paling banyak sekali per 100 ms.",
+    "why": "Fungsi hanya jalan di 0 dan 120; 210 baru 90 ms setelah 120, jadi dilewati."
+   }
+  ]
+ },
+ "fe-10-1": {
+  "intro": "Web Components membuat elemen HTML sendiri: custom element mendefinisikan tag baru, Shadow DOM mengurung gaya dan struktur di dalamnya, dan slot menerima konten dari luar. Di sini siklus hidupnya ditiru.",
+  "main": "const registri = {};\nconst customElements = { define: (tag, kelas) => { registri[tag] = kelas; } };\ncustomElements.define(\"kartu-produk\", {\n  render: (attr, slot) => `<div class=\"kartu\">${attr.nama} - Rp${attr.harga}<slot>${slot}</slot></div>`,\n});\nconst el = registri[\"kartu-produk\"];\nconsole.log(el.render({ nama: \"Kopi\", harga: 85000 }, \"<em>stok 4</em>\"));\nconsole.log(\"tag harus memakai tanda hubung:\", \"kartu-produk\".includes(\"-\"));",
+  "missions": [
+   {
+    "t": "Nama tag",
+    "brief": "Nama custom element wajib memuat tanda hubung.",
+    "code": "const nama = [\"kartu\", \"kartu-produk\"];\nconsole.log(nama.filter((n) => n.includes({A})));",
+    "blanks": {
+     "A": [
+      "\"-\"",
+      "\"k\""
+     ]
+    },
+    "goal": {
+     "out": "[ 'kartu-produk' ]"
+    },
+    "hint": "Membedakan dari tag bawaan.",
+    "why": "Tanda hubung mencegah bentrok dengan elemen HTML masa depan."
+   },
+   {
+    "t": "Gaya terkurung",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const gayaLuar = { p: \"merah\" };\nconst gayaShadow = { p: \"biru\" };\nconsole.log(gayaShadow.p);",
+    "choices": [
+     "biru",
+     "merah",
+     "undefined"
+    ],
+    "hint": "Di dalam Shadow DOM.",
+    "why": "Shadow DOM mengurung gaya sehingga CSS luar tidak bocor masuk."
+   }
+  ]
+ },
+ "fe-10-2": {
+  "intro": "PWA bisa dipasang dan bekerja offline. Service worker mencegat setiap permintaan dan memutuskan strategi: cache dulu untuk aset statis, jaringan dulu untuk data yang sering berubah.",
+  "main": "const cache = { \"/app.js\": \"isi app\", \"/logo.png\": \"gambar\" };\nlet online = false;\nfunction tangani(url) {\n  if (url.endsWith(\".js\") || url.endsWith(\".png\")) return cache[url] ? `${url}: cache` : `${url}: jaringan`;\n  if (online) return `${url}: jaringan`;\n  return cache[url] ? `${url}: cache (offline)` : `${url}: halaman offline`;\n}\n[\"/app.js\", \"/logo.png\", \"/api/produk\"].forEach((u) => console.log(tangani(u)));",
+  "missions": [
+   {
+    "t": "Cache dulu",
+    "brief": "Untuk aset statis, pakai salinan cache bila ada.",
+    "code": "const cache = { \"/app.js\": \"isi\" };\nconst url = \"/app.js\";\nconsole.log(cache[url] {A} \"ambil dari jaringan\");",
+    "blanks": {
+     "A": [
+      "??",
+      "&&"
+     ]
+    },
+    "goal": {
+     "out": "isi"
+    },
+    "hint": "Kembalikan cache, kalau tidak ada baru jaringan.",
+    "why": "Strategi cache-first membuat aset muncul seketika."
+   },
+   {
+    "t": "Offline",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const online = false;\nconst cache = {};\nconsole.log(online ? \"jaringan\" : cache[\"/api\"] ?? \"halaman offline\");",
+    "choices": [
+     "halaman offline",
+     "jaringan",
+     "undefined"
+    ],
+    "hint": "Tidak ada jaringan dan tidak ada cache.",
+    "why": "Service worker menampilkan halaman cadangan saat offline."
+   }
+  ]
+ },
+ "fe-11-1": {
+  "intro": "CSR merender di browser (HTML awal kosong), SSR merender di server setiap permintaan, SSG merender sekali saat build. Setelah HTML datang, hydration menempelkan event agar halaman interaktif.",
+  "main": "const produk = [\"Kopi\", \"Teh\"];\nconst render = (data) => `<ul>${data.map((p) => `<li>${p}</li>`).join(\"\")}</ul>`;\nconsole.log(\"CSR, HTML awal :\", '<div id=\"app\"></div>');\nconsole.log(\"SSR, HTML awal :\", render(produk));\nconst hasilBuild = render(produk);\nconsole.log(\"SSG, dari build:\", hasilBuild);\nconsole.log(\"hydration: pasang event ke\", produk.length, \"item\");",
+  "missions": [
+   {
+    "t": "Isi HTML awal",
+    "brief": "Pilih mode yang HTML awalnya sudah berisi produk.",
+    "code": "const mode = { CSR: \"\", SSR: \"<li>Kopi</li>\" };\nconsole.log(mode.{A}.length > 0);",
+    "blanks": {
+     "A": [
+      "SSR",
+      "CSR"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Mesin pencari langsung melihat isi.",
+    "why": "SSR dan SSG mengirim HTML lengkap, baik untuk SEO."
+   },
+   {
+    "t": "Kapan dirender",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const kapan = { CSR: \"browser\", SSR: \"setiap permintaan\", SSG: \"saat build\" };\nconsole.log(kapan.SSG);",
+    "choices": [
+     "saat build",
+     "setiap permintaan",
+     "browser"
+    ],
+    "hint": "Static Site Generation.",
+    "why": "SSG cocok untuk halaman yang jarang berubah."
+   }
+  ]
+ },
+ "fe-11-2": {
+  "intro": "GraphQL membiarkan klien meminta tepat field yang dibutuhkan dalam satu permintaan. Server punya skema bertipe, dan resolver mengisi setiap field.",
+  "main": "const db = { 1: { nama: \"Ani\", email: \"ani@x.id\", alamat: \"Bandung\", pesanan: [101, 102] } };\nconst resolver = { pengguna: (id) => db[id] };\nfunction jalankan(id, fields) {\n  const data = resolver.pengguna(id);\n  return Object.fromEntries(fields.map((f) => [f, data[f]]));\n}\nconsole.log(\"{ pengguna(id: 1) { nama } } ->\", jalankan(1, [\"nama\"]));\nconsole.log(\"{ pengguna(id: 1) { nama pesanan } } ->\", jalankan(1, [\"nama\", \"pesanan\"]));",
+  "missions": [
+   {
+    "t": "Pilih field",
+    "brief": "Ambil hanya nama dan email.",
+    "code": "const data = { nama: \"Ani\", email: \"a@x.id\", alamat: \"Bandung\" };\nconst minta = [\"nama\", \"email\"];\nconsole.log(Object.keys(Object.fromEntries(minta.map((f) => [f, data[f]]))).{A});",
+    "blanks": {
+     "A": [
+      "length",
+      "nama"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Jumlah field yang dikirim.",
+    "why": "Klien tidak menerima alamat yang tidak diminta."
+   },
+   {
+    "t": "Satu permintaan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const rest = [\"/pengguna/1\", \"/pengguna/1/pesanan\"];\nconst graphql = [\"/graphql\"];\nconsole.log(rest.length - graphql.length);",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "Banyak endpoint vs satu.",
+    "why": "GraphQL menggabungkan dua permintaan REST menjadi satu."
+   }
+  ]
+ },
+ "fe-12-1": {
+  "intro": "LLM dan asisten coding mempercepat menulis kode, tetapi tetap bisa salah. Berikan konteks yang jelas, minta kode kecil, jalankan tes, dan tinjau setiap baris sebelum di-commit.",
+  "main": "const saran = (a, b) => a + b;\nconst kasus = [[[2, 3], 5], [[\"2\", 3], 5], [[0.1, 0.2], 0.3]];\nfor (const [masuk, harap] of kasus) {\n  const hasil = saran(...masuk);\n  console.log(JSON.stringify(masuk), \"->\", hasil, hasil === harap ? \"cocok\" : \"TIDAK cocok\");\n}\nconsole.log(\"kesimpulan: tes menangkap kasus yang dilewatkan asisten\");",
+  "missions": [
+   {
+    "t": "Uji saran",
+    "brief": "Bandingkan hasil dengan harapan secara ketat.",
+    "code": "const hasil = \"23\";\nconst harap = 5;\nconsole.log(hasil {A} harap ? \"cocok\" : \"tidak cocok\");",
+    "blanks": {
+     "A": [
+      "===",
+      "!="
+     ]
+    },
+    "goal": {
+     "out": "tidak cocok"
+    },
+    "hint": "Perbandingan ketat.",
+    "why": "Tes yang ketat menangkap bug konversi tipe dari kode hasil asisten."
+   },
+   {
+    "t": "Desimal",
+    "brief": "Apa yang tampil di layar?",
+    "code": "console.log(0.1 + 0.2 === 0.3);",
+    "choices": [
+     "false",
+     "true",
+     "0.3"
+    ],
+    "hint": "Bilangan pecahan biner.",
+    "why": "0.1 + 0.2 bernilai 0.30000000000000004; untuk uang pakai satuan rupiah bulat."
+   }
+  ]
+ },
+ "fe-12-2": {
+  "intro": "Fitur AI di frontend: kirim pertanyaan ke server Anda (jangan simpan kunci API di browser), tampilkan jawaban yang mengalir per potongan, dan sediakan tombol berhenti serta penanganan error.",
+  "main": "const potongan = [\"Kopi \", \"Gayo \", \"cocok \", \"untuk \", \"V60.\"];\nlet layar = \"\";\nlet berhenti = false;\nfor (const p of potongan) {\n  if (berhenti) break;\n  layar += p;\n  console.log(\"layar:\", layar);\n  if (layar.length > 15) berhenti = true;\n}\nconsole.log(berhenti ? \"pengguna menekan Berhenti\" : \"selesai\");",
+  "missions": [
+   {
+    "t": "Gabung potongan",
+    "brief": "Tambahkan setiap potongan ke teks di layar.",
+    "code": "let layar = \"\";\nfor (const p of [\"Ha\", \"lo\"]) layar {A} p;\nconsole.log(layar);",
+    "blanks": {
+     "A": [
+      "+=",
+      "="
+     ]
+    },
+    "goal": {
+     "out": "Halo"
+    },
+    "hint": "Teks bertambah.",
+    "why": "Jawaban yang mengalir membuat pengguna melihat hasil lebih cepat."
+   },
+   {
+    "t": "Kunci API",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const tempat = { browser: \"terlihat siapa saja\", server: \"rahasia\" };\nconsole.log(tempat.server);",
+    "choices": [
+     "rahasia",
+     "terlihat siapa saja",
+     "undefined"
+    ],
+    "hint": "Simpan di mana.",
+    "why": "Kunci API hanya boleh di server; browser memanggil endpoint server Anda."
+   }
+  ]
+ },
+ "fe-13-1": {
+  "intro": "Proyek: dashboard cuaca dan kualitas udara. Ambil data dari API, tangani empat keadaan (memuat, error, kosong, ada data), dan ubah angka AQI menjadi label yang mudah dipahami.",
+  "api": {
+   "GET /api/cuaca/bandung": {
+    "kota": "Bandung",
+    "suhu": 23,
+    "aqi": 64
+   },
+   "GET /api/cuaca/atlantis": [
+    404,
+    {
+     "error": "kota tidak ditemukan"
+    }
+   ]
+  },
+  "main": "const label = (aqi) => (aqi <= 50 ? \"baik\" : aqi <= 100 ? \"sedang\" : \"tidak sehat\");\nasync function muat(kota) {\n  console.log(kota, \": memuat...\");\n  const res = await fetch(`https://cuaca.contoh/api/cuaca/${kota}`);\n  if (!res.ok) return console.log(kota, \": error\", res.status);\n  const d = await res.json();\n  console.log(`${d.kota}: ${d.suhu}°C, udara ${label(d.aqi)} (AQI ${d.aqi})`);\n}\nawait muat(\"bandung\");\nawait muat(\"atlantis\");",
+  "missions": [
+   {
+    "t": "Label AQI",
+    "brief": "AQI 120 harus berlabel tidak sehat.",
+    "code": "const label = (aqi) => (aqi <= 50 ? \"baik\" : aqi <= {A} ? \"sedang\" : \"tidak sehat\");\nconsole.log(label(120));",
+    "blanks": {
+     "A": [
+      "100",
+      "150",
+      "200"
+     ]
+    },
+    "goal": {
+     "out": "tidak sehat"
+    },
+    "hint": "Batas atas kategori sedang.",
+    "why": "Kategori sedang berhenti di 100."
+   },
+   {
+    "t": "Keadaan error",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const res = { ok: false, status: 404 };\nconsole.log(res.ok ? \"tampilkan data\" : \"tampilkan pesan error\");",
+    "choices": [
+     "tampilkan pesan error",
+     "tampilkan data",
+     "404"
+    ],
+    "hint": "Respons tidak ok.",
+    "why": "Selalu tangani keadaan error, bukan hanya data yang berhasil."
+   }
+  ]
+ }
+}

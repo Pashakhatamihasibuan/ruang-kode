@@ -1,0 +1,420 @@
+{
+ "_kind": "js",
+ "nextjs-1-1": {
+  "intro": "Next.js adalah framework React untuk web: routing berbasis folder, render di server, optimasi gambar dan font, serta API dalam satu proyek. Halaman bisa dirender saat build, per permintaan, atau di browser.",
+  "main": "const halaman = [\n  { rute: \"/\", data: \"jarang berubah\" },\n  { rute: \"/keranjang\", data: \"milik setiap pengguna\" },\n  { rute: \"/blog/tips-kopi\", data: \"jarang berubah\" },\n];\nfor (const h of halaman) {\n  const cara = h.data === \"jarang berubah\" ? \"statis (saat build)\" : \"dinamis (per permintaan)\";\n  console.log(h.rute.padEnd(16), \"->\", cara);\n}",
+  "missions": [
+   {
+    "t": "Pilih cara render",
+    "brief": "Halaman profil pengguna dirender per permintaan.",
+    "code": "const data = \"milik setiap pengguna\";\nconsole.log(data === {A} ? \"dinamis\" : \"statis\");",
+    "blanks": {
+     "A": [
+      "\"milik setiap pengguna\"",
+      "\"jarang berubah\""
+     ]
+    },
+    "goal": {
+     "out": "dinamis"
+    },
+    "hint": "Isinya berbeda per orang.",
+    "why": "Halaman yang bergantung pada pengguna tidak bisa dibuat sekali saat build."
+   },
+   {
+    "t": "Folder menjadi rute",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const folder = \"app/blog/page.tsx\";\nconsole.log(\"/\" + folder.split(\"/\").slice(1, -1).join(\"/\"));",
+    "choices": [
+     "/blog",
+     "/app/blog",
+     "/blog/page"
+    ],
+    "hint": "Buang app dan nama file.",
+    "why": "app/blog/page.tsx menjadi rute /blog."
+   }
+  ]
+ },
+ "nextjs-1-2": {
+  "lang": "js",
+  "intro": "App Router: setiap folder di app/ adalah segmen URL, page.tsx adalah isi halaman, dan layout.tsx membungkus halaman di dalamnya tanpa dirender ulang saat berpindah. Link berpindah halaman tanpa memuat ulang.",
+  "main": "const layout = (isi) => `<html><nav>Beranda | Menu</nav>${isi}</html>`;\nconst page = { \"/\": \"<h1>Beranda</h1>\", \"/menu\": \"<h1>Menu kopi</h1>\" };\nlet renderLayout = 0;\nlet layar = \"\";\nfunction navigasi(url) {\n  if (!layar) { renderLayout++; layar = layout(page[url]); }\n  else layar = layar.replace(/<h1>.*<\\/h1>/, page[url]);\n  console.log(url, \"->\", layar, \"| layout dirender\", renderLayout, \"kali\");\n}\nnavigasi(\"/\");\nnavigasi(\"/menu\");",
+  "missions": [
+   {
+    "t": "Layout tetap",
+    "brief": "Saat pindah halaman, hanya isi page yang diganti.",
+    "code": "let renderLayout = 1;\nconst pindah = () => { {A} };\npindah(); pindah();\nconsole.log(renderLayout);",
+    "blanks": {
+     "A": [
+      "/* layout dipertahankan */",
+      "renderLayout++;"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Layout tidak dirender ulang.",
+    "why": "State di layout (misalnya menu terbuka) tetap terjaga saat berpindah halaman."
+   },
+   {
+    "t": "page.tsx",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const file = [\"app/layout.tsx\", \"app/page.tsx\", \"app/menu/page.tsx\"];\nconsole.log(file.filter((f) => f.endsWith(\"page.tsx\")).length);",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Satu halaman per page.tsx.",
+    "why": "Ada dua halaman: / dan /menu."
+   }
+  ]
+ },
+ "nextjs-1-3": {
+  "lang": "js",
+  "intro": "Route dinamis memakai folder [slug]. Nilai segmen datang lewat params, generateStaticParams menyiapkan halaman saat build, dan generateMetadata membuat judul serta deskripsi per halaman.",
+  "main": "const produk = { \"kopi-gayo\": { nama: \"Kopi Gayo\", harga: 85000 }, \"teh-melati\": { nama: \"Teh Melati\", harga: 25000 } };\nconst generateStaticParams = () => Object.keys(produk).map((slug) => ({ slug }));\nconst generateMetadata = ({ params }) => ({ title: `${produk[params.slug].nama} | Toko` });\nconst Page = ({ params }) => (produk[params.slug] ? `<h1>${produk[params.slug].nama}</h1>` : \"notFound()\");\nfor (const p of generateStaticParams()) {\n  console.log(\"/produk/\" + p.slug, \"->\", generateMetadata({ params: p }).title, Page({ params: p }));\n}\nconsole.log(\"/produk/kopi-luwak ->\", Page({ params: { slug: \"kopi-luwak\" } }));",
+  "missions": [
+   {
+    "t": "Baca slug",
+    "brief": "Ambil slug dari params.",
+    "code": "const params = { slug: \"kopi-gayo\" };\nconsole.log(params.{A});",
+    "blanks": {
+     "A": [
+      "slug",
+      "id"
+     ]
+    },
+    "goal": {
+     "out": "kopi-gayo"
+    },
+    "hint": "Nama folder [slug].",
+    "why": "Nama properti mengikuti nama folder dinamisnya."
+   },
+   {
+    "t": "Halaman dibuat saat build",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const slugs = [\"kopi-gayo\", \"teh-melati\", \"cokelat\"];\nconsole.log(slugs.map((slug) => ({ slug })).length);",
+    "choices": [
+     "3",
+     "1",
+     "0"
+    ],
+    "hint": "Satu halaman per slug.",
+    "why": "generateStaticParams menyiapkan tiga halaman statis."
+   }
+  ]
+ },
+ "nextjs-2-1": {
+  "lang": "js",
+  "intro": "Server Component berjalan di server: bisa membaca database langsung dan tidak menambah JavaScript ke browser. Client Component ditandai 'use client' dan dibutuhkan untuk state, event, dan API browser.",
+  "main": "const db = { produk: { findMany: () => [{ nama: \"Kopi\", stok: 4 }, { nama: \"Teh\", stok: 0 }] } };\nfunction DaftarProduk() {\n  const data = db.produk.findMany();\n  return data.map((p) => `<li>${p.nama} ${TombolBeli({ stok: p.stok })}</li>`).join(\"\");\n}\nfunction TombolBeli({ stok }) {\n  return stok > 0 ? \"<button>Beli</button>\" : \"<button disabled>Habis</button>\";\n}\nconsole.log(\"HTML dari server:\", DaftarProduk());\nconst jsKeBrowser = { DaftarProduk: 0, TombolBeli: 2.1 };\nconsole.log(\"JS ke browser (KB):\", jsKeBrowser);",
+  "missions": [
+   {
+    "t": "Butuh client",
+    "brief": "Komponen yang memakai onClick harus client component.",
+    "code": "const pakai = [\"onClick\", \"useState\"];\nconsole.log(pakai.length > 0 ? {A} : \"server\");",
+    "blanks": {
+     "A": [
+      "\"use client\"",
+      "\"server\""
+     ]
+    },
+    "goal": {
+     "out": "use client"
+    },
+    "hint": "Interaksi butuh JavaScript di browser.",
+    "why": "Tandai hanya komponen interaktif sebagai client agar bundle tetap kecil."
+   },
+   {
+    "t": "Rahasia aman",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const kode = { server: \"SELECT * FROM produk\", client: \"\" };\nconsole.log(kode.client.includes(\"SELECT\"));",
+    "choices": [
+     "false",
+     "true",
+     "SELECT"
+    ],
+    "hint": "Kode server tidak dikirim.",
+    "why": "Query database di Server Component tidak pernah sampai ke browser."
+   }
+  ]
+ },
+ "nextjs-2-2": {
+  "lang": "js",
+  "intro": "Pola komposisi: biarkan sebagian besar halaman tetap Server Component, dan dorong 'use client' sedalam mungkin ke komponen kecil yang interaktif. Server Component bisa diteruskan sebagai children ke Client Component.",
+  "main": "const pohon = { Halaman: \"server\", Header: \"server\", Pencarian: \"client\", Daftar: \"server\", TombolSuka: \"client\" };\nconst client = Object.entries(pohon).filter(([, j]) => j === \"client\").map(([n]) => n);\nconsole.log(\"komponen client:\", client);\nconst Modal = ({ children }) => `<dialog open>${children}</dialog>`;\nconst IsiServer = () => \"<p>Syarat dan ketentuan dari CMS</p>\";\nconsole.log(Modal({ children: IsiServer() }));",
+  "missions": [
+   {
+    "t": "Sekecil mungkin",
+    "brief": "Hitung komponen client bila hanya tombol yang interaktif.",
+    "code": "const pohon = { Halaman: \"server\", Daftar: \"server\", Tombol: {A} };\nconsole.log(Object.values(pohon).filter((j) => j === \"client\").length);",
+    "blanks": {
+     "A": [
+      "\"client\"",
+      "\"server\""
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Hanya tombol.",
+    "why": "Batas client yang kecil berarti JavaScript yang dikirim juga kecil."
+   },
+   {
+    "t": "children",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const Bungkus = ({ children }) => \"[\" + children + \"]\";\nconsole.log(Bungkus({ children: \"isi server\" }));",
+    "choices": [
+     "[isi server]",
+     "isi server",
+     "[undefined]"
+    ],
+    "hint": "children diteruskan.",
+    "why": "Client Component bisa membungkus konten yang dirender di server."
+   }
+  ]
+ },
+ "nextjs-2-3": {
+  "intro": "Hydration menempelkan React ke HTML dari server. Bila hasil render di browser berbeda (misalnya memakai Date.now atau Math.random saat render), muncul hydration mismatch. Pindahkan nilai seperti itu ke efek atau beri nilai yang sama.",
+  "main": "const renderServer = (jam) => `<p>Jam ${jam}</p>`;\nconst htmlServer = renderServer(\"10:00\");\nconst renderBrowser = renderServer(\"10:01\");\nconsole.log(\"server :\", htmlServer);\nconsole.log(\"browser:\", renderBrowser);\nconsole.log(htmlServer === renderBrowser ? \"hydration cocok\" : \"hydration mismatch!\");\nconst aman = renderServer(\"--:--\");\nconsole.log(\"perbaikan: render awal sama\", aman === renderServer(\"--:--\"), \", jam diisi setelah mount\");",
+  "missions": [
+   {
+    "t": "Render deterministik",
+    "brief": "Pilih nilai yang sama di server dan browser.",
+    "code": "const nilai = () => {A};\nconsole.log(nilai() === nilai());",
+    "blanks": {
+     "A": [
+      "\"Selamat datang\"",
+      "[]"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Tidak boleh acak.",
+    "why": "Nilai yang berbeda setiap render (seperti angka acak, waktu, atau objek baru) membuat HTML server dan browser tidak cocok."
+   },
+   {
+    "t": "Mismatch",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const server = \"<p>10:00</p>\";\nconst browser = \"<p>10:01</p>\";\nconsole.log(server === browser);",
+    "choices": [
+     "false",
+     "true",
+     "10:01"
+    ],
+    "hint": "Waktu berbeda.",
+    "why": "Perbedaan ini memicu peringatan hydration mismatch."
+   }
+  ]
+ },
+ "nextjs-3-1": {
+  "lang": "js",
+  "intro": "Di Server Component, data diambil dengan await fetch. Hasilnya bisa di-cache dan diperbarui berkala (revalidate: detik) atau segera setelah perubahan (revalidateTag).",
+  "main": "const cache = {};\nlet keServer = 0;\nfunction ambil(url, revalidate, detik) {\n  const c = cache[url];\n  if (c && detik - c.waktu < revalidate) return `${url}: cache (umur ${detik - c.waktu}s)`;\n  keServer++;\n  cache[url] = { waktu: detik };\n  return `${url}: ambil baru`;\n}\nfor (const t of [0, 20, 59, 61, 90]) console.log(\"detik\", t, \"->\", ambil(\"/api/menu\", 60, t));\nconsole.log(\"permintaan ke API:\", keServer);",
+  "missions": [
+   {
+    "t": "Masih segar",
+    "brief": "Data berumur 30 detik dengan revalidate 60 diambil dari cache.",
+    "code": "const umur = 30, revalidate = 60;\nconsole.log(umur {A} revalidate ? \"cache\" : \"baru\");",
+    "blanks": {
+     "A": [
+      "<",
+      ">="
+     ]
+    },
+    "goal": {
+     "out": "cache"
+    },
+    "hint": "Belum lewat 60 detik.",
+    "why": "Dalam rentang revalidate, semua pengunjung mendapat versi cache."
+   },
+   {
+    "t": "revalidateTag",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const cache = { \"tag:menu\": \"versi lama\" };\ndelete cache[\"tag:menu\"];\nconsole.log(cache[\"tag:menu\"] ?? \"ambil ulang\");",
+    "choices": [
+     "ambil ulang",
+     "versi lama",
+     "undefined"
+    ],
+    "hint": "Cache tag dihapus.",
+    "why": "revalidateTag membuat permintaan berikutnya mengambil data baru."
+   }
+  ]
+ },
+ "nextjs-3-2": {
+  "lang": "js",
+  "intro": "Streaming mengirim bagian halaman yang sudah siap lebih dulu. loading.tsx dan Suspense menampilkan fallback untuk bagian yang lambat, lalu menggantinya saat datanya tiba.",
+  "main": "const bagian = [\n  { nama: \"Header\", ms: 0 },\n  { nama: \"Rekomendasi\", ms: 800 },\n  { nama: \"Ulasan\", ms: 300 },\n];\nconst urut = [...bagian].sort((a, b) => a.ms - b.ms);\nconsole.log(\"awal:\", bagian.map((b) => (b.ms === 0 ? b.nama : `<Suspense fallback>${b.nama}`)).join(\" | \"));\nfor (const b of urut.filter((b) => b.ms > 0)) console.log(`+${b.ms}ms: ${b.nama} siap, fallback diganti`);",
+  "missions": [
+   {
+    "t": "Siapa duluan",
+    "brief": "Bagian tercepat dikirim lebih dulu.",
+    "code": "const ms = { Ulasan: 300, Rekomendasi: 800 };\nconsole.log(Object.keys(ms).reduce((a, b) => (ms[a] {A} ms[b] ? a : b)));",
+    "blanks": {
+     "A": [
+      "<",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "Ulasan"
+    },
+    "hint": "Cari waktu terkecil.",
+    "why": "Dengan streaming, bagian yang lambat tidak menahan bagian yang cepat."
+   },
+   {
+    "t": "Fallback",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const siap = { Header: true, Ulasan: false };\nconsole.log(Object.entries(siap).map(([n, s]) => (s ? n : \"skeleton\")).join(\" \"));",
+    "choices": [
+     "Header skeleton",
+     "Header Ulasan",
+     "skeleton skeleton"
+    ],
+    "hint": "Ulasan belum siap.",
+    "why": "Pengguna langsung melihat Header sambil menunggu ulasan."
+   }
+  ]
+ },
+ "nextjs-3-3": {
+  "lang": "js",
+  "intro": "Server Action adalah fungsi 'use server' yang dipanggil langsung dari form: validasi input, simpan ke database, lalu revalidate atau redirect. Route Handler (route.ts) membuat endpoint API seperti GET dan POST.",
+  "main": "const db = [];\nasync function tambahUlasan(formData) {\n  \"use server\";\n  const bintang = Number(formData.bintang);\n  if (!Number.isInteger(bintang) || bintang < 1 || bintang > 5) return { error: \"bintang 1 sampai 5\" };\n  db.push({ bintang, teks: formData.teks.trim() });\n  return { ok: true };\n}\nconsole.log(await tambahUlasan({ bintang: \"7\", teks: \"mantap\" }));\nconsole.log(await tambahUlasan({ bintang: \"5\", teks: \" enak \" }));\nconst GET = () => new Response(JSON.stringify(db), { status: 200 });\nconsole.log(\"GET /api/ulasan ->\", await GET().json());",
+  "missions": [
+   {
+    "t": "Validasi di server",
+    "brief": "Tolak bintang di luar 1 sampai 5.",
+    "code": "const valid = (b) => b >= 1 {A} b <= 5;\nconsole.log(valid(7));",
+    "blanks": {
+     "A": [
+      "&&",
+      "||"
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Kedua batas berlaku.",
+    "why": "Validasi harus di server; validasi di browser bisa dilewati."
+   },
+   {
+    "t": "Status POST",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const dibuat = true;\nconsole.log(dibuat ? 201 : 400);",
+    "choices": [
+     "201",
+     "200",
+     "400"
+    ],
+    "hint": "Data baru berhasil dibuat.",
+    "why": "Route Handler POST yang berhasil membuat data sebaiknya membalas 201 Created."
+   }
+  ]
+ },
+ "nextjs-4-1": {
+  "lang": "js",
+  "intro": "next/image mengubah ukuran dan format gambar sesuai layar, memberi lazy loading, dan mencegah pergeseran tata letak dengan width dan height. next/font menyimpan font di situs sendiri tanpa permintaan ke Google.",
+  "main": "const asli = { lebar: 4000, kb: 3200, format: \"jpg\" };\nconst layar = [390, 768, 1280];\nfor (const l of layar) {\n  const kb = Math.round(asli.kb * (l / asli.lebar) ** 2 * 0.6);\n  console.log(`layar ${l}px -> gambar ${l}w avif ~${kb} KB`);\n}\nconsole.log(\"rasio dari width/height:\", (4000 / 3000).toFixed(2), \"-> ruang dipesan, tidak ada pergeseran\");",
+  "missions": [
+   {
+    "t": "Ukuran sesuai layar",
+    "brief": "Pilih lebar gambar untuk ponsel 390 px.",
+    "code": "const tersedia = [390, 768, 1280, 4000];\nconsole.log(tersedia.find((w) => w {A} 390));",
+    "blanks": {
+     "A": [
+      ">=",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "390"
+    },
+    "hint": "Lebar terkecil yang cukup.",
+    "why": "Ponsel tidak perlu mengunduh gambar 4000 px."
+   },
+   {
+    "t": "Mencegah geser",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const img = { width: 800, height: 600 };\nconsole.log((img.height / img.width) * 100 + \"%\");",
+    "choices": [
+     "75%",
+     "133.33%",
+     "600%"
+    ],
+    "hint": "Tinggi dibagi lebar.",
+    "why": "Browser memesan ruang 75% lebar sebelum gambar dimuat."
+   }
+  ]
+ },
+ "nextjs-4-2": {
+  "lang": "js",
+  "intro": "Middleware berjalan sebelum permintaan mencapai halaman: cocok untuk mengalihkan pengguna yang belum login atau memilih bahasa. Tetap periksa sesi lagi di server saat mengakses data.",
+  "main": "const config = { matcher: [\"/akun\", \"/pesanan\"] };\nfunction middleware(req) {\n  const dilindungi = config.matcher.some((m) => req.path.startsWith(m));\n  if (dilindungi && !req.cookies.sesi) return \"redirect -> /masuk?ke=\" + req.path;\n  return \"lanjut\";\n}\nconsole.log(\"/menu tanpa sesi    :\", middleware({ path: \"/menu\", cookies: {} }));\nconsole.log(\"/akun tanpa sesi    :\", middleware({ path: \"/akun\", cookies: {} }));\nconsole.log(\"/pesanan dengan sesi:\", middleware({ path: \"/pesanan\", cookies: { sesi: \"abc\" } }));",
+  "missions": [
+   {
+    "t": "Matcher",
+    "brief": "Periksa apakah /akun/profil termasuk rute terlindungi.",
+    "code": "const matcher = [\"/akun\"];\nconsole.log(matcher.some((m) => \"/akun/profil\".{A}(m)));",
+    "blanks": {
+     "A": [
+      "startsWith",
+      "endsWith"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Awalan rute.",
+    "why": "Semua halaman di bawah /akun ikut dilindungi."
+   },
+   {
+    "t": "Kembali setelah login",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const tujuan = \"/pesanan\";\nconsole.log(\"/masuk?ke=\" + encodeURIComponent(tujuan));",
+    "choices": [
+     "/masuk?ke=%2Fpesanan",
+     "/masuk?ke=/pesanan",
+     "/pesanan"
+    ],
+    "hint": "Garis miring di-encode.",
+    "why": "Setelah login, pengguna dikembalikan ke halaman yang dituju."
+   }
+  ]
+ },
+ "nextjs-4-3": {
+  "intro": "Variabel lingkungan: yang berawalan NEXT_PUBLIC_ disisipkan ke kode browser, sisanya hanya ada di server. Deploy ke Vercel, atau build mode standalone untuk Docker.",
+  "main": "const process = { env: { NEXT_PUBLIC_SITE_URL: \"https://toko.id\", DATABASE_URL: \"postgres://rahasia\" } };\nconst keBrowser = Object.keys(process.env).filter((k) => k.startsWith(\"NEXT_PUBLIC_\"));\nconst hanyaServer = Object.keys(process.env).filter((k) => !k.startsWith(\"NEXT_PUBLIC_\"));\nconsole.log(\"terlihat di browser:\", keBrowser);\nconsole.log(\"hanya di server   :\", hanyaServer);",
+  "missions": [
+   {
+    "t": "Awalan publik",
+    "brief": "Variabel ini perlu dibaca di browser.",
+    "code": "const nama = {A} + \"SITE_URL\";\nconsole.log(nama.startsWith(\"NEXT_PUBLIC_\"));",
+    "blanks": {
+     "A": [
+      "\"NEXT_PUBLIC_\"",
+      "\"\""
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Awalan khusus Next.js.",
+    "why": "Hanya variabel berawalan NEXT_PUBLIC_ yang disertakan di bundle browser."
+   },
+   {
+    "t": "Rahasia",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const env = { NEXT_PUBLIC_A: 1, DATABASE_URL: 2 };\nconsole.log(Object.keys(env).filter((k) => !k.startsWith(\"NEXT_PUBLIC_\")));",
+    "choices": [
+     "[ 'DATABASE_URL' ]",
+     "[]",
+     "[ 'NEXT_PUBLIC_A' ]"
+    ],
+    "hint": "Yang tidak berawalan publik.",
+    "why": "DATABASE_URL tidak pernah boleh sampai ke browser."
+   }
+  ]
+ }
+}
