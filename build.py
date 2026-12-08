@@ -8,6 +8,13 @@ Keluaran:
   belajar/**, sitemap.xml, robots.txt   halaman statis per jalur dan pelajaran untuk mesin pencari
 Butuh Python 3 dan Node (untuk membaca berkas kurikulum). Jalankan: python3 build.py
 """
+import os
+import sys
+
+if os.environ.get("PYTHONHASHSEED") != "0":
+    # urutan set di jejak game harus sama di setiap build agar data tidak berubah tanpa alasan
+    os.execve(sys.executable, [sys.executable] + sys.argv, {**os.environ, "PYTHONHASHSEED": "0"})
+
 import hashlib
 import json
 import re

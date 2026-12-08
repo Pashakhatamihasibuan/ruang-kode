@@ -1,0 +1,625 @@
+{
+ "pgdba-1-1": {
+  "intro": "DBA PostgreSQL menjaga database tetap tersedia, cepat, aman, dan bisa dipulihkan: memasang dan mengonfigurasi server, mengatur akses, memantau, menyetel performa, serta merencanakan backup.",
+  "main": "tugas = {'ketersediaan': 'replika dan failover', 'performa': 'indeks dan rencana query',\n         'keamanan': 'role dan izin', 'pemulihan': 'backup dan uji restore'}\nfor aspek, cara in tugas.items():\n    print(aspek.ljust(12), '->', cara)\nuptime_menit = 30 * 24 * 60\nmati = 43\nprint('ketersediaan bulan ini:', round(100 * (1 - mati / uptime_menit), 2), '%')",
+  "missions": [
+   {
+    "t": "Hitung SLA",
+    "brief": "Hitung persen ketersediaan bila database mati 0 menit.",
+    "code": "total, mati = 43200, 0\nprint(100 * (1 - mati / {A}))",
+    "blanks": {
+     "A": [
+      "total",
+      "mati + 1",
+      "1"
+     ]
+    },
+    "goal": {
+     "out": "100.0"
+    },
+    "hint": "Dibagi total menit sebulan.",
+    "why": "Tanpa downtime, ketersediaan 100%."
+   },
+   {
+    "t": "Prioritas",
+    "brief": "Apa yang tampil di layar?",
+    "code": "tugas = ['backup', 'indeks', 'role']\nprint(tugas[0])",
+    "choices": [
+     "backup",
+     "indeks",
+     "role"
+    ],
+    "hint": "Yang pertama di daftar.",
+    "why": "Backup yang teruji adalah jaring pengaman terakhir seorang DBA."
+   }
+  ]
+ },
+ "pgdba-1-2": {
+  "intro": "PostgreSQL memakai satu proses per koneksi, shared buffers sebagai cache halaman di memori, WAL yang mencatat setiap perubahan sebelum ditulis ke file data, dan checkpoint yang menyamakan keduanya secara berkala.",
+  "main": "wal = []\nshared_buffers = {}\ndisk = {'halaman_1': 'stok=5'}\ndef ubah(halaman, isi):\n    wal.append((halaman, isi))\n    shared_buffers[halaman] = isi\nubah('halaman_1', 'stok=4')\nubah('halaman_1', 'stok=3')\nprint('WAL:', wal)\nprint('buffer:', shared_buffers, '| disk:', disk)\ndisk.update(shared_buffers)\nprint('setelah checkpoint, disk:', disk)",
+  "missions": [
+   {
+    "t": "Tulis WAL dulu",
+    "brief": "Catat perubahan ke WAL sebelum ke buffer.",
+    "code": "wal, buffer = [], {}\nperubahan = ('h1', 'stok=4')\nwal.{A}(perubahan)\nbuffer[perubahan[0]] = perubahan[1]\nprint(len(wal))",
+    "blanks": {
+     "A": [
+      "append",
+      "clear",
+      "copy"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Tambahkan ke log.",
+    "why": "Write-ahead log: perubahan tercatat dulu sehingga bisa diulang setelah crash."
+   },
+   {
+    "t": "Crash sebelum checkpoint",
+    "brief": "Apa yang tampil di layar?",
+    "code": "disk = {'h1': 'stok=5'}\nwal = [('h1', 'stok=4'), ('h1', 'stok=3')]\nfor h, isi in wal:\n    disk[h] = isi\nprint(disk['h1'])",
+    "choices": [
+     "stok=3",
+     "stok=5",
+     "stok=4"
+    ],
+    "hint": "Ulangi WAL berurutan.",
+    "why": "Pemulihan crash memutar ulang WAL sampai perubahan terakhir."
+   }
+  ]
+ },
+ "pgdba-1-3": {
+  "intro": "Cara cepat memasang PostgreSQL adalah dengan Docker: satu perintah menjalankan server dengan volume agar data tidak hilang, lalu psql dipakai untuk terhubung dan menjalankan perintah.",
+  "main": "perintah = 'docker run -d --name pg -e POSTGRES_PASSWORD=rahasia -v pgdata:/var/lib/postgresql/data -p 5432:5432 postgres:17'\nbagian = perintah.split()\nopsi = {bagian[i]: bagian[i + 1] for i in range(len(bagian) - 1) if bagian[i].startswith('-') and bagian[i] != '-d'}\nfor k, v in opsi.items():\n    print(k, '=', v)\nprint('image:', bagian[-1])",
+  "missions": [
+   {
+    "t": "Port",
+    "brief": "Ambil port yang dibuka dari opsi -p.",
+    "code": "p = '5432:5432'\nprint(p.split(':')[{A}])",
+    "blanks": {
+     "A": [
+      "0",
+      "2"
+     ]
+    },
+    "goal": {
+     "out": "5432"
+    },
+    "hint": "Port di komputer kita, sebelum titik dua.",
+    "why": "Bagian kiri adalah port host, bagian kanan port di container."
+   },
+   {
+    "t": "Volume",
+    "brief": "Apa yang tampil di layar?",
+    "code": "v = 'pgdata:/var/lib/postgresql/data'\nprint(v.split(':')[0])",
+    "choices": [
+     "pgdata",
+     "/var/lib/postgresql/data",
+     "v"
+    ],
+    "hint": "Nama volume.",
+    "why": "Volume pgdata menyimpan data di luar container sehingga aman saat container dihapus."
+   }
+  ]
+ },
+ "pgdba-2-1": {
+  "intro": "Satu server punya beberapa database; satu database punya beberapa schema; schema berisi tabel. search_path menentukan schema mana yang dicari pertama saat nama tabel ditulis tanpa awalan.",
+  "main": "server = {'toko': {'public': ['produk'], 'gudang': ['stok', 'produk']}}\nsearch_path = ['gudang', 'public']\ndef cari(nama):\n    for schema in search_path:\n        if nama in server['toko'][schema]:\n            return schema + '.' + nama\nprint('SELECT * FROM produk ->', cari('produk'))\nsearch_path = ['public', 'gudang']\nprint('setelah search_path diubah ->', cari('produk'))",
+  "missions": [
+   {
+    "t": "search_path",
+    "brief": "Atur agar tabel produk dicari di schema public lebih dulu.",
+    "code": "schema = {'public': ['produk'], 'gudang': ['produk']}\nsearch_path = [{A}, 'gudang']\nprint([s for s in search_path if 'produk' in schema[s]][0])",
+    "blanks": {
+     "A": [
+      "'public'",
+      "'gudang'"
+     ]
+    },
+    "goal": {
+     "out": "public"
+    },
+    "hint": "Schema pertama yang dicoba.",
+    "why": "Urutan search_path menentukan tabel mana yang dipakai."
+   },
+   {
+    "t": "Nama lengkap",
+    "brief": "Apa yang tampil di layar?",
+    "code": "print('.'.join(['gudang', 'stok']))",
+    "choices": [
+     "gudang.stok",
+     "stok.gudang",
+     "gudangstok"
+    ],
+    "hint": "schema.tabel.",
+    "why": "Menulis schema.tabel menghilangkan ambiguitas."
+   }
+  ]
+ },
+ "pgdba-2-2": {
+  "intro": "Tipe data yang tepat dan constraint (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) membuat database menolak data salah sejak awal, bukan mengandalkan aplikasi.",
+  "main": "aturan = {'email': lambda v: v is not None and '@' in v, 'harga': lambda v: v >= 0}\nbaris = [{'email': 'ani@x.id', 'harga': 85000}, {'email': None, 'harga': 100}, {'email': 'b@x.id', 'harga': -5}]\nunik = set()\nfor b in baris:\n    gagal = [k for k, cek in aturan.items() if not cek(b[k])]\n    if b['email'] in unik:\n        gagal.append('UNIQUE email')\n    unik.add(b['email'])\n    print(b, '->', 'OK' if not gagal else 'DITOLAK ' + str(gagal))",
+  "missions": [
+   {
+    "t": "CHECK harga",
+    "brief": "Tolak harga negatif.",
+    "code": "def cek(harga):\n    return harga {A} 0\nprint(cek(-5))",
+    "blanks": {
+     "A": [
+      ">=",
+      "<",
+      "!="
+     ]
+    },
+    "goal": {
+     "out": "False"
+    },
+    "hint": "Harga boleh nol atau lebih.",
+    "why": "CHECK (harga >= 0) menolak -5."
+   },
+   {
+    "t": "UNIQUE",
+    "brief": "Apa yang tampil di layar?",
+    "code": "email = ['a@x.id', 'b@x.id', 'a@x.id']\nprint(len(email) - len(set(email)))",
+    "choices": [
+     "1",
+     "0",
+     "3"
+    ],
+    "hint": "Banyak duplikat.",
+    "why": "Constraint UNIQUE akan menolak satu baris duplikat."
+   }
+  ]
+ },
+ "pgdba-2-3": {
+  "intro": "JSONB menyimpan dokumen JSON dalam bentuk biner yang bisa diindeks. Operator ->> mengambil teks dari kunci, dan @> memeriksa apakah dokumen memuat pasangan tertentu.",
+  "main": "produk = [{'nama': 'Arabika', 'atribut': {'asal': 'Gayo', 'roast': 'medium'}},\n          {'nama': 'Robusta', 'atribut': {'asal': 'Lampung', 'roast': 'dark'}}]\nprint(\"atribut ->> 'asal':\", [p['atribut']['asal'] for p in produk])\ncari = {'roast': 'dark'}\nhasil = [p['nama'] for p in produk if cari.items() <= p['atribut'].items()]\nprint(\"atribut @> '{\\\"roast\\\": \\\"dark\\\"}':\", hasil)",
+  "missions": [
+   {
+    "t": "Ambil kunci",
+    "brief": "Ambil asal kopi dari atribut.",
+    "code": "atribut = {'asal': 'Gayo', 'roast': 'medium'}\nprint(atribut[{A}])",
+    "blanks": {
+     "A": [
+      "'asal'",
+      "'roast'",
+      "'Gayo'"
+     ]
+    },
+    "goal": {
+     "out": "Gayo"
+    },
+    "hint": "Seperti atribut ->> 'asal'.",
+    "why": "->> mengambil nilai kunci sebagai teks."
+   },
+   {
+    "t": "Containment",
+    "brief": "Apa yang tampil di layar?",
+    "code": "dok = {'asal': 'Gayo', 'roast': 'medium'}\ncari = {'roast': 'dark'}\nprint(cari.items() <= dok.items())",
+    "choices": [
+     "False",
+     "True",
+     "{'roast': 'dark'}"
+    ],
+    "hint": "Apakah dokumen memuat roast dark?",
+    "why": "@> hanya benar bila semua pasangan yang dicari ada di dokumen."
+   }
+  ]
+ },
+ "pgdba-3-1": {
+  "intro": "Role adalah pengguna atau grup. GRANT memberi hak (SELECT, INSERT, ...) dan REVOKE mencabutnya. Beri hak ke role grup, lalu masukkan pengguna ke grup itu.",
+  "main": "hak = {}\ndef grant(aksi, tabel, role):\n    hak.setdefault(role, set()).add((aksi, tabel))\ndef revoke(aksi, tabel, role):\n    hak.get(role, set()).discard((aksi, tabel))\nanggota = {'ani': 'analis', 'budi': 'analis'}\ngrant('SELECT', 'penjualan', 'analis')\ngrant('DELETE', 'penjualan', 'analis')\nrevoke('DELETE', 'penjualan', 'analis')\nfor orang, grup in anggota.items():\n    print(orang, 'boleh DELETE?', ('DELETE', 'penjualan') in hak[grup])",
+  "missions": [
+   {
+    "t": "Cabut hak",
+    "brief": "Cabut hak DELETE dari role analis.",
+    "code": "hak = {('SELECT', 't'), ('DELETE', 't')}\nhak.{A}(('DELETE', 't'))\nprint(len(hak))",
+    "blanks": {
+     "A": [
+      "discard",
+      "add"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Seperti REVOKE.",
+    "why": "Setelah REVOKE, analis hanya bisa membaca."
+   },
+   {
+    "t": "Lewat grup",
+    "brief": "Apa yang tampil di layar?",
+    "code": "hak_grup = {'analis': {'SELECT'}}\nanggota = {'cici': 'analis'}\nprint('SELECT' in hak_grup[anggota['cici']])",
+    "choices": [
+     "True",
+     "False",
+     "analis"
+    ],
+    "hint": "Cici anggota analis.",
+    "why": "Pengguna mewarisi hak dari role grupnya."
+   }
+  ]
+ },
+ "pgdba-3-2": {
+  "intro": "pg_hba.conf menentukan siapa boleh terhubung dari mana dan dengan metode apa. Baris dibaca dari atas; baris pertama yang cocok yang dipakai. Gunakan scram-sha-256 dan koneksi SSL.",
+  "main": "aturan = [('local', 'all', 'all', None, 'peer'),\n          ('hostssl', 'toko', 'app', '10.0.0.0/8', 'scram-sha-256'),\n          ('host', 'all', 'all', '0.0.0.0/0', 'reject')]\ndef cocok(tipe, db, user, ip_dalam):\n    for t, d, u, alamat, metode in aturan:\n        if t == tipe and d in (db, 'all') and u in (user, 'all') and (alamat is None or ip_dalam or alamat == '0.0.0.0/0'):\n            return metode\n    return 'reject'\nprint('app via SSL dari jaringan dalam:', cocok('hostssl', 'toko', 'app', True))\nprint('siapa pun tanpa SSL dari internet:', cocok('host', 'toko', 'app', False))",
+  "missions": [
+   {
+    "t": "Baris pertama menang",
+    "brief": "Kembalikan metode dari baris pertama yang cocok.",
+    "code": "aturan = [('app', 'scram-sha-256'), ('all', 'reject')]\nuser = 'app'\nprint([m for u, m in aturan if u in (user, 'all')][{A}])",
+    "blanks": {
+     "A": [
+      "0",
+      "-1"
+     ]
+    },
+    "goal": {
+     "out": "scram-sha-256"
+    },
+    "hint": "Dibaca dari atas.",
+    "why": "Urutan baris pg_hba.conf penting."
+   },
+   {
+    "t": "Metode aman",
+    "brief": "Apa yang tampil di layar?",
+    "code": "metode = ['trust', 'md5', 'scram-sha-256']\nprint(metode[-1])",
+    "choices": [
+     "scram-sha-256",
+     "trust",
+     "md5"
+    ],
+    "hint": "Pilihan modern.",
+    "why": "scram-sha-256 adalah metode kata sandi yang direkomendasikan; trust tidak memeriksa apa pun."
+   }
+  ]
+ },
+ "pgdba-3-3": {
+  "intro": "Row-Level Security membatasi baris mana yang terlihat oleh setiap pengguna dengan policy di database, sehingga aplikasi tidak bisa lupa menambahkan WHERE tenant_id = ...",
+  "main": "pesanan = [{'id': 1, 'toko': 'A'}, {'id': 2, 'toko': 'B'}, {'id': 3, 'toko': 'A'}]\ndef select_semua(pengguna_toko, rls_aktif):\n    if not rls_aktif:\n        return pesanan\n    return [p for p in pesanan if p['toko'] == pengguna_toko]\nprint('tanpa RLS, toko A melihat:', [p['id'] for p in select_semua('A', False)])\nprint('dengan RLS, toko A melihat:', [p['id'] for p in select_semua('A', True)])",
+  "missions": [
+   {
+    "t": "Policy",
+    "brief": "Tampilkan hanya baris milik toko B.",
+    "code": "pesanan = [{'id': 1, 'toko': 'A'}, {'id': 2, 'toko': 'B'}]\nprint([p['id'] for p in pesanan if p['toko'] == {A}])",
+    "blanks": {
+     "A": [
+      "'B'",
+      "'A'"
+     ]
+    },
+    "goal": {
+     "out": "[2]"
+    },
+    "hint": "Toko pengguna saat ini.",
+    "why": "Policy USING (toko = current_setting(...)) menyaring otomatis."
+   },
+   {
+    "t": "Lupa WHERE",
+    "brief": "Apa yang tampil di layar?",
+    "code": "pesanan = [{'toko': 'A'}, {'toko': 'B'}, {'toko': 'A'}]\nrls = True\nprint(len([p for p in pesanan if not rls or p['toko'] == 'A']))",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "RLS aktif untuk toko A.",
+    "why": "Walau query lupa WHERE, RLS tetap menyaring 2 baris milik A."
+   }
+  ]
+ },
+ "pgdba-4-1": {
+  "intro": "Transaksi membuat beberapa perubahan berhasil semua atau batal semua. Tingkat isolasi (Read Committed, Repeatable Read, Serializable) menentukan apakah transaksi melihat perubahan transaksi lain yang baru di-commit.",
+  "main": "saldo = {'ani': 100, 'budi': 50}\ndef transfer(dari, ke, n):\n    salinan = dict(saldo)\n    salinan[dari] -= n\n    if salinan[dari] < 0:\n        print('ROLLBACK: saldo', dari, 'kurang')\n        return\n    salinan[ke] += n\n    saldo.update(salinan)\n    print('COMMIT:', saldo)\ntransfer('ani', 'budi', 30)\ntransfer('budi', 'ani', 200)\nprint('total tetap', sum(saldo.values()))",
+  "missions": [
+   {
+    "t": "Rollback",
+    "brief": "Batalkan transfer bila saldo menjadi negatif.",
+    "code": "saldo = 50\nn = 80\nprint('ROLLBACK' if saldo - n {A} 0 else 'COMMIT')",
+    "blanks": {
+     "A": [
+      "<",
+      ">="
+     ]
+    },
+    "goal": {
+     "out": "ROLLBACK"
+    },
+    "hint": "Saldo tidak boleh negatif.",
+    "why": "Transaksi gagal tidak meninggalkan perubahan setengah jadi."
+   },
+   {
+    "t": "Repeatable Read",
+    "brief": "Apa yang tampil di layar?",
+    "code": "snapshot = {'stok': 5}\nterbaru = {'stok': 3}\nisolasi = 'REPEATABLE READ'\nprint(snapshot['stok'] if isolasi == 'REPEATABLE READ' else terbaru['stok'])",
+    "choices": [
+     "5",
+     "3",
+     "8"
+    ],
+    "hint": "Snapshot diambil di awal transaksi.",
+    "why": "Repeatable Read membaca nilai yang sama sepanjang transaksi."
+   }
+  ]
+ },
+ "pgdba-4-2": {
+  "intro": "MVCC menyimpan beberapa versi baris sehingga pembaca tidak menghalangi penulis. UPDATE menulis versi baru; versi lama tetap ada untuk transaksi yang masih melihatnya. Lock tetap dipakai antar-penulis, dan deadlock terjadi bila dua transaksi saling menunggu.",
+  "main": "versi = [{'stok': 5, 'xmin': 100, 'xmax': None}]\ndef update(stok_baru, xid):\n    versi[-1]['xmax'] = xid\n    versi.append({'stok': stok_baru, 'xmin': xid, 'xmax': None})\nupdate(4, 101)\ndef terlihat(snapshot_xid):\n    return [v['stok'] for v in versi if v['xmin'] <= snapshot_xid and (v['xmax'] is None or v['xmax'] > snapshot_xid)]\nprint('versi tersimpan:', versi)\nprint('transaksi lama (xid 100) melihat stok', terlihat(100))\nprint('transaksi baru (xid 102) melihat stok', terlihat(102))\nmenunggu = {'T1': 'T2', 'T2': 'T1'}\nprint('deadlock?', menunggu['T1'] == 'T2' and menunggu['T2'] == 'T1')",
+  "missions": [
+   {
+    "t": "Versi baru",
+    "brief": "UPDATE menambah versi, tidak menimpa.",
+    "code": "versi = [5]\nversi.{A}(4)\nprint(versi)",
+    "blanks": {
+     "A": [
+      "append",
+      "clear",
+      "pop"
+     ]
+    },
+    "goal": {
+     "out": "[5, 4]"
+    },
+    "hint": "Versi lama tetap ada.",
+    "why": "Itulah mengapa tabel bisa membengkak (bloat) dan perlu VACUUM."
+   },
+   {
+    "t": "Siklus tunggu",
+    "brief": "Apa yang tampil di layar?",
+    "code": "menunggu = {'T1': 'T2', 'T2': 'T3', 'T3': None}\nprint(menunggu['T3'] is None)",
+    "choices": [
+     "True",
+     "False",
+     "T3"
+    ],
+    "hint": "Apakah rantai berhenti?",
+    "why": "Tidak ada siklus, jadi bukan deadlock; T3 akan selesai dan rantai lepas."
+   }
+  ]
+ },
+ "pgdba-4-3": {
+  "intro": "Versi baris mati (dead tuple) dari UPDATE dan DELETE menumpuk menjadi bloat. VACUUM membersihkannya agar ruang bisa dipakai lagi, dan autovacuum menjalankannya otomatis berdasarkan ambang.",
+  "main": "hidup, mati = 10000, 0\nfor hari in range(1, 6):\n    mati += 1500\n    ambang = 50 + 0.2 * hidup\n    vacuum = mati > ambang\n    print('hari', hari, '| dead tuple', mati, '| ambang', int(ambang), '| autovacuum' if vacuum else '')\n    if vacuum:\n        mati = 0",
+  "missions": [
+   {
+    "t": "Ambang autovacuum",
+    "brief": "Hitung ambang untuk 10.000 baris (50 + 20%).",
+    "code": "hidup = 10000\nprint(50 + {A} * hidup)",
+    "blanks": {
+     "A": [
+      "0.2",
+      "2",
+      "0.02"
+     ]
+    },
+    "goal": {
+     "out": "2050.0"
+    },
+    "hint": "Scale factor bawaan 0,2.",
+    "why": "Autovacuum berjalan saat dead tuple melebihi 2.050."
+   },
+   {
+    "t": "Bloat",
+    "brief": "Apa yang tampil di layar?",
+    "code": "hidup, mati = 8000, 2000\nprint(round(100 * mati / (hidup + mati)))",
+    "choices": [
+     "20",
+     "25",
+     "2000"
+    ],
+    "hint": "Persen baris mati.",
+    "why": "20% ruang tabel terisi versi mati."
+   }
+  ]
+ },
+ "pgdba-5-1": {
+  "intro": "EXPLAIN ANALYZE menampilkan rencana eksekusi: cara membaca tabel (Seq Scan atau Index Scan), perkiraan baris, baris sebenarnya, dan waktu. Selisih besar antara perkiraan dan kenyataan tanda statistik usang.",
+  "main": "rencana = [{'node': 'Seq Scan on pesanan', 'perkiraan': 100, 'aktual': 48000, 'ms': 210.0},\n           {'node': 'Hash Join', 'perkiraan': 100, 'aktual': 48000, 'ms': 35.5}]\nfor r in rencana:\n    rasio = r['aktual'] / r['perkiraan']\n    print(r['node'].ljust(20), 'rows', r['perkiraan'], '->', r['aktual'], '| x' + str(int(rasio)), '|', r['ms'], 'ms')\nprint('tindakan: ANALYZE pesanan; lalu pertimbangkan indeks')",
+  "missions": [
+   {
+    "t": "Node paling lambat",
+    "brief": "Ambil node dengan waktu terbesar.",
+    "code": "waktu = {'Seq Scan': 210.0, 'Hash Join': 35.5, 'Sort': 4.0}\nprint(max(waktu, key={A}))",
+    "blanks": {
+     "A": [
+      "waktu.get",
+      "len",
+      "str"
+     ]
+    },
+    "goal": {
+     "out": "Seq Scan"
+    },
+    "hint": "Bandingkan milidetik.",
+    "why": "Fokus optimasi pada node yang paling banyak memakan waktu."
+   },
+   {
+    "t": "Salah perkiraan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "perkiraan, aktual = 100, 48000\nprint(aktual // perkiraan)",
+    "choices": [
+     "480",
+     "48000",
+     "100"
+    ],
+    "hint": "Seberapa jauh meleset.",
+    "why": "Perkiraan meleset 480 kali; jalankan ANALYZE agar planner memilih rencana yang tepat."
+   }
+  ]
+ },
+ "pgdba-5-2": {
+  "intro": "B-tree cocok untuk =, <, > dan ORDER BY. GIN untuk JSONB dan pencarian teks. GiST untuk data geometris dan rentang. BRIN untuk tabel sangat besar yang urut secara alami (misalnya waktu).",
+  "main": "import bisect\nharga = sorted([25000, 60000, 85000, 40000, 120000, 15000, 99000])\nlangkah_seq = len(harga)\ni = bisect.bisect_left(harga, 85000)\nprint('Seq Scan memeriksa', langkah_seq, 'baris')\nprint('B-tree menemukan 85000 di posisi', i, 'dengan sekitar', len(harga).bit_length(), 'langkah')\njenis = {'=, <, ORDER BY': 'btree', 'jsonb @>': 'gin', 'rentang waktu': 'gist', 'log berurutan': 'brin'}\nfor kebutuhan, idx in jenis.items():\n    print(kebutuhan.ljust(16), '->', idx)",
+  "missions": [
+   {
+    "t": "Pilih indeks",
+    "brief": "Indeks untuk query JSONB @>.",
+    "code": "jenis = {'btree': '=', 'gin': '@>', 'brin': 'waktu'}\nprint([k for k, v in jenis.items() if v == {A}][0])",
+    "blanks": {
+     "A": [
+      "'@>'",
+      "'='",
+      "'waktu'"
+     ]
+    },
+    "goal": {
+     "out": "gin"
+    },
+    "hint": "Operator containment.",
+    "why": "GIN mengindeks setiap kunci di dalam dokumen JSONB."
+   },
+   {
+    "t": "Langkah pencarian",
+    "brief": "Apa yang tampil di layar?",
+    "code": "n = 1_000_000\nprint(n.bit_length())",
+    "choices": [
+     "20",
+     "1000000",
+     "6"
+    ],
+    "hint": "Kira-kira log2 dari n.",
+    "why": "B-tree menemukan satu baris di antara sejuta hanya dengan sekitar 20 perbandingan."
+   }
+  ]
+ },
+ "pgdba-5-3": {
+  "intro": "pg_stat_statements mengumpulkan statistik setiap query: berapa kali dipanggil dan total waktunya. Optimasi query dengan total waktu terbesar. Memori diatur lewat shared_buffers (sekitar 25% RAM) dan work_mem per operasi.",
+  "main": "statistik = [('SELECT * FROM produk WHERE id=$1', 900000, 0.05),\n             ('SELECT ... laporan bulanan', 30, 4200.0),\n             ('UPDATE stok SET ...', 50000, 1.2)]\nurut = sorted(statistik, key=lambda s: s[1] * s[2], reverse=True)\nfor q, panggil, rata in urut:\n    print(round(panggil * rata / 1000, 1), 'detik total |', panggil, 'x', rata, 'ms |', q)\nram_gb = 16\nprint('shared_buffers disarankan:', ram_gb // 4, 'GB')",
+  "missions": [
+   {
+    "t": "Total waktu",
+    "brief": "Hitung total waktu query (panggilan × rata-rata).",
+    "code": "panggil, rata = 900000, 0.05\nprint(panggil {A} rata)",
+    "blanks": {
+     "A": [
+      "*",
+      "/",
+      "+"
+     ]
+    },
+    "goal": {
+     "out": "45000.0"
+    },
+    "hint": "Kalikan.",
+    "why": "Query cepat yang dipanggil sangat sering bisa memakan waktu paling banyak."
+   },
+   {
+    "t": "shared_buffers",
+    "brief": "Apa yang tampil di layar?",
+    "code": "ram_gb = 32\nprint(ram_gb // 4)",
+    "choices": [
+     "8",
+     "32",
+     "4"
+    ],
+    "hint": "Sekitar seperempat RAM.",
+    "why": "Titik awal yang umum: 25% RAM untuk shared_buffers."
+   }
+  ]
+ },
+ "pgdba-6-1": {
+  "intro": "Backup logis (pg_dump) menyimpan perintah SQL per database. Backup fisik (pg_basebackup) menyalin file data, dan bersama arsip WAL memungkinkan point-in-time recovery ke detik tertentu.",
+  "main": "base_backup = {'jam': '00:00', 'stok': 10}\nwal = [('01:00', 9), ('02:00', 8), ('02:30', 0), ('03:00', 7)]\ntarget = '02:15'\npulih = dict(base_backup)\nfor jam, stok in wal:\n    if jam > target:\n        break\n    pulih['stok'] = stok\nprint('kesalahan DELETE terjadi 02:30, pulihkan ke', target, '-> stok', pulih['stok'])",
+  "missions": [
+   {
+    "t": "Berhenti di target",
+    "brief": "Putar WAL hanya sampai jam target.",
+    "code": "wal = [('01:00', 9), ('02:00', 8), ('03:00', 0)]\ntarget = '02:00'\nprint([s for j, s in wal if j {A} target][-1])",
+    "blanks": {
+     "A": [
+      "<=",
+      ">",
+      ">="
+     ]
+    },
+    "goal": {
+     "out": "8"
+    },
+    "hint": "Termasuk jam target.",
+    "why": "Point-in-time recovery berhenti tepat sebelum kesalahan."
+   },
+   {
+    "t": "Uji restore",
+    "brief": "Apa yang tampil di layar?",
+    "code": "backup_ada = True\nrestore_diuji = False\nprint(backup_ada and restore_diuji)",
+    "choices": [
+     "False",
+     "True",
+     "None"
+    ],
+    "hint": "Backup yang belum pernah dipulihkan.",
+    "why": "Backup baru bisa dipercaya setelah restore-nya diuji."
+   }
+  ]
+ },
+ "pgdba-6-2": {
+  "intro": "Replikasi streaming mengirim WAL dari primary ke standby. Replication lag adalah jarak WAL yang belum diterapkan standby. Saat primary mati, standby dipromosikan (failover).",
+  "main": "primary_lsn = 5000\nstandby = {'s1': 4980, 's2': 4200}\nfor nama, lsn in standby.items():\n    print(nama, 'lag', primary_lsn - lsn, 'byte')\nprimary_hidup = False\nif not primary_hidup:\n    terbaru = max(standby, key=standby.get)\n    print('failover: promosikan', terbaru)",
+  "missions": [
+   {
+    "t": "Lag",
+    "brief": "Hitung lag standby.",
+    "code": "primary, standby = 5000, 4200\nprint(primary {A} standby)",
+    "blanks": {
+     "A": [
+      "-",
+      "+",
+      "//"
+     ]
+    },
+    "goal": {
+     "out": "800"
+    },
+    "hint": "Selisih posisi WAL.",
+    "why": "Lag 800 byte berarti standby tertinggal."
+   },
+   {
+    "t": "Pilih kandidat",
+    "brief": "Apa yang tampil di layar?",
+    "code": "standby = {'s1': 4980, 's2': 4200}\nprint(max(standby, key=standby.get))",
+    "choices": [
+     "s1",
+     "s2",
+     "4980"
+    ],
+    "hint": "Paling sedikit tertinggal.",
+    "why": "Promosikan standby dengan WAL terbaru agar kehilangan data paling kecil."
+   }
+  ]
+ },
+ "pgdba-6-3": {
+  "intro": "Checklist harian DBA: koneksi mendekati batas, query lama yang berjalan, replication lag, ruang disk, hasil backup terakhir, dan tabel dengan banyak dead tuple.",
+  "main": "metrik = {'koneksi': (180, 200), 'disk_persen': (72, 85), 'lag_mb': (3, 100), 'query_terlama_menit': (47, 10)}\nfor nama, (nilai, batas) in metrik.items():\n    status = 'PERINGATAN' if nilai >= batas * 0.9 else 'aman'\n    print(nama.ljust(20), nilai, '/', batas, '->', status)",
+  "missions": [
+   {
+    "t": "Peringatan dini",
+    "brief": "Beri peringatan saat nilai mencapai 90% batas.",
+    "code": "nilai, batas = 185, 200\nprint('PERINGATAN' if nilai >= batas * {A} else 'aman')",
+    "blanks": {
+     "A": [
+      "0.9",
+      "1.5"
+     ]
+    },
+    "goal": {
+     "out": "PERINGATAN"
+    },
+    "hint": "90% dari batas.",
+    "why": "Peringatan sebelum batas memberi waktu bertindak."
+   },
+   {
+    "t": "Query lama",
+    "brief": "Apa yang tampil di layar?",
+    "code": "menit = [2, 47, 1, 12]\nprint(sum(1 for m in menit if m > 10))",
+    "choices": [
+     "2",
+     "1",
+     "4"
+    ],
+    "hint": "Lebih dari 10 menit.",
+    "why": "Dua query perlu diperiksa; query lama bisa menahan lock dan VACUUM."
+   }
+  ]
+ }
+}
