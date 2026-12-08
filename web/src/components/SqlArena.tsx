@@ -144,7 +144,7 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   function runMission() {
     if (!M) return;
     if (M.type === "isi") {
-      if (M.blanks.some(([n]) => !pick[n])) return;
+      if (M.blanks.some(([n]) => pick[n] === undefined)) return;
       const r = M.runs[M.blanks.map(([n]) => pick[n]).join("|")];
       load_(r, filled(M), `Misi ${mi + 1}`, true);
       finishMission(!!r.ok, r.err ? `Query error: ${r.err[1]}.` : r.ok ? `Hasilnya sesuai target (${r.n} baris).` : `Hasilmu ${r.n ?? 0} baris, target ${M.goal.n} baris dengan isi yang berbeda. Bandingkan di tab Tabel.`);
@@ -295,7 +295,7 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                     </div>
                   )}
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-                    <button type="button" className="btn primary" onClick={runMission} disabled={M.type === "isi" ? M.blanks.some(([n]) => !pick[n]) : choice == null}>{M.type === "isi" ? "▶ Jalankan" : "Kunci jawaban"}</button>
+                    <button type="button" className="btn primary" onClick={runMission} disabled={M.type === "isi" ? M.blanks.some(([n]) => pick[n] === undefined) : choice == null}>{M.type === "isi" ? "▶ Jalankan" : "Kunci jawaban"}</button>
                     {M.hint && (tries[mi] ?? 0) > 0 && <span className="small muted" style={{ alignSelf: "center" }}>Petunjuk: {M.hint}</span>}
                   </div>
                   {result && (

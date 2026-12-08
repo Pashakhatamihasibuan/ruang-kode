@@ -301,6 +301,9 @@ def terapkan(root, track, bodies):
     if src.get("_kind") == "js":
         from . import game_js
         return game_js.terapkan(root, track, src, bodies)
+    if src.get("_kind") == "web":
+        from . import game_web
+        return game_web.terapkan(root, track, src, bodies)
     byid = {b["id"]: b for b in bodies.values()}
     for lid, s in src.items():
         b = byid.get(lid)
