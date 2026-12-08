@@ -1,7 +1,7 @@
 """Pelajaran kit desain Figma yang bisa diunduh: studi kasus Kopi Kita (UX, UI, Design System) dan kit proyek
 (Slicing Website, Slicing Mobile, Proyek Portofolio). Juga menulis src/js/desain-kit.js (katalog) dan
 src/js/desain-img.js (thumbnail data URI, hanya untuk versi satu file/Artifact)."""
-import base64, json, sys
+import base64, html, json, sys
 from pathlib import Path
 from mobile_lib import C, M, q
 
@@ -246,13 +246,18 @@ def _gabung(d, p, jalur):
     return d
 
 
+def _el(p):
+    """Sel tabel dirender sebagai HTML, jadi nama elemen ditampilkan sebagai kode, bukan dijadikan tag."""
+    return ['<code>' + html.escape(p[0], quote=False) + '</code>', p[1], p[2]]
+
+
 def _peta(s, jalur):
     """Peta slicing + kode awal agar desain di kit bisa langsung dikerjakan sampai sama."""
     blok = [b[0] for b in s['layar'][0][1] if b[0] != 'spasi'] if s.get('layar') else []
     if jalur == 'slw':
         h, c = _kerangka_web(s)
         return {'tb2': [{'c': 'Peta slicing: setiap blok di frame desain', 'h': ['Blok desain', 'Elemen HTML', 'Di HP (360)', 'Di desktop (1440)'],
-                         'r': [[b] + list(PETA_WEB.get(b, ('<section>', '1 kolom', 'sesuai frame'))) for b in dict.fromkeys(blok)]}],
+                         'r': [[b, *_el(PETA_WEB.get(b, ('<section>', '1 kolom', 'sesuai frame')))] for b in dict.fromkeys(blok)]}],
                 'code': '<!-- index.html: kerangka semantik dari frame desain -->\n' + h + '\n\n/* style.css: token dari tokens.json + kerangka responsif */\n' + c, 'lang': 'html'}
     if jalur == 'slm':
         return {'tb2': [{'c': 'Peta slicing: setiap blok di frame desain', 'h': ['Blok desain', 'Widget Flutter / Compose'],

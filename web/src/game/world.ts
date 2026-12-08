@@ -41,6 +41,9 @@ export class World {
   private controls: OrbitControls;
   private theme: Theme;
   private tweens: Tween[] = [];
+  /** Render hanya saat ada yang bergerak, supaya CPU dan baterai tidak terkuras. */
+  private activeUntil = 0;
+  private wake(ms = 1600) { this.activeUntil = Math.max(this.activeUntil, performance.now() + ms); }
   private disposed = false;
   private running = false;
   private clock = new THREE.Clock();
@@ -74,6 +77,7 @@ export class World {
     this.camera.lookAt(0, 0.6, 0);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
+    this.controls.addEventListener("change", () => this.wake(600));
     this.controls.enablePan = false;
     this.controls.minZoom = 0.6;
     this.controls.maxZoom = 2.4;
@@ -376,6 +380,7 @@ export class World {
 
   /* ---------- tampilkan satu langkah ---------- */
   show(s: Step | null, prev: Step | null) {
+    this.wake();
     if (!s) {
       this.syncCrates(this.crates, {}, (i) => this.slot(i), false);
       this.syncCrates(this.locals, {}, (i) => this.localSlot(i), true);
@@ -476,6 +481,10 @@ export class World {
     // robot berjalan ke stasiun
     const b = this.bot.position;
     const d = this.botTarget.clone().sub(b);
+    const moving = this.tweens.length > 0 || d.length() > 0.02;
+    if (moving) this.wake(400);
+    const damp = this.controls.update();
+    if (!damp && now > this.activeUntil) return;
     if (d.length() > 0.02) {
       b.add(d.multiplyScalar(this.motion ? Math.min(1, dt * 4) : 1));
       this.bot.lookAt(this.botTarget.x, 0, this.botTarget.z);
@@ -487,11 +496,10 @@ export class World {
       const am = this.alarm.material as THREE.MeshLambertMaterial;
       if (am.emissive.getHex() !== 0) this.alarm.rotation.y += dt * 6;
     }
-    this.controls.update();
     this.renderer.render(this.scene, this.camera);
   };
 
-  start() { if (!this.running && !this.disposed) { this.running = true; this.clock.getDelta(); this.renderer.setAnimationLoop(this.frame); } }
+  start() { if (!this.running && !this.disposed) { this.running = true; this.clock.getDelta(); this.wake(); this.renderer.setAnimationLoop(this.frame); } }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
 
   resize() {
@@ -506,15 +514,18 @@ export class World {
   }
 
   resetView() {
+    this.wake();
     this.controls.target.copy(this.fit.cx);
     this.camera.position.copy(this.fit.cx).add(new THREE.Vector3(14, 13, 16));
     this.camera.zoom = 1; this.camera.updateProjectionMatrix();
   }
   zoomBy(f: number) {
+    this.wake();
     this.camera.zoom = Math.max(0.6, Math.min(2.4, this.camera.zoom * f));
     this.camera.updateProjectionMatrix();
   }
   rotateBy(rad: number) {
+    this.wake();
     const p = this.camera.position.clone().sub(this.controls.target);
     p.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad);
     this.camera.position.copy(this.controls.target).add(p);
