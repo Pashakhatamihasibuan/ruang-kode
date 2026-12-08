@@ -15,8 +15,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const theme = useTheme();
   const js = game.lang === "js" || game.lang === "ts";
   const lang = js ? "js" : "py";
-  const kind = js ? "js" : game.lang === "dsa" ? "dsa" : "py";
-  const slang = kind === "dsa" ? "dsa" : lang;
+  const kind = js ? "js" : game.lang === "dsa" ? "dsa" : game.lang === "data" ? "data" : "py";
+  const slang = kind === "dsa" || kind === "data" ? kind : lang;
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
@@ -172,6 +172,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const narr = step ? narrate(step, prev ?? undefined, code, lang) : run ? "Tekan Putar untuk menjalankan program langkah demi langkah." : "Pilih isian lalu tekan Jalankan.";
   const lines = code.split("\n");
   const vars2d: [string, Val][] = step ? Object.entries(step.g).filter(([, v]) => v[1] !== "function") : [];
+  const tables2d = kind === "data" && step ? Object.entries({ ...step.g, ...(step.l ?? {}) }).filter(([, v]) => v[2]?.df) : [];
+  const tableNow = tables2d.find(([k, v]) => JSON.stringify(prev?.g[k] ?? prev?.l?.[k]) !== JSON.stringify(v)) ?? tables2d[tables2d.length - 1];
   const locals2d: [string, Val][] = step?.fn ? Object.entries(step.l ?? {}) : [];
 
   function setView(v3: boolean) {
@@ -211,7 +213,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                     <path d="M112 96l14 7-14 7-14-7z M112 103v10l-14-7v-10z M112 103v10l14-7v-10z" fill="var(--yellow)" stroke="var(--edge)" strokeWidth="1.5" />
                     <circle cx="112" cy="88" r="6" fill="#fff" stroke="var(--edge)" strokeWidth="1.5" />
                   </svg>
-                  <button type="button" className="btn primary" onClick={enter3d}>{kind === "dsa" ? "▶ Masuk lab algoritma 3D" : "▶ Masuk dunia 3D"}</button>
+                  <button type="button" className="btn primary" onClick={enter3d}>{kind === "dsa" ? "▶ Masuk lab algoritma 3D" : kind === "data" ? "▶ Masuk gudang data 3D" : "▶ Masuk dunia 3D"}</button>
                   <p className="small muted" style={{ margin: 0 }}>Sekitar 600 KB, dimuat sekali lalu tersimpan.</p>
                 </div>
               ) : !ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
@@ -282,6 +284,20 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                   })() : <span className="muted small">list angka akan tampil di sini sebagai batang</span>}
                 </div>
               )}
+              {tableNow && (() => {
+                const [nm, v] = tableNow, d = v[2]!.df!;
+                return (
+                  <div className="a2-st a2-board">
+                    <b className="a2-h">Tabel · {nm} <span className="muted">({d.nr} baris × {d.nc} kolom)</span></b>
+                    <div className="sqa-tw">
+                      <table className="sqa-t">
+                        <thead><tr><th scope="col"></th>{d.cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+                        <tbody>{d.rows.map((r, k) => <tr key={k}><td className="null">{d.idx[k]}</td>{r.map((x, j) => <td key={j}>{x}</td>)}</tr>)}</tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="a2-st a2-screen">
                 <b className="a2-h">{js ? "Konsol" : "Layar"}</b>
                 <pre className={`out ${step?.err ? "err" : ""}`}>{(step?.o ?? "") + (step?.err ? `\n${step.err[0]}: ${step.err[1]}` : "") || "(belum ada keluaran)"}</pre>
@@ -335,6 +351,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 </> : <>
                 <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Namanya di atas, isinya di depan. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-float mini">float</span> <span className="a2-crate t-str mini">str</span> <span className="a2-crate t-bool mini">bool</span> <span className="a2-crate t-NoneType mini">None</span>.</li>
                 <li><b>Layar</b>: semua yang ditampilkan <code>print</code>. Berubah merah bila program error.</li>
+                {kind === "data" && <li><b>Tabel</b>: DataFrame tampil sebagai tabel kecil (paling banyak 6 baris dan 6 kolom) di kotak memori dan di tampilan 2D.</li>}
                 {stations.board && <li><b>Papan data</b>: list angka digambar sebagai batang setinggi nilainya. Batang <b>kuning</b> baru saja berubah, batang <b>biru</b> sedang ditunjuk penunjuk indeks seperti <code>i</code>, <code>j</code>, <code>lo</code>, <code>hi</code>, atau <code>mid</code>.</li>}
                 {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti True, merah berarti False.</li>}
                 </>}

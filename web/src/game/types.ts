@@ -1,5 +1,6 @@
 /* Data pelajaran interaktif (dibuat tools/build/game.py dari eksekusi Python sungguhan). */
-export interface ValX { items?: [string, string][]; pairs?: [string, string, string][]; n?: number; cls?: string; attrs?: [string, string, string][] }
+export interface DF { cols: string[]; rows: string[][]; idx: string[]; nr: number; nc: number }
+export interface ValX { df?: DF; keys?: string[]; items?: [string, string][]; pairs?: [string, string, string][]; n?: number; cls?: string; attrs?: [string, string, string][] }
 export type Val = [string, string] | [string, string, ValX];
 export interface Step {
   ln: number; fn: string; k: string; o: string;
@@ -12,12 +13,13 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
 export function stationsFor(code: string, lang = "py"): Stations {
   if (lang === "dsa") return { ...stationsFor(code, "py"), board: /\[\s*-?\d/.test(code) };
+  if (lang === "data") return { ...stationsFor(code, "py"), board: /\[\s*-?\d|np\.|pd\./.test(code) };
   if (lang !== "py") return {
     gate: /\b(if|while|switch)\s*\(/.test(code),
     belt: /\b(for|while)\s*\(|\bdo\s*\{/.test(code),

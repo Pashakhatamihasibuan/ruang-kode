@@ -19,7 +19,7 @@ const TYPE_COLOR: Record<string, number> = {
 };
 const LIGHT = ["bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
 const INDEXED = ["list", "tuple", "deque", "array"];
-type Kind = "py" | "js" | "dsa";
+type Kind = "py" | "js" | "dsa" | "data";
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
@@ -166,7 +166,7 @@ export class World {
     shelf.position.set(-4.9, 0.15, -3.6);
     this.scene.add(shelf);
     this.statics.push(shelf);
-    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "dsa" ? "MEMORI · struktur data" : "MEMORI · variabel", 3.6, 0.6);
+    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "dsa" ? "MEMORI · struktur data" : this.kind === "data" ? "MEMORI · DataFrame & array" : "MEMORI · variabel", 3.6, 0.6);
     ms.mesh.position.set(-4.9, 0.32, -1.45); ms.mesh.rotation.x = -Math.PI / 2.6;
     this.scene.add(ms.mesh);
 
@@ -226,7 +226,7 @@ export class World {
 
     // mesin fungsi
     this.machine = new THREE.Group();
-    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "dsa" ? 0x6a3fb5 : BLUE);
+    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "dsa" ? 0x6a3fb5 : this.kind === "data" ? 0x2f7d5b : BLUE);
     this.machineBody.position.set(0, 1, 0);
     const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
@@ -246,7 +246,7 @@ export class World {
     this.scene.add(this.alarm);
 
     if (this.kind === "js") { this.buildJeka(); this.buildLoop(); return; }
-    if (this.kind === "dsa") this.buildBoard();
+    if (this.kind === "dsa" || this.kind === "data") this.buildBoard();
     // robot Kodi
     this.bot = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -509,7 +509,23 @@ export class World {
     ctx.fillRect(0, 0, S, S);
     ctx.fillStyle = light ? "#121212" : "#ffffff";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    if (x?.items) {
+    if (x?.df) {
+      // tabel DataFrame: kepala kolom kuning, maksimal 5 baris
+      const d = x.df, nc = Math.max(d.cols.length, 1), nr = Math.min(d.rows.length, 5);
+      const cw = (S - 40) / nc, rh = (S - 110) / 6;
+      ctx.fillStyle = "#fffcf5"; ctx.fillRect(14, 14, S - 28, S - 28);
+      d.cols.forEach((c, j) => {
+        ctx.fillStyle = "#f5c400"; ctx.fillRect(20 + j * cw, 20, cw - 2, rh);
+        ctx.fillStyle = "#121212"; ctx.font = fitText(ctx, c, cw - 10, rh * 0.55, 800, true); ctx.fillText(c, 20 + j * cw + cw / 2, 20 + rh / 2);
+      });
+      for (let r = 0; r < nr; r++) d.rows[r].forEach((v, j) => {
+        const y = 20 + (r + 1) * rh;
+        ctx.fillStyle = "#121212"; ctx.font = fitText(ctx, v, cw - 10, rh * 0.5, 600, true); ctx.fillText(v, 20 + j * cw + cw / 2, y + rh / 2);
+        ctx.strokeStyle = "#d8d0c0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, y + rh); ctx.lineTo(S - 20, y + rh); ctx.stroke();
+      });
+      ctx.fillStyle = "#121212"; ctx.font = "600 36px Jost, system-ui, sans-serif";
+      ctx.fillText(`${d.nr} baris × ${d.nc} kolom`, S / 2, S - 40);
+    } else if (x?.items) {
       // rak list: sel bernomor indeks
       const n = x.items.length, cols = n <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols));
       const cw = (S - 40) / cols, ch = (S - 96) / Math.max(rows, 2);
