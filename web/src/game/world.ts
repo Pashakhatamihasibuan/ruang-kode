@@ -11,7 +11,7 @@ const PAL = {
 };
 const TYPE_COLOR: Record<string, number> = {
   int: 0x1d4fc4, float: 0x6e93e8, str: 0xd8301f, bool: 0xf5c400, NoneType: 0x9a948a,
-  list: 0xfffcf5, tuple: 0xe8dcc0, dict: 0xcfe6d5, set: 0xf7c0b5, function: 0x2b2b2b, type: 0x7a7468,
+  list: 0xfffcf5, tuple: 0xe8dcc0, dict: 0xcfe6d5, set: 0xf7c0b5, function: 0x2b2b2b, type: 0x7a7468, obj: 0x1d4fc4, deque: 0xfffcf5,
 };
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
 
@@ -46,7 +46,8 @@ export class World {
   private wake(ms = 1600) { this.activeUntil = Math.max(this.activeUntil, performance.now() + ms); }
   private disposed = false;
   private running = false;
-  private clock = new THREE.Clock();
+  private last = performance.now();
+  private delta() { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; return d; }
   private edgeMat: THREE.LineBasicMaterial;
   private groundMat: THREE.MeshLambertMaterial;
   private plateMat: THREE.MeshLambertMaterial;
@@ -298,7 +299,7 @@ export class World {
 
   private makeCrate(name: string, val: Val, small = false): Crate {
     const s = small ? 1 : 1.25;
-    const { cv, tex, ctx } = canvasTex(256, 256);
+    const { cv, tex, ctx } = canvasTex(384, 384);
     const mat = new THREE.MeshLambertMaterial({ color: TYPE_COLOR[val[1]] ?? 0xfffcf5 });
     const face = new THREE.MeshLambertMaterial({ map: tex });
     const mesh = this.box(s, s, s, [mat, mat, mat, mat, face, mat]);
@@ -320,19 +321,67 @@ export class World {
   }
 
   private paintCrate(c: Crate, val: Val) {
-    c.val = val[0]; c.type = val[1];
+    c.val = val[0] + JSON.stringify(val[2] ?? ""); c.type = val[1];
     c.mat.color.setHex(TYPE_COLOR[val[1]] ?? 0xfffcf5);
     const ctx = c.cv.getContext("2d")!;
-    const light = ["bool", "list", "tuple", "dict", "set"].includes(val[1]);
-    ctx.fillStyle = "#" + (TYPE_COLOR[val[1]] ?? 0xfffcf5).toString(16).padStart(6, "0");
-    ctx.fillRect(0, 0, 256, 256);
+    const S = c.cv.width;
+    const x = val[2];
+    const light = ["bool", "list", "tuple", "dict", "set", "obj", "deque"].includes(val[1]) || !(val[1] in TYPE_COLOR);
+    ctx.fillStyle = val[1] === "obj" ? "#fffcf5" : "#" + (TYPE_COLOR[val[1]] ?? 0xfffcf5).toString(16).padStart(6, "0");
+    ctx.fillRect(0, 0, S, S);
     ctx.fillStyle = light ? "#121212" : "#ffffff";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = fitText(ctx, val[0], 230, 76, 700, true);
-    ctx.fillText(val[0], 128, 118);
-    ctx.font = "600 30px Jost, system-ui, sans-serif";
-    ctx.fillText(val[1], 128, 212);
-    ctx.strokeStyle = "#121212"; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 248);
+    if (x?.items) {
+      // rak list: sel bernomor indeks
+      const n = x.items.length, cols = n <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols));
+      const cw = (S - 40) / cols, ch = (S - 96) / Math.max(rows, 2);
+      x.items.forEach(([v], i) => {
+        const cx = 20 + (i % cols) * cw, cy = 20 + Math.floor(i / cols) * ch;
+        ctx.fillStyle = "#fffcf5"; ctx.fillRect(cx + 4, cy + 4, cw - 8, ch - 8);
+        ctx.strokeStyle = "#121212"; ctx.lineWidth = 3; ctx.strokeRect(cx + 4, cy + 4, cw - 8, ch - 8);
+        ctx.fillStyle = "#6b655a"; ctx.font = "600 22px ui-monospace, Menlo, monospace"; ctx.textAlign = "left";
+        if (val[1] === "list" || val[1] === "tuple" || val[1] === "deque") ctx.fillText(String(i), cx + 12, cy + 22);
+        ctx.fillStyle = "#121212"; ctx.textAlign = "center";
+        ctx.font = fitText(ctx, v, cw - 22, Math.min(54, ch * 0.42), 700, true);
+        ctx.fillText(v, cx + cw / 2, cy + ch / 2 + 6);
+      });
+      if (!n) { ctx.font = "700 60px ui-monospace, Menlo, monospace"; ctx.fillText(val[1] === "dict" ? "{}" : val[1] === "tuple" ? "()" : "[]", S / 2, S / 2 - 30); }
+      ctx.fillStyle = "#121212"; ctx.font = "600 38px Jost, system-ui, sans-serif";
+      ctx.fillText(`${val[1]} · ${x.n ?? n} isi${(x.n ?? n) > n ? " (sebagian)" : ""}`, S / 2, S - 40);
+    } else if (x?.pairs) {
+      // loker dict: kunci → nilai
+      const rows = Math.max(x.pairs.length, 1), rh = (S - 96) / Math.max(rows, 3);
+      x.pairs.forEach(([k, v], i) => {
+        const y = 20 + i * rh;
+        ctx.fillStyle = "#f5c400"; ctx.fillRect(20, y + 4, S * 0.42, rh - 8);
+        ctx.fillStyle = "#fffcf5"; ctx.fillRect(24 + S * 0.42, y + 4, S - 44 - S * 0.42, rh - 8);
+        ctx.strokeStyle = "#121212"; ctx.lineWidth = 3; ctx.strokeRect(20, y + 4, S - 40, rh - 8);
+        ctx.fillStyle = "#121212";
+        ctx.font = fitText(ctx, k, S * 0.42 - 16, Math.min(44, rh * 0.5), 700, true); ctx.fillText(k, 20 + S * 0.21, y + rh / 2);
+        ctx.font = fitText(ctx, v, S * 0.5 - 30, Math.min(44, rh * 0.5), 700, true); ctx.fillText(v, 24 + S * 0.42 + (S - 44 - S * 0.42) / 2, y + rh / 2);
+      });
+      if (!x.pairs.length) { ctx.font = "700 60px ui-monospace, Menlo, monospace"; ctx.fillText("{}", S / 2, S / 2 - 30); }
+      ctx.font = "600 38px Jost, system-ui, sans-serif";
+      ctx.fillText(`dict · ${x.n ?? 0} pasang`, S / 2, S - 40);
+    } else if (x?.cls) {
+      // objek: kartu cetak biru kelas
+      ctx.fillStyle = "#1d4fc4"; ctx.fillRect(0, 0, S, 78);
+      ctx.fillStyle = "#ffffff"; ctx.font = fitText(ctx, x.cls, S - 40, 50, 800); ctx.fillText(x.cls, S / 2, 42);
+      const at = x.attrs ?? [], rh = (S - 110) / Math.max(at.length, 3);
+      at.forEach(([k, v], i) => {
+        const y = 92 + i * rh;
+        ctx.fillStyle = "#6b655a"; ctx.textAlign = "left"; ctx.font = fitText(ctx, k, S * 0.38, Math.min(36, rh * 0.5), 600, true); ctx.fillText(k, 22, y + rh / 2);
+        ctx.fillStyle = "#121212"; ctx.textAlign = "right"; ctx.font = fitText(ctx, v, S * 0.52, Math.min(40, rh * 0.55), 700, true); ctx.fillText(v, S - 22, y + rh / 2);
+        ctx.strokeStyle = "#d8d0c0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, y + rh); ctx.lineTo(S - 18, y + rh); ctx.stroke();
+      });
+      ctx.textAlign = "center";
+    } else {
+      ctx.font = fitText(ctx, val[0], S - 36, 110, 700, true);
+      ctx.fillText(val[0], S / 2, S * 0.46);
+      ctx.font = "600 44px Jost, system-ui, sans-serif";
+      ctx.fillText(val[1], S / 2, S * 0.83);
+    }
+    ctx.strokeStyle = "#121212"; ctx.lineWidth = 12; ctx.strokeRect(6, 6, S - 12, S - 12);
     c.tex.needsUpdate = true;
   }
 
@@ -358,7 +407,7 @@ export class World {
         this.scene.add(n.g);
         this.tween(n.g, "position", pos, 450);
       } else {
-        if (c.val !== v[0] || c.type !== v[1]) {
+        if (c.val !== v[0] + JSON.stringify(v[2] ?? "") || c.type !== v[1]) {
           this.paintCrate(c, v);
           c.g.scale.set(1.25, 1.25, 1.25);
           this.tween(c.g, "scale", new THREE.Vector3(1, 1, 1), 380);
@@ -471,7 +520,7 @@ export class World {
   private frame = () => {
     if (this.disposed) return;
     const now = performance.now();
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const dt = Math.min(this.delta(), 0.05);
     this.tweens = this.tweens.filter((t) => {
       const k = Math.min(1, (now - t.t0) / t.dur);
       const e = 1 - Math.pow(1 - k, 3);
@@ -499,7 +548,7 @@ export class World {
     this.renderer.render(this.scene, this.camera);
   };
 
-  start() { if (!this.running && !this.disposed) { this.running = true; this.clock.getDelta(); this.wake(); this.renderer.setAnimationLoop(this.frame); } }
+  start() { if (!this.running && !this.disposed) { this.running = true; this.delta(); this.wake(); this.renderer.setAnimationLoop(this.frame); } }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
 
   resize() {

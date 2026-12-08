@@ -1,5 +1,6 @@
 /* Data pelajaran interaktif (dibuat tools/build/game.py dari eksekusi Python sungguhan). */
-export type Val = [string, string];
+export interface ValX { items?: [string, string][]; pairs?: [string, string, string][]; n?: number; cls?: string; attrs?: [string, string, string][] }
+export type Val = [string, string] | [string, string, ValX];
 export interface Step {
   ln: number; fn: string; k: string; o: string;
   g: Record<string, Val>; l?: Record<string, Val>;
