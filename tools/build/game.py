@@ -347,6 +347,9 @@ def terapkan(root, track, bodies):
     if src.get("_kind") == "web":
         from . import game_web
         return game_web.terapkan(root, track, src, bodies)
+    if src.get("_kind") == "java":
+        from . import game_java
+        return game_java.terapkan(root, track, src, bodies)
     if src.get("_kind") == "git":
         from . import game_git
         return game_git.terapkan(root, track, src, bodies)

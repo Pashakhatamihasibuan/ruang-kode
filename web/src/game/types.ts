@@ -13,13 +13,20 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa" | "data"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java"; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
 export function stationsFor(code: string, lang = "py"): Stations {
   if (lang === "dsa") return { ...stationsFor(code, "py"), board: /\[\s*-?\d/.test(code) };
   if (lang === "data") return { ...stationsFor(code, "py"), board: /\[\s*-?\d|np\.|pd\./.test(code) };
+  if (lang === "java") code = code.replace(/String\[\]\s+args/g, "");
+  if (lang === "java") return {
+    gate: /\b(if|while|switch)\s*\(/.test(code),
+    belt: /\b(for|while)\s*\(|\bdo\s*\{/.test(code),
+    machine: /->|\bclass\s+\w|\brecord\s+\w|\bstatic\s+(?!void\s+main)[\w<>\[\],\s]+\s\w+\s*\(/.test(code),
+    board: /\[\]|\bnew\s+\w+\[|ArrayList|LinkedList|List\.of|Arrays\./.test(code),
+  };
   if (lang !== "py") return {
     gate: /\b(if|while|switch)\s*\(/.test(code),
     belt: /\b(for|while)\s*\(|\bdo\s*\{/.test(code),

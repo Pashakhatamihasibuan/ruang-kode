@@ -16,10 +16,17 @@ const TYPE_COLOR: Record<string, number> = {
   // JavaScript / TypeScript
   number: 0x1d4fc4, bigint: 0x14306e, string: 0xd8301f, boolean: 0xf5c400, undefined: 0x9a948a, null: 0x7a7468, symbol: 0xe8dcc0,
   array: 0xfffcf5, object: 0xcfe6d5, Map: 0xcfe6d5, Set: 0xf7c0b5, Promise: 0xc9b3f5, Error: 0xff9a90, class: 0x7a7468, Date: 0xe8dcc0,
+  // Java
+  long: 0x14306e, short: 0x1d4fc4, byte: 0x1d4fc4, double: 0x6e93e8, char: 0xe76f00, String: 0xd8301f, StringBuilder: 0xb0281a,
+  Integer: 0x1d4fc4, Long: 0x14306e, Double: 0x6e93e8, Character: 0xe76f00, Boolean: 0xf5c400,
+  "int[]": 0xfffcf5, "long[]": 0xfffcf5, "double[]": 0xfffcf5, "char[]": 0xfffcf5, "String[]": 0xfffcf5, "boolean[]": 0xfffcf5,
+  ArrayList: 0xfffcf5, LinkedList: 0xfffcf5, List: 0xfffcf5, ArrayDeque: 0xfffcf5, PriorityQueue: 0xfffcf5,
+  HashMap: 0xcfe6d5, TreeMap: 0xcfe6d5, LinkedHashMap: 0xcfe6d5, HashSet: 0xf7c0b5, TreeSet: 0xf7c0b5, LinkedHashSet: 0xf7c0b5,
+  Optional: 0xc9b3f5,
 };
-const LIGHT = ["bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
+const LIGHT = ["boolean[]", "int[]", "long[]", "double[]", "char[]", "String[]", "ArrayList", "LinkedList", "List", "ArrayDeque", "PriorityQueue", "HashMap", "TreeMap", "LinkedHashMap", "HashSet", "TreeSet", "LinkedHashSet", "Optional", "Boolean", "bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
 const INDEXED = ["list", "tuple", "deque", "array"];
-type Kind = "py" | "js" | "dsa" | "data";
+type Kind = "py" | "js" | "dsa" | "data" | "java";
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
@@ -166,7 +173,7 @@ export class World {
     shelf.position.set(-4.9, 0.15, -3.6);
     this.scene.add(shelf);
     this.statics.push(shelf);
-    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "dsa" ? "MEMORI · struktur data" : this.kind === "data" ? "MEMORI · DataFrame & array" : "MEMORI · variabel", 3.6, 0.6);
+    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "java" ? "STACK · variabel lokal" : this.kind === "dsa" ? "MEMORI · struktur data" : this.kind === "data" ? "MEMORI · DataFrame & array" : "MEMORI · variabel", 3.6, 0.6);
     ms.mesh.position.set(-4.9, 0.32, -1.45); ms.mesh.rotation.x = -Math.PI / 2.6;
     this.scene.add(ms.mesh);
 
@@ -179,7 +186,7 @@ export class World {
     this.screen = { cv, tex, ctx };
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.95), new THREE.MeshBasicMaterial({ map: tex }));
     scr.position.set(3.9, 3, -4.41);
-    const sl = this.sign(this.kind === "js" ? "KONSOL · console.log" : "LAYAR · keluaran", 3, 0.55);
+    const sl = this.sign(this.kind === "js" ? "KONSOL · console.log" : this.kind === "java" ? "KONSOL · System.out" : "LAYAR · keluaran", 3, 0.55);
     sl.mesh.position.set(3.9, 0.04, -3.6); sl.mesh.rotation.x = -Math.PI / 2;
     this.scene.add(stand, mon, scr, sl.mesh);
     this.statics.push(mon, stand);
@@ -187,7 +194,7 @@ export class World {
 
     // gerbang keputusan
     this.gate = new THREE.Group();
-    const GC = this.kind === "js" ? BLUE : RED;
+    const GC = this.kind === "js" ? BLUE : this.kind === "java" ? 0x14306e : RED;
     const pl = this.box(0.5, 2.6, 0.5, GC), pr = this.box(0.5, 2.6, 0.5, GC), top = this.box(3.4, 0.5, 0.6, GC);
     pl.position.set(-1.45, 1.3, 0); pr.position.set(1.45, 1.3, 0); top.position.set(0, 2.85, 0);
     this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshLambertMaterial({ color: 0x9a948a, emissive: 0x000000 }));
@@ -196,7 +203,8 @@ export class World {
     this.gateLabel.mesh.position.set(0, 2.85, 0.31);
     const tT = this.box(1.6, 0.08, 2, GREEN), tF = this.box(1.6, 0.08, 2, 0x9a948a);
     tT.position.set(-0.85, 0.04, 2.1); tF.position.set(0.85, 0.04, 2.1);
-    const lT = this.sign(this.kind === "js" ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(this.kind === "js" ? "false" : "False", 1.4, 0.5, "#7a7468");
+    const lc = this.kind === "js" || this.kind === "java";
+    const lT = this.sign(lc ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(lc ? "false" : "False", 1.4, 0.5, "#7a7468");
     lT.mesh.rotation.x = lF.mesh.rotation.x = -Math.PI / 2;
     lT.mesh.position.set(-0.85, 0.1, 2.6); lF.mesh.position.set(0.85, 0.1, 2.6);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -226,13 +234,13 @@ export class World {
 
     // mesin fungsi
     this.machine = new THREE.Group();
-    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "dsa" ? 0x6a3fb5 : this.kind === "data" ? 0x2f7d5b : BLUE);
+    this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "java" ? 0xe76f00 : this.kind === "dsa" ? 0x6a3fb5 : this.kind === "data" ? 0x2f7d5b : BLUE);
     this.machineBody.position.set(0, 1, 0);
     const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
     hop.add(new THREE.LineSegments(new THREE.EdgesGeometry(hop.geometry), this.edgeMat));
     const chute = this.box(1, 0.5, 0.9, 0x2b2b2b); chute.position.set(0, 0.3, 1.3);
-    this.machineLabel = this.sign("FUNGSI", 2.4, 0.6);
+    this.machineLabel = this.sign(this.kind === "java" ? "METHOD" : "FUNGSI", 2.4, 0.6);
     this.machineLabel.mesh.position.set(0, 1.25, 1.01);
     const tray = this.box(3.6, 0.16, 1.8, this.plateMat); tray.position.set(3.4, 0.08, 0.2);
     const trayLabel = this.sign("lokal", 1.4, 0.42); trayLabel.mesh.rotation.x = -Math.PI / 2; trayLabel.mesh.position.set(3.4, 0.18, 1.3);
@@ -246,7 +254,7 @@ export class World {
     this.scene.add(this.alarm);
 
     if (this.kind === "js") { this.buildJeka(); this.buildLoop(); return; }
-    if (this.kind === "dsa" || this.kind === "data") this.buildBoard();
+    if (this.kind === "dsa" || this.kind === "data" || this.kind === "java") this.buildBoard();
     // robot Kodi
     this.bot = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshLambertMaterial({ color: YELLOW }));
@@ -344,7 +352,8 @@ export class World {
     if (!B) return;
     const b = pickBoard(s, prev, B.name);
     B.name = b?.name;
-    B.label.set(b ? `PAPAN DATA · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : "PAPAN DATA · belum ada list angka");
+    const head = this.kind === "java" ? "HEAP · array" : "PAPAN DATA";
+    B.label.set(b ? `${head} · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : this.kind === "java" ? "HEAP · belum ada array angka" : "PAPAN DATA · belum ada list angka");
     const vals = b?.vals ?? [];
     const rg = range(vals);
     const ptrAt = new Map<number, string[]>();
@@ -374,7 +383,7 @@ export class World {
       const pt = ptrAt.get(i);
       if (pt) { ctx.fillStyle = "#1d4fc4"; ctx.font = fitText(ctx, "▲ " + pt.join(","), cw - 8, 44, 800, true); ctx.fillText("▲ " + pt.join(","), x, 190); }
     });
-    if (!vals.length) { ctx.fillStyle = P.ink; ctx.font = "600 52px Jost, system-ui, sans-serif"; ctx.fillText("List angka akan tampil di sini sebagai batang", cv.width / 2, cv.height / 2); }
+    if (!vals.length) { ctx.fillStyle = P.ink; ctx.font = "600 52px Jost, system-ui, sans-serif"; ctx.fillText(this.kind === "java" ? "Array angka akan tampil di sini sebagai batang" : "List angka akan tampil di sini sebagai batang", cv.width / 2, cv.height / 2); }
     tex.needsUpdate = true;
   }
 
@@ -629,11 +638,11 @@ export class World {
       this.syncCrates(this.locals, {}, (i) => this.localSlot(i), true);
       this.drawScreen("", null);
       this.setLamp(null);
-      this.gateLabel.set(this.kind === "js" ? "if (kondisi)" : "if kondisi");
+      this.gateLabel.set(this.kind === "js" || this.kind === "java" ? "if (kondisi)" : "if kondisi");
       this.syncLoop(null);
       this.drawBoard(null, null);
       this.beltLabel.set("PERULANGAN · putaran 0");
-      this.machineLabel.set("FUNGSI");
+      this.machineLabel.set(this.kind === "java" ? "METHOD" : "FUNGSI");
       this.tokens.forEach((t) => { this.scene.remove(t); this.disposeObj(t); }); this.tokens = [];
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); this.retToken = null; }
       (this.alarm.material as THREE.MeshLambertMaterial).emissive.setHex(0x000000);
@@ -649,7 +658,7 @@ export class World {
     (this.alarm.material as THREE.MeshLambertMaterial).emissive.setHex(s.k === "error" ? 0xd8301f : 0x000000);
     const mb = this.machineBody.material as THREE.MeshLambertMaterial;
     mb.emissive.setHex(s.fn ? 0x14306e : 0x000000);
-    this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : "FUNGSI");
+    this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : this.kind === "java" ? "METHOD" : "FUNGSI");
     if (s.q) this.syncLoop(s.q);
     if (this.board) this.drawBoard(s, prev);
 
@@ -657,7 +666,7 @@ export class World {
     this.botTarget.copy(P);
 
     if ((s.k === "if" || s.k === "while" || s.k === "case") && s.cond != null) {
-      this.gateLabel.set(this.kind === "js" ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
+      this.gateLabel.set(this.kind === "js" || this.kind === "java" ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
       this.setLamp(!!s.c);
       const b = this.ball.position;
       b.set(0, 0.3, -1.2);
@@ -682,7 +691,7 @@ export class World {
     if (s.k === "leave") {
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); }
       const m = this.machine.position;
-      const none = this.kind === "js" ? "undefined" : "None";
+      const none = this.kind === "js" ? "undefined" : this.kind === "java" ? "void" : "None";
       const rt = this.token(s.ret ? s.ret[0] : none, TYPE_COLOR[s.ret?.[1] ?? "NoneType"] ?? YELLOW);
       rt.position.set(m.x, 0.3, m.z + 1.4);
       this.scene.add(rt);
