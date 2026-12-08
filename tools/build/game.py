@@ -32,16 +32,34 @@ class _Stop(Exception):
     pass
 
 
-def _val(v):
-    """[teks tampilan, jenis] untuk satu nilai."""
+def _short(v, n=40):
+    r = repr(v)
+    return r if len(r) <= n else r[: n - 3] + "..."
+
+
+def _val(v, depth=0):
+    """[teks tampilan, jenis, rincian?] untuk satu nilai.
+    Rincian untuk wadah: {"items": [[repr, jenis], ...]} atau {"pairs": [[kunci, nilai, jenis], ...]};
+    untuk objek kelas buatan sendiri: {"cls": nama, "attrs": [[nama, repr, jenis], ...]}."""
     t = type(v).__name__
     if callable(v) and not isinstance(v, type):
         return ["fungsi", "function"]
     if isinstance(v, type):
         return [f"<class '{v.__name__}'>", "type"]
-    r = repr(v)
-    if len(r) > 40:
-        r = r[:37] + "..."
+    r = _short(v, 60)
+    if depth:
+        return [_short(v, 24), t]
+    if isinstance(v, dict):
+        return [r, t, {"pairs": [[_short(k, 16), _short(x, 20), type(x).__name__] for k, x in list(v.items())[:6]], "n": len(v)}]
+    if isinstance(v, (list, tuple, set, frozenset)) or t == "deque":
+        items = list(v)[:9] if not isinstance(v, (set, frozenset)) else sorted(v, key=repr)[:9]
+        return [r, t, {"items": [[_short(x, 14), type(x).__name__] for x in items], "n": len(v)}]
+    mod = getattr(type(v), "__module__", "")
+    if mod == "builtins" or not hasattr(v, "__dict__") or not isinstance(getattr(v, "__dict__", None), dict):
+        return [r, t]
+    if mod == "__main__":
+        attrs = [[k, _short(x, 18), type(x).__name__] for k, x in list(vars(v).items())[:5] if not k.startswith("__")]
+        return [r if not r.startswith("<__main__.") else f"<{t}>", "obj", {"cls": t, "attrs": attrs}]
     return [r, t]
 
 
@@ -103,6 +121,11 @@ def run(code, inp=None, seed=None):
 
     g = {"__name__": "__main__", "input": fake_input}
     comp = compile(code, "<game>", "exec")
+    import os
+    import tempfile
+    cwd = os.getcwd()
+    tmp = tempfile.mkdtemp(prefix="rk-game-")
+    os.chdir(tmp)  # kode materi file menulis ke folder sementara, bukan ke repo
     steps = []
     pending = {}   # id(frame) -> baris yang sedang berjalan
     loops = {}     # (id(frame), baris for/while) -> putaran
@@ -185,6 +208,9 @@ def run(code, inp=None, seed=None):
     finally:
         sys.settrace(old)
         random.setstate(state)
+        os.chdir(cwd)
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
     # jangan sertakan langkah definisi fungsi kosong bila terlalu banyak? cukup kirim semua
     return {"s": steps, "o": out.getvalue(), "err": err, "cut": cut, "fin": _vars(g)}
 
@@ -208,11 +234,12 @@ def _ok(res, goal):
 
 def build(src_lesson, body, lid):
     g = {"intro": src_lesson.get("intro") or "", "parts": src_lesson.get("parts") or []}
-    if body.get("code"):
-        main = run(body["code"], src_lesson.get("inp"))
-        if main["err"]:
+    mcode = src_lesson.get("main") or body.get("code")
+    if mcode:
+        main = run(mcode, src_lesson.get("inp"))
+        if main["err"] and not src_lesson.get("main_err"):
             raise SystemExit(f"game {lid}: contoh utama error {main['err']}")
-        g["main"] = {"code": body["code"], **main}
+        g["main"] = {"code": mcode, **main}
     ms = []
     for i, m in enumerate(src_lesson.get("missions") or []):
         if not m.get("t") or not m.get("code") or not m.get("brief"):

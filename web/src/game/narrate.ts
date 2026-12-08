@@ -1,7 +1,9 @@
 import type { Step, Val } from "./types";
 
 const v = (x?: Val) => (x ? x[0] : "?");
-const TIPE: Record<string, string> = { int: "bilangan bulat", float: "pecahan", str: "teks", bool: "boolean", NoneType: "kosong (None)", list: "list", tuple: "tuple", dict: "dict", set: "set", function: "fungsi", type: "tipe" };
+const TIPE: Record<string, string> = { int: "bilangan bulat", float: "pecahan", str: "teks", bool: "boolean", NoneType: "kosong (None)", list: "list", tuple: "tuple", dict: "dict", set: "set", function: "fungsi", type: "kelas", obj: "objek", deque: "deque" };
+const same = (a: Val, b: Val) => a[0] === b[0] && JSON.stringify(a[2] ?? null) === JSON.stringify(b[2] ?? null);
+const show = (x: Val) => (x[1] === "obj" && x[2]?.cls ? `objek ${x[2].cls}(${(x[2].attrs ?? []).map(([k, y]) => `${k}=${y}`).join(", ")})` : x[0]);
 export const tipe = (t: string) => TIPE[t] ?? t;
 
 /** Kalimat penjelasan satu langkah, dalam bahasa sehari-hari. */
@@ -10,7 +12,7 @@ export function narrate(s: Step, prev: Step | undefined, code: string): string {
   const at = `Baris ${s.ln}`;
   const scope = s.fn ? s.l ?? {} : s.g;
   const before = prev ? (s.fn && prev.fn === s.fn ? prev.l ?? {} : prev.g) : {};
-  const changed = Object.keys(scope).filter((k) => !before[k] || before[k][0] !== scope[k][0]);
+  const changed = Object.keys(scope).filter((k) => !before[k] || !same(before[k], scope[k]));
   const newOut = prev ? s.o.slice(prev.o.length) : s.o;
   switch (s.k) {
     case "error": return `${at} gagal: ${s.err?.[0]}. ${s.err?.[1]}. Program berhenti di sini.`;
@@ -27,7 +29,7 @@ export function narrate(s: Step, prev: Step | undefined, code: string): string {
     case "return": return `${at}: return menyiapkan nilai yang dikembalikan.`;
   }
   if (changed.length) {
-    return `${at}: ` + changed.map((k) => (before[k] ? `isi kotak ${k} berubah dari ${before[k][0]} menjadi ${scope[k][0]}` : `kotak baru ${k} berisi ${scope[k][0]} (${tipe(scope[k][1])})`)).join(", ") + ".";
+    return `${at}: ` + changed.map((k) => (before[k] ? `isi kotak ${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : scope[k][1] === "type" ? `cetak biru kelas ${k} disimpan` : `kotak baru ${k} berisi ${show(scope[k])} (${tipe(scope[k][1])})`)).join(", ") + ".";
   }
   if (newOut) return `${at} menampilkan ${JSON.stringify(newOut.replace(/\n$/, ""))} di layar.`;
   return `${at} dijalankan.`;
