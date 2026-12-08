@@ -9,6 +9,7 @@ import { Quiz } from "@/components/Quiz";
 import { Runner } from "@/components/Runner";
 import { Tracer } from "@/components/Tracer";
 import { VizFrame } from "@/components/VizFrame";
+import { Arena } from "@/components/Arena";
 import { WebLab } from "@/components/WebLab";
 import { SqlConsole, SqlTasks } from "@/components/SqlLab";
 import { DoneBar, SideToggle } from "@/components/LessonClient";
@@ -177,7 +178,13 @@ export default async function LessonPage({ params }: P) {
               </section>
             )}
 
-            {l.v3 && (
+            {l.game && (
+              <Section id="main" ic="▶" bg="var(--butter)" title="Main & pahami" className="arena-sec">
+                <Arena game={l.game} lid={l.id} track={t.k} title={l.title} nextHref={next?.href} nextTitle={next?.l.title} />
+              </Section>
+            )}
+
+            {l.v3 && !l.game && (
               <Section id="v3d" ic="◆" bg="var(--butter)" title={l.v3.t}>
                 <p className="muted small">Visual interaktif 3D. Ikuti langkahnya satu per satu, lalu seret panggung untuk melihat dari sudut lain.</p>
                 <VizFrame v3={l.v3.k} v3p={l.v3.p} lang={lang} lesson={vizLesson} title={l.v3.t} />
