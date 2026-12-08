@@ -59,6 +59,10 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const cv = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const [near, setNear] = useState(false);
+  // three.js hanya diunduh setelah pelajar memilih masuk dunia 3D (sekali pilih, diingat di perangkat ini)
+  const [want, setWant] = useState(false);
+  useEffect(() => { try { if (localStorage.getItem("rk-game-auto") === "1") setWant(true); } catch {} }, []);
+  const enter3d = useCallback(() => { setWant(true); try { localStorage.setItem("rk-game-auto", "1"); } catch {} }, []);
   const [use3d, setUse3d] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -99,17 +103,21 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
     setUse3d(prefer3D());
     const el = box.current;
     if (!el) return;
+    // three.js (±590 KB) baru diunduh saat panggung benar-benar terlihat dan browser sedang senggang,
+    // jadi tidak membebani muatan awal halaman.
+    let idle = 0;
+    const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
     const io = new IntersectionObserver((es) => {
       const vis = es.some((x) => x.isIntersecting);
-      if (vis) setNear(true);
+      if (vis && !idle) idle = ric ? ric(() => setNear(true), { timeout: 1500 }) : window.setTimeout(() => setNear(true), 200);
       if (world.current) { if (vis) world.current.start(); else world.current.stop(); }
-    }, { rootMargin: "300px" });
+    }, { threshold: 0.15 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!near || !use3d || !cv.current) return;
+    if (!near || !want || !use3d || !cv.current) return;
     let alive = true;
     let w: World | null = null;
     import("@/game/world").then((m) => {
@@ -124,7 +132,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       } catch { setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { alive = false; setReady(false); world.current = null; w?.dispose(); };
-  }, [near, use3d, theme, stations]);
+  }, [near, want, use3d, theme, stations]);
 
   useEffect(() => { if (ready) world.current?.show(step, prev); }, [ready, step, prev]);
 
@@ -137,8 +145,9 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   }, [playing, i, steps.length, speed]);
 
   const load_ = useCallback((r: Run, c: string, lbl: string, autoplay: boolean) => {
+    if (autoplay) enter3d();
     setRun(r); setCode(c); setLabel(lbl); setI(-1); setPlaying(autoplay);
-  }, []);
+  }, [enter3d]);
 
   const finished = steps.length > 0 && i >= steps.length - 1;
   /* ---------- misi ---------- */
@@ -228,14 +237,26 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           {show3d ? (
             <div className="arena-canvas">
               <canvas ref={cv} aria-label={`Dunia 3D: ${narr}`} role="img" />
-              {!ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
-              <div className="arena-cam" role="group" aria-label="Kamera">
+              {!want ? (
+                <div className="arena-poster">
+                  <svg viewBox="0 0 240 150" aria-hidden="true" className="arena-poster-art">
+                    <path d="M120 20 230 75 120 130 10 75Z" fill="var(--bg-2)" stroke="var(--edge)" strokeWidth="2" />
+                    <path d="M70 52l22 11-22 11-22-11z M70 74v12l-22-11V63z M70 74v12l22-11V63z" fill="var(--blue)" stroke="var(--edge)" strokeWidth="1.5" />
+                    <path d="M150 50v34l36-18V32z" fill="#1d1d1d" stroke="var(--edge)" strokeWidth="2" />
+                    <path d="M112 96l14 7-14 7-14-7z M112 103v10l-14-7v-10z M112 103v10l14-7v-10z" fill="var(--yellow)" stroke="var(--edge)" strokeWidth="1.5" />
+                    <circle cx="112" cy="88" r="6" fill="#fff" stroke="var(--edge)" strokeWidth="1.5" />
+                  </svg>
+                  <button type="button" className="btn primary" onClick={enter3d}>▶ Masuk dunia 3D</button>
+                  <p className="small muted" style={{ margin: 0 }}>Sekitar 600 KB, dimuat sekali lalu tersimpan.</p>
+                </div>
+              ) : !ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
+              {want && <div className="arena-cam" role="group" aria-label="Kamera">
                 <button type="button" className="btn sm" onClick={() => world.current?.rotateBy(-Math.PI / 8)} aria-label="Putar kamera ke kiri">⟲</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.rotateBy(Math.PI / 8)} aria-label="Putar kamera ke kanan">⟳</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
-              </div>
+              </div>}
             </div>
           ) : (
             <div className="arena-2d" aria-label="Panggung 2D">
