@@ -1,0 +1,804 @@
+{
+ "_lang": "data",
+ "de-1-1": {
+  "intro": "Siklus hidup data engineering: data dihasilkan di sumber, dicerna (ingest), disimpan, diubah (transform), lalu disajikan untuk analisis dan model. Keamanan, kualitas, dan orkestrasi menyertai setiap tahap.",
+  "main": "sumber = [{'id': 1, 'total': '120000'}, {'id': 2, 'total': ''}, {'id': 3, 'total': '80000'}]\nmentah = list(sumber)\nbersih = [r for r in mentah if r['total'] != '']\nolah = [{'id': r['id'], 'total': int(r['total'])} for r in bersih]\nsaji = sum(r['total'] for r in olah)\nprint('baris masuk', len(mentah), '| baris bersih', len(olah), '| total', saji)",
+  "missions": [
+   {
+    "t": "Tahap transformasi",
+    "brief": "Ubah teks angka menjadi bilangan bulat agar bisa dijumlah.",
+    "code": "mentah = ['120', '80', '50']\nolah = [{A}(x) for x in mentah]\nprint(sum(olah))",
+    "blanks": {
+     "A": [
+      "int",
+      "str",
+      "len"
+     ]
+    },
+    "goal": {
+     "out": "250"
+    },
+    "hint": "Teks '120' harus menjadi angka 120.",
+    "why": "int mengubah teks menjadi angka; tanpa itu, sum tidak bisa menjumlah teks."
+   },
+   {
+    "t": "Data yang dibuang",
+    "brief": "Apa yang tampil di layar?",
+    "code": "mentah = ['10', '', '30', '']\nbersih = [x for x in mentah if x]\nprint(len(mentah) - len(bersih))",
+    "choices": [
+     "2",
+     "4",
+     "0"
+    ],
+    "hint": "Teks kosong dianggap salah (False).",
+    "why": "Dua baris kosong dibuang saat pembersihan; mencatat jumlah ini membantu memantau kualitas sumber."
+   }
+  ]
+ },
+ "de-1-2": {
+  "intro": "Data engineer membangun dan merawat jalur data. Data analyst menjawab pertanyaan bisnis dari data itu. Data scientist membuat model prediksi. Ketiganya bergantung pada data yang andal.",
+  "main": "pesanan = [('Bandung', 120), ('Medan', 80), ('Bandung', 60), ('Bali', 150)]\ntabel = {}\nfor kota, nilai in pesanan:\n    tabel[kota] = tabel.get(kota, 0) + nilai\nprint('engineer menyiapkan:', tabel)\nterbesar = max(tabel, key=tabel.get)\nprint('analyst menjawab: kota terbesar', terbesar)\nrata = sum(tabel.values()) / len(tabel)\nprint('scientist memprediksi bulan depan kira-kira', round(rata * 1.1))",
+  "missions": [
+   {
+    "t": "Agregasi engineer",
+    "brief": "Jumlahkan penjualan per kota ke dalam dict.",
+    "code": "data = [('A', 5), ('B', 3), ('A', 2)]\ntabel = {}\nfor kota, n in data:\n    tabel[kota] = tabel.get(kota, {A}) + n\nprint(tabel)",
+    "blanks": {
+     "A": [
+      "0",
+      "1",
+      "n"
+     ]
+    },
+    "goal": {
+     "out": "{'A': 7, 'B': 3}"
+    },
+    "hint": "Nilai awal untuk kota yang belum ada.",
+    "why": "get(kota, 0) memberi 0 untuk kota baru sehingga penjumlahan dimulai dari nol."
+   },
+   {
+    "t": "Pertanyaan analyst",
+    "brief": "Apa yang tampil di layar?",
+    "code": "tabel = {'Bandung': 180, 'Medan': 80, 'Bali': 150}\nprint(max(tabel, key=tabel.get))",
+    "choices": [
+     "Bandung",
+     "Medan",
+     "180"
+    ],
+    "hint": "Kunci dengan nilai terbesar.",
+    "why": "max dengan key=tabel.get mengembalikan nama kota, bukan angkanya."
+   }
+  ]
+ },
+ "de-2-7": {
+  "intro": "Shell Linux adalah alat sehari-hari data engineer: melihat file besar dengan head dan wc, menyaring dengan grep, dan merangkai perintah dengan pipa (|). Contoh di sini meniru pipa itu dengan Python.",
+  "main": "log = ['2024-10-01 OK bayar', '2024-10-01 GAGAL bayar', '2024-10-02 OK kirim',\n       '2024-10-02 GAGAL kirim', '2024-10-02 GAGAL bayar']\nhead = log[:2]\nprint('head -2:', head)\ngrep = [baris for baris in log if 'GAGAL' in baris]\nprint('grep GAGAL | wc -l:', len(grep))\nper_hari = {}\nfor baris in grep:\n    hari = baris.split()[0]\n    per_hari[hari] = per_hari.get(hari, 0) + 1\nprint('cut -d\" \" -f1 | sort | uniq -c:', per_hari)",
+  "missions": [
+   {
+    "t": "grep",
+    "brief": "Ambil hanya baris yang berisi kata GAGAL.",
+    "code": "log = ['OK a', 'GAGAL b', 'GAGAL c']\nhasil = [b for b in log if {A}]\nprint(len(hasil))",
+    "blanks": {
+     "A": [
+      "'GAGAL' in b",
+      "'OK' in b",
+      "b"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Seperti grep GAGAL.",
+    "why": "Pipa grep GAGAL | wc -l menghitung baris yang mengandung kata itu: 2."
+   },
+   {
+    "t": "cut kolom",
+    "brief": "Apa yang tampil di layar?",
+    "code": "baris = '2024-10-02 GAGAL kirim'\nprint(baris.split()[1])",
+    "choices": [
+     "GAGAL",
+     "2024-10-02",
+     "kirim"
+    ],
+    "hint": "Kolom kedua, dihitung dari 0 di Python.",
+    "why": "split() memecah per spasi; indeks 1 adalah kolom kedua, seperti cut -f2."
+   }
+  ]
+ },
+ "de-2-8": {
+  "intro": "Sistem terdistribusi membagi data ke banyak mesin (partisi) dan menyalinnya (replikasi). Tantangannya: mesin bisa mati, jaringan bisa terputus, dan pesan bisa terlambat atau terkirim dua kali.",
+  "main": "mesin = 3\nkunci = ['ani', 'budi', 'cici', 'dodi', 'eka', 'fani']\npartisi = {m: [] for m in range(mesin)}\nfor k in kunci:\n    partisi[len(k) * 7 % mesin].append(k)\nprint('partisi:', partisi)\nreplika = {m: [m, (m + 1) % mesin] for m in range(mesin)}\nmati = 1\nselamat = [m for m in range(mesin) if any(r != mati for r in replika[m])]\nprint('mesin 1 mati, data partisi tetap ada:', selamat)",
+  "missions": [
+   {
+    "t": "Partisi dengan hash",
+    "brief": "Bagi kunci ke 3 mesin dengan sisa bagi.",
+    "code": "nilai = [10, 11, 12, 13]\nprint([v {A} 3 for v in nilai])",
+    "blanks": {
+     "A": [
+      "%",
+      "//",
+      "*"
+     ]
+    },
+    "goal": {
+     "out": "[1, 2, 0, 1]"
+    },
+    "hint": "Sisa bagi selalu 0, 1, atau 2.",
+    "why": "Modulo jumlah mesin memetakan setiap kunci ke salah satu mesin."
+   },
+   {
+    "t": "Replikasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "replika = {'p0': ['m0', 'm1'], 'p1': ['m1', 'm2']}\nmati = 'm1'\nprint([p for p, ms in replika.items() if all(m == mati for m in ms)])",
+    "choices": [
+     "[]",
+     "['p0', 'p1']",
+     "['p0']"
+    ],
+    "hint": "Partisi hilang hanya bila semua salinannya mati.",
+    "why": "Setiap partisi masih punya satu salinan hidup, jadi tidak ada data yang hilang."
+   }
+  ]
+ },
+ "de-3-5": {
+  "intro": "OLTP melayani banyak transaksi kecil per baris (insert pesanan). OLAP menjawab pertanyaan analitik atas jutaan baris. Penyimpanan kolom membuat OLAP cepat karena hanya kolom yang dibutuhkan yang dibaca.",
+  "main": "baris = [{'id': 1, 'kota': 'Bandung', 'total': 120}, {'id': 2, 'kota': 'Medan', 'total': 80},\n         {'id': 3, 'kota': 'Bandung', 'total': 60}]\nkolom = {k: [r[k] for r in baris] for k in baris[0]}\nprint('format baris :', baris[0])\nprint('format kolom :', kolom['total'])\ndibaca_baris = len(baris) * len(baris[0])\ndibaca_kolom = len(kolom['total'])\nprint('nilai dibaca untuk SUM(total): baris', dibaca_baris, 'vs kolom', dibaca_kolom)",
+  "missions": [
+   {
+    "t": "Ubah ke kolom",
+    "brief": "Ambil seluruh nilai kolom total.",
+    "code": "baris = [{'id': 1, 'total': 5}, {'id': 2, 'total': 7}]\nprint([r[{A}] for r in baris])",
+    "blanks": {
+     "A": [
+      "'total'",
+      "'id'",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "[5, 7]"
+    },
+    "hint": "Nama kolom sebagai kunci.",
+    "why": "Penyimpanan kolom menyimpan [5, 7] berdampingan, sehingga SUM cepat."
+   },
+   {
+    "t": "Kerja OLAP",
+    "brief": "Apa yang tampil di layar?",
+    "code": "kolom_total = [120, 80, 60]\nprint(sum(kolom_total) / len(kolom_total))",
+    "choices": [
+     "86.66666666666667",
+     "260",
+     "3"
+    ],
+    "hint": "Rata-rata dari satu kolom.",
+    "why": "Query analitik seperti AVG cukup membaca satu kolom."
+   }
+  ]
+ },
+ "de-3-6": {
+  "intro": "NoSQL hadir dalam beberapa bentuk: key-value, dokumen, kolom lebar, dan graf. Teorema CAP: saat jaringan terputus, sistem harus memilih tetap konsisten atau tetap tersedia.",
+  "main": "kv = {'sesi:41': 'aktif'}\ndok = {'_id': 41, 'nama': 'Ani', 'alamat': {'kota': 'Bandung'}, 'tag': ['vip']}\nprint('key-value:', kv['sesi:41'])\nprint('dokumen  :', dok['alamat']['kota'])\nnode_a, node_b = {'stok': 5}, {'stok': 5}\nterputus = True\nnode_a['stok'] = 4\npilihan = 'AP'\njawab_b = node_b['stok'] if pilihan == 'AP' else 'tolak'\nprint('saat terputus, node B menjawab', jawab_b, '(tersedia, tapi data lama)')",
+  "missions": [
+   {
+    "t": "Dokumen bersarang",
+    "brief": "Ambil kota dari dokumen pelanggan.",
+    "code": "dok = {'nama': 'Ani', 'alamat': {'kota': 'Bandung'}}\nprint(dok['alamat'][{A}])",
+    "blanks": {
+     "A": [
+      "'kota'",
+      "'nama'",
+      "'alamat'"
+     ]
+    },
+    "goal": {
+     "out": "Bandung"
+    },
+    "hint": "Kunci di dalam alamat.",
+    "why": "Basis data dokumen menyimpan data bersarang tanpa join."
+   },
+   {
+    "t": "Pilihan CP",
+    "brief": "Apa yang tampil di layar?",
+    "code": "pilihan = 'CP'\nprint('tolak' if pilihan == 'CP' else 'data lama')",
+    "choices": [
+     "tolak",
+     "data lama",
+     "CP"
+    ],
+    "hint": "Konsisten lebih penting dari tersedia.",
+    "why": "Sistem CP menolak permintaan daripada memberi data yang mungkin basi."
+   }
+  ]
+ },
+ "de-4-2": {
+  "intro": "SCD tipe 2 menyimpan riwayat perubahan dimensi: baris lama ditutup (berlaku_sampai diisi, aktif False) dan baris baru ditambahkan. Laporan lama tetap benar sesuai kondisi saat itu.",
+  "missions": [
+   {
+    "t": "Tutup baris lama",
+    "brief": "Tandai baris lama tidak aktif saat kota berubah.",
+    "code": "lama = {'kota': 'Bandung', 'aktif': True}\nlama['aktif'] = {A}\nprint(lama)",
+    "blanks": {
+     "A": [
+      "False",
+      "True",
+      "None"
+     ]
+    },
+    "goal": {
+     "out": "{'kota': 'Bandung', 'aktif': False}"
+    },
+    "hint": "Baris lama tidak lagi berlaku.",
+    "why": "Baris lama tetap disimpan untuk riwayat, hanya tandanya yang dimatikan."
+   },
+   {
+    "t": "Jumlah versi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "riwayat = [('Bandung', False), ('Jakarta', False), ('Bali', True)]\nprint(len(riwayat), sum(1 for _, aktif in riwayat if aktif))",
+    "choices": [
+     "3 1",
+     "1 1",
+     "3 3"
+    ],
+    "hint": "Semua versi disimpan, hanya satu yang aktif.",
+    "why": "SCD 2 menyimpan 3 versi alamat, dengan tepat satu yang aktif."
+   }
+  ]
+ },
+ "de-4-3": {
+  "intro": "Data warehouse menyimpan data terstruktur yang sudah dimodelkan. Data lake menyimpan file mentah apa saja dengan murah. Lakehouse menggabungkan keduanya. Data mesh membagi kepemilikan data ke tiap domain bisnis.",
+  "main": "lake = ['klik_2024-10-01.json', 'foto_produk.jpg', 'penjualan.csv']\nwarehouse = {'fakta_penjualan': ['tanggal', 'produk_id', 'total']}\nlakehouse = {'file': lake, 'tabel': list(warehouse)}\nprint('lake menyimpan', len(lake), 'file mentah')\nprint('warehouse punya skema:', warehouse['fakta_penjualan'])\nprint('lakehouse:', lakehouse)\nmesh = {'penjualan': 'tim penjualan', 'gudang': 'tim logistik'}\nprint('mesh: pemilik data gudang =', mesh['gudang'])",
+  "missions": [
+   {
+    "t": "Isi lake",
+    "brief": "Pilih file yang hanya cocok disimpan di data lake (bukan tabel).",
+    "code": "file = ['penjualan.csv', 'foto.jpg', 'klik.json']\nprint([f for f in file if f.endswith({A})])",
+    "blanks": {
+     "A": [
+      "'.jpg'",
+      "'.csv'",
+      "'.json'"
+     ]
+    },
+    "goal": {
+     "out": "['foto.jpg']"
+    },
+    "hint": "Data tidak terstruktur.",
+    "why": "Gambar tidak punya skema tabel, jadi tempatnya di data lake."
+   },
+   {
+    "t": "Pemilik domain",
+    "brief": "Apa yang tampil di layar?",
+    "code": "mesh = {'penjualan': 'tim penjualan', 'gudang': 'tim logistik'}\nprint(len(mesh))",
+    "choices": [
+     "2",
+     "4",
+     "1"
+    ],
+    "hint": "Banyak domain.",
+    "why": "Di data mesh, setiap domain (di sini 2) memiliki dan merawat datanya sendiri."
+   }
+  ]
+ },
+ "de-4-4": {
+  "intro": "Parquet menyimpan data per kolom dan terkompresi. Partisi menyimpan data dalam folder per nilai (misalnya tanggal=2024-10-01), sehingga query yang menyaring tanggal hanya membaca folder yang perlu.",
+  "main": "data = [('2024-10-01', 120), ('2024-10-01', 80), ('2024-10-02', 60), ('2024-10-03', 150)]\nfolder = {}\nfor tanggal, total in data:\n    folder.setdefault('tanggal=' + tanggal, []).append(total)\nprint(folder)\ncari = 'tanggal=2024-10-02'\ndibaca = folder[cari]\nprint('query satu hari membaca', len(dibaca), 'dari', len(data), 'baris')\nkolom = [120, 120, 120, 80]\nringkas = [(kolom[0], kolom.count(kolom[0])), (80, 1)]\nprint('kompresi run-length kolom:', ringkas)",
+  "missions": [
+   {
+    "t": "Nama folder partisi",
+    "brief": "Buat nama folder partisi untuk tanggal.",
+    "code": "tanggal = '2024-10-01'\nprint({A} + tanggal)",
+    "blanks": {
+     "A": [
+      "'tanggal='",
+      "'/'",
+      "'partisi'"
+     ]
+    },
+    "goal": {
+     "out": "tanggal=2024-10-01"
+    },
+    "hint": "Format kolom=nilai.",
+    "why": "Mesin query mengenali folder kolom=nilai sebagai partisi."
+   },
+   {
+    "t": "Partition pruning",
+    "brief": "Apa yang tampil di layar?",
+    "code": "folder = {'t=1': [5, 6], 't=2': [7], 't=3': [8, 9, 10]}\nprint(len(folder['t=3']))",
+    "choices": [
+     "3",
+     "6",
+     "1"
+    ],
+    "hint": "Hanya satu folder yang dibaca.",
+    "why": "Query untuk t=3 melewati folder lain dan hanya membaca 3 baris."
+   }
+  ]
+ },
+ "de-5-1": {
+  "intro": "Batch memproses data sekaligus pada jadwal (misalnya tiap malam). Streaming memproses setiap peristiwa begitu datang. Banyak sistem memakai keduanya: streaming untuk angka segar, batch untuk angka final.",
+  "main": "peristiwa = [3, 5, 2, 8, 1]\ntotal_stream = 0\nfor p in peristiwa:\n    total_stream += p\n    print('stream: datang', p, '-> total sementara', total_stream)\ntotal_batch = sum(peristiwa)\nprint('batch malam hari:', total_batch)",
+  "missions": [
+   {
+    "t": "Total berjalan",
+    "brief": "Perbarui total setiap kali peristiwa datang.",
+    "code": "total = 0\nfor p in [3, 5, 2]:\n    total {A} p\nprint(total)",
+    "blanks": {
+     "A": [
+      "+=",
+      "=",
+      "-="
+     ]
+    },
+    "goal": {
+     "out": "10"
+    },
+    "hint": "Tambahkan ke total sebelumnya.",
+    "why": "Streaming menjaga keadaan (state) yang diperbarui per peristiwa."
+   },
+   {
+    "t": "Batch",
+    "brief": "Apa yang tampil di layar?",
+    "code": "hari_ini = [3, 5, 2, 8, 1]\nprint(sum(hari_ini[:3]))",
+    "choices": [
+     "10",
+     "19",
+     "3"
+    ],
+    "hint": "Hanya tiga peristiwa pertama yang sudah masuk saat batch jalan.",
+    "why": "Batch hanya melihat data yang tersedia saat dijalankan: 3 + 5 + 2 = 10."
+   }
+  ]
+ },
+ "de-5-2": {
+  "intro": "Pipeline yang idempoten memberi hasil sama walau dijalankan ulang. Kuncinya upsert: sisipkan baris baru, perbarui baris yang kuncinya sudah ada, sehingga tidak ada duplikat.",
+  "missions": [
+   {
+    "t": "Upsert dengan dict",
+    "brief": "Jalankan batch dua kali tanpa duplikat.",
+    "code": "tabel = {}\nbatch = [(101, 255), (102, 250)]\nfor _ in range(2):\n    for id_, total in batch:\n        tabel[{A}] = total\nprint(len(tabel))",
+    "blanks": {
+     "A": [
+      "id_",
+      "total",
+      "len(tabel)"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Kunci unik adalah id.",
+    "why": "Menyimpan per id menimpa baris yang sama, persis seperti upsert."
+   },
+   {
+    "t": "Insert naif",
+    "brief": "Apa yang tampil di layar?",
+    "code": "tabel = []\nfor _ in range(2):\n    tabel.extend([101, 102])\nprint(len(tabel))",
+    "choices": [
+     "4",
+     "2",
+     "1"
+    ],
+    "hint": "Tanpa kunci, setiap jalan menambah baris.",
+    "why": "Insert biasa menggandakan data saat pipeline diulang."
+   }
+  ]
+ },
+ "de-5-3": {
+  "intro": "Airflow menjalankan pipeline sebagai DAG: tugas-tugas dengan ketergantungan yang tidak berputar. Penjadwal menjalankan tugas setelah semua tugas sebelumnya berhasil, dan mencoba ulang yang gagal.",
+  "main": "dag = {'ekstrak': [], 'bersihkan': ['ekstrak'], 'agregasi': ['bersihkan'],\n       'muat_dashboard': ['agregasi'], 'kirim_email': ['agregasi']}\nselesai = []\nwhile len(selesai) < len(dag):\n    for tugas, butuh in dag.items():\n        if tugas not in selesai and all(b in selesai for b in butuh):\n            selesai.append(tugas)\n            print('jalankan', tugas)\nprint('urutan:', selesai)",
+  "missions": [
+   {
+    "t": "Siap dijalankan",
+    "brief": "Tugas boleh jalan bila semua ketergantungannya selesai.",
+    "code": "selesai = ['ekstrak']\nbutuh = ['ekstrak', 'bersihkan']\nprint({A}(b in selesai for b in butuh))",
+    "blanks": {
+     "A": [
+      "all",
+      "any",
+      "len"
+     ]
+    },
+    "goal": {
+     "out": "False"
+    },
+    "hint": "Semua harus selesai.",
+    "why": "Bersihkan belum selesai, jadi tugas ini menunggu."
+   },
+   {
+    "t": "Retry",
+    "brief": "Apa yang tampil di layar?",
+    "code": "hasil = ['gagal', 'gagal', 'ok']\npercobaan = 0\nfor h in hasil:\n    percobaan += 1\n    if h == 'ok':\n        break\nprint(percobaan)",
+    "choices": [
+     "3",
+     "1",
+     "2"
+    ],
+    "hint": "Coba lagi sampai berhasil.",
+    "why": "Airflow mencoba ulang tugas yang gagal; di sini berhasil pada percobaan ketiga."
+   }
+  ]
+ },
+ "de-5-5": {
+  "intro": "Reverse ETL mengirim data hasil olahan dari warehouse kembali ke alat operasional (CRM, email, iklan), sehingga tim bisnis bisa bertindak langsung dari data.",
+  "main": "warehouse = [{'email': 'ani@x.id', 'skor_churn': 0.8}, {'email': 'budi@x.id', 'skor_churn': 0.2},\n             {'email': 'cici@x.id', 'skor_churn': 0.65}]\ncrm = {}\nfor baris in warehouse:\n    if baris['skor_churn'] >= 0.6:\n        crm[baris['email']] = 'kampanye retensi'\nprint('dikirim ke CRM:', crm)",
+  "missions": [
+   {
+    "t": "Pilih yang dikirim",
+    "brief": "Kirim pelanggan dengan skor churn minimal 0,6.",
+    "code": "skor = {'ani': 0.8, 'budi': 0.2, 'cici': 0.65}\nprint([n for n, s in skor.items() if s {A} 0.6])",
+    "blanks": {
+     "A": [
+      ">=",
+      "<",
+      "=="
+     ]
+    },
+    "goal": {
+     "out": "['ani', 'cici']"
+    },
+    "hint": "Skor tinggi berarti berisiko.",
+    "why": "Hanya pelanggan berisiko yang disinkronkan ke CRM."
+   },
+   {
+    "t": "Arah data",
+    "brief": "Apa yang tampil di layar?",
+    "code": "alur = ['aplikasi', 'warehouse', 'CRM']\nprint(alur[-1])",
+    "choices": [
+     "CRM",
+     "warehouse",
+     "aplikasi"
+    ],
+    "hint": "Ujung alur reverse ETL.",
+    "why": "Reverse ETL berakhir di alat operasional seperti CRM."
+   }
+  ]
+ },
+ "de-5-6": {
+  "intro": "Kontrak data menetapkan skema yang dijanjikan produsen: nama kolom, tipe, dan aturan. Validasi di awal pipeline menolak data yang melanggar sebelum merusak tabel hilir.",
+  "missions": [
+   {
+    "t": "Cek tipe",
+    "brief": "Tolak baris yang total-nya bukan angka.",
+    "code": "baris = [{'total': 10}, {'total': 'abc'}, {'total': 5}]\nsah = [b for b in baris if {A}(b['total'], int)]\nprint(len(sah))",
+    "blanks": {
+     "A": [
+      "isinstance",
+      "type",
+      "len"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Periksa tipe nilai.",
+    "why": "Satu baris melanggar kontrak dan dikarantina."
+   },
+   {
+    "t": "Kolom wajib",
+    "brief": "Apa yang tampil di layar?",
+    "code": "wajib = {'id', 'total', 'tanggal'}\nbaris = {'id': 1, 'total': 5}\nprint(sorted(wajib - baris.keys()))",
+    "choices": [
+     "['tanggal']",
+     "[]",
+     "['id', 'total']"
+    ],
+    "hint": "Kolom yang dijanjikan tetapi tidak ada.",
+    "why": "Selisih himpunan menunjukkan kolom tanggal hilang."
+   }
+  ]
+ },
+ "de-6-1": {
+  "intro": "Kafka menyimpan pesan dalam topik yang dibagi ke beberapa partisi. Pesan dengan kunci sama selalu masuk partisi yang sama sehingga urutannya terjaga. Consumer group membagi partisi ke beberapa consumer.",
+  "main": "partisi = {0: [], 1: [], 2: []}\npesan = [('toko-1', 'pesan A'), ('toko-2', 'pesan B'), ('toko-1', 'pesan C'), ('toko-3', 'pesan D')]\nfor kunci, isi in pesan:\n    p = int(kunci[-1]) % 3\n    partisi[p].append(isi)\nprint('isi partisi:', partisi)\nconsumer = {'c1': [0, 1], 'c2': [2]}\nfor c, ps in consumer.items():\n    print(c, 'membaca', [m for p in ps for m in partisi[p]])",
+  "missions": [
+   {
+    "t": "Kunci ke partisi",
+    "brief": "Pesan dengan kunci sama harus ke partisi yang sama.",
+    "code": "def partisi(kunci):\n    return {A} % 3\nprint(partisi('toko-7'), partisi('toko-7'))",
+    "blanks": {
+     "A": [
+      "len(kunci)",
+      "len(kunci) + 1",
+      "len(kunci) * 2 + 1"
+     ]
+    },
+    "goal": {
+     "out": "0 0"
+    },
+    "hint": "Panjang toko-7 adalah 6.",
+    "why": "Fungsi partisi yang deterministik selalu mengirim kunci yang sama ke partisi yang sama, sehingga urutan per toko terjaga."
+   },
+   {
+    "t": "Consumer group",
+    "brief": "Apa yang tampil di layar?",
+    "code": "partisi = [0, 1, 2, 3]\nconsumer = 2\nprint([p % consumer for p in partisi])",
+    "choices": [
+     "[0, 1, 0, 1]",
+     "[0, 0, 1, 1]",
+     "[2, 2, 2, 2]"
+    ],
+    "hint": "Partisi dibagi bergiliran.",
+    "why": "Dua consumer masing-masing mendapat dua partisi."
+   }
+  ]
+ },
+ "de-6-2": {
+  "intro": "Antrean pesan memisahkan pengirim dan penerima: pengirim menaruh pesan, penerima mengambilnya saat siap. Pesan yang gagal diproses berulang kali dipindah ke dead letter queue.",
+  "main": "antrean = ['email-1', 'email-2', 'rusak', 'email-3']\ndlq = []\nterkirim = []\nwhile antrean:\n    pesan = antrean.pop(0)\n    if pesan == 'rusak':\n        dlq.append(pesan)\n        continue\n    terkirim.append(pesan)\nprint('terkirim:', terkirim)\nprint('dead letter queue:', dlq)",
+  "missions": [
+   {
+    "t": "FIFO",
+    "brief": "Ambil pesan paling awal dari antrean.",
+    "code": "antrean = ['a', 'b', 'c']\nprint(antrean.pop({A}))",
+    "blanks": {
+     "A": [
+      "0",
+      "-1",
+      "1"
+     ]
+    },
+    "goal": {
+     "out": "a"
+    },
+    "hint": "Yang pertama masuk, pertama keluar.",
+    "why": "pop(0) mengambil dari depan antrean."
+   },
+   {
+    "t": "Dead letter",
+    "brief": "Apa yang tampil di layar?",
+    "code": "gagal = {'p1': 1, 'p2': 4, 'p3': 5}\nbatas = 3\nprint([p for p, n in gagal.items() if n > batas])",
+    "choices": [
+     "['p2', 'p3']",
+     "['p1']",
+     "[]"
+    ],
+    "hint": "Gagal lebih dari 3 kali.",
+    "why": "Pesan yang terus gagal disisihkan agar tidak menghambat antrean."
+   }
+  ]
+ },
+ "de-7-2": {
+  "intro": "Spark memproses data besar secara paralel. Data dibagi ke partisi, tiap partisi diproses sendiri (map), lalu hasilnya digabung (reduce). Transformasi bersifat malas dan baru dijalankan saat ada aksi.",
+  "main": "data = [('Bandung', 120), ('Medan', 80), ('Bandung', 60), ('Bali', 150), ('Medan', 40), ('Bali', 10)]\npartisi = [data[0:2], data[2:4], data[4:6]]\nsebagian = []\nfor p in partisi:\n    hitung = {}\n    for kota, n in p:\n        hitung[kota] = hitung.get(kota, 0) + n\n    sebagian.append(hitung)\nprint('hasil per partisi:', sebagian)\nakhir = {}\nfor h in sebagian:\n    for kota, n in h.items():\n        akhir[kota] = akhir.get(kota, 0) + n\nprint('hasil reduce:', akhir)",
+  "missions": [
+   {
+    "t": "Map",
+    "brief": "Kalikan setiap nilai di semua partisi dengan 2.",
+    "code": "partisi = [[1, 2], [3]]\nprint([[x * 2 for x in p] for p in {A}])",
+    "blanks": {
+     "A": [
+      "partisi",
+      "partisi[0]",
+      "[partisi]"
+     ]
+    },
+    "goal": {
+     "out": "[[2, 4], [6]]"
+    },
+    "hint": "Proses tiap partisi.",
+    "why": "Map berjalan di setiap partisi secara terpisah."
+   },
+   {
+    "t": "Reduce",
+    "brief": "Apa yang tampil di layar?",
+    "code": "sebagian = [10, 25, 5]\nprint(sum(sebagian))",
+    "choices": [
+     "40",
+     "25",
+     "3"
+    ],
+    "hint": "Gabungkan hasil partisi.",
+    "why": "Reduce menjumlah hasil parsial dari tiap partisi."
+   }
+  ]
+ },
+ "de-8-1": {
+  "intro": "Peta layanan cloud untuk data: penyimpanan objek (S3, GCS), warehouse (BigQuery, Redshift, Snowflake), streaming (Kinesis, Pub/Sub), dan orkestrasi. Biaya dihitung dari data yang disimpan dan dipindai.",
+  "main": "harga_per_tb = 6.25\ntabel_gb = 800\nkolom_dibaca = 0.2\ntanpa = tabel_gb / 1024 * harga_per_tb\ndengan = tabel_gb * kolom_dibaca / 1024 * harga_per_tb\nprint('scan semua kolom: $', round(tanpa, 2))\nprint('scan 20% kolom : $', round(dengan, 2))",
+  "missions": [
+   {
+    "t": "Biaya scan",
+    "brief": "Hitung biaya memindai 2 TB dengan $5 per TB.",
+    "code": "tb = 2\nharga = 5\nprint(tb {A} harga)",
+    "blanks": {
+     "A": [
+      "*",
+      "+",
+      "/"
+     ]
+    },
+    "goal": {
+     "out": "10"
+    },
+    "hint": "Volume kali harga.",
+    "why": "Warehouse serverless menagih per data yang dipindai."
+   },
+   {
+    "t": "Hemat kolom",
+    "brief": "Apa yang tampil di layar?",
+    "code": "biaya_penuh = 10\nprint(biaya_penuh * 0.2)",
+    "choices": [
+     "2.0",
+     "10",
+     "8.0"
+    ],
+    "hint": "Hanya 20% kolom dibaca.",
+    "why": "SELECT kolom tertentu jauh lebih murah daripada SELECT *."
+   }
+  ]
+ },
+ "de-8-2": {
+  "intro": "Docker membungkus aplikasi dan dependensinya dalam image. Kubernetes menjalankan dan menjaga banyak container. Terraform menulis infrastruktur sebagai kode sehingga bisa diulang dan ditinjau.",
+  "main": "diinginkan = {'replika': 3}\nberjalan = ['pod-1', 'pod-2', 'pod-3']\nberjalan.remove('pod-2')\nprint('pod mati, tersisa', berjalan)\nnomor = 4\nwhile len(berjalan) < diinginkan['replika']:\n    berjalan.append('pod-' + str(nomor))\n    nomor += 1\nprint('Kubernetes memulihkan ke', berjalan)\nrencana = {'bucket': 'tambah', 'vm': 'ubah'}\nprint('terraform plan:', rencana)",
+  "missions": [
+   {
+    "t": "Rekonsiliasi",
+    "brief": "Hitung berapa pod yang harus dibuat.",
+    "code": "diinginkan = 3\nberjalan = ['pod-1']\nprint(diinginkan {A} len(berjalan))",
+    "blanks": {
+     "A": [
+      "-",
+      "+",
+      "*"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Selisih keadaan diinginkan dan nyata.",
+    "why": "Kubernetes terus menutup selisih ini."
+   },
+   {
+    "t": "Plan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "sekarang = {'bucket', 'vm'}\nkode = {'bucket', 'vm', 'db'}\nprint(sorted(kode - sekarang))",
+    "choices": [
+     "['db']",
+     "[]",
+     "['bucket', 'vm']"
+    ],
+    "hint": "Yang ada di kode tapi belum ada di cloud.",
+    "why": "terraform plan akan menambah sumber daya db."
+   }
+  ]
+ },
+ "de-9-2": {
+  "intro": "Tes pipeline memeriksa logika transformasi dengan data kecil. Observabilitas memantau kesegaran, volume, skema, dan distribusi data di produksi, lalu memberi peringatan bila ada yang aneh.",
+  "missions": [
+   {
+    "t": "Cek volume",
+    "brief": "Peringatkan bila baris hari ini turun lebih dari 50%.",
+    "code": "kemarin, hari_ini = 1000, 400\nprint(hari_ini < kemarin * {A})",
+    "blanks": {
+     "A": [
+      "0.5",
+      "0.3",
+      "0.2"
+     ]
+    },
+    "goal": {
+     "out": "True"
+    },
+    "hint": "Setengah dari kemarin.",
+    "why": "400 jauh di bawah 500, tanda ada sumber yang gagal."
+   },
+   {
+    "t": "Kesegaran",
+    "brief": "Apa yang tampil di layar?",
+    "code": "jam_terakhir_update = 3\nbatas = 2\nprint('basi' if jam_terakhir_update > batas else 'segar')",
+    "choices": [
+     "basi",
+     "segar",
+     "3"
+    ],
+    "hint": "Lebih tua dari batas.",
+    "why": "Tabel yang tidak diperbarui 3 jam melewati batas kesegaran."
+   }
+  ]
+ },
+ "de-9-3": {
+  "intro": "Keamanan data: beri akses seminimal mungkin, enkripsi data, dan lindungi data pribadi dengan masking atau pseudonim. Analis bisa menghitung tanpa melihat nomor telepon asli.",
+  "main": "pelanggan = [{'nama': 'Ani', 'hp': '081234567890'}, {'nama': 'Budi', 'hp': '085711112222'}]\nfor p in pelanggan:\n    p['hp'] = p['hp'][:4] + '*' * 6 + p['hp'][-2:]\nprint(pelanggan)\nakses = {'analis': ['penjualan'], 'admin': ['penjualan', 'pelanggan']}\nprint('analis boleh baca pelanggan?', 'pelanggan' in akses['analis'])",
+  "missions": [
+   {
+    "t": "Masking",
+    "brief": "Tampilkan hanya 2 digit terakhir.",
+    "code": "hp = '081234567890'\nprint('*' * 10 + hp[{A}])",
+    "blanks": {
+     "A": [
+      "-2:",
+      ":2",
+      "2:"
+     ]
+    },
+    "goal": {
+     "out": "**********90"
+    },
+    "hint": "Dua karakter terakhir.",
+    "why": "Masking menyembunyikan sebagian besar data pribadi."
+   },
+   {
+    "t": "Least privilege",
+    "brief": "Apa yang tampil di layar?",
+    "code": "akses = {'analis': ['penjualan']}\nprint('pelanggan' in akses['analis'])",
+    "choices": [
+     "False",
+     "True",
+     "['penjualan']"
+    ],
+    "hint": "Analis hanya diberi tabel penjualan.",
+    "why": "Prinsip akses minimum: tabel pribadi tidak diberikan bila tidak perlu."
+   }
+  ]
+ },
+ "de-9-4": {
+  "intro": "Lineage mencatat asal setiap tabel dan ke mana ia mengalir. Katalog data membantu orang menemukan tabel, pemiliknya, dan artinya. Saat sumber rusak, lineage menunjukkan dashboard mana yang terdampak.",
+  "main": "hilir = {'pesanan_mentah': ['pesanan_bersih'], 'pesanan_bersih': ['penjualan_harian', 'churn_fitur'],\n         'penjualan_harian': ['dashboard_ceo'], 'churn_fitur': ['model_churn']}\nterdampak = []\nantre = ['pesanan_mentah']\nwhile antre:\n    t = antre.pop(0)\n    for h in hilir.get(t, []):\n        terdampak.append(h)\n        antre.append(h)\nprint('jika pesanan_mentah rusak, terdampak:', terdampak)",
+  "missions": [
+   {
+    "t": "Turunan langsung",
+    "brief": "Ambil tabel yang langsung dibuat dari pesanan_bersih.",
+    "code": "hilir = {'pesanan_bersih': ['penjualan_harian', 'churn_fitur']}\nprint(hilir[{A}])",
+    "blanks": {
+     "A": [
+      "'pesanan_bersih'",
+      "'penjualan_harian'",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "['penjualan_harian', 'churn_fitur']"
+    },
+    "hint": "Kunci tabel sumber.",
+    "why": "Lineage menyimpan daftar tabel hilir untuk setiap tabel."
+   },
+   {
+    "t": "Dampak",
+    "brief": "Apa yang tampil di layar?",
+    "code": "hilir = {'a': ['b'], 'b': ['c', 'd']}\nprint(len(hilir['a']) + len(hilir['b']))",
+    "choices": [
+     "3",
+     "2",
+     "4"
+    ],
+    "hint": "Semua tabel di bawah a.",
+    "why": "Kerusakan di a merambat ke b, c, dan d."
+   }
+  ]
+ },
+ "de-10-1": {
+  "intro": "Proyek: pipeline penjualan harian. Ekstrak pesanan, validasi, buang duplikat, agregasi per hari dan kota, lalu muat ke tabel laporan secara idempoten.",
+  "main": "pesanan = [{'id': 1, 'tgl': '10-01', 'kota': 'Bandung', 'total': 120},\n           {'id': 2, 'tgl': '10-01', 'kota': 'Medan', 'total': 80},\n           {'id': 2, 'tgl': '10-01', 'kota': 'Medan', 'total': 80},\n           {'id': 3, 'tgl': '10-02', 'kota': 'Bandung', 'total': -5}]\nunik = {p['id']: p for p in pesanan}\nsah = [p for p in unik.values() if p['total'] > 0]\nlaporan = {}\nfor p in sah:\n    kunci = (p['tgl'], p['kota'])\n    laporan[kunci] = laporan.get(kunci, 0) + p['total']\nprint('masuk', len(pesanan), '| unik', len(unik), '| sah', len(sah))\nprint('laporan:', laporan)",
+  "missions": [
+   {
+    "t": "Buang duplikat",
+    "brief": "Simpan satu pesanan per id.",
+    "code": "pesanan = [{'id': 1}, {'id': 2}, {'id': 2}]\nunik = {p[{A}]: p for p in pesanan}\nprint(len(unik))",
+    "blanks": {
+     "A": [
+      "'id'",
+      "0",
+      "'total'"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Kunci unik pesanan.",
+    "why": "Dict berkunci id otomatis menyisakan satu pesanan per id."
+   },
+   {
+    "t": "Validasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "total = [120, 80, -5, 0]\nprint(len([t for t in total if t > 0]))",
+    "choices": [
+     "2",
+     "3",
+     "4"
+    ],
+    "hint": "Total harus positif.",
+    "why": "Nilai -5 dan 0 ditolak oleh validasi."
+   }
+  ]
+ }
+}
