@@ -46,7 +46,13 @@ def cek(track, cfg, minimal=2):
     gsrc = ROOT / "src" / "game" / f"{track}.json"
     misi = {}
     if gsrc.exists():
-        for lid, t_, code in _game.codes(json.loads(gsrc.read_text())):
+        gj = json.loads(gsrc.read_text())
+        if gj.get("_kind") == "sql":
+            import game_sql as _gs
+            it = _gs.codes(gj)
+        else:
+            it = _game.codes(gj)
+        for lid, t_, code in it:
             misi.setdefault(lid, []).append((f"misi {t_}", code))
     lompat, kurang = [], []
     skip = set(cfg.get("abaikan") or [])

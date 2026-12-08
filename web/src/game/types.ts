@@ -23,3 +23,16 @@ export function stationsFor(code: string): Stations {
 export function mergeStations(...s: Stations[]): Stations {
   return { gate: s.some((x) => x.gate), belt: s.some((x) => x.belt), machine: s.some((x) => x.machine) };
 }
+
+/* ---------- jalur SQL (dibuat tools/build/game_sql.py dari SQLite sungguhan) ---------- */
+export interface SqlRow { id: string; v: string[]; src?: string[]; g?: number }
+export interface SqlStage {
+  k: "from" | "join" | "where" | "group" | "agg" | "having" | "select" | "distinct" | "order" | "limit" | "result" | "before" | "write" | "create" | "drop" | "tx" | "note" | "error";
+  ln: number; note: string; t: string; cols: string[]; rows: SqlRow[]; more: number;
+  drop?: string[]; hl?: string[]; final?: boolean; tx?: string; schema?: [string, string, string][];
+}
+export interface SqlRun { s: SqlStage[]; err: [string, string] | null; cols?: string[]; rows?: string[][]; n?: number; ok?: boolean }
+export interface SqlIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { cols?: string[]; rows?: string[][]; n?: number }; runs: Record<string, SqlRun>; hint: string; why: string }
+export interface SqlTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: SqlRun; hint: string; why: string }
+export type SqlMission = SqlIsi | SqlTebak;
+export interface SqlGame { kind: "sql"; intro: string; parts: [string, string][]; main: SqlRun & { code: string }; missions: SqlMission[] }
