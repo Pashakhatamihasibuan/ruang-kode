@@ -12,6 +12,8 @@ type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();
+  const js = game.lang === "js" || game.lang === "ts";
+  const lang = js ? "js" : "py";
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
@@ -25,8 +27,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [ready, setReady] = useState(false);
 
   const stations: Stations = useMemo(
-    () => mergeStations(stationsFor(game.main?.code ?? ""), ...game.missions.map((m) => stationsFor(m.code))),
-    [game],
+    () => mergeStations(stationsFor(game.main?.code ?? "", lang), ...game.missions.map((m) => stationsFor(m.code, lang))),
+    [game, lang],
   );
 
   // apa yang sedang diputar: contoh utama atau salah satu misi
@@ -81,7 +83,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       if (!alive || !cv.current) return;
       if (!m.webglOk()) { setFailed(true); return; }
       try {
-        w = new m.World(cv.current, theme);
+        w = new m.World(cv.current, theme, lang);
         w.setStations(stations);
         world.current = w;
         w.start();
@@ -89,7 +91,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       } catch { setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { alive = false; setReady(false); world.current = null; w?.dispose(); };
-  }, [near, want, use3d, theme, stations]);
+  }, [near, want, use3d, theme, stations, lang]);
 
   useEffect(() => { if (ready) world.current?.show(step, prev); }, [ready, step, prev]);
 
@@ -136,7 +138,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   function runMission() {
     if (!M) return;
     if (M.type === "isi") {
-      if (M.blanks.some(([n]) => !pick[n])) return;
+      if (M.blanks.some(([n]) => pick[n] === undefined)) return;
       const key = M.blanks.map(([n]) => pick[n]).join("|");
       const r = M.runs[key];
       load_(r, filled(M), `Misi ${mi + 1}`, true);
@@ -161,7 +163,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   }
 
   /* ---------- tampilan ---------- */
-  const narr = step ? narrate(step, prev ?? undefined, code) : run ? "Tekan Putar untuk menjalankan program langkah demi langkah." : "Pilih isian lalu tekan Jalankan.";
+  const narr = step ? narrate(step, prev ?? undefined, code, lang) : run ? "Tekan Putar untuk menjalankan program langkah demi langkah." : "Pilih isian lalu tekan Jalankan.";
   const lines = code.split("\n");
   const vars2d: [string, Val][] = step ? Object.entries(step.g).filter(([, v]) => v[1] !== "function") : [];
   const locals2d: [string, Val][] = step?.fn ? Object.entries(step.l ?? {}) : [];
@@ -225,7 +227,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
               </div>
               {stations.machine && (
                 <div className={`a2-st ${step?.fn ? "on" : ""}`}>
-                  <b className="a2-h">Fungsi {step?.fn ? `${step.fn}()` : ""}</b>
+                  <b className="a2-h">Fungsi {step?.fn ? (step.fn.includes(" ") ? step.fn : `${step.fn}()`) : ""}</b>
                   <div className="a2-crates">{locals2d.map(([k, v]) => <span key={k} className={`a2-crate t-${v[1]}`}><small>{k}</small><code>{v[0]}</code></span>)}
                     {step?.k === "leave" && <span className="a2-crate t-ret"><small>kembali</small><code>{step.ret?.[0]}</code></span>}</div>
                 </div>
@@ -233,7 +235,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
               {stations.gate && (
                 <div className="a2-st">
                   <b className="a2-h">Gerbang</b>
-                  {step?.cond != null ? <p className="small" style={{ margin: 0 }}><code>{step.cond}</code> → <b className={step.c ? "a2-t" : "a2-f"}>{step.c ? "True" : "False"}</b></p> : <span className="muted small">menunggu kondisi</span>}
+                  {step?.cond != null ? <p className="small" style={{ margin: 0 }}><code>{step.cond}</code> → <b className={step.c ? "a2-t" : "a2-f"}>{js ? String(!!step.c) : step.c ? "True" : "False"}</b></p> : <span className="muted small">menunggu kondisi</span>}
                 </div>
               )}
               {stations.belt && (
@@ -242,8 +244,17 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                   <span className="small">{step && (step.k === "for" || step.k === "while") ? (step.it ? `putaran ke-${step.it}` : "selesai") : "–"}</span>
                 </div>
               )}
+              {stations.loop && (
+                <div className="a2-st a2-loop">
+                  <b className="a2-h">Event loop{step?.q ? ` · ${step.q.t} ms` : ""}</b>
+                  <div className="a2-q"><small>Call stack</small>{(step?.q?.st ?? []).slice().reverse().map((x, k) => <span key={k} className="a2-chip st">{x}</span>)}</div>
+                  <div className="a2-q"><small>Web API</small>{(step?.q?.api ?? []).map(([a, ms], k) => <span key={k} className="a2-chip">{a.split(" · ")[0]} · {ms == null ? "menunggu" : `${ms} ms lagi`}</span>)}</div>
+                  <div className="a2-q"><small>Macrotask</small>{(step?.q?.mac ?? []).map((a, k) => <span key={k} className="a2-chip">{a.split(" · ")[0]}</span>)}</div>
+                  <div className="a2-q"><small>Microtask</small>{(step?.q?.mic ?? []).map((a, k) => <span key={k} className="a2-chip mic">{a}</span>)}</div>
+                </div>
+              )}
               <div className="a2-st a2-screen">
-                <b className="a2-h">Layar</b>
+                <b className="a2-h">{js ? "Konsol" : "Layar"}</b>
                 <pre className={`out ${step?.err ? "err" : ""}`}>{(step?.o ?? "") + (step?.err ? `\n${step.err[0]}: ${step.err[1]}` : "") || "(belum ada keluaran)"}</pre>
               </div>
             </div>
@@ -276,7 +287,9 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           {tab === "ringkas" && (
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
-              <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
+              {js
+                ? <p className="small">Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null} Seret panggung untuk memutar, gulir untuk memperbesar.</p>
+                : <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
               {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}
             </div>
@@ -285,12 +298,19 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           {tab === "komponen" && (
             <div className="arena-pane" role="tabpanel">
               <ul className="arena-parts">
+                {js ? <>
+                  <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Warna kotak menunjukkan tipe: <span className="a2-crate t-number mini">number</span> <span className="a2-crate t-string mini">string</span> <span className="a2-crate t-boolean mini">boolean</span> <span className="a2-crate t-undefined mini">undefined</span> <span className="a2-crate t-array mini">array</span> <span className="a2-crate t-object mini">object</span>.</li>
+                  <li><b>Konsol</b>: semua yang ditulis <code>console.log</code>. Berubah merah bila program error.</li>
+                  {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti true, merah berarti false.</li>}
+                  {stations.loop && <li><b>Dapur event loop</b>: <b>call stack</b> menumpuk fungsi yang sedang berjalan. Timer menunggu di <b>Web API</b>, lalu pindah ke <b>antrean macrotask</b>. Callback <code>then</code> dan <code>await</code> masuk <b>antrean microtask</b>, yang selalu dikosongkan lebih dulu setiap call stack kosong.</li>}
+                </> : <>
                 <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Namanya di atas, isinya di depan. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-float mini">float</span> <span className="a2-crate t-str mini">str</span> <span className="a2-crate t-bool mini">bool</span> <span className="a2-crate t-NoneType mini">None</span>.</li>
                 <li><b>Layar</b>: semua yang ditampilkan <code>print</code>. Berubah merah bila program error.</li>
                 {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti True, merah berarti False.</li>}
+                </>}
                 {stations.belt && <li><b>Ban berjalan</b>: setiap putaran perulangan menaruh satu barang di ban, lengkap dengan hitungan putarannya.</li>}
                 {stations.machine && <li><b>Mesin fungsi</b>: menyala saat fungsi dipanggil. Variabel lokalnya ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
-                <li><b>Kodi</b>: robot yang berjalan ke stasiun yang sedang dipakai baris saat ini.</li>
+                <li><b>{js ? "Jeka" : "Kodi"}</b>: robot yang berjalan ke stasiun yang sedang dipakai baris saat ini.</li>
                 {game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}
               </ul>
             </div>
@@ -325,7 +345,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                         <div key={n} className="arena-blank" role="radiogroup" aria-label={`Isian ${n}`}>
                           <span className="small"><b>▢{n}</b></span>
                           {opts.map((o) => (
-                            <button key={o} type="button" role="radio" aria-checked={pick[n] === o} className={`chip-btn ${pick[n] === o ? "on" : ""}`} onClick={() => { setPick((p) => ({ ...p, [n]: o })); setResult(null); }}><code>{o}</code></button>
+                            <button key={o} type="button" role="radio" aria-checked={pick[n] === o} className={`chip-btn ${pick[n] === o ? "on" : ""}`} onClick={() => { setPick((p) => ({ ...p, [n]: o })); setResult(null); }}>{o.trim() ? <code>{o}</code> : <i>(dikosongkan)</i>}</button>
                           ))}
                         </div>
                       ))}
@@ -339,7 +359,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                     </div>
                   )}
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-                    <button type="button" className="btn primary" onClick={runMission} disabled={M.type === "isi" ? M.blanks.some(([n]) => !pick[n]) : choice == null}>
+                    <button type="button" className="btn primary" onClick={runMission} disabled={M.type === "isi" ? M.blanks.some(([n]) => pick[n] === undefined) : choice == null}>
                       {M.type === "isi" ? "▶ Jalankan" : "Kunci jawaban"}
                     </button>
                     {M.hint && (tries[mi] ?? 0) > 0 && <span className="small muted" style={{ alignSelf: "center" }}>Petunjuk: {M.hint}</span>}
