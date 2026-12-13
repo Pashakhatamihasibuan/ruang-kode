@@ -364,3 +364,40 @@ def terapkan(root, track, bodies):
         if lang:
             b["game"]["lang"] = lang
     return len(src)
+
+
+# Stasiun dunia 3D hanya muncul bila konsepnya sudah diajarkan di jalur itu (atau memang prasyarat jalur).
+# Nama konsep sama dengan tools/cek/aturan/<jalur>.json.
+STASIUN = {
+    "gate": ["if/else", "if/else/switch", "switch", "while", "match-case", "if/when", "if"],
+    "belt": ["for", "while", "do-while", "for-each", "for/while/do", "for...of/for...in", "perulangan"],
+    "machine": ["fungsi (def)", "fungsi (function)", "method buatan sendiri", "arrow function", "class",
+                "kelas buatan sendiri", "fungsi", "fungsi (fun)"],
+    "board": ["list", "array", "ArrayList/List", "List"],
+    "loop": ["timer (setTimeout/setInterval)", "Promise", "async/await", "async"],
+}
+
+
+def tahap(root, track, bodies):
+    """Isi game.lv: stasiun mana yang boleh tampil di pelajaran ini menurut urutan materi."""
+    import re
+    f = Path(root) / "tools" / "cek" / "aturan" / f"{track}.json"
+    if not f.exists():
+        return
+    rules = json.loads(f.read_text())["aturan"]
+    names = {r[0] for r in rules}
+    intro = {}
+    for i, b in enumerate(bodies.values()):
+        for name, _, title_rx in rules:
+            if name not in intro and re.search(title_rx, b.get("title", ""), re.I):
+                intro[name] = i
+    for i, b in enumerate(bodies.values()):
+        g = b.get("game")
+        if not g or g.get("kind") in ("sql", "web", "git"):
+            continue
+        lv = {}
+        for st, cs in STASIUN.items():
+            known = [c for c in cs if c in names]
+            if known:
+                lv[st] = any(intro.get(c, 10**9) <= i for c in known)
+        g["lv"] = lv

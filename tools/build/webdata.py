@@ -107,6 +107,7 @@ def export(root, app_js, data, keys, deep):
                         "c": light.get(t["k"], "#C9D2F0"), "cd": dark.get(t["k"], "#C9D2F0"), "mods": mods_meta})
         _contoh(root, t, bodies)
         _game.terapkan(root, t["k"], bodies)
+        _game.tahap(root, t["k"], bodies)
         _v3(root, t, bodies)
         (out / "t" / f"{t['k']}.json").write_text(json.dumps(bodies, ensure_ascii=False, separators=(",", ":")))
 

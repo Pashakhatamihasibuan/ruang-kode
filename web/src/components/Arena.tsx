@@ -32,7 +32,13 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [ready, setReady] = useState(false);
 
   const stations: Stations = useMemo(
-    () => mergeStations(stationsFor(game.main?.code ?? "", slang), ...game.missions.map((m) => stationsFor(m.code, slang))),
+    () => {
+      const s = mergeStations(stationsFor(game.main?.code ?? "", slang), ...game.missions.map((m) => stationsFor(m.code, slang)));
+      // stasiun untuk konsep yang belum diajarkan di pelajaran ini tidak ditampilkan
+      const lv = game.lv ?? {};
+      (Object.keys(lv) as (keyof Stations)[]).forEach((k) => { if (!lv[k]) s[k] = false; });
+      return s;
+    },
     [game, slang],
   );
 
@@ -336,7 +342,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
               {game.intro && <p>{game.intro}</p>}
               {js
                 ? <p className="small">Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null} Seret panggung untuk memutar, gulir untuk memperbesar.</p>
-                : java ? <p className="small">Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Variabel lokal menjadi kotak di rak <b>Stack</b>, array angka tampil sebagai batang di lantai <b>Heap</b>, method yang dipanggil menyalakan <b>mesin oranye</b>, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
+                : java ? <p className="small">Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
                 : <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
               {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}
@@ -352,9 +358,9 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                   {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti true, merah berarti false.</li>}
                   {stations.loop && <li><b>Dapur event loop</b>: <b>call stack</b> menumpuk fungsi yang sedang berjalan. Timer menunggu di <b>Web API</b>, lalu pindah ke <b>antrean macrotask</b>. Callback <code>then</code> dan <code>await</code> masuk <b>antrean microtask</b>, yang selalu dikosongkan lebih dulu setiap call stack kosong.</li>}
                 </> : java ? <>
-                  <li><b>Rak Stack</b>: satu kotak untuk satu variabel lokal di <code>main</code>. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-double mini">double</span> <span className="a2-crate t-char mini">char</span> <span className="a2-crate t-String mini">String</span> <span className="a2-crate t-boolean mini">boolean</span>. Objek dan koleksi tampil dengan isinya.</li>
+                  <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-double mini">double</span> <span className="a2-crate t-char mini">char</span> <span className="a2-crate t-String mini">String</span> <span className="a2-crate t-boolean mini">boolean</span>. Objek dan koleksi tampil dengan isinya.</li>
                   <li><b>Konsol</b>: semua yang ditulis <code>System.out</code>. Berubah merah bila terjadi exception atau kode gagal dikompilasi.</li>
-                  {stations.board && <li><b>Lantai Heap</b>: array atau list angka digambar sebagai batang setinggi nilainya. Batang <b>kuning</b> baru saja berubah, batang <b>biru</b> sedang ditunjuk indeks seperti <code>i</code>, <code>j</code>, <code>lo</code>, atau <code>hi</code>.</li>}
+                  {stations.board && <li><b>Papan array</b>: array atau list angka digambar sebagai batang setinggi nilainya. Batang <b>kuning</b> baru saja berubah, batang <b>biru</b> sedang ditunjuk indeks seperti <code>i</code>, <code>j</code>, <code>lo</code>, atau <code>hi</code>.</li>}
                   {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti true, merah berarti false.</li>}
                 </> : <>
                 <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Namanya di atas, isinya di depan. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-float mini">float</span> <span className="a2-crate t-str mini">str</span> <span className="a2-crate t-bool mini">bool</span> <span className="a2-crate t-NoneType mini">None</span>.</li>
