@@ -173,7 +173,7 @@ export class World {
     shelf.position.set(-4.9, 0.15, -3.6);
     this.scene.add(shelf);
     this.statics.push(shelf);
-    const ms = this.sign(this.kind === "js" ? "MEMORI · let/const" : this.kind === "java" ? "STACK · variabel lokal" : this.kind === "dsa" ? "MEMORI · struktur data" : this.kind === "data" ? "MEMORI · DataFrame & array" : "MEMORI · variabel", 3.6, 0.6);
+    const ms = this.sign("MEMORI · variabel", 3.6, 0.6);
     ms.mesh.position.set(-4.9, 0.32, -1.45); ms.mesh.rotation.x = -Math.PI / 2.6;
     this.scene.add(ms.mesh);
 
@@ -352,8 +352,8 @@ export class World {
     if (!B) return;
     const b = pickBoard(s, prev, B.name);
     B.name = b?.name;
-    const head = this.kind === "java" ? "HEAP · array" : "PAPAN DATA";
-    B.label.set(b ? `${head} · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : this.kind === "java" ? "HEAP · belum ada array angka" : "PAPAN DATA · belum ada list angka");
+    const head = this.kind === "java" ? "PAPAN ARRAY" : "PAPAN DATA";
+    B.label.set(b ? `${head} · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : this.kind === "java" ? "PAPAN ARRAY · belum ada array angka" : "PAPAN DATA · belum ada list angka");
     const vals = b?.vals ?? [];
     const rg = range(vals);
     const ptrAt = new Map<number, string[]>();
