@@ -1,8 +1,9 @@
 /* Dunia 3D pelajaran Python: rak memori, layar, gerbang keputusan, ban berjalan, mesin fungsi, dan robot Kodi.
    Semua model dibuat dari bentuk sederhana (tanpa aset luar) agar ringan dan sesuai gaya Ruang Kode. */
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { fmt, frac, pickBoard, range } from "./board";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { Stage, rugMaterial } from "./stage";
 import type { Stations, Step, Val } from "./types";
 
 type Theme = "light" | "dark";
@@ -30,12 +31,20 @@ const TYPE_COLOR: Record<string, number> = {
 const LIGHT = ["MutableList", "MutableMap", "MutableSet", "IntArray", "DoubleArray", "LongArray", "BooleanArray", "CharArray", "Array<String>", "Pair", "boolean[]", "int[]", "long[]", "double[]", "char[]", "String[]", "ArrayList", "LinkedList", "List", "ArrayDeque", "PriorityQueue", "HashMap", "TreeMap", "LinkedHashMap", "HashSet", "TreeSet", "LinkedHashSet", "Optional", "Boolean", "bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
 const INDEXED = ["list", "tuple", "deque", "array"];
 type Kind = "py" | "js" | "dsa" | "data" | "java" | "kotlin";
+const TITLES: Record<Kind, { title: string; sub: string }> = {
+  py: { title: "Lab Python", sub: "Variabel, keluaran, dan alur program" },
+  js: { title: "Dapur JavaScript", sub: "Nilai, konsol, dan event loop" },
+  dsa: { title: "Lab Algoritma", sub: "Data, langkah, dan penunjuk" },
+  data: { title: "Lab Data", sub: "Tabel, kolom, dan angka" },
+  java: { title: "Pabrik JVM", sub: "Variabel, method, dan array" },
+  kotlin: { title: "Bengkel Kotlin", sub: "val, var, fun, dan list" },
+};
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
 
 interface Tween { o: THREE.Object3D; from: THREE.Vector3; to: THREE.Vector3; t0: number; dur: number; prop: "position" | "scale"; done?: () => void }
-interface Crate { g: THREE.Group; mat: THREE.MeshLambertMaterial; tex: THREE.CanvasTexture; cv: HTMLCanvasElement; val: string; type: string }
+interface Crate { g: THREE.Group; mat: THREE.MeshStandardMaterial; tex: THREE.CanvasTexture; cv: HTMLCanvasElement; val: string; type: string }
 
 function canvasTex(w: number, h: number) {
   const cv = document.createElement("canvas");
@@ -56,8 +65,7 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, max: number, size:
 export class World {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera: THREE.OrthographicCamera;
-  private controls: OrbitControls;
+  private rig: Stage;
   private theme: Theme;
   private tweens: Tween[] = [];
   /** Render hanya saat ada yang bergerak, supaya CPU dan baterai tidak terkuras. */
@@ -68,8 +76,8 @@ export class World {
   private last = performance.now();
   private delta() { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; return d; }
   private edgeMat: THREE.LineBasicMaterial;
-  private groundMat: THREE.MeshLambertMaterial;
-  private plateMat: THREE.MeshLambertMaterial;
+  private groundMat: THREE.MeshStandardMaterial;
+  private plateMat: THREE.MeshStandardMaterial;
   private crates = new Map<string, Crate>();
   private locals = new Map<string, Crate>();
   private signs: { tex: THREE.CanvasTexture; ctx: CanvasRenderingContext2D; cv: HTMLCanvasElement; text: string }[] = [];
@@ -83,13 +91,12 @@ export class World {
   private stations: Stations = { gate: true, belt: true, machine: true };
   private ro: ResizeObserver;
   private motion = true;
-  private fit = { cx: new THREE.Vector3(0, 0.6, 0), w: 18, h: 10 };
   private statics: THREE.Object3D[] = [];
 
   private kind: Kind;
   private loop!: THREE.Group; private ring!: THREE.Mesh;
   /** DSA: papan data berisi batang untuk list angka */
-  private board?: { g: THREE.Group; bars: { pivot: THREE.Group; mat: THREE.MeshLambertMaterial }[]; strip: { cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture }; label: ReturnType<World["sign"]>; name?: string };
+  private board?: { g: THREE.Group; bars: { pivot: THREE.Group; mat: THREE.MeshStandardMaterial }[]; strip: { cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture }; label: ReturnType<World["sign"]>; name?: string };
   private chips: Record<"st" | "api" | "mac" | "mic", Chip[]> = { st: [], api: [], mac: [], mic: [] };
 
   constructor(private canvas: HTMLCanvasElement, theme: Theme, kind: Kind = "py") {
@@ -99,42 +106,26 @@ export class World {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.camera = new THREE.OrthographicCamera(-10, 10, 6, -6, 0.1, 200);
-    this.camera.position.set(14, 13, 16);
-    this.camera.lookAt(0, 0.6, 0);
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.enableDamping = true;
-    this.controls.addEventListener("change", () => this.wake(600));
-    this.controls.enablePan = false;
-    this.controls.minZoom = 0.6;
-    this.controls.maxZoom = 2.4;
-    this.controls.maxPolarAngle = Math.PI * 0.45;
-    this.controls.minPolarAngle = Math.PI * 0.12;
-    this.controls.target.set(0, 0.6, 0);
-
     const p = PAL[theme];
     this.edgeMat = new THREE.LineBasicMaterial({ color: p.edge });
-    this.groundMat = new THREE.MeshLambertMaterial({ color: p.ground });
-    this.plateMat = new THREE.MeshLambertMaterial({ color: p.plate });
-    this.scene.background = new THREE.Color(p.ground);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-    sun.position.set(6, 14, 9);
-    this.scene.add(sun);
+    this.edgeMat.visible = false; // gaya realistis: tanpa garis tepi kartun
+    this.groundMat = rugMaterial(theme);
+    this.plateMat = new THREE.MeshStandardMaterial({ color: p.plate, roughness: 0.7 });
+    this.rig = new Stage(this.renderer, this.scene, canvas, theme, TITLES[kind], (ms) => this.wake(ms));
 
     this.build();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
-    this.resize();
+    this.frameAll();
   }
 
   /* ---------- pembangun bentuk ---------- */
   private box(w: number, h: number, d: number, color: number | THREE.Material | THREE.Material[], edges = true) {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const mat = typeof color === "number" ? new THREE.MeshLambertMaterial({ color }) : color;
-    const m = new THREE.Mesh(geo, mat);
-    if (edges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), this.edgeMat));
-    return m;
+    // sudut sedikit membulat seperti benda nyata; garis tepi kartun tidak dipakai lagi
+    void edges;
+    const geo = new RoundedBoxGeometry(w, h, d, 2, Math.min(0.08, Math.min(w, h, d) * 0.12));
+    const mat = typeof color === "number" ? new THREE.MeshStandardMaterial({ color }) : color;
+    return new THREE.Mesh(geo, mat);
   }
 
   private sign(text: string, w = 2.6, h = 0.7, bg?: string) {
@@ -200,7 +191,7 @@ export class World {
     const GC = this.kind === "js" ? BLUE : this.kind === "java" ? 0x14306e : this.kind === "kotlin" ? 0x7f52ff : RED;
     const pl = this.box(0.5, 2.6, 0.5, GC), pr = this.box(0.5, 2.6, 0.5, GC), top = this.box(3.4, 0.5, 0.6, GC);
     pl.position.set(-1.45, 1.3, 0); pr.position.set(1.45, 1.3, 0); top.position.set(0, 2.85, 0);
-    this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshLambertMaterial({ color: 0x9a948a, emissive: 0x000000 }));
+    this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshStandardMaterial({ color: 0x9a948a, emissive: 0x000000 }));
     this.lamp.position.set(0, 3.55, 0);
     this.gateLabel = this.sign("if kondisi", 3.4, 0.62);
     this.gateLabel.mesh.position.set(0, 2.85, 0.31);
@@ -210,7 +201,7 @@ export class World {
     const lT = this.sign(lc ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(lc ? "false" : "False", 1.4, 0.5, "#7a7468");
     lT.mesh.rotation.x = lF.mesh.rotation.x = -Math.PI / 2;
     lT.mesh.position.set(-0.85, 0.1, 2.6); lF.mesh.position.set(0.85, 0.1, 2.6);
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshLambertMaterial({ color: YELLOW }));
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshStandardMaterial({ color: YELLOW }));
     this.ball.position.set(0, 0.3, -1.2);
     this.gate.add(pl, pr, top, this.lamp, this.gateLabel.mesh, tT, tF, lT.mesh, lF.mesh, this.ball);
     this.gate.position.set(-4.6, 0, 1.8);
@@ -224,8 +215,8 @@ export class World {
     for (let i = 0; i < 8; i++) bt.ctx.fillRect(i * 64 + 4, 6, 26, 52);
     bt.tex.wrapS = THREE.RepeatWrapping; bt.tex.repeat.set(3, 1);
     this.beltTex = bt.tex;
-    const topMat = new THREE.MeshLambertMaterial({ map: bt.tex });
-    const side = new THREE.MeshLambertMaterial({ color: 0x2b2b2b });
+    const topMat = new THREE.MeshStandardMaterial({ map: bt.tex });
+    const side = new THREE.MeshStandardMaterial({ color: 0x2b2b2b });
     const beltBox = this.box(6.4, 0.5, 1.5, [side, side, topMat, side, side, side]);
     beltBox.position.set(0, 0.55, 0);
     const legs = [-2.8, 2.8].map((x) => { const l = this.box(0.35, 0.3, 1.3, 0x2b2b2b); l.position.set(x, 0.15, 0); return l; });
@@ -239,7 +230,7 @@ export class World {
     this.machine = new THREE.Group();
     this.machineBody = this.box(2.6, 2, 2, this.kind === "js" ? YELLOW : this.kind === "java" ? 0xe76f00 : this.kind === "kotlin" ? 0xe44857 : this.kind === "dsa" ? 0x6a3fb5 : this.kind === "data" ? 0x2f7d5b : BLUE);
     this.machineBody.position.set(0, 1, 0);
-    const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshLambertMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
+    const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshStandardMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
     hop.add(new THREE.LineSegments(new THREE.EdgesGeometry(hop.geometry), this.edgeMat));
     const chute = this.box(1, 0.5, 0.9, 0x2b2b2b); chute.position.set(0, 0.3, 1.3);
@@ -252,7 +243,7 @@ export class World {
     this.scene.add(this.machine);
 
     // alarm error
-    this.alarm = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.9, 16), new THREE.MeshLambertMaterial({ color: RED, emissive: 0x000000 }));
+    this.alarm = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.9, 16), new THREE.MeshStandardMaterial({ color: RED, emissive: 0x000000 }));
     this.alarm.position.set(6.3, 5.1, -4.6);
     this.scene.add(this.alarm);
 
@@ -260,15 +251,15 @@ export class World {
     if (this.kind === "dsa" || this.kind === "data" || this.kind === "java" || this.kind === "kotlin") this.buildBoard();
     // robot Kodi
     this.bot = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshLambertMaterial({ color: YELLOW }));
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1, 20), new THREE.MeshStandardMaterial({ color: YELLOW }));
     body.position.y = 0.6;
     body.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry, 30), this.edgeMat));
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), new THREE.MeshLambertMaterial({ color: 0xfffcf5 }));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), new THREE.MeshStandardMaterial({ color: 0xfffcf5 }));
     head.position.y = 1.45;
     const eyeM = new THREE.MeshBasicMaterial({ color: 0x121212 });
     const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), eyeM), e2 = e1.clone();
     e1.position.set(-0.15, 1.5, 0.36); e2.position.set(0.15, 1.5, 0.36);
-    const ant = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshLambertMaterial({ color: RED }));
+    const ant = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshStandardMaterial({ color: RED }));
     ant.position.y = 1.98;
     this.bot.add(body, head, e1, e2, ant);
     this.bot.position.set(0, 0, 1.6);
@@ -285,9 +276,9 @@ export class World {
     const eyeM = new THREE.MeshBasicMaterial({ color: YELLOW });
     const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), eyeM), e2 = e1.clone();
     e1.position.set(-0.17, 0.04, 0.31); e2.position.set(0.17, 0.04, 0.31);
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.45, 18), new THREE.MeshLambertMaterial({ color: 0xfffcf5 }));
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.45, 18), new THREE.MeshStandardMaterial({ color: 0xfffcf5 }));
     hat.position.y = 0.52; hat.add(new THREE.LineSegments(new THREE.EdgesGeometry(hat.geometry, 30), this.edgeMat));
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 10), new THREE.MeshLambertMaterial({ color: 0xfffcf5 }));
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 10), new THREE.MeshStandardMaterial({ color: 0xfffcf5 }));
     puff.position.y = 0.8;
     head.add(face, e1, e2, hat, puff);
     head.position.y = 1.4;
@@ -306,7 +297,7 @@ export class World {
     const mac = this.box(8, 0.24, 1.3, 0x2b2b2b); mac.position.set(4.3, 0.12, -1.5);
     const mic = this.box(8, 0.24, 1.3, YELLOW); mic.position.set(4.3, 0.12, 1.3);
     const sgn = (t: string, x: number, z: number, w = 3.4) => { const a = this.sign(t, w, 0.55); a.mesh.rotation.x = -Math.PI / 2; a.mesh.position.set(x, 0.03, z); return a.mesh; };
-    this.ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 10, 32), new THREE.MeshLambertMaterial({ color: BLUE }));
+    this.ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.13, 10, 32), new THREE.MeshStandardMaterial({ color: BLUE }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.position.set(0.9, 0.3, -0.1);
     this.loop.add(base, pad, oven, mac, mic, this.ring, sgn("event loop", 0.9, 1.0, 1.9),
       sgn("CALL STACK", -6, 1.4, 2.8), sgn("WEB API · timer", -2.1, 1.75, 3.4),
@@ -322,9 +313,9 @@ export class World {
     const base = this.box(17, 0.5, 5.6, this.groundMat); base.position.set(0, -0.25, 0);
     const deck = this.box(15.6, 0.16, 4.4, 0x1f3b45); deck.position.set(0, 0.08, 0);
     g.add(base, deck);
-    const bars: { pivot: THREE.Group; mat: THREE.MeshLambertMaterial }[] = [];
+    const bars: { pivot: THREE.Group; mat: THREE.MeshStandardMaterial }[] = [];
     for (let i = 0; i < 9; i++) {
-      const mat = new THREE.MeshLambertMaterial({ color: 0x3fb6a8 });
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3fb6a8 });
       const geo = new THREE.BoxGeometry(1, 1, 1);
       const m = new THREE.Mesh(geo, mat);
       m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), this.edgeMat));
@@ -450,22 +441,8 @@ export class World {
     const box = new THREE.Box3();
     for (const o of [...this.statics, this.gate, this.belt, this.machine, ...(this.loop ? [this.loop] : []), ...(this.board ? [this.board.g] : [])]) if (o.visible) box.expandByObject(o);
     box.expandByPoint(new THREE.Vector3(0, 0, 2.2)); // tempat Kodi menunggu
-    const dir = new THREE.Vector3(14, 13, 16).normalize();
-    const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
-    const up = dir.clone().cross(right).normalize();
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      const c = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
-      const x = c.dot(right), y = c.dot(up);
-      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-    }
-    const center = box.getCenter(new THREE.Vector3());
-    // geser pusat ke tengah proyeksi
-    const cx = (minX + maxX) / 2 - center.dot(right), cy = (minY + maxY) / 2 - center.dot(up);
-    center.add(right.clone().multiplyScalar(cx)).add(up.clone().multiplyScalar(cy));
-    this.fit = { cx: center, w: (maxX - minX) * 1.08, h: (maxY - minY) * 1.12 };
-    this.resetView();
-    this.resize();
+    this.rig.frame(box);
+    if (!this.running) this.rig.render();
   }
 
   private drawScreen(text: string, err: [string, string] | null) {
@@ -490,8 +467,8 @@ export class World {
   private makeCrate(name: string, val: Val, small = false): Crate {
     const s = small ? 1 : 1.25;
     const { cv, tex, ctx } = canvasTex(384, 384);
-    const mat = new THREE.MeshLambertMaterial({ color: TYPE_COLOR[val[1]] ?? 0xfffcf5 });
-    const face = new THREE.MeshLambertMaterial({ map: tex });
+    const mat = new THREE.MeshStandardMaterial({ color: TYPE_COLOR[val[1]] ?? 0xfffcf5 });
+    const face = new THREE.MeshStandardMaterial({ map: tex });
     const mesh = this.box(s, s, s, [mat, mat, mat, mat, face, mat]);
     mesh.position.y = s / 2;
     const g = new THREE.Group();
@@ -648,8 +625,8 @@ export class World {
       this.machineLabel.set(this.kind === "java" ? "METHOD" : this.kind === "kotlin" ? "FUN" : "FUNGSI");
       this.tokens.forEach((t) => { this.scene.remove(t); this.disposeObj(t); }); this.tokens = [];
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); this.retToken = null; }
-      (this.alarm.material as THREE.MeshLambertMaterial).emissive.setHex(0x000000);
-      (this.machineBody.material as THREE.MeshLambertMaterial).emissive.setHex(0x000000);
+      (this.alarm.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
+      (this.machineBody.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
       this.botTarget.set(0, 0, 1.6);
       return;
     }
@@ -658,8 +635,8 @@ export class World {
     this.syncCrates(this.crates, globals, (i) => this.slot(i), false);
     this.syncCrates(this.locals, s.fn ? s.l ?? {} : {}, (i) => this.localSlot(i), true);
     if (prev?.o !== s.o || s.k === "error" || !prev) this.drawScreen(s.o, s.err ?? null);
-    (this.alarm.material as THREE.MeshLambertMaterial).emissive.setHex(s.k === "error" ? 0xd8301f : 0x000000);
-    const mb = this.machineBody.material as THREE.MeshLambertMaterial;
+    (this.alarm.material as THREE.MeshStandardMaterial).emissive.setHex(s.k === "error" ? 0xd8301f : 0x000000);
+    const mb = this.machineBody.material as THREE.MeshStandardMaterial;
     mb.emissive.setHex(s.fn ? 0x14306e : 0x000000);
     this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : this.kind === "java" ? "METHOD" : this.kind === "kotlin" ? "FUN" : "FUNGSI");
     if (s.q) this.syncLoop(s.q);
@@ -717,7 +694,7 @@ export class World {
   }
 
   private setLamp(on: boolean | null) {
-    const m = this.lamp.material as THREE.MeshLambertMaterial;
+    const m = this.lamp.material as THREE.MeshStandardMaterial;
     m.color.setHex(on == null ? 0x9a948a : on ? GREEN : RED);
     m.emissive.setHex(on == null ? 0x000000 : on ? 0x1b5e36 : 0x6e1a12);
   }
@@ -744,7 +721,7 @@ export class World {
     const d = this.botTarget.clone().sub(b);
     const moving = this.tweens.length > 0 || d.length() > 0.02;
     if (moving) this.wake(400);
-    const damp = this.controls.update();
+    const damp = this.rig.controls.update();
     if (!damp && now > this.activeUntil) return;
     if (d.length() > 0.02) {
       b.add(d.multiplyScalar(this.motion ? Math.min(1, dt * 4) : 1));
@@ -755,43 +732,23 @@ export class World {
       this.bot.children[1].position.y = (this.kind === "js" ? 1.4 : 1.45) + Math.sin(this.spin * 4) * 0.04;
       if (this.loop?.visible && this.tweens.length) this.ring.rotation.z -= dt * 3;
       if (this.belt.visible && this.tokens.length) this.beltTex.offset.x -= dt * 0.6;
-      const am = this.alarm.material as THREE.MeshLambertMaterial;
+      const am = this.alarm.material as THREE.MeshStandardMaterial;
       if (am.emissive.getHex() !== 0) this.alarm.rotation.y += dt * 6;
     }
-    this.renderer.render(this.scene, this.camera);
+    this.rig.render();
   };
 
   start() { if (!this.running && !this.disposed) { this.running = true; this.delta(); this.wake(); this.renderer.setAnimationLoop(this.frame); } }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
 
   resize() {
-    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 400;
-    this.renderer.setSize(w, h, false);
-    const aspect = w / h;
-    const view = Math.max(this.fit.h, this.fit.w / aspect);
-    this.camera.left = (-view * aspect) / 2; this.camera.right = (view * aspect) / 2;
-    this.camera.top = view / 2; this.camera.bottom = -view / 2;
-    this.camera.updateProjectionMatrix();
-    if (!this.running) this.renderer.render(this.scene, this.camera);
+    this.rig.resize();
+    if (!this.running) this.rig.render();
   }
 
-  resetView() {
-    this.wake();
-    this.controls.target.copy(this.fit.cx);
-    this.camera.position.copy(this.fit.cx).add(new THREE.Vector3(14, 13, 16));
-    this.camera.zoom = 1; this.camera.updateProjectionMatrix();
-  }
-  zoomBy(f: number) {
-    this.wake();
-    this.camera.zoom = Math.max(0.6, Math.min(2.4, this.camera.zoom * f));
-    this.camera.updateProjectionMatrix();
-  }
-  rotateBy(rad: number) {
-    this.wake();
-    const p = this.camera.position.clone().sub(this.controls.target);
-    p.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad);
-    this.camera.position.copy(this.controls.target).add(p);
-  }
+  resetView() { this.rig.resetView(); }
+  zoomBy(f: number) { this.rig.zoomBy(f); }
+  rotateBy(rad: number) { this.rig.rotateBy(rad); }
 
   private disposeObj(o: THREE.Object3D) {
     o.traverse((x) => {
@@ -811,7 +768,7 @@ export class World {
     this.disposed = true;
     this.stop();
     this.ro.disconnect();
-    this.controls.dispose();
+    this.rig.dispose();
     this.disposeObj(this.scene);
     this.renderer.dispose();
   }

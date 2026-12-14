@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { BaseWorld, C, PAL, canvasTex, clip, fitText, type Theme } from "./base";
 import { fileState, type GitRun, type GitState } from "./types";
+import { rugMaterial } from "./stage";
 
 const GAP = 1.9, LANE = 1.7, Z0 = -1.2;
 const STATUS_COLOR: Record<string, number> = { kerja: 0xffe28a, stage: 0x9fd8b0, keduanya: 0xffe28a, bersih: 0xfffcf5, konflik: 0xf7a99a };
@@ -27,14 +28,14 @@ export class GitWorld extends BaseWorld {
   private parents = new Map<string, string[]>();
 
   constructor(canvas: HTMLCanvasElement, theme: Theme) {
-    super(canvas, theme);
+    super(canvas, theme, { title: "Ruang Git", sub: "Commit, branch, dan merge" });
     this.view = new THREE.Vector3(6, 13, 15);
     const P = PAL[theme];
-    this.ground = this.box(1, 0.2, 1, new THREE.MeshLambertMaterial({ color: theme === "dark" ? 0x263228 : 0xdfe9d6 }));
+    this.ground = this.box(1, 0.2, 1, rugMaterial(theme, theme === "dark" ? "#263228" : "#dfe9d6"));
     this.scene.add(this.ground, this.lines, this.work, this.stage, this.stash);
     // dua meja di depan
     for (const [g, name, x] of [[this.work, "DIREKTORI KERJA", -3.4], [this.stage, "STAGING", 3.4]] as const) {
-      const top = this.box(6.2, 0.3, 3.2, new THREE.MeshLambertMaterial({ color: P.plate }));
+      const top = this.box(6.2, 0.3, 3.2, new THREE.MeshStandardMaterial({ color: P.plate }));
       top.position.set(x, 0.15, 4.4);
       top.name = "meja";
       this.scene.add(top);
@@ -43,7 +44,7 @@ export class GitWorld extends BaseWorld {
       this.scene.add(s.sp);
       g.position.set(x, 0, 4.4);
     }
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 4), new THREE.MeshLambertMaterial({ color: C.YELLOW }));
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 4), new THREE.MeshStandardMaterial({ color: C.YELLOW }));
     cone.rotation.x = Math.PI;
     cone.add(new THREE.LineSegments(new THREE.EdgesGeometry(cone.geometry), this.edgeMat));
     const hl = this.label("HEAD", 1.3, 0.46, { bg: "#f5c400", fg: "#121212", mono: true });
@@ -112,8 +113,8 @@ export class GitWorld extends BaseWorld {
     ctx.font = "700 80px ui-monospace, Menlo, monospace"; ctx.fillText(h.slice(0, 5), 128, 108);
     ctx.font = fitText(ctx, m, 200, 38, 600); ctx.fillText(clip(ctx, m, 200), 128, 176);
     void cv;
-    const side = new THREE.MeshLambertMaterial({ color: 0xb0bec5 });
-    const top = new THREE.MeshLambertMaterial({ map: tex });
+    const side = new THREE.MeshStandardMaterial({ color: 0xb0bec5 });
+    const top = new THREE.MeshStandardMaterial({ map: tex });
     const geo = new THREE.CylinderGeometry(0.72, 0.8, 0.5, 28);
     const mesh = new THREE.Mesh(geo, [side, top, side]);
     mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 40), this.edgeMat));
@@ -126,7 +127,7 @@ export class GitWorld extends BaseWorld {
     let f = this.flags.get(key);
     if (!f) {
       const g = new THREE.Group();
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), new THREE.MeshLambertMaterial({ color: 0x5a554c }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x5a554c }));
       pole.position.y = 0.55;
       const lb = this.label(text, Math.min(4.2, 0.24 * text.length + 0.7), 0.48, { mono: true });
       lb.sp.position.y = 1.2;
@@ -150,8 +151,8 @@ export class GitWorld extends BaseWorld {
       ctx.fillStyle = "#121212"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = fitText(ctx, name, 236, 42, 700, true); ctx.fillText(name, 128, 50);
       ctx.font = "600 24px Jost, system-ui, sans-serif"; ctx.fillText(xy === "  " ? "bersih" : xy.replace(/ /g, "·"), 128, 100);
-      const side = new THREE.MeshLambertMaterial({ color: STATUS_COLOR[st.area] ?? 0xfffcf5 });
-      const card = this.box(1.8, 0.12, 0.9, [side, side, new THREE.MeshLambertMaterial({ map: tex }), side, side, side]);
+      const side = new THREE.MeshStandardMaterial({ color: STATUS_COLOR[st.area] ?? 0xfffcf5 });
+      const card = this.box(1.8, 0.12, 0.9, [side, side, new THREE.MeshStandardMaterial({ map: tex }), side, side, side]);
       card.position.set(-2 + (i % 3) * 2, 0.38, -0.95 + Math.floor(i / 3) * 1.05);
       g.add(card);
     });

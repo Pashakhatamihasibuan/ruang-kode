@@ -5,10 +5,11 @@
 import * as THREE from "three";
 import { BaseWorld, C, GROUPS, PAL, canvasTex, clip, type Theme } from "./base";
 import type { SqlRow, SqlStage } from "./types";
+import { rugMaterial } from "./stage";
 
 const ROW_D = 1.0, GAP = 0.14, TH = 0.26;
 
-interface Tile { g: THREE.Group; top: THREE.CanvasTexture; cv: HTMLCanvasElement; side: THREE.MeshLambertMaterial; key: string; v: string[]; dying?: boolean }
+interface Tile { g: THREE.Group; top: THREE.CanvasTexture; cv: HTMLCanvasElement; side: THREE.MeshStandardMaterial; key: string; v: string[]; dying?: boolean }
 
 export class SqlWorld extends BaseWorld {
   private tiles = new Map<string, Tile>();
@@ -23,7 +24,7 @@ export class SqlWorld extends BaseWorld {
   private shelf!: THREE.Group;
 
   constructor(canvas: HTMLCanvasElement, theme: Theme) {
-    super(canvas, theme);
+    super(canvas, theme, { title: "Gudang SQL", sub: "Tabel, baris, dan kueri" });
     // kamera dari depan-atas agar tabel terbaca seperti lembar kerja
     this.view = new THREE.Vector3(4, 15, 12);
     this.build();
@@ -31,7 +32,7 @@ export class SqlWorld extends BaseWorld {
 
   private build() {
     const P = PAL[this.theme];
-    this.floor = this.box(1, 0.3, 1, new THREE.MeshLambertMaterial({ color: P.plate }));
+    this.floor = this.box(1, 0.3, 1, rugMaterial(this.theme));
     this.floor.position.y = -0.15;
     this.scene.add(this.floor);
     // rak gudang tempat tabel asal disimpan
@@ -97,7 +98,7 @@ export class SqlWorld extends BaseWorld {
   private makeTile(key: string, v: string[], head = false, g?: number): Tile {
     const P = PAL[this.theme];
     const { cv, tex } = canvasTex(1024, Math.round(1024 * ROW_D / this.W) || 96);
-    const side = new THREE.MeshLambertMaterial({ color: head ? C.YELLOW : g != null ? GROUPS[g % GROUPS.length] : (this.theme === "dark" ? 0x3a3a3a : C.PAPER) });
+    const side = new THREE.MeshStandardMaterial({ color: head ? C.YELLOW : g != null ? GROUPS[g % GROUPS.length] : (this.theme === "dark" ? 0x3a3a3a : C.PAPER) });
     const top = new THREE.MeshBasicMaterial({ map: tex });
     const mesh = this.box(1, TH, ROW_D, [side, side, top, side, side, side]);
     mesh.scale.x = this.W;

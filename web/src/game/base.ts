@@ -1,7 +1,8 @@
 /* Dasar bersama dunia 3D Ruang Kode: kamera isometrik ortografis, kontrol orbit, animasi tween,
    dan render hemat (hanya saat ada yang bergerak). Setiap jalur membuat dunianya sendiri di atas kelas ini. */
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { Stage, type StageOpts } from "./stage";
 
 export type Theme = "light" | "dark";
 export const PAL = {
@@ -39,13 +40,11 @@ export function clip(ctx: CanvasRenderingContext2D, text: string, max: number) {
 export abstract class BaseWorld {
   protected renderer: THREE.WebGLRenderer;
   protected scene = new THREE.Scene();
-  protected camera: THREE.OrthographicCamera;
-  protected controls: OrbitControls;
+  protected rig: Stage;
   protected theme: Theme;
   protected motion: boolean;
   protected edgeMat: THREE.LineBasicMaterial;
-  protected fit = { cx: new THREE.Vector3(0, 0, 0), w: 18, h: 10 };
-  private tweens: Tween[] = [];
+    private tweens: Tween[] = [];
   private activeUntil = 0;
   private disposed = false;
   private running = false;
@@ -54,29 +53,16 @@ export abstract class BaseWorld {
   /** Arah kamera dari titik pusat; dunia turunan boleh menggantinya lewat setView. */
   protected view = new THREE.Vector3(14, 13, 16);
 
-  constructor(protected canvas: HTMLCanvasElement, theme: Theme) {
+  constructor(protected canvas: HTMLCanvasElement, theme: Theme, opts: StageOpts) {
     this.theme = theme;
     this.motion = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.camera = new THREE.OrthographicCamera(-10, 10, 6, -6, 0.1, 300);
-    this.camera.position.set(14, 13, 16);
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.enableDamping = true;
-    this.controls.enablePan = false;
-    this.controls.minZoom = 0.5;
-    this.controls.maxZoom = 3;
-    this.controls.maxPolarAngle = Math.PI * 0.45;
-    this.controls.minPolarAngle = Math.PI * 0.08;
-    this.controls.addEventListener("change", () => this.wake(600));
     const p = PAL[theme];
     this.edgeMat = new THREE.LineBasicMaterial({ color: p.edge });
-    this.scene.background = new THREE.Color(p.ground);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-    sun.position.set(6, 14, 9);
-    this.scene.add(sun);
+    this.edgeMat.visible = false; // gaya realistis: tanpa garis tepi kartun
+    this.rig = new Stage(this.renderer, this.scene, canvas, theme, opts, (ms) => this.wake(ms));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
   }
@@ -84,11 +70,11 @@ export abstract class BaseWorld {
   protected wake(ms = 1600) { this.activeUntil = Math.max(this.activeUntil, performance.now() + ms); }
 
   protected box(w: number, h: number, d: number, color: number | THREE.Material | THREE.Material[], edges = true) {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const mat = typeof color === "number" ? new THREE.MeshLambertMaterial({ color }) : color;
-    const m = new THREE.Mesh(geo, mat);
-    if (edges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), this.edgeMat));
-    return m;
+    // sudut sedikit membulat seperti benda nyata; garis tepi kartun tidak dipakai lagi
+    void edges;
+    const geo = new RoundedBoxGeometry(w, h, d, 2, Math.min(0.08, Math.min(w, h, d) * 0.12));
+    const mat = typeof color === "number" ? new THREE.MeshStandardMaterial({ color }) : color;
+    return new THREE.Mesh(geo, mat);
   }
 
   /** Papan nama datar yang menghadap kamera. */
@@ -137,61 +123,29 @@ export abstract class BaseWorld {
     });
     fin.forEach((t) => t.done?.());
     if (this.tweens.length || this.tick(dt)) this.wake(300);
-    const damp = this.controls.update();
+    const damp = this.rig.controls.update();
     if (!damp && now > this.activeUntil) return;
-    this.renderer.render(this.scene, this.camera);
+    this.rig.render();
   };
 
   start() { if (!this.running && !this.disposed) { this.running = true; this.last = 0; this.wake(); this.renderer.setAnimationLoop(this.frame); } }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
 
-  /** Arahkan kamera agar kotak b memenuhi kanvas. */
+  /** Bangun ruangan di sekitar kotak b dan arahkan kamera agar isinya pas. */
   protected frameBox(b: THREE.Box3) {
-    const dir = this.view.clone().normalize();
-    const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
-    const up = dir.clone().cross(right).normalize();
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < 8; i++) {
-      const c = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z);
-      const x = c.dot(right), y = c.dot(up);
-      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-    }
-    const center = b.getCenter(new THREE.Vector3());
-    center.add(right.clone().multiplyScalar((minX + maxX) / 2 - center.dot(right))).add(up.clone().multiplyScalar((minY + maxY) / 2 - center.dot(up)));
-    this.fit = { cx: center, w: (maxX - minX) * 1.06, h: (maxY - minY) * 1.1 };
-    this.resetView();
-    this.resize();
+    this.rig.setView(this.view);
+    this.rig.frame(b);
+    if (!this.running) this.rig.render();
   }
 
   resize() {
-    const w = this.canvas.clientWidth || 600, h = this.canvas.clientHeight || 400;
-    this.renderer.setSize(w, h, false);
-    const aspect = w / h;
-    const view = Math.max(this.fit.h, this.fit.w / aspect);
-    this.camera.left = (-view * aspect) / 2; this.camera.right = (view * aspect) / 2;
-    this.camera.top = view / 2; this.camera.bottom = -view / 2;
-    this.camera.updateProjectionMatrix();
-    this.wake(300);
-    if (!this.running) this.renderer.render(this.scene, this.camera);
+    this.rig.resize();
+    if (!this.running) this.rig.render();
   }
 
-  resetView() {
-    this.wake();
-    this.controls.target.copy(this.fit.cx);
-    this.camera.position.copy(this.fit.cx).add(this.view);
-    this.camera.zoom = 1; this.camera.updateProjectionMatrix();
-  }
-  zoomBy(f: number) {
-    this.wake();
-    this.camera.zoom = Math.max(0.5, Math.min(3, this.camera.zoom * f));
-    this.camera.updateProjectionMatrix();
-  }
-  rotateBy(rad: number) {
-    this.wake();
-    const p = this.camera.position.clone().sub(this.controls.target);
-    p.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad);
-    this.camera.position.copy(this.controls.target).add(p);
-  }
+  resetView() { this.rig.resetView(); }
+  zoomBy(f: number) { this.rig.zoomBy(f); }
+  rotateBy(rad: number) { this.rig.rotateBy(rad); }
 
   protected disposeObj(o: THREE.Object3D) {
     o.traverse((x) => {
@@ -210,7 +164,7 @@ export abstract class BaseWorld {
     this.disposed = true;
     this.stop();
     this.ro.disconnect();
-    this.controls.dispose();
+    this.rig.dispose();
     this.disposeObj(this.scene);
     this.renderer.dispose();
   }
