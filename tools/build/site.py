@@ -230,6 +230,9 @@ def pros(l, lang):
 def lesson_body(t, l, book):
     lang = l.get("lang") or t["lang"]
     k, h = l["k"], []
+    if l.get("pm"):  # penjelasan pemula: intinya, bayangkan, di dunia kerja
+        h.append("<h2>Penjelasan sederhana</h2>" + "".join(
+            f"<p><b>{lab}:</b> {v}</p>" for lab, v in zip(("Intinya", "Bayangkan", "Di dunia kerja"), l["pm"]) if v))
     if k == "lab":
         c = book[{"java": "CHJ", "python": "CHP"}.get(t["k"], "CH")][l["n"] - 1]  # versi satu bahasa
         h += [f"<p>{p}</p>" for p in c["body"]]
@@ -369,7 +372,8 @@ def write_static(root, url, tracks, data):
                     continue
                 lu = f"{url}/belajar/{t['k']}/{l['slug']}"
                 content = lesson_body(t, l, book)
-                desc = text(re.search(r"<p>(.*?)</p>", content, re.S).group(1) if "<p>" in content else m["d"], 155) or m["d"]
+                first = l["pm"][0] if l.get("pm") else (re.search(r"<p>(.*?)</p>", content, re.S).group(1) if "<p>" in content else m["d"])
+                desc = text(first, 155) or m["d"]
                 i = flat.index(l)
                 nav = "".join(f'<p>{lab}: <a href="/belajar/{t["k"]}/{x["slug"]}">{e(x["title"])}</a></p>'
                               for lab, x in (("Sebelumnya", flat[i - 1] if i else None), ("Berikutnya", flat[i + 1] if i + 1 < len(flat) else None)) if x)

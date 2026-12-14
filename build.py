@@ -130,6 +130,14 @@ def split_tracks():
     return json.loads(res.stdout)
 
 
+def load_pemula():
+    """Penjelasan pemula per pelajaran dari src/pemula/*.json: {judul: [intinya, bayangkan, di dunia kerja]}."""
+    out = {}
+    for f in sorted((SRC / "pemula").glob("*.json")):
+        out.update(json.loads(f.read_text()))
+    return out
+
+
 def track_keys():
     """Nama konstanta kurikulum -> kunci jalur, dibaca dari TRACKS di app.js."""
     return {c: k for k, c in re.findall(r"\{k:'(\w+)'[^}]*?mods:(\w+)", read("js", "app.js"))}
@@ -148,7 +156,9 @@ def build():
     # 1. satu file untuk Artifact
     deep_path = SRC / "js" / "deep.json"
     deep = json.loads(deep_path.read_text()) if deep_path.exists() else {}
-    deep_js = f"window.DEEP={json.dumps(deep, ensure_ascii=False, separators=(',', ':'))};\n"
+    pemula = load_pemula()
+    deep_js = (f"window.DEEP={json.dumps(deep, ensure_ascii=False, separators=(',', ':'))};\n"
+               f"window.PEMULA={json.dumps(pemula, ensure_ascii=False, separators=(',', ':'))};\n")
     page = f"{HEAD}<style>\n{css}\n</style>\n{BODY.replace('%NOSCRIPT%', '')}\n<script>\n{safe_inline(deep_js + js_of(ALL_JS))}\n</script>\n"
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "artifact.html").write_text(page)
@@ -163,6 +173,11 @@ def build():
     for const, v in data["tracks"].items():
         tk = keys[const]
         dk = deep.get(tk, {})
+        # penjelasan pemula (intinya, bayangkan, di dunia kerja) ikut di isi pelajaran, dicocokkan lewat judul
+        for s_, b_ in zip([l for m in v["skel"] for l in m["lessons"]], v["bodies"]):
+            p_ = pemula.get(s_.get("t") or s_.get("_t") or "")
+            if p_ and "pm" not in b_:
+                b_["pm"] = p_
         if dk:  # pendalaman ikut di isi pelajaran (chunk jalur), dicocokkan lewat judul
             flat = [l for m in v["skel"] for l in m["lessons"]]
             for s_, b_ in zip(flat, v["bodies"]):

@@ -30,7 +30,7 @@ UMUM = [
     '<b>while</b> mengecek kondisi <b>sebelum</b> badan dijalankan. Jika kondisinya sudah salah sejak awal, badan tidak pernah dijalankan sama sekali (0 putaran). Cocok saat kita tidak tahu berapa kali harus mengulang.',
     '<b>do-while</b> menjalankan badan <b>dulu</b>, baru mengecek kondisi di akhir. Akibatnya badan <b>pasti jalan minimal sekali</b>. Lihat contoh: x = 10 dan kondisinya x &lt; 5 sudah salah, tetapi barisnya tetap tercetak satu kali. Inilah perbedaan terpenting antara while dan do-while.',
     '<b>for-each</b> menelusuri setiap isi koleksi (array atau list) satu per satu tanpa mengurus indeks, sehingga tidak mungkin salah indeks. Loop <b>bersarang</b> adalah loop di dalam loop: untuk setiap putaran loop luar, loop dalam berjalan sampai selesai, seperti baris dan kolom tabel perkalian.',
-    '<b>break</b> menghentikan loop saat itu juga, sedangkan <b>continue</b> hanya melewati sisa badan pada putaran ini lalu lanjut ke putaran berikutnya. Buka visual 3D di bawah, pilih jenis loop di panel Eksperimen, dan bandingkan sendiri jalannya.']
+    '<b>break</b> menghentikan loop saat itu juga, sedangkan <b>continue</b> hanya melewati sisa badan pada putaran ini lalu lanjut ke putaran berikutnya.']
 
 PTS = ['for: jumlah putaran pasti; while: berhenti karena keadaan.',
        'while mengecek kondisi di awal (bisa 0 kali), do-while di akhir (minimal 1 kali).',
