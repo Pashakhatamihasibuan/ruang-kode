@@ -54,6 +54,7 @@ const FLAVOR: Record<string, Partial<Prof> & Pick<Prof, "title" | "sub">> = {
   compose: { title: "Studio Compose", sub: "Composable, state, dan rekomposisi", machine: 0x4285f4, gate: 0x34a853 },
   flutter: { title: "Studio Flutter", sub: "Widget, state, dan build ulang", machine: 0x02569b, gate: 0x13b9fd },
   kmp: { title: "Jembatan Multiplatform", sub: "Kode bersama untuk Android dan iOS", machine: 0x7f52ff, gate: 0xe44857 },
+  flowg: { title: "Lab Flowchart", sub: "Simbol Flowgorithm dijalankan satu per satu", machine: 0x2f6fb5, gate: 0xe0a100, fnWord: "FUNCTION" },
   slm: { title: "Meja Slicing Mobile", sub: "Dari desain ke ukuran, tema, dan layout", machine: 0xf24e1e, gate: 0x02569b },
 };
 export function prof(kind: Kind, track?: string): Prof {

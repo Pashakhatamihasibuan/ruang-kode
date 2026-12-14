@@ -28,8 +28,49 @@ function stripComment(s) {
   }
   return s;
 }
+/* Flowgorithm menampilkan flowchart sebagai teks (Declare Integer x, Assign x = ..., If/End If, Loop While).
+   Teks itu diterjemahkan baris demi baris ke dialek di atas tanpa menggeser nomor baris. */
+const FG = /^\s*(Declare|Assign|Output|Input|Main)\b/m.test(src);
+function fromFlowgorithm(lines) {
+  const TY = { Integer: "INTEGER", Real: "REAL", String: "STRING", Boolean: "BOOLEAN" };
+  let fn = null;
+  return lines.map((line) => {
+    const ind = /^\s*/.exec(line)[0];
+    const t = stripComment(line).trim();
+    let m;
+    const o = (x) => ind + x;
+    if (!t) return line;
+    if ((m = /^Declare\s+(Integer|Real|String|Boolean)\s+Array\s+(\w+)\s*\[\s*(.+?)\s*\]$/.exec(t))) return o(`DECLARE ${m[2]} : ARRAY[0:(${m[3]}) - 1] OF ${TY[m[1]]}`);
+    if ((m = /^Declare\s+(Integer|Real|String|Boolean)\s+(.+)$/.exec(t))) return o(`DECLARE ${m[2]} : ${TY[m[1]]}`);
+    if ((m = /^Assign\s+([^=]+?)\s*=\s*(.+)$/.exec(t))) return o(`${m[1]} ← ${m[2]}`);
+    if ((m = /^Input\s+(.+)$/.exec(t))) return o(`INPUT ${m[1]}`);
+    if ((m = /^Output\s+(.+)$/.exec(t))) return o(`OUTPUT ${m[1]}`);
+    if ((m = /^If\s+(.+)$/.exec(t))) return o(`IF ${m[1]} THEN`);
+    if (t === "Else") return o("ELSE");
+    if (t === "End If") return o("ENDIF");
+    if ((m = /^For\s+(\w+)\s*=\s*(.+?)\s+(to|down to)\s+(.+?)(?:\s+step\s+(.+))?$/.exec(t))) {
+      const st = m[3] === "to" ? (m[5] ? ` STEP ${m[5]}` : "") : ` STEP -${m[5] || 1}`;
+      return o(`FOR ${m[1]} ← ${m[2]} TO ${m[4]}${st}`);
+    }
+    if (t === "End For") return o("ENDFOR");
+    if ((m = /^While\s+(.+)$/.exec(t))) return o(`WHILE ${m[1]}`);
+    if (t === "End While") return o("ENDWHILE");
+    if (t === "Do") return o("DO");
+    if ((m = /^Loop\s+While\s+(.+)$/.exec(t))) return o(`WHILE ${m[1]}`);
+    if ((m = /^Function\s+(\w+)\s*\((.*)\)\s*(?:→|->)\s*(\w+)$/.exec(t))) {
+      const ps = m[2].trim() ? m[2].split(",").map((x) => { const q = x.trim().split(/\s+/); return `${q[q.length - 1]} : ${TY[q[0]] || q[0]}`; }).join(", ") : "";
+      fn = m[3] === "None" ? "P" : "F";
+      return o(fn === "P" ? `PROCEDURE ${m[1]}(${ps})` : `FUNCTION ${m[1]}(${ps}) RETURNS ${TY[m[3]] || m[3]}`);
+    }
+    if ((m = /^Return\b\s*(.*)$/.exec(t))) { const k = fn; fn = null; return o(k === "P" ? "ENDPROCEDURE" : `ENDFUNCTION RETURN ${m[1]}`); }
+    if (t === "Main") return o("START");
+    if (t === "End") return o("END");
+    if ((m = /^Call\s+(.+)$/.exec(t))) return o(`CALL ${m[1]}`);
+    return line;
+  });
+}
 const LINES = [];
-src.split("\n").forEach((raw, i) => {
+(FG ? fromFlowgorithm(src.split("\n")) : src.split("\n")).forEach((raw, i) => {
   const s = stripComment(raw.replace(/\t/g, "    ")).replace(/\s+$/, "");
   if (!s.trim()) return;
   LINES.push({ ln: i + 1, ind: s.length - s.trimStart().length, t: s.trim().replace(/<-/g, "←") });
@@ -53,7 +94,7 @@ function tokenize(s, ln) {
       out.push({ t: "str", v: s.slice(i + 1, j) }); i = j + 1; continue;
     }
     if ((m = /^[A-Za-z_][\w]*/.exec(s.slice(i)))) {
-      const w = /^(true|false)$/i.test(m[0]) ? m[0].toUpperCase() : m[0];
+      const w = /^(true|false|mod|div|and|or|not)$/.test(m[0]) || /^(True|False)$/.test(m[0]) ? m[0].toUpperCase() : m[0];
       out.push({ t: KW.has(w) ? "kw" : "id", v: w }); i += m[0].length; continue;
     }
     const two = s.slice(i, i + 2);
@@ -312,7 +353,10 @@ function parseStmt() {
     const isF = m[1] === "FUNCTION";
     const f = { ln, name: m[2], fn: isF, params: parseParams(m[3] || "", ln), rt: m[4] ? parseType(m[4], ln) : null };
     f.body = parseBlock(until(isF ? "ENDFUNCTION" : "ENDPROCEDURE"));
-    f.eln = expectEnd(isF ? "ENDFUNCTION" : "ENDPROCEDURE", ln, m[1]).ln;
+    const endL = expectEnd(isF ? "ENDFUNCTION" : "ENDPROCEDURE", ln, m[1]);
+    f.eln = endL.ln;
+    const rm = /^ENDFUNCTION\s+RETURN\s+(.+)$/.exec(endL.t);
+    if (rm) f.retE = parseExpr(rm[1], endL.ln);
     FUNCS.set(f.name, f);
     return { k: "nop", ln };
   }
@@ -544,6 +588,7 @@ function ev(e) {
   }
 }
 const BUILTIN = {
+  LEN: (a) => (a.T === "ARRAY" ? I(a.items.length) : I(str(a).length)),
   LENGTH: (a) => (a.T === "ARRAY" ? I(a.items.length) : I(str(a).length)),
   UCASE: (a) => S(str(a).toUpperCase()), LCASE: (a) => S(str(a).toLowerCase()),
   TO_UPPER: (a) => S(str(a).toUpperCase()), TO_LOWER: (a) => S(str(a).toLowerCase()),
@@ -590,6 +635,7 @@ function invoke(f, args) {
   try {
     emit(f.ln, "enter");
     execAll(f.body);
+    if (f.retE) { emit(f.eln, "return"); ret = ev(f.retE); rln = f.eln; }
   } catch (x) {
     if (x instanceof Ret) { ret = x.v; rln = x.ln; }
     else if (x instanceof Brk || x instanceof Cont) throw new RunErr("BreakDiLuarLoop", "BREAK/CONTINUE dipakai di luar perulangan");

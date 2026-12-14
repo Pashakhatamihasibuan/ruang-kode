@@ -85,7 +85,7 @@ async function loadLang(lang: EdLang) {
     }
     case "pseudo": {
       const { StreamLanguage } = await import("@codemirror/language");
-      const KW = /^(DECLARE|CONSTANT|INPUT|OUTPUT|PRINT|IF|THEN|ELSE|ENDIF|CASE|OF|OTHERWISE|ENDCASE|FOR|EACH|IN|TO|STEP|DO|ENDFOR|NEXT|WHILE|ENDWHILE|REPEAT|UNTIL|BREAK|CONTINUE|FUNCTION|RETURNS|RETURN|ENDFUNCTION|PROCEDURE|ENDPROCEDURE|CALL|BYREF|BYVAL|TYPE|ENDTYPE|START|END|AND|OR|NOT|MOD|DIV|ARRAY)\b/;
+      const KW = /^(DECLARE|CONSTANT|INPUT|OUTPUT|PRINT|IF|THEN|ELSE|ENDIF|CASE|OF|OTHERWISE|ENDCASE|FOR|EACH|IN|TO|STEP|DO|ENDFOR|NEXT|WHILE|ENDWHILE|REPEAT|UNTIL|BREAK|CONTINUE|FUNCTION|RETURNS|RETURN|ENDFUNCTION|PROCEDURE|ENDPROCEDURE|CALL|BYREF|BYVAL|TYPE|ENDTYPE|START|END|AND|OR|NOT|MOD|DIV|ARRAY|Declare|Assign|Input|Output|If|Else|End|For|to|down|step|While|Do|Loop|Function|Return|Main|Call|mod|and|or|not|Array)\b/;
       return StreamLanguage.define({
         name: "pseudocode",
         token(s: any) {
@@ -94,7 +94,7 @@ async function loadLang(lang: EdLang) {
           if (s.match(/^"[^"]*"?/)) return "string";
           if (s.match(/^\d+(\.\d+)?/)) return "number";
           if (s.match(/^(TRUE|FALSE)\b/)) return "atom";
-          if (s.match(/^(INTEGER|REAL|STRING|BOOLEAN|CHAR)\b/)) return "type";
+          if (s.match(/^(INTEGER|REAL|STRING|BOOLEAN|CHAR|Integer|Real|String|Boolean|None)\b/)) return "type";
           if (s.match(KW)) return "keyword";
           if (s.match(/^[A-Za-z_]\w*/)) return "variable";
           if (s.match(/^(←|<-|<>|<=|>=|[-+*\/^&=<>])/)) return "operator";
