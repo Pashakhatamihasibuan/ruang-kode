@@ -193,7 +193,8 @@ export class World {
     const tT = this.box(1.6, 0.08, 2, GREEN), tF = this.box(1.6, 0.08, 2, 0x9a948a);
     tT.position.set(-0.85, 0.04, 2.1); tF.position.set(0.85, 0.04, 2.1);
     const lc = this.p.lc;
-    const lT = this.sign(lc ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(lc ? "false" : "False", 1.4, 0.5, "#7a7468");
+    const up = this.p.up;
+    const lT = this.sign(up ? "TRUE" : lc ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(up ? "FALSE" : lc ? "false" : "False", 1.4, 0.5, "#7a7468");
     lT.mesh.rotation.x = lF.mesh.rotation.x = -Math.PI / 2;
     lT.mesh.position.set(-0.85, 0.1, 2.6); lF.mesh.position.set(0.85, 0.1, 2.6);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshStandardMaterial({ color: YELLOW }));
@@ -640,14 +641,14 @@ export class World {
     const P = this.stationPos(s);
     this.botTarget.copy(P);
 
-    if ((s.k === "if" || s.k === "while" || s.k === "case") && s.cond != null) {
-      this.gateLabel.set(this.p.paren ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
+    if ((s.k === "if" || s.k === "while" || s.k === "case" || s.k === "until") && s.cond != null) {
+      this.gateLabel.set(this.p.up && !this.p.paren ? `${s.k === "case" ? "CASE OF" : s.k.toUpperCase()} ${s.cond}` : this.p.paren ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
       this.setLamp(s.c == null ? null : !!s.c);
       const b = this.ball.position;
       b.set(0, 0.3, -1.2);
       if (s.c != null) this.tween(this.ball, "position", new THREE.Vector3(s.c ? -0.85 : 0.85, 0.3, 2.4), 600);
     }
-    if (s.k === "for" || s.k === "while") {
+    if (s.k === "for" || s.k === "while" || s.k === "until") {
       this.beltLabel.set(s.it ? `PERULANGAN · putaran ${s.it}` : "PERULANGAN · selesai");
       if (s.it) {
         const val = s.k === "for" ? (s.fn ? s.l : s.g)?.[s.var ?? ""]?.[0] ?? String(s.it) : String(s.it);
@@ -681,7 +682,7 @@ export class World {
     const v = new THREE.Vector3();
     if (s.k === "error" || s.k === "print") v.set(3.9, 0, -2.6);
     else if (this.loop?.visible && s.q && s.k === "enter" && s.q.st.length === 1) v.set(-4.2, 0, 10.6);
-    else if ((s.k === "if" || s.k === "case" || s.k === "while") && this.stations.gate) v.set(-4.6, 0, 0.2);
+    else if ((s.k === "if" || s.k === "case" || s.k === "while" || s.k === "until") && this.stations.gate) v.set(-4.6, 0, 0.2);
     else if (s.k === "for" && this.stations.belt) v.set(3.9, 0, 4.4);
     else if ((s.fn || s.k === "enter" || s.k === "leave" || s.k === "def") && this.stations.machine) v.set(-0.9, 0, 1.6);
     else v.set(-4.9, 0, -0.9);

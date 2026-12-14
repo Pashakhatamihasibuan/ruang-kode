@@ -1,6 +1,6 @@
 /* Profil setiap dunia kode: judul, papan nama, warna mesin, dan kata kunci khas bahasanya. */
-export type Kind = "py" | "js" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart";
-export const NATIVE = ["c", "cpp", "go", "rust", "ruby", "php", "r", "csharp", "dart"] as const;
+export type Kind = "py" | "js" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart" | "pseudo";
+export const NATIVE = ["c", "cpp", "go", "rust", "ruby", "php", "r", "csharp", "dart", "pseudo"] as const;
 export type NativeLang = (typeof NATIVE)[number];
 export const isNative = (x: unknown): x is NativeLang => NATIVE.includes(x as NativeLang);
 
@@ -16,6 +16,8 @@ export interface Prof {
   lc: boolean;
   machine: number; gate: number; fnWord: string; board: string; boardEmpty: string; none: string;
   robot: string;
+  /** TRUE/FALSE dan kata kunci gerbang ditulis huruf besar (R, pseudocode) */
+  up?: boolean;
 }
 const P = (o: Partial<Prof> & Pick<Prof, "title" | "sub">): Prof => ({
   con: "KONSOL · keluaran", print: "print", paren: true, lc: true, machine: 0x1d4fc4, gate: 0xd8301f, fnWord: "FUNGSI",
@@ -34,8 +36,9 @@ export const PROF: Record<Kind, Prof> = {
   rust: P({ title: "Pandai Besi Rust", sub: "let, Vec, ownership, dan fn", con: "TERMINAL · println!", print: "println!", paren: false, machine: 0xb7410e, gate: 0x5a2d0c, fnWord: "FN", board: "PAPAN VEC", boardEmpty: "Vec atau array angka akan tampil di sini sebagai batang", none: "()" }),
   ruby: P({ title: "Taman Ruby", sub: "Variabel, array, hash, dan method", con: "KONSOL · puts", print: "puts", paren: false, machine: 0xcc342d, gate: 0x8b1e1a, fnWord: "METHOD", board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "nil" }),
   php: P({ title: "Kantor PHP", sub: "Variabel, array, fungsi, dan objek", con: "HALAMAN · echo", print: "echo", machine: 0x777bb4, gate: 0x4f5b93, board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "null" }),
-  r: P({ title: "Lab Statistik R", sub: "Vektor, data frame, dan fungsi", con: "KONSOL · print", print: "print", lc: false, machine: 0x276dc3, gate: 0x165caa, board: "PAPAN VEKTOR", boardEmpty: "Vektor angka akan tampil di sini sebagai batang", none: "NULL" }),
+  r: P({ title: "Lab Statistik R", sub: "Vektor, data frame, dan fungsi", con: "KONSOL · print", print: "print", lc: false, up: true, machine: 0x276dc3, gate: 0x165caa, board: "PAPAN VEKTOR", boardEmpty: "Vektor angka akan tampil di sini sebagai batang", none: "NULL" }),
   csharp: P({ title: "Studio C#", sub: "Variabel, List, method, dan kelas", con: "KONSOL · Console.WriteLine", print: "Console.WriteLine", machine: 0x68217a, gate: 0x239120, fnWord: "METHOD", board: "PAPAN LIST", boardEmpty: "Array atau List angka akan tampil di sini sebagai batang", none: "null" }),
+  pseudo: P({ title: "Lab Pseudocode", sub: "Algoritma yang dibaca seperti kalimat", con: "LAYAR · OUTPUT", print: "OUTPUT", paren: false, lc: false, up: true, machine: 0x2e7d6b, gate: 0x6a3fb5, fnWord: "FUNCTION", board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "tanpa nilai" }),
   dart: P({ title: "Hanggar Dart", sub: "Variabel, List, fungsi, dan kelas", con: "KONSOL · print", print: "print", machine: 0x0175c2, gate: 0x02569b, board: "PAPAN LIST", boardEmpty: "List angka akan tampil di sini sebagai batang", none: "null" }),
 };
 
