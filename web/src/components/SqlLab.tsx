@@ -8,7 +8,7 @@ import { award, markDone, toast } from "@/lib/progress";
 
 function Result({ r }: { r: SqlResult[] }) {
   return (
-    <div className="stack" style={{ display: "grid", gap: 10 }}>
+    <div className="stack" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10 }}>
       {r.map((x, i) => x.kind === "rows" ? (
         <div className="res" key={i}>
           <table>

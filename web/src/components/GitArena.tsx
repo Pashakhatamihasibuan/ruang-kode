@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { fileState, type GitGame, type GitMission, type GitRun, type GitState } from "@/game/types";
 import type { GitWorld } from "@/game/gitworld";
+import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tutorial3D";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { award, markDone, toast } from "@/lib/progress";
 
@@ -228,6 +229,12 @@ export function GitArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const cur = stateAt(run, i);
   const lines = code.split("\n");
 
+  const tutSteps: TutStep[] = [
+    { t: "Apa yang ada di ruangan ini", body: <p>Setiap perintah dijalankan dengan <b>git sungguhan</b>{game.gv ? ` (${game.gv.replace("git version ", "versi ")})` : ""} saat situs dibangun. Kebun memperlihatkan hasilnya: kartu berkas di meja <b>Direktori kerja</b> dan <b>Staging</b>, batu <b>commit</b> di jalur cabang, bendera cabang dan tag, serta kerucut kuning <b>HEAD</b>.</p> },
+    CAMERA_STEP,
+    playStep("perintah"),
+    { t: "Ikuti setiap perintah", body: <p>Buka tab <b>Perintah</b> untuk melihat urutan perintah git dan keluarannya. Tab <b>Repo</b> menunjukkan isi repositori setelah langkah yang sedang diputar.</p> },
+  ];
   return (
     <div className="arena" ref={box}>
       <div className="arena-top">
@@ -267,8 +274,8 @@ export function GitArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
+                <Tutorial3D id="git" world="Ruang Git" steps={tutSteps} auto={ready} />
               </div>}
-              {want && ready && <p className="arena-hint" aria-hidden="true">Seret: putar 360° · Klik kanan atau dua jari: geser · Gulir atau cubit: zoom</p>}
             </div>
           ) : (
             <div className="arena-2d" aria-label="Panggung 2D"><Garden s={cur} /></div>
@@ -301,7 +308,6 @@ export function GitArena({ game, lid, track, title, nextHref, nextTitle }: { gam
           {tab === "ringkas" && (
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
-              <p className="small">Setiap perintah dijalankan dengan <b>git sungguhan</b>{game.gv ? ` (${game.gv.replace("git version ", "versi ")})` : ""} saat situs dibangun. Kebun memperlihatkan hasilnya: kartu berkas di meja <b>Direktori kerja</b> dan <b>Staging</b>, batu <b>commit</b> di jalur cabang, bendera cabang dan tag, serta kerucut kuning <b>HEAD</b>.</p>
               {game.parts.length > 0 && <ul className="arena-parts">{game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}</ul>}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="btn primary" onClick={() => { load_(game.main, game.main.code, "Contoh utama", true); setTab("kode"); }}>▶ Putar contoh utama</button>

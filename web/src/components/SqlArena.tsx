@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { SqlGame, SqlMission, SqlRun, SqlStage } from "@/game/types";
 import type { SqlWorld } from "@/game/sqlworld";
+import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tutorial3D";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { award, markDone, toast } from "@/lib/progress";
 import { CodeEditor } from "@/components/CodeEditor";
@@ -186,6 +187,12 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const show3d = use3d && !failed;
   function setView(v3: boolean) { try { localStorage.setItem("rk-game-view", v3 ? "3d" : "2d"); } catch {} setUse3d(v3); setFailed(false); }
 
+  const tutSteps: TutStep[] = [
+    { t: "Apa yang ada di ruangan ini", body: <p>Setiap baris tabel menjadi ubin di lantai gudang. Papan di belakang menyala sesuai <b>urutan eksekusi</b> query: FROM dulu, lalu WHERE, GROUP BY, HAVING, SELECT, ORDER BY, dan LIMIT. Baris yang tersaring jatuh ke bak <b>Dibuang</b>, baris satu kelompok diberi warna yang sama lalu dilebur menjadi satu baris ringkasan. Database contohnya adalah Toko Nusantara.</p> },
+    CAMERA_STEP,
+    playStep("baris"),
+    { t: "Coba ubah query-nya", body: <p>Buka tab <b>Query</b>. Query-nya bisa kamu ubah seperti di VS Code. Tekan <b>Jalankan</b> (Ctrl+Enter), lalu lihat baris-baris di gudang ikut bergerak sesuai query-mu. Tombol <b>Asli</b> mengembalikan contoh semula.</p> },
+  ];
   return (
     <div className="arena" ref={box}>
       <div className="arena-top">
@@ -225,8 +232,8 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
+                <Tutorial3D id="sql" world="Gudang SQL" steps={tutSteps} auto={ready} />
               </div>}
-              {want && ready && <p className="arena-hint" aria-hidden="true">Seret: putar 360° · Klik kanan atau dua jari: geser · Gulir atau cubit: zoom</p>}
             </div>
           ) : (
             <div className="arena-2d sqa-2d" aria-label="Panggung 2D"><Table st={st} cap={st ? st.t || "Hasil" : undefined} /></div>
@@ -257,7 +264,6 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
           {tab === "ringkas" && (
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
-              <p className="small">Setiap baris tabel menjadi ubin di lantai gudang. Papan di belakang menyala sesuai <b>urutan eksekusi</b> query: FROM dulu, lalu WHERE, GROUP BY, HAVING, SELECT, ORDER BY, dan LIMIT. Baris yang tersaring jatuh ke bak <b>Dibuang</b>, baris satu kelompok diberi warna yang sama lalu dilebur menjadi satu baris ringkasan. Database contohnya adalah Toko Nusantara.</p>
               {game.parts.length > 0 && <ul className="arena-parts">{game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}</ul>}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="btn primary" onClick={() => { load_(game.main, game.main.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>
