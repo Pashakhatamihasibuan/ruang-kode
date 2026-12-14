@@ -413,7 +413,7 @@ def _fill(code, combo):
 
 def build(root, src, body, lid):
     seed = seeds(root)[src.get("db", "toko")]
-    g = {"kind": "sql", "intro": src.get("intro") or "", "parts": src.get("parts") or []}
+    g = {"kind": "sql", "db": src.get("db", "toko"), "intro": src.get("intro") or "", "parts": src.get("parts") or []}
     main = src.get("main")
     if not main:
         raise SystemExit(f"game {lid}: butuh main")
