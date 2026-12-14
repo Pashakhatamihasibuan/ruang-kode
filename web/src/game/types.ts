@@ -10,10 +10,10 @@ export interface Step {
   q?: { st: string[]; api: [string, number | null][]; mac: string[]; mic: string[]; t: number };
 }
 export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: boolean; fin: Record<string, Val>; ok?: boolean }
-export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string }
-export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string }
+export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string; api?: unknown }
+export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string; api?: unknown }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[]; api?: unknown }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
