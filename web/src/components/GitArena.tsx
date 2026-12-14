@@ -268,6 +268,7 @@ export function GitArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
               </div>}
+              {want && ready && <p className="arena-hint" aria-hidden="true">Seret: putar 360° · Klik kanan atau dua jari: geser · Gulir atau cubit: zoom</p>}
             </div>
           ) : (
             <div className="arena-2d" aria-label="Panggung 2D"><Garden s={cur} /></div>

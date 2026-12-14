@@ -27,17 +27,17 @@ export class WebWorld extends BaseWorld {
   private runKey = "";
 
   constructor(canvas: HTMLCanvasElement, theme: Theme) {
-    super(canvas, theme);
+    super(canvas, theme, { title: "Studio Web", sub: "Halaman, kotak, dan gaya" });
     this.view = new THREE.Vector3(5, 15, 13);
     const P = PAL[theme];
-    this.plate = this.box(1, 0.2, 1, new THREE.MeshLambertMaterial({ color: theme === "dark" ? 0x30302e : 0xffffff }));
+    this.plate = this.box(1, 0.2, 1, new THREE.MeshStandardMaterial({ color: theme === "dark" ? 0x30302e : 0xffffff }));
     this.scene.add(this.plate);
     this.chrome = new THREE.Group();
-    const bar = this.box(1, 0.3, 0.7, new THREE.MeshLambertMaterial({ color: P.plate }));
+    const bar = this.box(1, 0.3, 0.7, new THREE.MeshStandardMaterial({ color: P.plate }));
     bar.name = "bar";
     this.chrome.add(bar);
     [C.RED, C.YELLOW, C.GREEN].forEach((c, i) => {
-      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20), new THREE.MeshLambertMaterial({ color: c }));
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20), new THREE.MeshStandardMaterial({ color: c }));
       dot.position.set(0.4 + i * 0.36, 0.19, 0);
       dot.name = "dot";
       this.chrome.add(dot);
@@ -87,7 +87,7 @@ export class WebWorld extends BaseWorld {
     const g = new THREE.Group();
     const dark = this.theme === "dark";
     const base = e.bg ? tint(e.bg, 0xffffff) : dark ? 0x4a4a46 : 0xf4efe4;
-    const side = new THREE.MeshLambertMaterial({ color: base, transparent: !e.bg, opacity: e.bg ? 1 : 0.55 });
+    const side = new THREE.MeshStandardMaterial({ color: base, transparent: !e.bg, opacity: e.bg ? 1 : 0.55 });
     let top: THREE.Material = side;
     if (e.tx && w > 0.25 && d > 0.12) {
       const ratio = d / w;
@@ -102,7 +102,7 @@ export class WebWorld extends BaseWorld {
       ctx.font = fitText(ctx, e.tx, W - pad - 8, Math.min(H * 0.6, ((e.fs ?? 16) * W) / e.w * 1.1), 600);
       ctx.fillText(clip(ctx, e.tx, W - pad - 8), pad, H / 2);
       void cv;
-      top = new THREE.MeshLambertMaterial({ map: tex, transparent: !e.bg, opacity: e.bg ? 1 : 0.9 });
+      top = new THREE.MeshStandardMaterial({ map: tex, transparent: !e.bg, opacity: e.bg ? 1 : 0.9 });
     }
     const m = this.box(w, TH, d, [side, side, top, side, side, side]);
     g.add(m);
