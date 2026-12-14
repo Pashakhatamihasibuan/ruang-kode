@@ -30,6 +30,10 @@ interface Props {
   busy?: boolean;
   note?: string;
   ariaLabel?: string;
+  /** beberapa berkas (mis. index.html dan style.css); lang mengikuti berkas aktif */
+  tabs?: { lang: EdLang; dirty?: boolean }[];
+  active?: number;
+  onTab?: (i: number) => void;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -55,7 +59,7 @@ async function loadLang(lang: EdLang) {
   }
 }
 
-export function CodeEditor({ value, onChange, lang, line, errLine, dirty, onRun, onReset, runLabel = "▶ Jalankan", busy, note, ariaLabel }: Props) {
+export function CodeEditor({ value, onChange, lang, line, errLine, dirty, onRun, onReset, runLabel = "▶ Jalankan", busy, note, ariaLabel, tabs, active = 0, onTab }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const cm = useRef<CM | null>(null);
   const cbs = useRef({ onChange, onRun });
@@ -152,10 +156,21 @@ export function CodeEditor({ value, onChange, lang, line, errLine, dirty, onRun,
   return (
     <div className="vsc">
       <div className="vsc-bar">
-        <span className="vsc-tab" title={fname}>
-          <i style={{ color: icc }} aria-hidden="true">{ic}</i>{fname}
-          {dirty ? <b className="vsc-dot" aria-label="diubah">●</b> : null}
-        </span>
+        {tabs ? (
+          <span className="vsc-tabs" role="tablist" aria-label="Berkas">
+            {tabs.map((t, k) => (
+              <button key={k} type="button" role="tab" aria-selected={k === active} className={`vsc-tab ${k === active ? "" : "off"}`} onClick={() => onTab?.(k)}>
+                <i style={{ color: ICON[t.lang][1] }} aria-hidden="true">{ICON[t.lang][0]}</i>{FILE[t.lang][0]}
+                {t.dirty ? <b className="vsc-dot" aria-label="diubah">●</b> : null}
+              </button>
+            ))}
+          </span>
+        ) : (
+          <span className="vsc-tab" title={fname}>
+            <i style={{ color: icc }} aria-hidden="true">{ic}</i>{fname}
+            {dirty ? <b className="vsc-dot" aria-label="diubah">●</b> : null}
+          </span>
+        )}
         <span className="vsc-acts">
           {onReset && dirty ? <button type="button" className="vsc-btn" onClick={onReset} title="Kembalikan kode asli">↺ Asli</button> : null}
           {onRun ? <button type="button" className="vsc-btn run" onClick={onRun} disabled={busy} title="Ctrl+Enter">{busy ? "Menjalankan…" : runLabel}</button> : null}

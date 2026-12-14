@@ -206,6 +206,7 @@ def _legacy(root):
     (lab / "v3d.css").write_text(_css_subset((lab / "legacy.css").read_text(), v3 + (lab / "v3d.html").read_text()))
     # pelacak Python game ikut dikirim ke browser agar kode yang diedit pelajar bisa direkam ulang di Pyodide
     (lab / "gametrace.py").write_text((root / "tools" / "build" / "game.py").read_text())
+    (lab / "webextract.js").write_text((root / "tools" / "build" / "webextract.js").read_text())
     (lab / "gametrace_sql.py").write_text((root / "tools" / "build" / "game_sql.py").read_text())
     from . import game_sql as _gs
     (lab / "sqlseeds.json").write_text(json.dumps(_gs.seeds(root), ensure_ascii=False))
