@@ -1,0 +1,1120 @@
+{
+ "_kind": "kotlin",
+ "compose-1-1": {
+  "intro": "Di Compose, tampilan ditulis sebagai fungsi @Composable yang menerima data dan menggambarkan UI. Jika datanya berubah, fungsi dipanggil ulang. Di bengkel ini fungsi composable ditiru dengan fungsi Kotlin biasa yang mengembalikan teks tampilan.",
+  "parts": [
+   [
+    "@Composable fun Sapa(nama: String)",
+    "Fungsi yang menggambarkan tampilan."
+   ],
+   [
+    "Text(\"Halo, $nama!\")",
+    "Komponen teks."
+   ],
+   [
+    "setContent { ... }",
+    "Memasang tampilan pertama di Activity."
+   ],
+   [
+    "@Preview",
+    "Melihat tampilan di Android Studio tanpa emulator."
+   ]
+  ],
+  "main": "fun Text(isi: String) = \"[Text: $isi]\"\n\nfun Sapa(nama: String) = Text(\"Halo, $nama!\")\n\nfun Layar(): String {\n    return Sapa(\"Rina\") + \"\\n\" + Sapa(\"Budi\")\n}\n\nfun main() {\n    println(Layar())\n}",
+  "missions": [
+   {
+    "t": "Kirim parameter",
+    "brief": "Tampilkan Halo, Sari! dengan memanggil Sapa.",
+    "code": "fun Sapa(nama: String) = \"Halo, $nama!\"\n\nfun main() {\n    println({A})\n}",
+    "blanks": {
+     "A": [
+      "Sapa(\"Sari\")",
+      "Sapa(nama)",
+      "\"Sapa(Sari)\""
+     ]
+    },
+    "goal": {
+     "out": "Halo, Sari!"
+    },
+    "hint": "Data masuk lewat parameter.",
+    "why": "Composable menerima data lewat parameter, sehingga satu fungsi bisa dipakai untuk banyak nama."
+   },
+   {
+    "t": "Panggil dua kali",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun Lencana(n: Int) = \"($n)\"\n\nfun main() {\n    println(Lencana(1) + Lencana(2))\n}",
+    "choices": [
+     "(1)(2)",
+     "(1)",
+     "(2)(1)"
+    ],
+    "hint": "Dua pemanggilan digabung.",
+    "why": "Composable bisa dipanggil berkali-kali dengan data berbeda, seperti menyusun balok."
+   }
+  ]
+ },
+ "compose-1-2": {
+  "intro": "Column menyusun anak dari atas ke bawah, Row dari kiri ke kanan, dan Box menumpuk. Modifier dirangkai berurutan, dan urutannya berpengaruh: padding sebelum background berbeda hasilnya dengan sesudahnya. Di sini ukuran kartu dihitung dari rangkaian modifier.",
+  "parts": [
+   [
+    "Column / Row / Box",
+    "Tata letak vertikal, horizontal, dan bertumpuk."
+   ],
+   [
+    "Modifier.padding(16.dp)",
+    "Menambah jarak di sekeliling."
+   ],
+   [
+    "Urutan modifier",
+    "Dibaca dari luar ke dalam."
+   ],
+   [
+    "Arrangement.spacedBy(8.dp)",
+    "Jarak antar anak."
+   ]
+  ],
+  "main": "fun lebarRow(anak: List<Int>, jarak: Int, padding: Int): Int {\n    val isi = anak.sum() + jarak * (anak.size - 1)\n    return isi + padding * 2\n}\n\nfun main() {\n    val tombol = listOf(48, 120, 48)\n    val lebar = lebarRow(tombol, jarak = 8, padding = 16)\n    println(\"Row: $lebar dp\")\n    val tinggiColumn = listOf(24, 24, 40).sum() + 8 * 2\n    println(\"Column: $tinggiColumn dp\")\n}",
+  "missions": [
+   {
+    "t": "Jarak antar anak",
+    "brief": "Tiga ikon 24 dp dalam Row dengan spacedBy(8.dp) dan tanpa padding. Lebarnya harus 88.",
+    "code": "fun main() {\n    val anak = listOf(24, 24, 24)\n    println(anak.sum() + 8 * {A})\n}",
+    "blanks": {
+     "A": [
+      "(anak.size - 1)",
+      "anak.size"
+     ]
+    },
+    "goal": {
+     "out": "88"
+    },
+    "hint": "Jarak hanya ada di antara anak.",
+    "why": "Tiga anak punya dua celah, jadi 72 + 16 = 88."
+   },
+   {
+    "t": "Padding dua sisi",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val isi = 100\n    val padding = 16\n    println(isi + padding * 2)\n}",
+    "choices": [
+     "132",
+     "116",
+     "100"
+    ],
+    "hint": "Padding di kiri dan kanan.",
+    "why": "Modifier.padding(16.dp) menambah 16 di setiap sisi."
+   }
+  ]
+ },
+ "compose-2-1": {
+  "intro": "remember { mutableStateOf(0) } menyimpan nilai yang bertahan saat recomposition, dan setiap perubahan memicu tampilan digambar ulang. State hoisting memindahkan nilai ke induk, sehingga anak hanya menerima jumlah dan fungsi onUbah. Di sini state ditiru dengan class kecil.",
+  "parts": [
+   [
+    "var jumlah by remember { mutableStateOf(0) }",
+    "State yang bertahan."
+   ],
+   [
+    "onUbah: (Int) -> Unit",
+    "Anak memberi kabar ke induk."
+   ],
+   [
+    "enabled = jumlah > 0",
+    "Tombol kurang mati saat 0."
+   ]
+  ],
+  "main": "class State(var nilai: Int, val gambarUlang: () -> Unit) {\n    fun ubah(baru: Int) {\n        nilai = baru\n        gambarUlang()\n    }\n}\n\nfun main() {\n    lateinit var jumlah: State\n    jumlah = State(0) { println(\"Penghitung: ${jumlah.nilai}, tombol kurang aktif = ${jumlah.nilai > 0}\") }\n    val onUbah = { n: Int -> jumlah.ubah(n) }\n    onUbah(jumlah.nilai + 1)\n    onUbah(jumlah.nilai + 1)\n    onUbah(jumlah.nilai - 1)\n}",
+  "missions": [
+   {
+    "t": "Tidak boleh negatif",
+    "brief": "Tombol kurang hanya aktif saat jumlah lebih dari 0. Lengkapi syaratnya.",
+    "code": "fun main() {\n    val jumlah = 0\n    val aktif = {A}\n    println(aktif)\n}",
+    "blanks": {
+     "A": [
+      "jumlah > 0",
+      "jumlah >= 0"
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Saat 0, tombol harus mati.",
+    "why": "enabled = jumlah > 0 mencegah jumlah menjadi -1."
+   },
+   {
+    "t": "Tanpa remember",
+    "brief": "Variabel biasa dibuat ulang setiap recomposition. Apa yang tampil di konsol?",
+    "code": "fun Penghitung(): Int {\n    var n = 0\n    n++\n    return n\n}\n\nfun main() {\n    Penghitung()\n    println(Penghitung())\n}",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "n dimulai dari 0 lagi.",
+    "why": "Tanpa remember, nilai hilang setiap kali composable dipanggil ulang."
+   }
+  ]
+ },
+ "compose-2-2": {
+  "intro": "LazyColumn hanya menggambar item yang terlihat, cocok untuk daftar panjang. TextField mengirim teks baru lewat onValueChange, lalu daftar disaring dari state kata. Di sini penyaringan dan item yang terlihat ditiru.",
+  "parts": [
+   [
+    "OutlinedTextField(value, onValueChange)",
+    "Kotak isian yang terikat ke state."
+   ],
+   [
+    "filter { it.nama.contains(kata, ignoreCase = true) }",
+    "Pencarian tanpa membedakan huruf besar."
+   ],
+   [
+    "LazyColumn { items(hasil, key = { it.id }) }",
+    "Daftar efisien dengan kunci."
+   ]
+  ],
+  "main": "data class Produk(val id: Int, val nama: String)\n\nfun main() {\n    val semua = listOf(Produk(1, \"Kopi Gayo\"), Produk(2, \"Teh Melati\"), Produk(3, \"Kopi Toraja\"))\n    var kata = \"\"\n    val onValueChange = { baru: String -> kata = baru }\n    for (ketik in listOf(\"k\", \"ko\", \"KOPI T\")) {\n        onValueChange(ketik)\n        val hasil = semua.filter { it.nama.contains(kata, ignoreCase = true) }\n        println(\"\\\"$kata\\\" -> ${hasil.map { it.nama }}\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Abaikan huruf besar",
+    "brief": "Pengguna mengetik TEH. Teh Melati harus tetap ditemukan.",
+    "code": "fun main() {\n    val nama = \"Teh Melati\"\n    println(nama.contains(\"TEH\", ignoreCase = {A}))\n}",
+    "blanks": {
+     "A": [
+      "true",
+      "false"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Huruf besar dan kecil dianggap sama.",
+    "why": "ignoreCase = true membuat pencarian lebih ramah."
+   },
+   {
+    "t": "Item yang digambar",
+    "brief": "Layar memuat 8 item, daftar berisi 1000. Kira-kira berapa yang digambar LazyColumn?",
+    "code": "fun main() {\n    val total = 1000\n    val terlihat = 8\n    println(minOf(total, terlihat))\n}",
+    "choices": [
+     "8",
+     "1000",
+     "0"
+    ],
+    "hint": "Hanya yang terlihat.",
+    "why": "LazyColumn membuat item saat masuk layar, sehingga daftar panjang tetap ringan."
+   }
+  ]
+ },
+ "compose-3-1": {
+  "intro": "NavHost memetakan rute seperti beranda dan detail/{id} ke layar. nav.navigate(\"detail/7\") membuka layar detail dengan argumen id, dan tombol kembali mengambil layar teratas dari tumpukan. Di sini back stack ditiru dengan list.",
+  "parts": [
+   [
+    "NavHost(startDestination = \"beranda\")",
+    "Layar pertama."
+   ],
+   [
+    "composable(\"detail/{id}\")",
+    "Rute dengan argumen."
+   ],
+   [
+    "nav.navigate(\"detail/$id\")",
+    "Membuka layar baru di atas tumpukan."
+   ],
+   [
+    "popBackStack()",
+    "Kembali ke layar sebelumnya."
+   ]
+  ],
+  "main": "fun main() {\n    val tumpukan = mutableListOf(\"beranda\")\n    fun navigate(rute: String) {\n        tumpukan.add(rute)\n        println(\"buka $rute, tumpukan: $tumpukan\")\n    }\n    navigate(\"detail/7\")\n    navigate(\"keranjang\")\n    tumpukan.removeAt(tumpukan.lastIndex)\n    println(\"kembali ke ${tumpukan.last()}\")\n    val id = tumpukan.last().substringAfter(\"detail/\")\n    println(\"argumen id = $id\")\n}",
+  "missions": [
+   {
+    "t": "Rute dengan argumen",
+    "brief": "Buka detail produk 42.",
+    "code": "fun main() {\n    val id = 42\n    println({A})\n}",
+    "blanks": {
+     "A": [
+      "\"detail/$id\"",
+      "\"detail/{id}\"",
+      "\"detail\""
+     ]
+    },
+    "goal": {
+     "out": "detail/42"
+    },
+    "hint": "Pola {id} diisi angka sungguhan saat navigasi.",
+    "why": "Saat navigate, nilai id ditulis langsung ke rute; pola {id} hanya di NavHost."
+   },
+   {
+    "t": "Tombol kembali",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val tumpukan = mutableListOf(\"beranda\", \"detail/7\")\n    tumpukan.removeAt(tumpukan.lastIndex)\n    println(tumpukan.last())\n}",
+    "choices": [
+     "beranda",
+     "detail/7",
+     "kosong"
+    ],
+    "hint": "Layar teratas diambil.",
+    "why": "Back stack bekerja seperti tumpukan piring: yang terakhir masuk, pertama keluar."
+   }
+  ]
+ },
+ "compose-3-2": {
+  "intro": "ViewModel menyimpan state layar di MutableStateFlow dan bertahan saat layar diputar. State dimodelkan dengan sealed interface: Memuat, Ok, atau Gagal, lalu layar memilih tampilan dengan when. Di sini repository ditiru agar bisa berhasil atau gagal.",
+  "parts": [
+   [
+    "sealed interface CuacaState",
+    "Semua kemungkinan keadaan layar."
+   ],
+   [
+    "MutableStateFlow(Memuat)",
+    "State awal."
+   ],
+   [
+    "when (state)",
+    "Layar menangani setiap keadaan."
+   ],
+   [
+    "try / catch",
+    "Galat jaringan menjadi state Gagal."
+   ]
+  ],
+  "main": "sealed interface CuacaState {\n    object Memuat : CuacaState\n    data class Ok(val kota: List<String>) : CuacaState\n    data class Gagal(val pesan: String) : CuacaState\n}\n\nclass CuacaViewModel(private val ambil: () -> List<String>) {\n    var state: CuacaState = CuacaState.Memuat\n    fun muat() {\n        state = try {\n            CuacaState.Ok(ambil())\n        } catch (e: Exception) {\n            CuacaState.Gagal(e.message ?: \"galat\")\n        }\n    }\n}\n\nfun tampil(s: CuacaState) = when (s) {\n    is CuacaState.Memuat -> \"Memuat...\"\n    is CuacaState.Ok -> \"Kota: ${s.kota.joinToString()}\"\n    is CuacaState.Gagal -> \"Gagal: ${s.pesan}\"\n}\n\nfun main() {\n    val vm = CuacaViewModel { listOf(\"Medan\", \"Bandung\") }\n    println(tampil(vm.state))\n    vm.muat()\n    println(tampil(vm.state))\n    val rusak = CuacaViewModel { throw Exception(\"tidak ada internet\") }\n    rusak.muat()\n    println(tampil(rusak.state))\n}",
+  "missions": [
+   {
+    "t": "State saat gagal",
+    "brief": "Galat jaringan harus menjadi state Gagal. Lengkapi.",
+    "code": "sealed interface S {\n    data class Ok(val n: Int) : S\n    data class Gagal(val pesan: String) : S\n}\n\nfun main() {\n    val s: S = try {\n        throw Exception(\"timeout\")\n    } catch (e: Exception) {\n        {A}\n    }\n    println(s)\n}",
+    "blanks": {
+     "A": [
+      "S.Gagal(e.message ?: \"\")",
+      "S.Ok(0)"
+     ]
+    },
+    "goal": {
+     "out": "Gagal(pesan=timeout)"
+    },
+    "hint": "Tangkap galat lalu simpan pesannya.",
+    "why": "Layar tidak pernah crash; ia menampilkan state Gagal dengan pesan yang jelas."
+   },
+   {
+    "t": "when lengkap",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "sealed interface S {\n    object Memuat : S\n    data class Ok(val n: Int) : S\n}\n\nfun main() {\n    val s: S = S.Ok(3)\n    println(when (s) {\n        is S.Memuat -> \"memuat\"\n        is S.Ok -> \"${s.n} kota\"\n    })\n}",
+    "choices": [
+     "3 kota",
+     "memuat",
+     "Ok(n=3)"
+    ],
+    "hint": "s berisi Ok(3).",
+    "why": "Dengan sealed interface, Kotlin memastikan when menangani semua keadaan."
+   }
+  ]
+ },
+ "compose-4-1": {
+  "intro": "MaterialTheme menyediakan skema warna terang dan gelap. Aplikasi memilih skema dari pengaturan sistem, dan di Android 12 ke atas bisa memakai warna dinamis dari wallpaper. Di sini pemilihan skema ditiru.",
+  "parts": [
+   [
+    "lightColorScheme / darkColorScheme",
+    "Dua skema warna."
+   ],
+   [
+    "isSystemInDarkTheme()",
+    "Mengikuti pengaturan sistem."
+   ],
+   [
+    "dynamicColorScheme",
+    "Warna dari wallpaper (Android 12+)."
+   ],
+   [
+    "MaterialTheme.colorScheme.primary",
+    "Komponen membaca warna dari tema."
+   ]
+  ],
+  "main": "fun pilihSkema(gelap: Boolean, dinamis: Boolean, sdk: Int): String {\n    if (dinamis && sdk >= 31) return if (gelap) \"dinamis-gelap\" else \"dinamis-terang\"\n    return if (gelap) \"Gelap (primary #FFB59A)\" else \"Terang (primary #8B4A2B)\"\n}\n\nfun main() {\n    println(pilihSkema(gelap = false, dinamis = true, sdk = 30))\n    println(pilihSkema(gelap = true, dinamis = false, sdk = 34))\n    println(pilihSkema(gelap = true, dinamis = true, sdk = 34))\n}",
+  "missions": [
+   {
+    "t": "Warna dinamis",
+    "brief": "Warna dinamis hanya tersedia mulai Android 12 (SDK 31). Lengkapi syaratnya.",
+    "code": "fun main() {\n    val sdk = 31\n    println(if (sdk {A} 31) \"dinamis\" else \"tema sendiri\")\n}",
+    "blanks": {
+     "A": [
+      ">=",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "dinamis"
+    },
+    "hint": "SDK 31 sudah termasuk.",
+    "why": "Perangkat lama tetap mendapat tema buatanmu sebagai cadangan."
+   },
+   {
+    "t": "Ikuti sistem",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val sistemGelap = true\n    println(if (sistemGelap) \"gelap\" else \"terang\")\n}",
+    "choices": [
+     "gelap",
+     "terang",
+     "true"
+    ],
+    "hint": "Sistem memakai mode gelap.",
+    "why": "isSystemInDarkTheme() membuat aplikasi ikut pilihan pengguna."
+   }
+  ]
+ },
+ "compose-4-2": {
+  "intro": "animate*AsState menghitung nilai di antara awal dan target selama durasi tertentu, sehingga perubahan terlihat halus. Di sini sudut putar ikon dihitung setiap 50 ms dari 0 ke 180 derajat selama 200 ms.",
+  "parts": [
+   [
+    "animateFloatAsState(target)",
+    "Nilai bergerak halus menuju target."
+   ],
+   [
+    "tween(durationMillis = 200)",
+    "Lama animasi."
+   ],
+   [
+    "AnimatedVisibility(visible)",
+    "Muncul dan hilang dengan animasi."
+   ]
+  ],
+  "main": "fun main() {\n    val awal = 0f\n    val target = 180f\n    val durasi = 200\n    for (t in 0..durasi step 50) {\n        val kemajuan = t.toFloat() / durasi\n        val sudut = awal + (target - awal) * kemajuan\n        println(\"${t} ms: putar ${sudut.toInt()} derajat\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Separuh jalan",
+    "brief": "Pada separuh durasi, sudut harus 90.",
+    "code": "fun main() {\n    val kemajuan = 0.5f\n    println((0f + (180f - 0f) * {A}).toInt())\n}",
+    "blanks": {
+     "A": [
+      "kemajuan",
+      "(1 - kemajuan) * 2",
+      "2"
+     ]
+    },
+    "goal": {
+     "out": "90"
+    },
+    "hint": "Kalikan jarak dengan kemajuan.",
+    "why": "Animasi linear: nilai = awal + (target - awal) × kemajuan."
+   },
+   {
+    "t": "Animasi selesai",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val kemajuan = 1f\n    println((0f + 180f * kemajuan).toInt())\n}",
+    "choices": [
+     "180",
+     "0",
+     "90"
+    ],
+    "hint": "Kemajuan 100%.",
+    "why": "Di akhir animasi, nilai sama dengan target."
+   }
+  ]
+ },
+ "compose-4-3": {
+  "intro": "LaunchedEffect(id) menjalankan kode sekali untuk setiap nilai kunci; jika id berubah, efek lama dibatalkan dan yang baru dijalankan. Di sini recomposition ditiru dan terlihat kapan efek benar-benar berjalan.",
+  "parts": [
+   [
+    "LaunchedEffect(id) { vm.muat(id) }",
+    "Berjalan saat kunci berubah, bukan setiap recomposition."
+   ],
+   [
+    "rememberCoroutineScope()",
+    "Menjalankan coroutine dari klik."
+   ],
+   [
+    "derivedStateOf",
+    "State turunan yang jarang berubah."
+   ]
+  ],
+  "main": "fun main() {\n    var kunciTerakhir: Int? = null\n    fun recompose(id: Int) {\n        if (id != kunciTerakhir) {\n            kunciTerakhir = id\n            println(\"recompose id=$id -> efek berjalan: muat($id)\")\n        } else {\n            println(\"recompose id=$id -> efek dilewati\")\n        }\n    }\n    recompose(7)\n    recompose(7)\n    recompose(8)\n}",
+  "missions": [
+   {
+    "t": "Kunci efek",
+    "brief": "Efek harus berjalan ulang saat id berganti dari 1 ke 2.",
+    "code": "fun main() {\n    val lama = 1\n    val baru = 2\n    println(if (baru {A} lama) \"jalan\" else \"lewati\")\n}",
+    "blanks": {
+     "A": [
+      "!=",
+      "=="
+     ]
+    },
+    "goal": {
+     "out": "jalan"
+    },
+    "hint": "Berjalan jika kunci berbeda.",
+    "why": "Kunci LaunchedEffect menentukan kapan efek diulang."
+   },
+   {
+    "t": "Tombol ke atas",
+    "brief": "derivedStateOf { indeks > 3 }. Apa yang tampil saat indeks 2?",
+    "code": "fun main() {\n    val indeks = 2\n    println(indeks > 3)\n}",
+    "choices": [
+     "false",
+     "true",
+     "2"
+    ],
+    "hint": "2 tidak lebih dari 3.",
+    "why": "Tombol ke atas baru muncul setelah pengguna menggulir cukup jauh."
+   }
+  ]
+ },
+ "compose-5-1": {
+  "intro": "Room menyimpan data di SQLite dengan @Entity untuk tabel dan @Dao untuk kueri. Kueri yang mengembalikan Flow otomatis mengirim daftar baru setiap kali data berubah. Di sini tabel dan Flow ditiru dengan list dan fungsi pendengar.",
+  "parts": [
+   [
+    "@Entity data class Catatan",
+    "Satu baris tabel."
+   ],
+   [
+    "@PrimaryKey(autoGenerate = true)",
+    "Id dibuat otomatis."
+   ],
+   [
+    "@Query(\"SELECT ... ORDER BY dibuat DESC\")",
+    "Catatan terbaru di atas."
+   ],
+   [
+    "Flow<List<Catatan>>",
+    "Daftar terbaru dikirim otomatis."
+   ]
+  ],
+  "main": "data class Catatan(val id: Int, val judul: String, val dibuat: Long)\n\nclass CatatanDao(val onUbah: (List<Catatan>) -> Unit) {\n    private val tabel = mutableListOf<Catatan>()\n    private var idBerikut = 1\n    fun tambah(judul: String, waktu: Long) {\n        tabel.add(Catatan(idBerikut++, judul, waktu))\n        onUbah(tabel.sortedByDescending { it.dibuat })\n    }\n}\n\nfun main() {\n    val dao = CatatanDao { daftar -> println(daftar.map { \"${it.id}:${it.judul}\" }) }\n    dao.tambah(\"Belanja\", 100)\n    dao.tambah(\"Rapat\", 200)\n    dao.tambah(\"Ide\", 150)\n}",
+  "missions": [
+   {
+    "t": "Terbaru di atas",
+    "brief": "Urutkan agar catatan terbaru di urutan pertama.",
+    "code": "data class Catatan(val judul: String, val dibuat: Long)\n\nfun main() {\n    val d = listOf(Catatan(\"A\", 1), Catatan(\"B\", 3), Catatan(\"C\", 2))\n    println(d.{A} { it.dibuat }.first().judul)\n}",
+    "blanks": {
+     "A": [
+      "sortedByDescending",
+      "sortedBy"
+     ]
+    },
+    "goal": {
+     "out": "B"
+    },
+    "hint": "DESC artinya dari besar ke kecil.",
+    "why": "ORDER BY dibuat DESC menaruh waktu terbesar (terbaru) di atas."
+   },
+   {
+    "t": "Id otomatis",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    var idBerikut = 1\n    val a = idBerikut++\n    val b = idBerikut++\n    println(\"$a $b\")\n}",
+    "choices": [
+     "1 2",
+     "2 3",
+     "1 1"
+    ],
+    "hint": "++ di belakang memakai nilai lama dulu.",
+    "why": "autoGenerate membuat id 1, 2, 3, dan seterusnya."
+   }
+  ]
+ },
+ "compose-5-2": {
+  "intro": "DataStore menyimpan pengaturan kecil seperti mode gelap dalam pasangan kunci dan nilai. Jika kunci belum pernah disimpan, aplikasi memakai nilai bawaan dengan ?: false. Di sini DataStore ditiru dengan map.",
+  "parts": [
+   [
+    "booleanPreferencesKey(\"gelap\")",
+    "Kunci bertipe Boolean."
+   ],
+   [
+    "data.map { it[KUNCI] ?: false }",
+    "Nilai bawaan jika belum ada."
+   ],
+   [
+    "edit { it[KUNCI] = nilai }",
+    "Menyimpan perubahan."
+   ]
+  ],
+  "main": "fun main() {\n    val simpanan = mutableMapOf<String, Boolean>()\n    fun gelap() = simpanan[\"gelap\"] ?: false\n    println(\"awal: gelap = ${gelap()}\")\n    simpanan[\"gelap\"] = true\n    println(\"setelah disimpan: gelap = ${gelap()}\")\n    println(\"isi DataStore: $simpanan\")\n}",
+  "missions": [
+   {
+    "t": "Nilai bawaan",
+    "brief": "Pengaturan notifikasi belum pernah disimpan. Nilai bawaannya harus true.",
+    "code": "fun main() {\n    val simpanan = mapOf<String, Boolean>()\n    println(simpanan[\"notif\"] {A} true)\n}",
+    "blanks": {
+     "A": [
+      "?:",
+      "=="
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Operator Elvis memberi pengganti null.",
+    "why": "?: dipakai karena kunci yang belum disimpan bernilai null."
+   },
+   {
+    "t": "Kunci lain",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val simpanan = mapOf(\"gelap\" to true)\n    println(simpanan[\"bahasa\"])\n}",
+    "choices": [
+     "null",
+     "true",
+     "false"
+    ],
+    "hint": "Kunci bahasa tidak ada.",
+    "why": "Membaca kunci yang tidak ada menghasilkan null, bukan galat."
+   }
+  ]
+ },
+ "compose-5-3": {
+  "intro": "Version catalog (libs.versions.toml) mengumpulkan versi library di satu tempat, lalu modul memakai alias seperti libs.retrofit. BOM Compose menyamakan versi semua library Compose. Di sini katalog dibaca untuk membuat koordinat dependensi.",
+  "parts": [
+   [
+    "[versions]",
+    "Nomor versi sekali tulis."
+   ],
+   [
+    "[libraries]",
+    "Alias untuk setiap library."
+   ],
+   [
+    "implementation(libs.retrofit)",
+    "Dipakai di build.gradle.kts."
+   ],
+   [
+    "compose-bom",
+    "Satu versi untuk semua library Compose."
+   ]
+  ],
+  "main": "fun main() {\n    val versi = mapOf(\"retrofit\" to \"2.11.0\", \"coil\" to \"2.7.0\")\n    val pustaka = mapOf(\n        \"retrofit\" to \"com.squareup.retrofit2:retrofit\",\n        \"coil\" to \"io.coil-kt:coil-compose\",\n    )\n    for ((alias, grup) in pustaka) {\n        println(\"libs.$alias -> $grup:${versi[alias]}\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Koordinat lengkap",
+    "brief": "Gabungkan grup dan versi menjadi koordinat Gradle.",
+    "code": "fun main() {\n    val grup = \"io.coil-kt:coil-compose\"\n    val v = \"2.7.0\"\n    println({A})\n}",
+    "blanks": {
+     "A": [
+      "\"$grup:$v\"",
+      "\"$grup/$v\"",
+      "grup + v"
+     ]
+    },
+    "goal": {
+     "out": "io.coil-kt:coil-compose:2.7.0"
+    },
+    "hint": "Dipisah titik dua.",
+    "why": "Koordinat Gradle berformat grup:nama:versi."
+   },
+   {
+    "t": "Ganti versi sekali",
+    "brief": "Dua modul memakai alias yang sama. Versi diubah sekali di katalog. Apa yang tampil?",
+    "code": "fun main() {\n    val versi = mutableMapOf(\"coil\" to \"2.6.0\")\n    versi[\"coil\"] = \"2.7.0\"\n    println(\"app:${versi[\"coil\"]} fitur:${versi[\"coil\"]}\")\n}",
+    "choices": [
+     "app:2.7.0 fitur:2.7.0",
+     "app:2.6.0 fitur:2.7.0",
+     "app:2.7.0 fitur:2.6.0"
+    ],
+    "hint": "Keduanya membaca katalog yang sama.",
+    "why": "Katalog mencegah versi yang berbeda-beda di tiap modul."
+   }
+  ]
+ },
+ "compose-5-4": {
+  "intro": "Tes UI Compose mencari node berdasarkan teks, mengeklik, lalu memeriksa hasilnya. Di sini layar ditiru sebagai daftar teks, dan fungsi onNodeWithText mencarinya sehingga terlihat tes lulus atau gagal.",
+  "parts": [
+   [
+    "createComposeRule()",
+    "Menyiapkan layar untuk diuji."
+   ],
+   [
+    "onNodeWithText(\"Tambah\").performClick()",
+    "Meniru klik."
+   ],
+   [
+    "assertIsDisplayed()",
+    "Gagal jika node tidak ada."
+   ]
+  ],
+  "main": "fun main() {\n    var jumlah = 0\n    fun layar() = listOf(\"$jumlah\", \"Tambah\")\n    fun periksa(teks: String) = println(if (teks in layar()) \"LULUS: '$teks' tampil\" else \"GAGAL: '$teks' tidak ada\")\n    periksa(\"0\")\n    jumlah++\n    periksa(\"1\")\n    periksa(\"2\")\n}",
+  "missions": [
+   {
+    "t": "Klik lalu periksa",
+    "brief": "Setelah dua klik, layar harus menampilkan 2.",
+    "code": "fun main() {\n    var jumlah = 0\n    repeat({A}) { jumlah++ }\n    println(if (\"$jumlah\" == \"2\") \"LULUS\" else \"GAGAL\")\n}",
+    "blanks": {
+     "A": [
+      "2",
+      "1",
+      "3"
+     ]
+    },
+    "goal": {
+     "out": "LULUS"
+    },
+    "hint": "Satu klik menambah satu.",
+    "why": "Tes meniru urutan tindakan pengguna sungguhan."
+   },
+   {
+    "t": "Teks persis",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val layar = listOf(\"Tambah\")\n    println(\"tambah\" in layar)\n}",
+    "choices": [
+     "false",
+     "true",
+     "Tambah"
+    ],
+    "hint": "Huruf besar berbeda.",
+    "why": "onNodeWithText mencocokkan teks persis secara bawaan."
+   }
+  ]
+ },
+ "compose-6-1": {
+  "intro": "Proyek catatan menggabungkan ViewModel, pencarian, dan database. debounce menunggu pengguna berhenti mengetik sebelum mencari, sehingga database tidak dicari di setiap huruf. Di sini ketikan dengan jeda waktu ditiru.",
+  "parts": [
+   [
+    "kata.debounce(300)",
+    "Tunggu 300 ms tanpa ketikan baru."
+   ],
+   [
+    "flatMapLatest { dao.cari(it) }",
+    "Hanya hasil pencarian terbaru yang dipakai."
+   ],
+   [
+    "stateIn(viewModelScope, ...)",
+    "Menjadi StateFlow untuk layar."
+   ]
+  ],
+  "main": "fun main() {\n    val ketikan = listOf(0 to \"r\", 100 to \"ra\", 200 to \"rap\", 700 to \"rapat\")\n    val catatan = listOf(\"Rapat tim\", \"Resep\", \"Rapat klien\")\n    for (i in ketikan.indices) {\n        val (waktu, kata) = ketikan[i]\n        val berikut = ketikan.getOrNull(i + 1)?.first ?: Int.MAX_VALUE\n        if (berikut - waktu >= 300) {\n            println(\"cari '$kata' -> ${catatan.filter { it.contains(kata, ignoreCase = true) }}\")\n        }\n    }\n}",
+  "missions": [
+   {
+    "t": "Berapa lama menunggu",
+    "brief": "Jeda ketikan 250 ms tidak boleh memicu pencarian dengan debounce 300 ms.",
+    "code": "fun main() {\n    val jeda = 250\n    println(if (jeda {A} 300) \"cari\" else \"tunggu\")\n}",
+    "blanks": {
+     "A": [
+      ">=",
+      "<"
+     ]
+    },
+    "goal": {
+     "out": "tunggu"
+    },
+    "hint": "Cari hanya jika jeda cukup lama.",
+    "why": "debounce mengurangi kerja database saat pengguna masih mengetik."
+   },
+   {
+    "t": "Jumlah pencarian",
+    "brief": "Ketikan pada 0, 100, 200, dan 700 ms. Debounce 300 ms. Berapa kali mencari?",
+    "code": "fun main() {\n    val t = listOf(0, 100, 200, 700)\n    var cari = 0\n    for (i in t.indices) {\n        val jeda = (t.getOrNull(i + 1) ?: Int.MAX_VALUE) - t[i]\n        if (jeda >= 300) cari++\n    }\n    println(cari)\n}",
+    "choices": [
+     "2",
+     "4",
+     "1"
+    ],
+    "hint": "Setelah 200 ms ada jeda panjang, dan ketikan terakhir.",
+    "why": "Hanya 'rap' dan 'rapat' yang dicari."
+   }
+  ]
+ },
+ "compose-7-1": {
+  "intro": "Activity melewati siklus hidup: onCreate saat dibuat, onStart saat terlihat, onResume saat bisa disentuh, lalu onPause dan onStop saat ditinggalkan. Di sini urutan callback ditiru ketika pengguna membuka aplikasi, pindah ke aplikasi lain, lalu kembali.",
+  "parts": [
+   [
+    "onCreate",
+    "Sekali saat Activity dibuat: setContent di sini."
+   ],
+   [
+    "onStart / onResume",
+    "Terlihat, lalu siap disentuh."
+   ],
+   [
+    "onPause / onStop",
+    "Ditinggalkan pengguna."
+   ],
+   [
+    "AndroidManifest.xml",
+    "Mendaftarkan Activity dan izin."
+   ]
+  ],
+  "main": "fun main() {\n    val log = mutableListOf<String>()\n    fun buka() { log += listOf(\"onCreate\", \"onStart\", \"onResume\") }\n    fun tinggalkan() { log += listOf(\"onPause\", \"onStop\") }\n    fun kembali() { log += listOf(\"onStart\", \"onResume\") }\n    buka()\n    tinggalkan()\n    kembali()\n    log.forEachIndexed { i, s -> println(\"${i + 1}. $s\") }\n}",
+  "missions": [
+   {
+    "t": "Sekali saja",
+    "brief": "Callback yang hanya berjalan sekali saat Activity dibuat adalah tempat setContent.",
+    "code": "fun main() {\n    val log = listOf(\"onCreate\", \"onStart\", \"onResume\", \"onPause\", \"onStop\", \"onStart\", \"onResume\")\n    println(log.count { it == {A} })\n}",
+    "blanks": {
+     "A": [
+      "\"onCreate\"",
+      "\"onStart\""
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Kembali dari latar tidak membuat ulang Activity.",
+    "why": "onCreate sekali; onStart dan onResume berulang setiap aplikasi kembali terlihat."
+   },
+   {
+    "t": "Setelah onPause",
+    "brief": "Apa callback berikutnya saat aplikasi tertutup aplikasi lain?",
+    "code": "fun main() {\n    val urutan = listOf(\"onResume\", \"onPause\", \"onStop\")\n    println(urutan[urutan.indexOf(\"onPause\") + 1])\n}",
+    "choices": [
+     "onStop",
+     "onDestroy",
+     "onResume"
+    ],
+    "hint": "Lihat urutan.",
+    "why": "onStop menandai Activity tidak terlihat lagi."
+   }
+  ]
+ },
+ "compose-7-2": {
+  "intro": "Intent meminta aplikasi lain melakukan sesuatu, misalnya ACTION_SEND untuk membagikan teks. Izin berbahaya seperti kamera diminta saat runtime dan pengguna bisa menolak. Di sini alur meminta izin ditiru.",
+  "parts": [
+   [
+    "Intent(Intent.ACTION_SEND)",
+    "Membagikan ke aplikasi lain."
+   ],
+   [
+    "putExtra(EXTRA_TEXT, ...)",
+    "Isi yang dibagikan."
+   ],
+   [
+    "rememberLauncherForActivityResult",
+    "Meminta izin dan menerima jawabannya."
+   ],
+   [
+    "shouldShowRationale",
+    "Jelaskan alasan setelah pengguna menolak."
+   ]
+  ],
+  "main": "fun main() {\n    fun mintaIzin(jawabanPengguna: Boolean, pernahDitolak: Boolean): String {\n        if (pernahDitolak) println(\"  tampilkan alasan: kamera untuk memindai barcode\")\n        return if (jawabanPengguna) \"izin diberikan, buka kamera\" else \"izin ditolak, sembunyikan fitur pindai\"\n    }\n    println(mintaIzin(jawabanPengguna = false, pernahDitolak = false))\n    println(mintaIzin(jawabanPengguna = true, pernahDitolak = true))\n    val teks = \"Cek Kopi Gayo di Toko Kita\"\n    println(\"ACTION_SEND: $teks\")\n}",
+  "missions": [
+   {
+    "t": "Isi yang dibagikan",
+    "brief": "Bagikan teks Cek Kopi Gayo.",
+    "code": "fun main() {\n    val produk = \"Kopi Gayo\"\n    val extra = {A}\n    println(extra)\n}",
+    "blanks": {
+     "A": [
+      "\"Cek $produk\"",
+      "\"Cek produk\""
+     ]
+    },
+    "goal": {
+     "out": "Cek Kopi Gayo"
+    },
+    "hint": "Sisipkan isi variabel.",
+    "why": "EXTRA_TEXT berisi teks yang muncul di aplikasi tujuan."
+   },
+   {
+    "t": "Izin ditolak",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val diberikan = false\n    println(if (diberikan) \"buka kamera\" else \"fitur disembunyikan\")\n}",
+    "choices": [
+     "fitur disembunyikan",
+     "buka kamera",
+     "false"
+    ],
+    "hint": "Pengguna menolak.",
+    "why": "Aplikasi harus tetap berjalan walau izin ditolak."
+   }
+  ]
+ },
+ "compose-7-3": {
+  "intro": "WorkManager menjalankan tugas latar yang harus selesai walau aplikasi ditutup, seperti sinkronisasi pesanan. Jika gagal, Result.retry() menjadwalkan ulang dengan jeda yang makin panjang. Di sini percobaan ulang ditiru.",
+  "parts": [
+   [
+    "CoroutineWorker.doWork()",
+    "Isi tugas latar."
+   ],
+   [
+    "Result.success() / retry()",
+    "Berhasil, atau coba lagi nanti."
+   ],
+   [
+    "Constraints(NetworkType.CONNECTED)",
+    "Hanya jalan saat ada internet."
+   ],
+   [
+    "Backoff eksponensial",
+    "Jeda 30 s, 60 s, 120 s, ..."
+   ]
+  ],
+  "main": "fun main() {\n    val internet = listOf(false, false, true)\n    var jeda = 30\n    for ((percobaan, ada) in internet.withIndex()) {\n        if (ada) {\n            println(\"percobaan ${percobaan + 1}: 3 pesanan terkirim -> success\")\n            break\n        }\n        println(\"percobaan ${percobaan + 1}: gagal -> retry dalam $jeda s\")\n        jeda *= 2\n    }\n}",
+  "missions": [
+   {
+    "t": "Jeda bertambah",
+    "brief": "Backoff eksponensial menggandakan jeda. Setelah 30 s, jeda berikutnya 60 s.",
+    "code": "fun main() {\n    var jeda = 30\n    jeda {A} 2\n    println(jeda)\n}",
+    "blanks": {
+     "A": [
+      "*=",
+      "+="
+     ]
+    },
+    "goal": {
+     "out": "60"
+    },
+    "hint": "Digandakan, bukan ditambah.",
+    "why": "Jeda yang makin panjang mencegah baterai dan server terbebani saat jaringan bermasalah."
+   },
+   {
+    "t": "Percobaan ketiga",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    var jeda = 30\n    repeat(2) { jeda *= 2 }\n    println(jeda)\n}",
+    "choices": [
+     "120",
+     "90",
+     "60"
+    ],
+    "hint": "30 → 60 → 120.",
+    "why": "Setiap kegagalan menggandakan jeda."
+   }
+  ]
+ },
+ "compose-8-1": {
+  "intro": "Hilt membuat objek yang dibutuhkan class lain dan mengirimkannya lewat constructor. @Singleton memastikan hanya satu objek database untuk seluruh aplikasi. Di sini wadah Hilt ditiru dengan map.",
+  "parts": [
+   [
+    "@HiltAndroidApp",
+    "Menyalakan Hilt di Application."
+   ],
+   [
+    "@Module @Provides",
+    "Resep membuat objek."
+   ],
+   [
+    "@Singleton",
+    "Satu objek untuk seluruh aplikasi."
+   ],
+   [
+    "@Inject constructor",
+    "Hilt mengisi parameter otomatis."
+   ]
+  ],
+  "main": "class AppDb(val nomor: Int)\nclass Repo(val db: AppDb)\n\nobject Wadah {\n    private var db: AppDb? = null\n    private var dibuat = 0\n    fun database(): AppDb = db ?: AppDb(++dibuat).also { db = it }\n    fun repo() = Repo(database())\n}\n\nfun main() {\n    val a = Wadah.repo()\n    val b = Wadah.repo()\n    println(\"repo berbeda: ${a !== b}\")\n    println(\"database sama: ${a.db === b.db}, nomor ${a.db.nomor}\")\n}",
+  "missions": [
+   {
+    "t": "Satu database",
+    "brief": "Database hanya boleh dibuat sekali. Lengkapi agar objek lama dipakai ulang.",
+    "code": "class Db\n\nvar simpan: Db? = null\nvar dibuat = 0\nfun db(): Db = {A}\n\nfun main() {\n    db()\n    db()\n    println(dibuat)\n}",
+    "blanks": {
+     "A": [
+      "simpan ?: Db().also { simpan = it; dibuat++ }",
+      "Db().also { dibuat++ }"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Pakai yang tersimpan jika ada.",
+    "why": "@Singleton mencegah banyak koneksi database yang boros memori."
+   },
+   {
+    "t": "Tanpa singleton",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "class Db\n\nfun main() {\n    println(Db() === Db())\n}",
+    "choices": [
+     "false",
+     "true",
+     "Db"
+    ],
+    "hint": "Dua objek berbeda.",
+    "why": "Tanpa @Singleton, setiap permintaan mendapat objek baru."
+   }
+  ]
+ },
+ "compose-8-2": {
+  "intro": "Pola offline-first: layar selalu membaca dari database lokal, sedangkan repository mengambil data dari API lalu menyimpannya. Jika jaringan gagal, data lama tetap tampil. Di sini API dan database ditiru.",
+  "parts": [
+   [
+    "Retrofit @GET(\"produk\")",
+    "Antarmuka API."
+   ],
+   [
+    "dao.simpan(api.semua())",
+    "Hasil API disimpan ke database."
+   ],
+   [
+    "Layar membaca Flow dari dao",
+    "Satu sumber kebenaran."
+   ]
+  ],
+  "main": "fun main() {\n    val db = mutableListOf(\"Kopi Gayo (lama)\")\n    fun segarkan(online: Boolean) {\n        if (online) {\n            db.clear()\n            db.addAll(listOf(\"Kopi Gayo\", \"Teh Melati\"))\n            println(\"API berhasil, database diperbarui\")\n        } else {\n            println(\"API gagal, tetap pakai data lokal\")\n        }\n        println(\"layar: $db\")\n    }\n    segarkan(online = false)\n    segarkan(online = true)\n}",
+  "missions": [
+   {
+    "t": "Sumber layar",
+    "brief": "Layar harus tetap punya data saat offline. Dari mana layar membaca?",
+    "code": "fun main() {\n    val db = listOf(\"Kopi\")\n    val api: List<String>? = null\n    val layar = {A}\n    println(layar)\n}",
+    "blanks": {
+     "A": [
+      "db",
+      "api"
+     ]
+    },
+    "goal": {
+     "out": "[Kopi]"
+    },
+    "hint": "API null saat offline.",
+    "why": "Offline-first membuat database lokal menjadi satu-satunya sumber tampilan."
+   },
+   {
+    "t": "Data baru",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val db = mutableListOf(\"lama\")\n    val dariApi = listOf(\"a\", \"b\")\n    db.clear()\n    db.addAll(dariApi)\n    println(db.size)\n}",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "clear lalu addAll.",
+    "why": "Repository mengganti isi cache dengan data terbaru dari server."
+   }
+  ]
+ },
+ "compose-8-3": {
+  "intro": "Paging 3 memuat daftar panjang per halaman. PagingSource menerima nomor halaman, mengembalikan data serta kunci halaman berikutnya, dan berhenti saat data habis. Di sini API berhalaman ditiru.",
+  "parts": [
+   [
+    "PagingSource.load(params)",
+    "Memuat satu halaman."
+   ],
+   [
+    "params.key ?: 1",
+    "Halaman pertama jika kunci kosong."
+   ],
+   [
+    "nextKey = null",
+    "Tanda data sudah habis."
+   ],
+   [
+    "collectAsLazyPagingItems()",
+    "Dipakai di LazyColumn."
+   ]
+  ],
+  "main": "fun main() {\n    val semua = (1..7).map { \"Produk $it\" }\n    val ukuran = 3\n    var kunci: Int? = 1\n    while (kunci != null) {\n        val hal = kunci\n        val data = semua.drop((hal - 1) * ukuran).take(ukuran)\n        kunci = if (hal * ukuran < semua.size) hal + 1 else null\n        println(\"halaman $hal: $data, berikutnya=$kunci\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Halaman kedua",
+    "brief": "Ambil isi halaman 2 dengan ukuran 3.",
+    "code": "fun main() {\n    val semua = (1..7).toList()\n    val hal = 2\n    println(semua.drop({A}).take(3))\n}",
+    "blanks": {
+     "A": [
+      "(hal - 1) * 3",
+      "hal * 3"
+     ]
+    },
+    "goal": {
+     "out": "[4, 5, 6]"
+    },
+    "hint": "Lewati isi halaman sebelumnya.",
+    "why": "Halaman 2 dimulai setelah 3 item pertama."
+   },
+   {
+    "t": "Halaman terakhir",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val total = 7\n    val hal = 3\n    println(if (hal * 3 < total) hal + 1 else null)\n}",
+    "choices": [
+     "null",
+     "4",
+     "3"
+    ],
+    "hint": "9 tidak kurang dari 7.",
+    "why": "nextKey null memberi tahu Paging bahwa data sudah habis."
+   }
+  ]
+ },
+ "compose-9-1": {
+  "intro": "Build rilis menandatangani aplikasi dan menjalankan R8 untuk membuang kode yang tidak dipakai serta mengecilkan nama. Hasilnya App Bundle (.aab) yang diunggah ke Play. Di sini penghapusan kode tak terpakai oleh R8 ditiru.",
+  "parts": [
+   [
+    "signingConfigs { create(\"rilis\") }",
+    "Kunci tanda tangan dari variabel lingkungan."
+   ],
+   [
+    "isMinifyEnabled = true",
+    "Menyalakan R8."
+   ],
+   [
+    "proguard-rules.pro",
+    "Aturan agar kode penting tidak dibuang."
+   ],
+   [
+    "./gradlew bundleRelease",
+    "Membuat .aab."
+   ]
+  ],
+  "main": "fun main() {\n    val kelas = mapOf(\"MainActivity\" to 120, \"Keranjang\" to 80, \"FiturLama\" to 200, \"DebugMenu\" to 60)\n    val dipakai = setOf(\"MainActivity\", \"Keranjang\")\n    val sisa = kelas.filterKeys { it in dipakai }\n    println(\"sebelum R8: ${kelas.values.sum()} KB\")\n    println(\"sesudah R8: ${sisa.values.sum()} KB, dibuang ${kelas.keys - dipakai}\")\n}",
+  "missions": [
+   {
+    "t": "Kunci rahasia",
+    "brief": "Password keystore tidak boleh ditulis di kode. Ambil dari variabel lingkungan dengan nilai cadangan kosong.",
+    "code": "fun main() {\n    val pass = System.getenv(\"RK_TIDAK_ADA\") {A} \"\"\n    println(pass.isEmpty())\n}",
+    "blanks": {
+     "A": [
+      "?:",
+      "+"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "getenv bisa mengembalikan null.",
+    "why": "Rahasia disimpan di CI atau mesin rilis, bukan di repositori."
+   },
+   {
+    "t": "Ukuran setelah R8",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val kelas = mapOf(\"A\" to 100, \"B\" to 50, \"C\" to 30)\n    println(kelas.filterKeys { it != \"B\" }.values.sum())\n}",
+    "choices": [
+     "130",
+     "180",
+     "50"
+    ],
+    "hint": "B dibuang.",
+    "why": "R8 membuang kode yang tidak pernah dipanggil sehingga aplikasi lebih kecil."
+   }
+  ]
+ },
+ "compose-9-2": {
+  "intro": "Rilis di Play Console berjalan bertahap: internal, tertutup, terbuka, lalu produksi dengan persentase pengguna yang dinaikkan sambil memantau crash. Di sini peluncuran bertahap ditiru dan dihentikan jika crash melewati batas.",
+  "parts": [
+   [
+    "Jalur internal / tertutup / produksi",
+    "Uji ke kelompok kecil dulu."
+   ],
+   [
+    "Rollout bertahap",
+    "Misalnya 10%, 50%, 100%."
+   ],
+   [
+    "Android vitals",
+    "Memantau crash dan ANR."
+   ],
+   [
+    "versionCode",
+    "Harus naik di setiap rilis."
+   ]
+  ],
+  "main": "fun main() {\n    val tahap = listOf(10 to 0.4, 50 to 0.6, 100 to 0.5)\n    val batas = 1.0\n    for ((persen, crash) in tahap) {\n        if (crash > batas) {\n            println(\"$persen%: crash $crash% melewati batas, rollout dihentikan\")\n            break\n        }\n        println(\"$persen% pengguna, crash $crash% aman\")\n    }\n}",
+  "missions": [
+   {
+    "t": "versionCode naik",
+    "brief": "Rilis baru harus punya versionCode lebih besar. Lengkapi.",
+    "code": "fun main() {\n    val lama = 4\n    val baru = lama {A} 1\n    println(baru > lama)\n}",
+    "blanks": {
+     "A": [
+      "+",
+      "-"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Play menolak versionCode yang sama atau lebih kecil.",
+    "why": "versionCode adalah angka internal yang wajib naik; versionName boleh bebas."
+   },
+   {
+    "t": "Batas crash",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val crash = 1.8\n    println(if (crash > 1.0) \"hentikan\" else \"lanjut\")\n}",
+    "choices": [
+     "hentikan",
+     "lanjut",
+     "1.8"
+    ],
+    "hint": "1,8% melewati 1%.",
+    "why": "Rollout bertahap membatasi jumlah pengguna yang terkena bug."
+   }
+  ]
+ }
+}

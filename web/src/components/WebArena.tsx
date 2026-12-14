@@ -9,6 +9,7 @@ import { award, markDone, toast } from "@/lib/progress";
 import { CodeEditor } from "@/components/CodeEditor";
 
 type Tab = "ringkas" | "elemen" | "kode" | "misi";
+type Src = { html: string; css: string; js?: string };
 
 const sum4 = (v?: number[]) => (v ? v.join(" ") : "0");
 
@@ -74,11 +75,14 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const enter3d = useCallback(() => { setWant(true); try { localStorage.setItem("rk-game-auto", "1"); } catch {} }, []);
 
   const [run, setRun] = useState<WebRun | null>(game.main);
-  const [src, setSrc] = useState<{ html: string; css: string }>({ html: game.main.html, css: game.main.css });
+  const jq = game.fw === "jq";
+  /** kode halaman; jalur jQuery juga menyunting skripnya */
+  const S = (html: string, css: string, js?: string): Src => (jq ? { html, css, js: js ?? "" } : { html, css });
+  const [src, setSrc] = useState<Src>(S(game.main.html, game.main.css, game.main.js));
   // editor: base = kode asli yang dibuka, draft = isi editor, meta = skrip dan lebar layar halaman itu
-  const [base, setBase] = useState({ html: game.main.html, css: game.main.css });
-  const [draft, setDraft] = useState({ html: game.main.html, css: game.main.css });
-  const [meta, setMeta] = useState<{ js?: string; vw?: number }>({ js: game.main.js, vw: game.vw });
+  const [base, setBase] = useState<Src>(S(game.main.html, game.main.css, game.main.js));
+  const [draft, setDraft] = useState<Src>(S(game.main.html, game.main.css, game.main.js));
+  const [meta, setMeta] = useState<{ js?: string; vw?: number; act?: string }>({ js: game.main.js, vw: game.vw, act: game.main.act });
   const [ftab, setFtab] = useState(0);
   const [busy, setBusy] = useState(false);
   const [edMsg, setEdMsg] = useState<string | null>(null);
@@ -144,15 +148,15 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
     setRun(r); setSrc(s); setBase(s); setDraft(s); setEdMsg(null); setLabel(lbl); setI(autoplay ? -1 : r.els.length - 1); setPlaying(autoplay);
   }, [enter3d]);
 
-  const same = draft.html === src.html && draft.css === src.css;
+  const same = draft.html === src.html && draft.css === src.css && draft.js === src.js;
   /** Render ulang HTML/CSS di editor, lalu maket 3D memasang elemen halaman buatan pelajar. */
   async function runDraft() {
     if (busy) return;
     if (same && run) { setI(-1); setPlaying(true); enter3d(); return; }
-    setBusy(true); setEdMsg(game.fw ? "Merender halaman (memuat " + (game.fw === "tw" ? "Tailwind" : "Bootstrap") + ")…" : "Merender halaman…");
+    setBusy(true); setEdMsg(game.fw ? "Merender halaman (memuat " + (game.fw === "tw" ? "Tailwind" : game.fw === "jq" ? "jQuery" : "Bootstrap") + ")…" : "Merender halaman…");
     try {
       const { traceWeb } = await import("@/game/webtrace");
-      const r = await traceWeb({ html: draft.html, css: draft.css, js: meta.js, fw: game.fw, vw: meta.vw });
+      const r = await traceWeb({ html: draft.html, css: draft.css, js: jq ? draft.js : meta.js, fw: game.fw, vw: meta.vw, act: meta.act });
       enter3d();
       setRun(r); setSrc(draft); setLabel("Halamanmu"); setI(-1); setPlaying(true);
       setEdMsg(r.err ? `Halaman error: ${r.err[1]}.` : `Halamanmu dirender: ${r.els.length} elemen, lebar ${r.W}px. Lihat tab Elemen untuk ukurannya.`);
@@ -166,10 +170,10 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const starSum = game.missions.reduce((a, _, k) => a + (stars[k] ?? 0), 0);
 
   function filled(m: WebMission) {
-    if (m.type !== "isi") return { html: m.html, css: m.css };
-    let h = m.html, c = m.css;
-    for (const [k] of m.blanks) { const v = pick[k] ?? `▢${k}`; h = h.replaceAll(`{${k}}`, v); c = c.replaceAll(`{${k}}`, v); }
-    return { html: h, css: c };
+    if (m.type !== "isi") return S(m.html, m.css, m.js);
+    let h = m.html, c = m.css, s = m.js ?? "";
+    for (const [k] of m.blanks) { const v = pick[k] ?? `▢${k}`; h = h.replaceAll(`{${k}}`, v); c = c.replaceAll(`{${k}}`, v); s = s.replaceAll(`{${k}}`, v); }
+    return S(h, c, s);
   }
 
   function finishMission(ok: boolean, msg: string) {
@@ -187,11 +191,11 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
     if (M.type === "isi") {
       if (M.blanks.some(([k]) => pick[k] === undefined)) return;
       const r = M.runs[M.blanks.map(([k]) => pick[k]).join("|")];
-      load_(r, filled(M), `Misi ${mi + 1}`, true); setMeta({ js: M.js, vw: M.vw ?? game.vw });
+      load_(r, filled(M), `Misi ${mi + 1}`, true); setMeta({ js: M.js, vw: M.vw ?? game.vw, act: M.act });
       finishMission(!!r.ok, r.err ? `Halaman error: ${r.err[1]}.` : r.ok ? "Halaman sesuai target." : `Belum sesuai target${M.goal.desc ? `: ${M.goal.desc}` : ""}. Lihat denah dan ukuran elemennya.`);
     } else {
       if (choice == null) return;
-      load_(M.run, { html: M.html, css: M.css }, `Misi ${mi + 1}`, true); setMeta({ js: M.js, vw: M.vw ?? game.vw });
+      load_(M.run, S(M.html, M.css, M.js), `Misi ${mi + 1}`, true); setMeta({ js: M.js, vw: M.vw ?? game.vw, act: M.act });
       const ok = choice === M.a;
       finishMission(ok, ok ? "Tebakanmu benar. Putar untuk melihat elemennya dipasang." : "Belum tepat. Putar dan perhatikan ukuran elemen yang disorot.");
     }
@@ -200,13 +204,13 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   function openMission(k: number) {
     const m = game.missions[k];
     setMi(k); setPick({}); setChoice(null); setResult(null); setTab("misi");
-    setRun(null); setSrc({ html: m.html, css: m.css }); setBase({ html: m.html, css: m.css }); setDraft({ html: m.html, css: m.css }); setMeta({ js: m.js, vw: m.vw ?? game.vw }); setEdMsg(null); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false);
+    setRun(null); setSrc(S(m.html, m.css, m.js)); setBase(S(m.html, m.css, m.js)); setDraft(S(m.html, m.css, m.js)); setMeta({ js: m.js, vw: m.vw ?? game.vw, act: m.act }); setEdMsg(null); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false);
   }
 
   const narr = note(run, i);
   const show3d = use3d && !failed;
   function setView(v3: boolean) { try { localStorage.setItem("rk-game-view", v3 ? "3d" : "2d"); } catch {} setUse3d(v3); setFailed(false); }
-  const fwName = game.fw === "tw" ? " Kelas Tailwind CSS 3.4 ikut dihitung." : game.fw === "bs" ? " Memakai Bootstrap 5.3." : "";
+  const fwName = game.fw === "tw" ? " Kelas Tailwind CSS 3.4 ikut dihitung." : game.fw === "bs" ? " Memakai Bootstrap 5.3." : jq ? " Memakai jQuery 4.1: maket menampilkan halaman setelah kode jQuery dan klik pada contoh dijalankan." : "";
   const cur = run && i >= 0 ? run.els[focus ?? i] : undefined;
   const mf = M ? filled(M) : null;
 
@@ -289,7 +293,7 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
               {game.intro && <p>{game.intro}</p>}
               {game.parts.length > 0 && <ul className="arena-parts">{game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}</ul>}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" className="btn primary" onClick={() => { load_(game.main, { html: game.main.html, css: game.main.css }, "Contoh utama", true); setMeta({ js: game.main.js, vw: game.vw }); setTab("elemen"); }}>▶ Putar contoh utama</button>
+                <button type="button" className="btn primary" onClick={() => { load_(game.main, S(game.main.html, game.main.css, game.main.js), "Contoh utama", true); setMeta({ js: game.main.js, vw: game.vw, act: game.main.act }); setTab("elemen"); }}>▶ Putar contoh utama</button>
                 {total > 0 && <button type="button" className="btn" onClick={() => openMission(0)}>Mulai misi →</button>}
               </div>
               <p className="small muted" style={{ marginBottom: 0 }}>Ingin mencoba sendiri? Buka tab Kode, ubah HTML atau CSS-nya, lalu tekan Jalankan.</p>
@@ -312,11 +316,11 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
           )}
           {tab === "kode" && (
             <div className="arena-pane" role="tabpanel">
-              <p className="small muted" style={{ marginTop: 0 }}>{label || "Kode"} · ubah HTML atau CSS-nya lalu tekan <b>Jalankan</b> (Ctrl+Enter) untuk melihat halamanmu di maket 3D.</p>
-              <CodeEditor value={ftab === 0 ? draft.html : draft.css} lang={ftab === 0 ? "html" : "css"} ariaLabel={ftab === 0 ? "HTML" : "CSS"}
-                onChange={(v) => setDraft((d) => (ftab === 0 ? { ...d, html: v } : { ...d, css: v }))}
-                tabs={[{ lang: "html", dirty: draft.html !== base.html }, { lang: "css", dirty: draft.css !== base.css }]} active={ftab} onTab={setFtab}
-                dirty={draft.html !== base.html || draft.css !== base.css} busy={busy} onRun={runDraft}
+              <p className="small muted" style={{ marginTop: 0 }}>{label || "Kode"} · ubah HTML{jq ? ", CSS, atau JavaScript" : " atau CSS"}-nya lalu tekan <b>Jalankan</b> (Ctrl+Enter) untuk melihat halamanmu di maket 3D.</p>
+              <CodeEditor value={ftab === 0 ? draft.html : ftab === 1 ? draft.css : draft.js ?? ""} lang={ftab === 0 ? "html" : ftab === 1 ? "css" : "js"} ariaLabel={ftab === 0 ? "HTML" : ftab === 1 ? "CSS" : "JavaScript"}
+                onChange={(v) => setDraft((d) => (ftab === 0 ? { ...d, html: v } : ftab === 1 ? { ...d, css: v } : { ...d, js: v }))}
+                tabs={[{ lang: "html", dirty: draft.html !== base.html }, { lang: "css", dirty: draft.css !== base.css }, ...(jq ? [{ lang: "js" as const, dirty: draft.js !== base.js }] : [])]} active={ftab} onTab={setFtab}
+                dirty={draft.html !== base.html || draft.css !== base.css || draft.js !== base.js} busy={busy} onRun={runDraft}
                 onReset={() => { setDraft(base); setEdMsg(null); }} runLabel={same ? "▶ Putar" : "▶ Jalankan"} note={busy ? edMsg ?? undefined : undefined} />
               {edMsg && !busy && <p className="small" role="status" style={{ margin: "8px 0 0" }}>{edMsg}</p>}
             </div>
@@ -335,6 +339,7 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                   <p style={{ marginTop: 0 }}><b>{M.brief}</b></p>
                   {mf.css && <pre className="arena-mcode" aria-label="CSS"><code>{mf.css}</code></pre>}
                   {mf.html && <pre className="arena-mcode" aria-label="HTML"><code>{mf.html}</code></pre>}
+                  {jq && mf.js && <pre className="arena-mcode" aria-label="JavaScript"><code>{mf.js}</code></pre>}
                   {M.type === "isi" ? (
                     <div className="arena-blanks">
                       {M.blanks.map(([k, opts]) => (

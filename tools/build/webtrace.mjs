@@ -8,7 +8,8 @@
 
    Halaman dirender Chromium (Playwright) tanpa jaringan. Tailwind dikompilasi dengan paket tailwindcss 3.4
    dan Bootstrap memakai bootstrap.min.css 5.3 dari folder RK_WEBENV (bawaan: tools/build/.webenv), dipasang dengan
-   npm i --prefix tools/build/.webenv tailwindcss@3.4.17 postcss@8 bootstrap@5.3.3 */
+   npm i --prefix tools/build/.webenv tailwindcss@3.4.17 postcss@8 bootstrap@5.3.3 jquery@4.1.0
+   jQuery (fw "jq") dimuat dari folder yang sama. act: kode yang dijalankan setelah halaman dimuat, misalnya klik tiruan. */
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -33,7 +34,7 @@ async function twCss(html) {
     .process("@tailwind base;@tailwind components;@tailwind utilities;\n" + extra, { from: undefined });
   return r.css;
 }
-let bsCss = null;
+let bsCss, jqJs = null;
 /* Pembantu untuk ekspresi test/ask: q dan qa (querySelector/All), W/H/X/Y (ukuran dan posisi dibulatkan),
    cs(selector, properti) = nilai computed style, n(selector) = jumlah elemen. */
 const HELP = `const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)], n = (s) => qa(s).length;
@@ -62,10 +63,12 @@ async function main() {
       const errs = [];
       const onErr = (e) => errs.push(String(e.message || e));
       page.on("pageerror", onErr);
-      const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fw}${j.fw === "tw" ? "<script>window.tailwind = {};</script>" : ""}<style>${(j.css || "").replace(/<\/style/gi, "<\\/style")}</style></head><body>${j.html || ""}${j.js ? `<script>${j.js.replace(/<\/script/gi, "<\\/script")}</script>` : ""}</body></html>`;
+      const jq = j.fw === "jq" ? `<script>${(jqJs ??= readFileSync(path.join(path.dirname(req.resolve("jquery")), "jquery.min.js"), "utf8"))}</script>` : "";
+      const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fw}${j.fw === "tw" ? "<script>window.tailwind = {};</script>" : ""}<style>${(j.css || "").replace(/<\/style/gi, "<\\/style")}</style></head><body>${j.html || ""}${jq}${j.js ? `<script>${j.js.replace(/<\/script/gi, "<\\/script")}</script>` : ""}</body></html>`;
       await page.goto("about:blank"); // dokumen baru agar const/let dari tugas sebelumnya tidak tersisa
       await page.setContent(doc, { waitUntil: "load" });
       await page.evaluate(() => document.fonts && document.fonts.ready);
+      if (j.act) await page.evaluate(`(() => { ${j.act} })()`);
       const r = await page.evaluate(EXTRACT, j.sel || null);
       if (j.test) r.ok = await page.evaluate(`(() => { ${HELP} try { return !!(${j.test}); } catch { return false; } })()`);
       if (j.ask) r.ans = await page.evaluate(`(() => { ${HELP} try { return String(${j.ask}); } catch (e) { return "ERROR " + e.message; } })()`);

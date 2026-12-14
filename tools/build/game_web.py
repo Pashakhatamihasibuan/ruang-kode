@@ -30,7 +30,7 @@ def _fill(s, combo):
 def _fw(s, b):
     if s.get("fw"):
         return s["fw"]
-    return "tw" if b.get("tw") else "bs" if b.get("bs") else None
+    return "tw" if b.get("tw") else "bs" if b.get("bs") else "jq" if b.get("jq") else None
 
 
 def codes(src):
@@ -71,7 +71,7 @@ def plan_lesson(lid, s, b):
         jobs.append({"html": html, "css": css or "", "js": js, "fw": fw, "vw": kw.pop("vw", None) or vw, **kw})
         return len(jobs) - 1
 
-    add(main_src.get("html") or "", main_src.get("css"), main_src.get("js"))
+    add(main_src.get("html") or "", main_src.get("css"), main_src.get("js"), act=main_src.get("act"))
     for i, m in enumerate(s.get("missions") or []):
         if not m.get("t") or not m.get("brief") or not (m.get("html") or m.get("css")):
             raise SystemExit(f"game {lid} misi {i + 1}: butuh t, brief, html/css")
@@ -79,10 +79,10 @@ def plan_lesson(lid, s, b):
         if m.get("choices"):
             if not m.get("ask"):
                 raise SystemExit(f"game {lid} misi {i + 1}: misi tebak butuh ask")
-            plan.append(("tebak", m, add(m.get("html") or "", m.get("css"), m.get("js"), ask=m["ask"], sel=m.get("sel"), vw=mv)))
+            plan.append(("tebak", m, add(m.get("html") or "", m.get("css"), m.get("js"), ask=m["ask"], sel=m.get("sel"), vw=mv, act=m.get("act"))))
             continue
         names = sorted(m.get("blanks") or {})
-        both = (m.get("html") or "") + (m.get("css") or "")
+        both = (m.get("html") or "") + (m.get("css") or "") + (m.get("js") or "")
         for n in names:
             if "{" + n + "}" not in both:
                 raise SystemExit(f"game {lid} misi {i + 1}: isian {n} tidak ada di kode")
@@ -91,8 +91,8 @@ def plan_lesson(lid, s, b):
         combos = []
         for vals in itertools.product(*(m["blanks"][n] for n in names)):
             c = dict(zip(names, vals))
-            combos.append(("|".join(vals), add(_fill(m.get("html") or "", c), _fill(m.get("css") or "", c), m.get("js"),
-                                               test=m["goal"]["test"], sel=m.get("sel"), vw=mv)))
+            combos.append(("|".join(vals), add(_fill(m.get("html") or "", c), _fill(m.get("css") or "", c), _fill(m.get("js") or "", c) or None,
+                                               test=m["goal"]["test"], sel=m.get("sel"), vw=mv, act=m.get("act"))))
         plan.append(("isi", m, combos))
     return jobs, (fw, main_src, plan)
 
@@ -180,6 +180,9 @@ def _meta(g, s, b):
     js = (s.get("main") or {"js": b.get("js")}).get("js")
     if js:
         g["main"] = {**g["main"], "js": js}
+    act = (s.get("main") or {}).get("act")
+    if act:
+        g["main"] = {**g["main"], "act": act}
     ms = []
     for gm, m in zip(g["missions"], s.get("missions") or []):
         gm = dict(gm)
@@ -187,6 +190,8 @@ def _meta(g, s, b):
             gm["vw"] = m["vw"]
         if m.get("js"):
             gm["js"] = m["js"]
+        if m.get("act"):
+            gm["act"] = m["act"]
         ms.append(gm)
     g["missions"] = ms
     return g
