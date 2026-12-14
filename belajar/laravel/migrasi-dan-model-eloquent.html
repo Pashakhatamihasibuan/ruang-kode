@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Migrasi dan model Eloquent · Laravel · Ruang Kode</title>
+<meta name="description" content="Migrasi mencatat struktur tabel; Eloquent membuat query lewat model PHP.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/laravel/migrasi-dan-model-eloquent">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Migrasi dan model Eloquent · Laravel · Ruang Kode"><meta property="og:description" content="Migrasi mencatat struktur tabel; Eloquent membuat query lewat model PHP.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/laravel/migrasi-dan-model-eloquent"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Migrasi dan model Eloquent", "description": "Migrasi mencatat struktur tabel; Eloquent membuat query lewat model PHP.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel/migrasi-dan-model-eloquent", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Laravel", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Laravel", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, {"@type": "ListItem", "position": 3, "name": "Migrasi dan model Eloquent", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel/migrasi-dan-model-eloquent"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/laravel">Laravel</a> / Modul 2</nav>
+<div class="eyebrow">Laravel · Modul 2 · Konsep &amp; kode</div><h1>Migrasi dan model Eloquent</h1><a class="cta" href="/#laravel-2-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Migrasi mencatat struktur tabel; Eloquent membuat query lewat model PHP.</p><p><b>Bayangkan:</b> Migrasi seperti denah renovasi rumah yang disimpan rapi: setiap tukang (anggota tim) membangun dari denah yang sama, berurutan.</p><p><b>Di dunia kerja:</b> Tim Laravel tidak mengubah tabel produksi secara manual; semua lewat migrasi yang ditinjau di pull request.</p>
+<p><b>Migrasi</b> adalah kode yang membuat atau mengubah tabel database, sehingga struktur database tercatat di Git dan sama di semua komputer tim. Jalankan dengan <code>php artisan migrate</code>.</p>
+<p><b>Eloquent</b> adalah ORM Laravel: setiap tabel diwakili satu model. <code>Produk::where('harga', '&lt;', 50000)-&gt;orderBy('harga')-&gt;get()</code> menjadi query SQL tanpa menulis SQL sendiri, dan otomatis aman dari SQL injection.</p>
+<p>Atur kolom yang boleh diisi massal dengan <code>$fillable</code> agar pengguna tidak bisa mengisi kolom seperti <code>is_admin</code> lewat form.</p>
+<div class="lbl">PHP</div><pre><code>&lt;?php
+// database/migrations/2026_12_14_000000_create_produks_table.php
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create(&#x27;produks&#x27;, function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;string(&#x27;nama&#x27;);
+            $table-&gt;unsignedInteger(&#x27;harga&#x27;);
+            $table-&gt;unsignedInteger(&#x27;stok&#x27;)-&gt;default(0);
+            $table-&gt;foreignId(&#x27;kategori_id&#x27;)-&gt;constrained();
+            $table-&gt;timestamps();
+        });
+    }
+};
+
+// app/Models/Produk.php
+class Produk extends Model
+{
+    protected $fillable = [&#x27;nama&#x27;, &#x27;harga&#x27;, &#x27;stok&#x27;, &#x27;kategori_id&#x27;];
+
+    public function kategori(): BelongsTo
+    {
+        return $this-&gt;belongsTo(Kategori::class);
+    }
+}
+
+// memakai (misalnya di controller atau tinker)
+$murah = Produk::where(&#x27;harga&#x27;, &#x27;&lt;&#x27;, 50000)-&gt;orderBy(&#x27;harga&#x27;)-&gt;get();
+$baru = Produk::create([&#x27;nama&#x27; =&gt; &#x27;Kopi Gayo&#x27;, &#x27;harga&#x27; =&gt; 85000, &#x27;stok&#x27; =&gt; 10, &#x27;kategori_id&#x27; =&gt; 1]);</code></pre>
+<h2>Soal latihan</h2><ol><li><p>Tulis query Eloquent untuk mengambil 5 produk terbaru yang stoknya lebih dari 0.</p><details><summary>Petunjuk</summary><p>where, latest, take, get.</p></details><details><summary>Lihat jawaban</summary><div class="lbl">PHP</div><pre><code>$produk = Produk::where(&#x27;stok&#x27;, &#x27;&gt;&#x27;, 0)-&gt;latest()-&gt;take(5)-&gt;get();</code></pre></details></li></ol>
+<h2>Poin penting</h2><ul><li><code>php artisan make:migration</code>, <code>migrate</code>.</li><li>Model Eloquent = satu tabel.</li><li><code>$fillable</code> melindungi mass assignment.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Perintah untuk menjalankan migrasi?</summary><p class="ok">Jawaban: php artisan migrate</p><p>migrate menjalankan migrasi yang belum dijalankan.</p></details>
+<a class="cta" href="/#laravel-2-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/laravel/controller-dan-blade">Controller dan Blade</a></p><p>Berikutnya: <a href="/belajar/laravel/relasi-antar-tabel">Relasi antar tabel</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

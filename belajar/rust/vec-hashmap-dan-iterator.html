@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vec, HashMap, dan iterator · Rust · Ruang Kode</title>
+<meta name="description" content="Vec dan HashMap untuk koleksi; iterator berantai (filter, map, sum, collect) tetap cepat.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/rust/vec-hashmap-dan-iterator">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Vec, HashMap, dan iterator · Rust · Ruang Kode"><meta property="og:description" content="Vec dan HashMap untuk koleksi; iterator berantai (filter, map, sum, collect) tetap cepat.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/rust/vec-hashmap-dan-iterator"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Vec, HashMap, dan iterator", "description": "Vec dan HashMap untuk koleksi; iterator berantai (filter, map, sum, collect) tetap cepat.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/rust/vec-hashmap-dan-iterator", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Rust", "url": "https://ruang-kode-nine.vercel.app/belajar/rust"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Rust", "item": "https://ruang-kode-nine.vercel.app/belajar/rust"}, {"@type": "ListItem", "position": 3, "name": "Vec, HashMap, dan iterator", "item": "https://ruang-kode-nine.vercel.app/belajar/rust/vec-hashmap-dan-iterator"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/rust">Rust</a> / Modul 3</nav>
+<div class="eyebrow">Rust · Modul 3 · Konsep &amp; kode</div><h1>Vec, HashMap, dan iterator</h1><a class="cta" href="/#rust-3-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Vec dan HashMap untuk koleksi; iterator berantai (filter, map, sum, collect) tetap cepat.</p><p><b>Bayangkan:</b> Iterator seperti ban berjalan di pabrik minuman: botol lewat penyaring, lalu pengisi, lalu dihitung, tanpa perlu memindahkan botol ke meja satu per satu.</p><p><b>Di dunia kerja:</b> Pipeline pemrosesan log di perusahaan cloud ditulis dengan iterator Rust karena ringkas sekaligus sangat cepat.</p>
+<p><code>Vec&lt;T&gt;</code> adalah daftar yang bisa bertambah (<code>push</code>), dan <code>HashMap&lt;K, V&gt;</code> menyimpan pasangan kunci-nilai. Pola <code>*map.entry(k).or_insert(0) += 1</code> sangat berguna untuk menghitung.</p>
+<p><b>Iterator</b> mengolah koleksi secara berantai: <code>filter</code>, <code>map</code>, <code>sum</code>, <code>collect</code>. Kode berantai ini sama cepatnya dengan for biasa karena compiler mengoptimalkannya (zero-cost abstraction).</p>
+<p>Closure <code>|x| x * 2</code> adalah fungsi kecil tanpa nama yang dipakai di dalam iterator.</p>
+<div class="lbl">RUST</div><pre><code>use std::collections::HashMap;
+
+fn main() {
+    let transaksi = vec![(&quot;kopi&quot;, 18000), (&quot;teh&quot;, 8000), (&quot;kopi&quot;, 18000), (&quot;roti&quot;, 12000), (&quot;kopi&quot;, 20000)];
+
+    let besar: Vec&lt;u32&gt; = transaksi.iter().map(|(_, h)| *h).filter(|h| *h &gt;= 15000).collect();
+    println!(&quot;Transaksi &gt;= 15 ribu: {:?}&quot;, besar);
+
+    let total: u32 = transaksi.iter().map(|(_, h)| h).sum();
+    println!(&quot;Omzet: Rp{total}&quot;);
+
+    let mut per_menu: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+    for (menu, _) in &amp;transaksi {
+        *per_menu.entry(menu).or_insert(0) += 1;
+    }
+    let mut urut: Vec&lt;_&gt; = per_menu.into_iter().collect();
+    urut.sort_by(|a, b| b.1.cmp(&amp;a.1).then(a.0.cmp(b.0)));
+    println!(&quot;Terlaris: {:?}&quot;, urut);
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Transaksi &gt;= 15 ribu: [18000, 18000, 20000]
+Omzet: Rp76000
+Terlaris: [(&quot;kopi&quot;, 3), (&quot;roti&quot;, 1), (&quot;teh&quot;, 1)]</code></pre>
+<h2>Poin penting</h2><ul><li><code>Vec</code>: push, len, iter.</li><li><code>entry().or_insert()</code> untuk menghitung.</li><li>Iterator: filter, map, sum, collect.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Method iterator untuk mengumpulkan hasil menjadi Vec?</summary><p class="ok">Jawaban: collect</p><p>collect membentuk koleksi baru.</p></details>
+<a class="cta" href="/#rust-3-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/rust/result-dan-operator">Result dan operator ?</a></p><p>Berikutnya: <a href="/belajar/rust/trait-dan-generics">Trait dan generics</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

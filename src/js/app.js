@@ -1,5 +1,5 @@
 /* ===================== APLIKASI LMS: DATA & KEADAAN =====================
-   20 jalur dalam 7 kategori, mengikuti roadmap.sh (SIM dan MSI memakai kurikulum Ruang Kode). Rute:
+   Jalur belajar dalam beberapa bidang, mengikuti roadmap.sh (SIM dan MSI memakai kurikulum Ruang Kode). Rute:
    #beranda, #katalog, #saya, #ulang, #kuis[-tk], #glosarium,
    #<tk> (halaman jalur), #<tk>-M-L (pelajaran), #<tk>-tes (tes penempatan),
    #<tk>-ujian-M (ujian modul). */
@@ -8,6 +8,8 @@ const GROUPS=[
   ['prog','Pemrograman','Bahasa untuk membangun aplikasi, backend, dan otomasi.'],
   ['web','Web & Frontend','Membangun situs dan aplikasi web yang cepat dan mudah dipakai.'],
   ['mob','Mobile & Multiplatform','Aplikasi Android dan iOS dengan Flutter, Jetpack Compose, dan Kotlin Multiplatform.'],
+  ['sys','Sistem & Embedded','Bahasa dekat mesin untuk sistem operasi, IoT, game engine, dan perangkat lunak berkinerja tinggi.'],
+  ['backend','Backend & Cloud','Membangun server, API, dan layanan cloud yang melayani jutaan pengguna.'],
   ['data','Data','Mengolah, menganalisis, dan mengalirkan data menjadi keputusan.'],
   ['des','Desain','Merancang pengalaman dan sistem visual yang konsisten.'],
   ['sis','Sistem Informasi','Mengelola sistem informasi agar organisasi bekerja lebih baik.'],
@@ -51,7 +53,19 @@ const TRACKS=[
   {k:'qa',g:'tool',name:'QA Engineer',lang:'python',mods:QA_MODULES,road:'',mark:'QA',h:'Menjamin kualitas perangkat lunak dari kebutuhan sampai rilis',d:'Dasar QA dan STLC, piramida testing, teknik desain test case (partisi, nilai batas, decision table, state transition), test case dan laporan bug, exploratory testing, pytest, mock, API testing, Playwright, tes flaky, k6, dan CI.'},
   {k:'django',g:'prog',name:'Django',lang:'python',mods:DJANGO_MODULES,road:'',mark:'DJ',h:'Framework web Python lengkap untuk backend dan API',d:'Pola MTV, proyek dan aplikasi, settings, model dan ORM, migrasi, QuerySet, admin, view, URL, template, form, autentikasi, Django REST Framework, keamanan, pengujian, cache, Celery, dan deploy dengan Gunicorn dan Docker.'},
   {k:'nextjs',g:'web',name:'Next.js',lang:'tsx',mods:NEXTJS_MODULES,road:'',mark:'NX',h:'Framework React untuk web cepat dan ramah SEO',d:'App Router, layout, route dinamis, Server dan Client Components, hydration, data fetching, caching dan revalidasi, streaming, Server Actions, Route Handlers, next/image, middleware, autentikasi, dan deploy ke Vercel.'},
-  {k:'vue',g:'web',name:'Vue.js',lang:'html',mods:VUE_MODULES,road:'',mark:'VU',h:'Framework JavaScript progresif yang mudah dipelajari',d:'Single File Component, template dan direktif, v-model, ref, computed, watch, props, emit, slot, composable, Vue Router, Pinia, Vitest, Nuxt untuk SSR, dan deploy.'}];
+  {k:'vue',g:'web',name:'Vue.js',lang:'html',mods:VUE_MODULES,road:'',mark:'VU',h:'Framework JavaScript progresif yang mudah dipelajari',d:'Single File Component, template dan direktif, v-model, ref, computed, watch, props, emit, slot, composable, Vue Router, Pinia, Vitest, Nuxt untuk SSR, dan deploy.'},
+  {k:'c',g:'sys',name:'C',lang:'c',mods:C_MODULES,road:'',mark:'C',h:'Bahasa dasar di balik sistem operasi dan perangkat IoT',d:'Cara memasang GCC, variabel dan tipe data, percabangan, perulangan, fungsi, array, string, pointer, struct, memori dinamis, file, Makefile, debugging dengan GDB dan Valgrind, sampai pemrograman embedded dan karier sistem.'},
+  {k:'cpp',g:'sys',name:'C++',lang:'cpp',mods:CPP_MODULES,road:'',mark:'C+',h:'C++ modern untuk game, aplikasi cepat, dan sistem',d:'Memasang compiler, sintaks dasar, fungsi, class dan OOP, referensi, STL (vector, map, algoritma), smart pointer, template, exception, move semantics, CMake, pengujian, dan karier di game, finansial, dan embedded.'},
+  {k:'rust',g:'sys',name:'Rust',lang:'rust',mods:RUST_MODULES,road:'',mark:'RS',h:'Aman memori tanpa garbage collector',d:'Memasang rustup dan Cargo, variabel, tipe, fungsi, ownership dan borrowing, struct, enum, match, Option dan Result, trait, generik, koleksi, iterator, konkurensi aman, pengujian, dan CLI siap rilis.'},
+  {k:'go',g:'backend',name:'Go',lang:'go',mods:GO_MODULES,road:'',mark:'GO',h:'Bahasa ringkas untuk backend dan cloud',d:'Memasang Go, modul, variabel, fungsi, slice, map, struct, method, interface, error, goroutine dan channel, REST API dengan net/http, pengujian, Docker, dan karier backend cloud.'},
+  {k:'php',g:'backend',name:'PHP',lang:'php',mods:PHP_MODULES,road:'',mark:'PHP',h:'Bahasa web yang menggerakkan banyak situs di dunia',d:'Memasang PHP, sintaks dasar, array, fungsi, form dan validasi, OOP, namespace dan Composer, PDO dan keamanan SQL, sesi, REST API, pengujian dengan PHPUnit, dan jalan menuju Laravel.'},
+  {k:'laravel',g:'backend',name:'Laravel',lang:'php',mods:LARAVEL_MODULES,road:'',mark:'LV',h:'Framework PHP terbaru untuk web dan API',d:'Laravel 13: instalasi, routing, controller, Blade, migrasi, Eloquent dan relasi, validasi, autentikasi dengan starter kit, API dengan Sanctum, queue, pengujian dengan Pest, dan deploy.'},
+  {k:'ruby',g:'backend',name:'Ruby',lang:'ruby',mods:RUBY_MODULES,road:'',mark:'RB',h:'Bahasa yang ramah dibaca, rumah Ruby on Rails',d:'Memasang Ruby, variabel, string, array, hash, blok dan iterator, method, class, module, error, file, gem dan Bundler, pengujian dengan Minitest, dan gambaran Ruby on Rails.'},
+  {k:'csharp',g:'backend',name:'C#',lang:'csharp',mods:CS_MODULES,road:'',mark:'C#',h:'Bahasa .NET untuk aplikasi bisnis, cloud, dan game Unity',d:'Memasang .NET SDK, sintaks dasar, tipe, method, class, record, koleksi, LINQ, exception, async dan await, ASP.NET Core Web API, pengujian dengan xUnit, dan karier .NET serta Unity.'},
+  {k:'r',g:'data',name:'R',lang:'r',mods:R_MODULES,road:'',mark:'R',h:'Bahasa statistik untuk analisis dan riset data',d:'Memasang R dan RStudio, vektor, data frame, fungsi, impor data, dplyr, visualisasi ggplot2, statistik deskriptif, uji hipotesis, regresi, laporan Quarto, dan karier analis data dan peneliti.'},
+  {k:'angular',g:'web',name:'Angular',lang:'ts',mods:ANGULAR_MODULES,road:'',mark:'NG',h:'Framework web lengkap untuk aplikasi skala perusahaan',d:'Angular terbaru: Angular CLI, komponen standalone, template, signal, input dan output, service dan dependency injection, routing, Signal Forms, HttpClient, resource, pengujian, SSR, dan deploy.'},
+  {k:'svelte',g:'web',name:'Svelte',lang:'svelte',mods:SVELTE_MODULES,road:'',mark:'SV',h:'Framework web ringan dengan runes',d:'Svelte 5: membuat proyek dengan SvelteKit, komponen, runes ($state, $derived, $effect, $props), event, kondisi dan perulangan, binding, store, routing SvelteKit, load data, form action, pengujian, dan deploy.'},
+  {k:'jquery',g:'web',name:'jQuery',lang:'js',mods:JQUERY_MODULES,road:'',mark:'JQ',h:'Pustaka JavaScript klasik yang masih banyak dipakai',d:'jQuery 4: memasang lewat CDN, selektor, mengubah teks dan kelas, event, animasi, form, AJAX, plugin, merawat kode lama, dan pindah ke JavaScript modern. Latihannya bisa langsung dijalankan di browser.'}];
 const TK=Object.fromEntries(TRACKS.map(t=>[t.k,t]));
 const PATHS=[
   {k:'pseudo',t:'Dasar Logika Pemrograman',d:'Melatih cara berpikir algoritma sebelum masuk ke bahasa pemrograman.',tr:['pseudo','flowg','python','dsa','java','proj']},
@@ -68,7 +82,15 @@ const PATHS=[
   {k:'vuedev',t:'Frontend Developer (Vue)',d:'Membangun antarmuka web dengan Vue dan Nuxt.',tr:['html','css','js','ts','vue','git','proj']},
   {k:'qae',t:'QA Engineer',d:'Menjamin kualitas aplikasi lewat pengujian manual dan otomatis.',tr:['pseudo','python','qa','git','proj']},
   {k:'dba',t:'Database Administrator',d:'Menjaga database tetap aman, cepat, dan bisa dipulihkan.',tr:['sql','pgdba','git','proj']},
-  {k:'webui',t:'Web UI dengan Framework CSS',d:'Membangun tampilan web cepat dengan Tailwind dan Bootstrap.',tr:['html','css','tw','bs','slw','git','proj']}];
+  {k:'webui',t:'Web UI dengan Framework CSS',d:'Membangun tampilan web cepat dengan Tailwind dan Bootstrap.',tr:['html','css','tw','bs','slw','git','proj']},
+  {k:'sysdev',t:'Systems & Embedded Engineer',d:'Menulis perangkat lunak dekat mesin: firmware, IoT, sistem operasi, dan program berkinerja tinggi.',tr:['pseudo','c','cpp','rust','dsa','git','proj']},
+  {k:'godev',t:'Backend Go & Cloud',d:'Membangun API dan layanan cloud yang cepat dengan Go.',tr:['go','sql','pgdba','git','proj']},
+  {k:'phpdev',t:'Backend PHP (Laravel)',d:'Membangun aplikasi web dan API dengan PHP dan Laravel.',tr:['html','css','php','sql','laravel','git','proj']},
+  {k:'dotnet',t:'Developer .NET (C#)',d:'Membangun aplikasi bisnis, API, dan game dengan C# dan .NET.',tr:['pseudo','csharp','sql','git','proj']},
+  {k:'rubydev',t:'Backend Ruby',d:'Menulis kode backend yang rapi dengan Ruby.',tr:['ruby','sql','git','proj']},
+  {k:'ngdev',t:'Frontend Developer (Angular)',d:'Membangun aplikasi web skala perusahaan dengan Angular dan TypeScript.',tr:['html','css','js','ts','angular','git','proj']},
+  {k:'svdev',t:'Frontend Developer (Svelte)',d:'Membangun web ringan dan cepat dengan Svelte dan SvelteKit.',tr:['html','css','js','svelte','git','proj']},
+  {k:'rdata',t:'Analis Data dengan R',d:'Mengolah, menguji, dan melaporkan data dengan R.',tr:['sql','r','da','bi','proj']}];
 const LVL4=['Pemula','Menengah','Lanjutan','Profesional'];
 const KIND={lab:'Konsep & lab',topic:'Topik 5 langkah',c:'Konsep & kode',s:'Praktik SQL',w:'Praktik langsung',proj:'Proyek akhir',mini:'Proyek mini'};
 const MIN={lab:15,topic:12,c:8,s:10,w:12,proj:60};
@@ -128,7 +150,7 @@ function updateBadges(){const n=dueN();document.querySelectorAll('.wrongN').forE
 
 /* ---------- komponen kecil ---------- */
 const ring=(p,size=56)=>{const r=size/2-4,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" class="rb"/><circle cx="${size/2}" cy="${size/2}" r="${r}" class="rf" style="stroke-dasharray:${c};stroke-dashoffset:${c*(1-p)}"/></svg>`};
-const LANGLBL={dart:'DART',kotlin:'KOTLIN',java:'JAVA',python:'PYTHON',sql:'SQL',ts:'TYPESCRIPT',js:'JAVASCRIPT',jsx:'JSX',html:'HTML',css:'CSS',bash:'TERMINAL',yaml:'YAML',json:'JSON',markdown:'MARKDOWN',swift:'SWIFT',xml:'XML',toml:'TOML',excel:'SPREADSHEET',docker:'DOCKERFILE',hcl:'TERRAFORM',text:'CONTOH',tsx:'TSX',scss:'SCSS',graphql:'GRAPHQL',django:'TEMPLATE DJANGO'};
+const LANGLBL={dart:'DART',kotlin:'KOTLIN',java:'JAVA',python:'PYTHON',sql:'SQL',ts:'TYPESCRIPT',js:'JAVASCRIPT',jsx:'JSX',html:'HTML',css:'CSS',bash:'TERMINAL',yaml:'YAML',json:'JSON',markdown:'MARKDOWN',swift:'SWIFT',xml:'XML',toml:'TOML',excel:'SPREADSHEET',docker:'DOCKERFILE',hcl:'TERRAFORM',text:'CONTOH',tsx:'TSX',scss:'SCSS',graphql:'GRAPHQL',django:'TEMPLATE DJANGO',c:'C',cpp:'C++',csharp:'C#',go:'GO',rust:'RUST',ruby:'RUBY',php:'PHP',r:'R',blade:'BLADE',svelte:'SVELTE'};
 function pane(lang,code,o={}){
   const lab=o.label||LANGLBL[lang]||'KODE';
   return `<div class="pane ${lang==='java'||lang==='python'?lang:'tx'}" data-lang="${lang}"><div class="pane-h"><span>${lab}</span>${o.copy!==false?'<button class="copy" data-copy>Salin</button>':''}</div><pre class="code">${hl(code,lang)}</pre>${o.out?`<pre class="out">${esc(o.out)}</pre>`:''}</div>`;

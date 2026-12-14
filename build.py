@@ -31,7 +31,7 @@ CSS = ["base.css", "lms.css", "v4.css", "tema-jalur.css", "v5.css", "nb.css", "m
 TRACK_JS = ["track-java.js", "track-python.js", "track-sql.js", "track-sql-extra.js",
             "track-html.js", "track-css.js", "track-fe0.js", "track-fe.js", "track-react.js",
             "track-ts.js", "track-git.js", "track-pda.js", "track-da.js", "track-bi.js",
-            "track-de.js", "track-ux.js", "track-ds.js", "track-msi.js", "track-sim.js", "track-logika.js", "track-mobile.js", "track-cssfw.js", "track-more.js", "track-algo.js", "track-rute.js", "track-loop.js", "track-acak.js", "track-so.js", "tips.js", "bugs.js", "traces.js"]
+            "track-de.js", "track-ux.js", "track-ds.js", "track-msi.js", "track-sim.js", "track-logika.js", "track-mobile.js", "track-cssfw.js", "track-more.js", "track-algo.js", "track-rute.js", "track-bahasa.js", "track-loop.js", "track-acak.js", "track-so.js", "tips.js", "bugs.js", "traces.js"]
 RT_JS = ["viz.js", "sqlengine.js", "sqldata.js", "sqldata-bi.js", "viz2.js", "viz3.js", "viz-msi.js", "viz-var.js", "viz-fc.js"]
 BOOK_JS = ["data.js", "lang-only.js", "app-javapy.js", "app-extra.js"]
 CORE_JS = ["gl.js", "desain-kit.js", "app.js", "app-pages.js", "app-lesson.js", "sekilas.js", "viz3d.js", "codeanim.js", "practice.js", "tracer.js", "setup.js", "app-nav.js"]
@@ -40,7 +40,7 @@ ALL_JS = (["data.js", "lang-only.js", "util.js", "gl.js", "viz.js", "sqlengine.j
           + ["viz2.js", "viz3.js", "viz-msi.js", "viz-var.js", "viz-fc.js", "bs-css.js", "desain-kit.js", "desain-img.js", "app.js", "app-pages.js", "app-lesson.js", "sekilas.js", "viz3d.js", "codeanim.js", "app-javapy.js",
              "app-extra.js", "practice.js", "tracer.js", "setup.js", "app-nav.js"])
 
-DESC = ("Akademi coding, data, dan desain berbahasa Indonesia: 36 jalur termasuk Struktur Data & Algoritma, PostgreSQL DBA, QA Engineer, Django, Next.js, Vue.js, UI Design, Slicing Website, Slicing Mobile, Dart, Flutter, Kotlin, Jetpack Compose, Kotlin Multiplatform, Tailwind CSS, Bootstrap 5, Pseudocode, Flowgorithm, dan Sistem Informasi, "
+DESC = ("Akademi coding, data, dan desain berbahasa Indonesia: 51 jalur termasuk C, C++, Rust, Go, PHP, Laravel, Ruby, C#, R, Angular, Svelte, jQuery, Struktur Data & Algoritma, PostgreSQL DBA, QA Engineer, Django, Next.js, Vue.js, UI Design, Slicing Website, Slicing Mobile, Dart, Flutter, Kotlin, Jetpack Compose, Kotlin Multiplatform, Tailwind CSS, Bootstrap 5, Pseudocode, Flowgorithm, dan Sistem Informasi, "
         "visual interaktif, editor langsung jalan, konsol SQL, ujian, dan proyek. "
         "Dikembangkan oleh Pasha Khatami Hasibuan.")
 FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,6 +130,14 @@ def split_tracks():
     return json.loads(res.stdout)
 
 
+def load_pemula():
+    """Penjelasan pemula per pelajaran dari src/pemula/*.json: {judul: [intinya, bayangkan, di dunia kerja]}."""
+    out = {}
+    for f in sorted((SRC / "pemula").glob("*.json")):
+        out.update(json.loads(f.read_text()))
+    return out
+
+
 def track_keys():
     """Nama konstanta kurikulum -> kunci jalur, dibaca dari TRACKS di app.js."""
     return {c: k for k, c in re.findall(r"\{k:'(\w+)'[^}]*?mods:(\w+)", read("js", "app.js"))}
@@ -148,7 +156,9 @@ def build():
     # 1. satu file untuk Artifact
     deep_path = SRC / "js" / "deep.json"
     deep = json.loads(deep_path.read_text()) if deep_path.exists() else {}
-    deep_js = f"window.DEEP={json.dumps(deep, ensure_ascii=False, separators=(',', ':'))};\n"
+    pemula = load_pemula()
+    deep_js = (f"window.DEEP={json.dumps(deep, ensure_ascii=False, separators=(',', ':'))};\n"
+               f"window.PEMULA={json.dumps(pemula, ensure_ascii=False, separators=(',', ':'))};\n")
     page = f"{HEAD}<style>\n{css}\n</style>\n{BODY.replace('%NOSCRIPT%', '')}\n<script>\n{safe_inline(deep_js + js_of(ALL_JS))}\n</script>\n"
     (ROOT / "dist").mkdir(exist_ok=True)
     (ROOT / "dist" / "artifact.html").write_text(page)
@@ -163,6 +173,11 @@ def build():
     for const, v in data["tracks"].items():
         tk = keys[const]
         dk = deep.get(tk, {})
+        # penjelasan pemula (intinya, bayangkan, di dunia kerja) ikut di isi pelajaran, dicocokkan lewat judul
+        for s_, b_ in zip([l for m in v["skel"] for l in m["lessons"]], v["bodies"]):
+            p_ = pemula.get(s_.get("t") or s_.get("_t") or "")
+            if p_ and "pm" not in b_:
+                b_["pm"] = p_
         if dk:  # pendalaman ikut di isi pelajaran (chunk jalur), dicocokkan lewat judul
             flat = [l for m in v["skel"] for l in m["lessons"]]
             for s_, b_ in zip(flat, v["bodies"]):

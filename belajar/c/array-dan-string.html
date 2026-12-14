@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Array dan string · C · Ruang Kode</title>
+<meta name="description" content="Array adalah deretan nilai bertipe sama; string di C adalah array char yang diakhiri \0.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/c/array-dan-string">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Array dan string · C · Ruang Kode"><meta property="og:description" content="Array adalah deretan nilai bertipe sama; string di C adalah array char yang diakhiri \0.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/c/array-dan-string"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Array dan string", "description": "Array adalah deretan nilai bertipe sama; string di C adalah array char yang diakhiri \\0.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/c/array-dan-string", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "C", "url": "https://ruang-kode-nine.vercel.app/belajar/c"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "C", "item": "https://ruang-kode-nine.vercel.app/belajar/c"}, {"@type": "ListItem", "position": 3, "name": "Array dan string", "item": "https://ruang-kode-nine.vercel.app/belajar/c/array-dan-string"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/c">C</a> / Modul 2</nav>
+<div class="eyebrow">C · Modul 2 · Konsep &amp; kode</div><h1>Array dan string</h1><a class="cta" href="/#c-2-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Array adalah deretan nilai bertipe sama; string di C adalah array char yang diakhiri \0.</p><p><b>Bayangkan:</b> Array seperti loker berderet dengan nomor mulai dari 0. Jika kamu membuka loker nomor 10 padahal hanya ada 5, kamu membuka loker milik orang lain.</p><p><b>Di dunia kerja:</b> Banyak celah keamanan (buffer overflow) lahir dari array yang ditulis melebihi batas; auditor keamanan memeriksa hal ini pada kode C.</p>
+<p><b>Array</b> menyimpan banyak nilai bertipe sama secara berurutan. Indeks dimulai dari <b>0</b>, jadi array berisi 5 elemen punya indeks 0 sampai 4. C tidak memeriksa batas array, sehingga membaca indeks 5 bisa membaca "sampah" memori. Selalu periksa batasnya sendiri.</p>
+<p><b>String</b> di C sebenarnya array <code>char</code> yang diakhiri karakter khusus <code>'\0'</code> (null terminator). Fungsi di <code>&lt;string.h&gt;</code> membantu: <code>strlen</code> (panjang), <code>strcpy</code>/<code>strncpy</code> (menyalin), <code>strcmp</code> (membandingkan).</p>
+<p>Untuk menyalin string dengan aman, gunakan <code>snprintf</code> yang tidak akan menulis melebihi ukuran wadah. Buffer overflow (menulis melebihi batas array) adalah salah satu celah keamanan paling terkenal di dunia.</p>
+<div class="lbl">C</div><pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    const char *menu[] = {&quot;Nasi Goreng&quot;, &quot;Mie Ayam&quot;, &quot;Soto Betawi&quot;};
+    int harga[] = {22000, 18000, 25000};
+    int n = sizeof(harga) / sizeof(harga[0]);
+
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%-12s Rp%d (%zu huruf)\n&quot;, menu[i], harga[i], strlen(menu[i]));
+    }
+
+    char pesan[32];
+    snprintf(pesan, sizeof(pesan), &quot;Pesanan #%d siap&quot;, 17);
+    printf(&quot;%s\n&quot;, pesan);
+    return 0;
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Nasi Goreng  Rp22000 (11 huruf)
+Mie Ayam     Rp18000 (8 huruf)
+Soto Betawi  Rp25000 (11 huruf)
+Pesanan #17 siap</code></pre>
+<h2>Soal latihan</h2><ol><li><p>Hitung rata-rata dari array suhu {30, 32, 29, 31, 33} dan cetak dengan satu angka desimal.</p><details><summary>Petunjuk</summary><p>Jumlahkan dengan for, bagi dengan 5.0.</p></details><details><summary>Lihat jawaban</summary><div class="lbl">C</div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int suhu[] = {30, 32, 29, 31, 33};
+    int total = 0;
+    for (int i = 0; i &lt; 5; i++) total += suhu[i];
+    printf(&quot;Rata-rata: %.1f\n&quot;, total / 5.0);
+    return 0;
+}</code></pre><div class="lbl">KELUARAN</div><pre><code>Rata-rata: 31.0</code></pre></details></li></ol>
+<h2>Poin penting</h2><ul><li>Indeks array mulai dari 0.</li><li>String = array char + <code>'\0'</code>.</li><li>Pakai <code>snprintf</code> agar tidak melewati batas.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Indeks terakhir dari &lt;code&gt;int a[5]&lt;/code&gt;?</summary><p class="ok">Jawaban: 4</p><p>Indeks 0 sampai 4.</p></details><details><summary>Fungsi untuk mengetahui panjang string?</summary><p class="ok">Jawaban: strlen</p><p>strlen menghitung karakter sebelum \0.</p></details>
+<a class="cta" href="/#c-2-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/c/fungsi-memecah-masalah-besar">Fungsi: memecah masalah besar</a></p><p>Berikutnya: <a href="/belajar/c/struct-mengelompokkan-data">Struct: mengelompokkan data</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

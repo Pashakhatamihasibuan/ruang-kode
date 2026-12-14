@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AJAX: mengambil data dari server · jQuery · Ruang Kode</title>
+<meta name="description" content="$.ajax/$.getJSON mengambil data tanpa memuat ulang; .done/.fail menangani hasil; fetch adalah padanan modernnya.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/jquery/ajax-mengambil-data-dari-server">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="AJAX: mengambil data dari server · jQuery · Ruang Kode"><meta property="og:description" content="$.ajax/$.getJSON mengambil data tanpa memuat ulang; .done/.fail menangani hasil; fetch adalah padanan modernnya.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/jquery/ajax-mengambil-data-dari-server"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "AJAX: mengambil data dari server", "description": "$.ajax/$.getJSON mengambil data tanpa memuat ulang; .done/.fail menangani hasil; fetch adalah padanan modernnya.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/jquery/ajax-mengambil-data-dari-server", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "jQuery", "url": "https://ruang-kode-nine.vercel.app/belajar/jquery"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "jQuery", "item": "https://ruang-kode-nine.vercel.app/belajar/jquery"}, {"@type": "ListItem", "position": 3, "name": "AJAX: mengambil data dari server", "item": "https://ruang-kode-nine.vercel.app/belajar/jquery/ajax-mengambil-data-dari-server"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/jquery">jQuery</a> / Modul 3</nav>
+<div class="eyebrow">jQuery · Modul 3 · Konsep &amp; kode</div><h1>AJAX: mengambil data dari server</h1><a class="cta" href="/#jquery-3-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> $.ajax/$.getJSON mengambil data tanpa memuat ulang; .done/.fail menangani hasil; fetch adalah padanan modernnya.</p><p><b>Bayangkan:</b> AJAX seperti memesan makanan lewat aplikasi: kamu tetap di rumah (halaman tidak pindah), pesanan datang sendiri, dan ada notifikasi jika gagal.</p><p><b>Di dunia kerja:</b> Panel admin lama memuat tabel, filter, dan grafik dengan $.ajax; tugas migrasi ke fetch sering diberikan ke developer baru.</p>
+<p><b>AJAX</b> mengambil atau mengirim data ke server tanpa memuat ulang halaman. jQuery menyediakan <code>$.ajax</code>, <code>$.getJSON</code>, dan <code>$.post</code>. Hasilnya bisa ditunggu dengan <code>.done()</code>, <code>.fail()</code>, dan <code>.always()</code>, atau dengan <code>await</code> karena objeknya mirip Promise.</p>
+<p>Di kode baru, <code>fetch()</code> bawaan browser sudah cukup. Tetapi kamu akan sering bertemu <code>$.ajax</code> di proyek lama, jadi penting bisa membacanya, dan tahu cara memindahkannya ke fetch.</p>
+<p>Selalu tampilkan status memuat dan pesan gagal, serta tangani data dari server sebagai teks (<code>.text()</code>), bukan HTML mentah.</p>
+<div class="lbl">JAVASCRIPT</div><pre><code>// gaya jQuery (banyak di proyek lama)
+$(&quot;#muat&quot;).on(&quot;click&quot;, function () {
+  const $hasil = $(&quot;#hasil&quot;).text(&quot;Memuat...&quot;);
+  $.getJSON(&quot;/api/produk&quot;, { kategori: &quot;kopi&quot; })
+    .done(function (produk) {
+      $hasil.empty();
+      produk.forEach(function (p) {
+        $hasil.append($(&quot;&lt;li&gt;&quot;).text(p.nama + &quot; - Rp&quot; + p.harga.toLocaleString(&quot;id-ID&quot;)));
+      });
+    })
+    .fail(function () {
+      $hasil.text(&quot;Gagal memuat produk. Coba lagi.&quot;);
+    });
+});
+
+// padanan dengan fetch (JavaScript modern)
+document.querySelector(&quot;#muat&quot;).addEventListener(&quot;click&quot;, async () =&gt; {
+  const res = await fetch(&quot;/api/produk?kategori=kopi&quot;);
+  if (!res.ok) return console.error(&quot;Gagal&quot;, res.status);
+  const produk = await res.json();
+  console.log(produk.length, &quot;produk&quot;);
+});</code></pre>
+<h2>Poin penting</h2><ul><li><code>$.getJSON</code>, <code>$.ajax</code>, <code>$.post</code>.</li><li><code>.done()</code>, <code>.fail()</code>, <code>.always()</code>.</li><li>Padanan modern: <code>fetch()</code>.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Callback jQuery yang dipanggil saat permintaan AJAX gagal?</summary><p class="ok">Jawaban: .fail()</p><p>.fail menangani error.</p></details>
+<a class="cta" href="/#jquery-3-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/jquery/data-attribute-dan-each">Data attribute dan each</a></p><p>Berikutnya: <a href="/belajar/jquery/membuat-plugin-jquery">Membuat plugin jQuery</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

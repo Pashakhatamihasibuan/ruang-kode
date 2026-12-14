@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Database aman dengan PDO · PHP · Ruang Kode</title>
+<meta name="description" content="PDO + prepared statement adalah cara aman berbicara dengan database.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/php/database-aman-dengan-pdo">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Database aman dengan PDO · PHP · Ruang Kode"><meta property="og:description" content="PDO + prepared statement adalah cara aman berbicara dengan database.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/php/database-aman-dengan-pdo"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Database aman dengan PDO", "description": "PDO + prepared statement adalah cara aman berbicara dengan database.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/php/database-aman-dengan-pdo", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "PHP", "url": "https://ruang-kode-nine.vercel.app/belajar/php"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "PHP", "item": "https://ruang-kode-nine.vercel.app/belajar/php"}, {"@type": "ListItem", "position": 3, "name": "Database aman dengan PDO", "item": "https://ruang-kode-nine.vercel.app/belajar/php/database-aman-dengan-pdo"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/php">PHP</a> / Modul 3</nav>
+<div class="eyebrow">PHP · Modul 3 · Konsep &amp; kode</div><h1>Database aman dengan PDO</h1><a class="cta" href="/#php-3-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> PDO + prepared statement adalah cara aman berbicara dengan database.</p><p><b>Bayangkan:</b> Prepared statement seperti formulir bank dengan kolom terkunci: apa pun yang ditulis nasabah di kolom nama tetap dianggap nama, tidak bisa berubah menjadi perintah transfer.</p><p><b>Di dunia kerja:</b> Audit keamanan aplikasi web pemerintah dan perbankan selalu memeriksa apakah query sudah memakai prepared statement.</p>
+<p><b>PDO</b> adalah cara standar PHP terhubung ke database (MySQL, PostgreSQL, SQLite). Selalu pakai <b>prepared statement</b> dengan placeholder (<code>?</code> atau <code>:nama</code>), jangan menyambung input pengguna langsung ke SQL.</p>
+<p>Prepared statement mencegah <b>SQL injection</b>, celah keamanan yang bisa membuat penyerang membaca atau menghapus seluruh database.</p>
+<p>Contoh memakai SQLite di memori agar langsung jalan. Untuk MySQL, cukup ganti DSN menjadi <code>"mysql:host=localhost;dbname=toko"</code> beserta user dan password.</p>
+<div class="lbl">PHP</div><pre><code>&lt;?php
+$db = new PDO(&quot;sqlite::memory:&quot;, options: [PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION]);
+$db-&gt;exec(&quot;CREATE TABLE produk (id INTEGER PRIMARY KEY, nama TEXT, harga INTEGER)&quot;);
+
+$tambah = $db-&gt;prepare(&quot;INSERT INTO produk (nama, harga) VALUES (?, ?)&quot;);
+foreach ([[&quot;Kopi Gayo&quot;, 85000], [&quot;Teh Melati&quot;, 30000], [&quot;Gula Aren&quot;, 25000]] as $p) {
+    $tambah-&gt;execute($p);
+}
+
+$cari = $db-&gt;prepare(&quot;SELECT nama, harga FROM produk WHERE harga &lt;= :maks ORDER BY harga&quot;);
+$cari-&gt;execute([&quot;maks&quot; =&gt; 40000]);
+foreach ($cari-&gt;fetchAll(PDO::FETCH_ASSOC) as $row) {
+    echo &quot;{$row[&#x27;nama&#x27;]}: {$row[&#x27;harga&#x27;]}\n&quot;;
+}
+
+$jahat = &quot;&#x27; OR 1=1 --&quot;;
+$cek = $db-&gt;prepare(&quot;SELECT COUNT(*) FROM produk WHERE nama = ?&quot;);
+$cek-&gt;execute([$jahat]);
+echo &quot;Hasil input berbahaya: &quot; . $cek-&gt;fetchColumn() . &quot; baris\n&quot;;</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Gula Aren: 25000
+Teh Melati: 30000
+Hasil input berbahaya: 0 baris</code></pre>
+<h2>Poin penting</h2><ul><li>PDO untuk MySQL, PostgreSQL, SQLite.</li><li>Selalu pakai placeholder.</li><li>Input berbahaya tetap dianggap data.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Kenapa input &lt;code&gt;&#x27; OR 1=1 --&lt;/code&gt; tidak berhasil membobol query di contoh?</summary><p class="ok">Jawaban: Prepared statement memperlakukannya sebagai data biasa</p><p>Placeholder memisahkan perintah SQL dari data.</p></details>
+<a class="cta" href="/#php-3-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/php/enum-dan-exception">Enum dan exception</a></p><p>Berikutnya: <a href="/belajar/php/composer-dan-autoload">Composer dan autoload</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

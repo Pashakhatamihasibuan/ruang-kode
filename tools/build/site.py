@@ -7,11 +7,21 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-GROUPS = [("prog", "Pemrograman"), ("web", "Web & Frontend"), ("data", "Data"), ("des", "Desain"), ("sis", "Sistem Informasi"), ("tool", "Alat kerja")]
+def _groups():
+    """Bidang diambil dari GROUPS di src/js/app.js supaya katalog statis dan web selalu sama."""
+    import re
+    src = (Path(__file__).resolve().parents[2] / "src" / "js" / "app.js").read_text()
+    blok = src[src.index("const GROUPS=["):src.index("const TRACKS=")]
+    return re.findall(r"\['(\w+)','([^']+)'", blok)
+
+
+GROUPS = _groups()
 KIND = {"lab": "Konsep & lab", "topic": "Topik 5 langkah", "c": "Konsep & kode", "s": "Praktik SQL",
         "w": "Praktik langsung", "proj": "Proyek akhir"}
 LANG = {"java": "Java", "python": "Python", "sql": "SQL", "ts": "TypeScript", "js": "JavaScript", "jsx": "JSX",
-        "html": "HTML", "css": "CSS", "bash": "Terminal", "yaml": "YAML", "json": "JSON", "text": "Contoh"}
+        "html": "HTML", "css": "CSS", "bash": "Terminal", "yaml": "YAML", "json": "JSON", "text": "Contoh",
+        "c": "C", "cpp": "C++", "csharp": "C#", "go": "Go", "rust": "Rust", "ruby": "Ruby", "php": "PHP", "r": "R",
+        "blade": "Blade", "svelte": "Svelte"}
 e = html.escape
 
 
@@ -32,7 +42,7 @@ def tracks_meta(app_js, data, keys):
                 b = v["bodies"][i]
                 i += 1
                 ls.append({**l, **b, "id": f"{t['k']}-{mi + 1}-{li + 1}", "title": l.get("_t") or l.get("t") or ""})
-            mods.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "lessons": ls})
+            mods.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "nodes": m.get("nodes") or [], "lessons": ls})
         t["mods"] = mods
         out.append(t)
     # pelajaran "see" meminjam pelajaran jalur lain
@@ -230,6 +240,9 @@ def pros(l, lang):
 def lesson_body(t, l, book):
     lang = l.get("lang") or t["lang"]
     k, h = l["k"], []
+    if l.get("pm"):  # penjelasan pemula: intinya, bayangkan, di dunia kerja
+        h.append("<h2>Penjelasan sederhana</h2>" + "".join(
+            f"<p><b>{lab}:</b> {v}</p>" for lab, v in zip(("Intinya", "Bayangkan", "Di dunia kerja"), l["pm"]) if v))
     if k == "lab":
         c = book[{"java": "CHJ", "python": "CHP"}.get(t["k"], "CH")][l["n"] - 1]  # versi satu bahasa
         h += [f"<p>{p}</p>" for p in c["body"]]
@@ -369,7 +382,8 @@ def write_static(root, url, tracks, data):
                     continue
                 lu = f"{url}/belajar/{t['k']}/{l['slug']}"
                 content = lesson_body(t, l, book)
-                desc = text(re.search(r"<p>(.*?)</p>", content, re.S).group(1) if "<p>" in content else m["d"], 155) or m["d"]
+                first = l["pm"][0] if l.get("pm") else (re.search(r"<p>(.*?)</p>", content, re.S).group(1) if "<p>" in content else m["d"])
+                desc = text(first, 155) or m["d"]
                 i = flat.index(l)
                 nav = "".join(f'<p>{lab}: <a href="/belajar/{t["k"]}/{x["slug"]}">{e(x["title"])}</a></p>'
                               for lab, x in (("Sebelumnya", flat[i - 1] if i else None), ("Berikutnya", flat[i + 1] if i + 1 < len(flat) else None)) if x)

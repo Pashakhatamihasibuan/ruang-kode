@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Service dan dependency injection · Angular · Ruang Kode</title>
+<meta name="description" content="Service berisi logika bersama; inject() meminta service dari Angular (dependency injection).">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/angular/service-dan-dependency-injection">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Service dan dependency injection · Angular · Ruang Kode"><meta property="og:description" content="Service berisi logika bersama; inject() meminta service dari Angular (dependency injection).">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/angular/service-dan-dependency-injection"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Service dan dependency injection", "description": "Service berisi logika bersama; inject() meminta service dari Angular (dependency injection).", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/angular/service-dan-dependency-injection", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Angular", "url": "https://ruang-kode-nine.vercel.app/belajar/angular"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Angular", "item": "https://ruang-kode-nine.vercel.app/belajar/angular"}, {"@type": "ListItem", "position": 3, "name": "Service dan dependency injection", "item": "https://ruang-kode-nine.vercel.app/belajar/angular/service-dan-dependency-injection"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/angular">Angular</a> / Modul 2</nav>
+<div class="eyebrow">Angular · Modul 2 · Konsep &amp; kode</div><h1>Service dan dependency injection</h1><a class="cta" href="/#angular-2-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Service berisi logika bersama; inject() meminta service dari Angular (dependency injection).</p><p><b>Bayangkan:</b> Service seperti dapur pusat di food court: semua kios (komponen) memesan bahan dari dapur yang sama, bukan menyimpan stok sendiri-sendiri.</p><p><b>Di dunia kerja:</b> Service untuk autentikasi, keranjang, dan notifikasi adalah pola wajib di aplikasi Angular perusahaan.</p>
+<p><b>Service</b> menyimpan logika dan data yang dipakai bersama banyak komponen, misalnya keranjang belanja atau data pengguna. Angular 22 menyediakan dekorator <code>@Service()</code> yang ringkas; cara klasik <code>@Injectable({ providedIn: 'root' })</code> tetap didukung.</p>
+<p>Komponen mendapatkan service dengan <code>inject(NamaService)</code>. Inilah <b>dependency injection</b>: Angular yang membuat dan membagikan satu instance service, komponen tinggal meminta.</p>
+<p>Service juga memudahkan pengujian karena bisa diganti dengan versi palsu.</p>
+<div class="lbl">TYPESCRIPT</div><pre><code>import { Injectable, computed, inject, signal } from &#x27;@angular/core&#x27;;
+
+@Injectable({ providedIn: &#x27;root&#x27; })
+export class KeranjangService {
+  private item = signal&lt;{ nama: string; harga: number }[]&gt;([]);
+  jumlah = computed(() =&gt; this.item().length);
+  total = computed(() =&gt; this.item().reduce((s, i) =&gt; s + i.harga, 0));
+
+  tambah(nama: string, harga: number) {
+    this.item.update((x) =&gt; [...x, { nama, harga }]);
+  }
+}
+
+@Component({
+  selector: &#x27;app-header&#x27;,
+  template: `&lt;a href=&quot;/keranjang&quot;&gt;Keranjang ({{ keranjang.jumlah() }})&lt;/a&gt;`,
+})
+export class Header {
+  keranjang = inject(KeranjangService);
+}</code></pre>
+<h2>Poin penting</h2><ul><li>Service = logika bersama.</li><li><code>providedIn: 'root'</code> = satu instance untuk seluruh aplikasi.</li><li><code>inject()</code> di komponen.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Fungsi untuk mendapatkan service di komponen Angular modern?</summary><p class="ok">Jawaban: inject()</p><p>inject(KeranjangService).</p></details>
+<a class="cta" href="/#angular-2-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/angular/input-dan-output-antar-komponen">Input dan output antar komponen</a></p><p>Berikutnya: <a href="/belajar/angular/router-dan-lazy-loading">Router dan lazy loading</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

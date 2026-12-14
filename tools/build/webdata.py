@@ -101,7 +101,9 @@ def export(root, app_js, data, keys, deep):
                 if dk.get(l["title"]):
                     body["deep"] = dk[l["title"]]
                 bodies[l["slug"]] = body
-            mods_meta.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "lessons": ls})
+            # topik inti modul untuk peta jejak di halaman jalur (maks. 8, teks polos)
+            nodes = [site.text(x) for x in (m.get("nodes") or [])[:8] if isinstance(x, str)]
+            mods_meta.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "nodes": nodes, "lessons": ls})
         catalog.append({"k": t["k"], "g": t["g"], "name": t["name"], "lang": t["lang"], "h": site.text(t["h"]), "d": site.text(t["d"]),
                         "mark": marks.get(t["k"], t["k"][:2].upper()).replace("&lt;", "<").replace("&gt;", ">"),
                         "c": light.get(t["k"], "#C9D2F0"), "cd": dark.get(t["k"], "#C9D2F0"), "mods": mods_meta})
