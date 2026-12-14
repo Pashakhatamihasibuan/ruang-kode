@@ -5,7 +5,9 @@ import type { Run } from "./types";
 
 let frame: HTMLIFrameElement | null = null;
 let ready: Promise<void> | null = null;
-let tracer: Promise<string> | null = null;
+const srcs = new Map<string, Promise<string>>();
+let seeds: Promise<Record<string, string>> | null = null;
+const get = (u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error("berkas pelacak tidak ditemukan"); return r.text(); });
 let seq = 0;
 
 function ensure() {
@@ -26,12 +28,19 @@ function ensure() {
 
 function reset() { frame?.remove(); frame = null; ready = null; }
 
-export async function tracePy(code: string, onStatus?: (s: string) => void, timeoutMs = 45000): Promise<Run> {
-  tracer ??= fetch("/lab/gametrace.py").then((r) => { if (!r.ok) throw new Error("pelacak tidak ditemukan"); return r.text(); });
-  tracer.catch(() => { tracer = null; });
-  const [src] = await Promise.all([tracer, ensure()]);
+export async function tracePy<R = Run>(code: string, onStatus?: (s: string) => void, opts: { mod?: "py" | "sql"; db?: string } = {}, timeoutMs = 45000): Promise<R> {
+  const mod = opts.mod ?? "py";
+  const url = mod === "sql" ? "/lab/gametrace_sql.py" : "/lab/gametrace.py";
+  if (!srcs.has(url)) { const p = get(url); srcs.set(url, p); p.catch(() => srcs.delete(url)); }
+  let seed = "";
+  if (mod === "sql") {
+    seeds ??= get("/lab/sqlseeds.json").then((t) => JSON.parse(t) as Record<string, string>);
+    seeds.catch(() => { seeds = null; });
+    seed = (await seeds)[opts.db ?? "toko"] ?? "";
+  }
+  const [src] = await Promise.all([srcs.get(url)!, ensure()]);
   const id = `trace-${++seq}`;
-  return new Promise<Run>((resolve, reject) => {
+  return new Promise<R>((resolve, reject) => {
     let timer = 0;
     const arm = () => { clearTimeout(timer); timer = window.setTimeout(() => { done(); reset(); reject(new Error("Program berjalan terlalu lama, jadi dihentikan. Periksa perulangan yang tidak pernah selesai.")); }, timeoutMs); };
     const done = () => { clearTimeout(timer); window.removeEventListener("message", h); };
@@ -42,10 +51,10 @@ export async function tracePy(code: string, onStatus?: (s: string) => void, time
       if (!d.done) return;
       done();
       if (d.fail) { reject(Object.assign(new Error(d.fail), { ln: typeof d.ln === "number" ? d.ln : null })); return; }
-      try { resolve(JSON.parse(d.trace) as Run); } catch { reject(new Error("Rekaman tidak bisa dibaca.")); }
+      try { resolve(JSON.parse(d.trace) as R); } catch { reject(new Error("Rekaman tidak bisa dibaca.")); }
     };
     window.addEventListener("message", h);
     arm();
-    frame!.contentWindow!.postMessage({ trace: code, tracer: src, id }, "*");
+    frame!.contentWindow!.postMessage({ trace: code, tracer: src, id, mod, seed }, "*");
   });
 }

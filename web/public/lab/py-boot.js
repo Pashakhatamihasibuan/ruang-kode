@@ -47,35 +47,42 @@
     }
     post({ id: id, done: 1, err: err, out: out, figs: figs });
   }
-  /* Game: rekam langkah kode yang diedit pelajar dengan pelacak yang sama seperti saat build. */
-  var tracerReady = false;
-  async function trace(id, code, tracerSrc) {
+  /* Game: rekam langkah kode yang diedit pelajar dengan pelacak yang sama seperti saat build.
+     mod "py" memakai game.py (Python, DSA, data), mod "sql" memakai game_sql.py dengan SQLite. */
+  var loaded = {};
+  async function trace(id, code, tracerSrc, mod, seed) {
     var py;
-    try { post({ id: id, status: "Memuat Python di browser (sekali saja, sekitar 10 MB)…" }); py = await loadPy(); }
-    catch (e) { post({ id: id, done: 1, fail: "Python di browser tidak bisa dimuat: " + e.message + ". Periksa koneksi internet lalu coba lagi." }); return; }
+    try { post({ id: id, status: "Memuat mesin di browser (sekali saja, sekitar 10 MB)…" }); py = await loadPy(); }
+    catch (e) { post({ id: id, done: 1, fail: "Mesin di browser tidak bisa dimuat: " + e.message + ". Periksa koneksi internet lalu coba lagi." }); return; }
     var bad = [];
-    await py.loadPackagesFromImports(code, {
+    var cb = {
       messageCallback: function (m) { if (/^Loading /.test(m)) post({ id: id, status: "Memuat paket " + m.slice(8) + "…" }); },
       errorCallback: function (m) { bad.push(m); }
-    });
+    };
+    if (mod === "sql") await py.loadPackage(["sqlite3"], cb);
+    else await py.loadPackagesFromImports(code, cb);
     if (bad.length) { post({ id: id, done: 1, fail: "Paket yang dibutuhkan gagal diunduh. Periksa koneksi lalu jalankan lagi." }); return; }
     try {
-      if (!tracerReady) { py.globals.set("_rk_src", tracerSrc); py.runPython("import types as _t\n_rkg = _t.ModuleType('rkgame')\nexec(compile(_rk_src, 'gametrace.py', 'exec'), _rkg.__dict__)"); tracerReady = true; }
+      var name = mod === "sql" ? "_rkg_sql" : "_rkg";
+      if (!loaded[name]) { py.globals.set("_rk_src", tracerSrc); py.runPython("import types as _t\n" + name + " = _t.ModuleType('" + name + "')\nexec(compile(_rk_src, 'gametrace.py', 'exec'), " + name + ".__dict__)"); loaded[name] = 1; }
       post({ id: id, status: "Merekam langkah program…" });
       py.globals.set("_rk_code", code);
-      var r = py.runPython("import json as _j\ntry:\n    compile(_rk_code, '<game>', 'exec')\n    _rk_r = _j.dumps(_rkg.run(_rk_code))\nexcept SyntaxError as _e:\n    _rk_r = _j.dumps({'syntax': [type(_e).__name__, _e.msg, _e.lineno]})\n_rk_r");
+      py.globals.set("_rk_seed", seed || "");
+      var r = mod === "sql"
+        ? py.runPython("import json as _j\n_j.dumps(_rkg_sql.run(_rk_seed, _rk_code))")
+        : py.runPython("import json as _j\ntry:\n    compile(_rk_code, '<game>', 'exec')\n    _rk_r = _j.dumps(_rkg.run(_rk_code))\nexcept SyntaxError as _e:\n    _rk_r = _j.dumps({'syntax': [type(_e).__name__, _e.msg, _e.lineno]})\n_rk_r");
       var sx = /^\{"syntax"/.test(r) ? JSON.parse(r).syntax : null;
       if (sx) { post({ id: id, done: 1, fail: "Kode belum bisa dijalankan karena " + sx[0] + " di baris " + sx[2] + ": " + sx[1] + ".", ln: sx[2] }); return; }
       post({ id: id, done: 1, trace: r });
     } catch (e) {
-      var raw = String(e.message || e).trim(), m = raw.split("\n"), ln = /File "<game>", line (\d+)/.exec(raw);
-      post({ id: id, done: 1, fail: "Kode belum bisa dijalankan" + (ln ? " (baris " + ln[1] + ")" : "") + ": " + m[m.length - 1] });
+      var raw = String(e.message || e).trim(), m = raw.split("\n");
+      post({ id: id, done: 1, fail: "Kode belum bisa dijalankan: " + m[m.length - 1] });
     }
   }
   addEventListener("message", function (e) {
     if (e.source !== parent) return;
     var d = e.data || {};
-    if (typeof d.trace === "string" && typeof d.tracer === "string" && d.id) { trace(d.id, d.trace, d.tracer); return; }
+    if (typeof d.trace === "string" && typeof d.tracer === "string" && d.id) { trace(d.id, d.trace, d.tracer, d.mod === "sql" ? "sql" : "py", typeof d.seed === "string" ? d.seed : ""); return; }
     if (typeof d.run === "string" && d.id) run(d.id, d.run);
   });
   post({ ready: 1 });

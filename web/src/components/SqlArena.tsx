@@ -5,6 +5,7 @@ import type { SqlGame, SqlMission, SqlRun, SqlStage } from "@/game/types";
 import type { SqlWorld } from "@/game/sqlworld";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { award, markDone, toast } from "@/lib/progress";
+import { CodeEditor } from "@/components/CodeEditor";
 
 type Tab = "ringkas" | "tabel" | "langkah" | "misi";
 const PIPE = [["from", "FROM"], ["where", "WHERE"], ["group", "GROUP BY"], ["having", "HAVING"], ["select", "SELECT"], ["order", "ORDER BY"], ["limit", "LIMIT"]] as const;
@@ -50,6 +51,10 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const [run, setRun] = useState<SqlRun | null>(game.main);
   const [code, setCode] = useState(game.main.code);
   const [label, setLabel] = useState("Contoh utama");
+  const [base, setBase] = useState(game.main.code);
+  const [draft, setDraft] = useState(game.main.code);
+  const [busy, setBusy] = useState(false);
+  const [edMsg, setEdMsg] = useState<string | null>(null);
   const [i, setI] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(0);
@@ -115,8 +120,23 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
 
   const load_ = useCallback((r: SqlRun, c: string, lbl: string, autoplay: boolean) => {
     if (autoplay) enter3d();
-    setRun(r); setCode(c); setLabel(lbl); setI(-1); setPlaying(autoplay);
+    setRun(r); setCode(c); setBase(c); setDraft(c); setEdMsg(null); setLabel(lbl); setI(-1); setPlaying(autoplay);
   }, [enter3d]);
+
+  /** Jalankan query di editor dengan SQLite di browser, lalu putar tahapnya di gudang 3D. */
+  async function runDraft() {
+    if (busy) return;
+    if (draft === code && run) { setI(-1); setPlaying(true); enter3d(); return; }
+    setBusy(true); setEdMsg("Menyiapkan SQLite…");
+    try {
+      const { tracePy } = await import("@/game/pytrace");
+      const r = await tracePy<SqlRun>(draft, (s) => setEdMsg(s), { mod: "sql", db: game.db });
+      enter3d();
+      setRun(r); setCode(draft); setLabel("Query-mu"); setI(-1); setPlaying(true);
+      setEdMsg(r.err ? `Query error: ${r.err[1]}.` : `Query-mu sedang diputar. Hasilnya ${r.n ?? 0} baris, lihat di tab Tabel.`);
+    } catch (e) { setEdMsg(e instanceof Error ? e.message : "Query tidak bisa dijalankan."); }
+    finally { setBusy(false); }
+  }
 
   const finished = steps.length > 0 && i >= steps.length - 1;
   const M: SqlMission | undefined = game.missions[mi];
@@ -158,11 +178,10 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
 
   function openMission(k: number) {
     setMi(k); setPick({}); setChoice(null); setResult(null); setTab("misi");
-    setRun(null); setCode(game.missions[k].code); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false);
+    setRun(null); setCode(game.missions[k].code); setBase(game.missions[k].code); setDraft(game.missions[k].code); setEdMsg(null); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false);
   }
 
   const narr = st ? st.note : run ? "Tekan Putar untuk menjalankan query tahap demi tahap." : "Pilih isian lalu tekan Jalankan.";
-  const lines = code.split("\n");
   const pipeOn = st ? PIPE_OF[st.k] ?? st.k : "";
   const show3d = use3d && !failed;
   function setView(v3: boolean) { try { localStorage.setItem("rk-game-view", v3 ? "3d" : "2d"); } catch {} setUse3d(v3); setFailed(false); }
@@ -244,6 +263,7 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                 <button type="button" className="btn primary" onClick={() => { load_(game.main, game.main.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>
                 {total > 0 && <button type="button" className="btn" onClick={() => openMission(0)}>Mulai misi →</button>}
               </div>
+              <p className="small muted" style={{ marginBottom: 0 }}>Ingin mencoba sendiri? Buka tab Query, ubah query-nya di editor, lalu tekan Jalankan.</p>
             </div>
           )}
           {tab === "tabel" && (
@@ -256,10 +276,11 @@ export function SqlArena({ game, lid, track, title, nextHref, nextTitle }: { gam
           )}
           {tab === "langkah" && (
             <div className="arena-pane" role="tabpanel">
-              <p className="small muted" style={{ marginTop: 0 }}>{label || "Belum ada query"} · baris yang menyala sedang diproses.</p>
-              <ol className="arena-code" aria-label="Kode query">
-                {lines.map((ln, k) => <li key={k} className={st && st.ln === k + 1 ? "on" : ""}><code>{ln || " "}</code></li>)}
-              </ol>
+              <p className="small muted" style={{ marginTop: 0 }}>{label || "Belum ada query"} · baris yang menyala sedang diproses. Ubah query-nya lalu tekan <b>Jalankan</b> (Ctrl+Enter) untuk mencoba sendiri.</p>
+              <CodeEditor value={draft} onChange={setDraft} lang="sql" ariaLabel={`Query ${label}`} line={draft === code ? st?.ln ?? null : null}
+                dirty={draft !== base} busy={busy} onRun={runDraft} onReset={() => { setDraft(base); setEdMsg(null); }}
+                runLabel={draft === code ? "▶ Putar" : "▶ Jalankan"} note={busy ? edMsg ?? undefined : undefined} />
+              {edMsg && !busy && <p className="small" role="status" style={{ margin: "8px 0" }}>{edMsg}</p>}
               {steps.length > 0 && (
                 <ol className="sqa-steps">
                   {steps.map((s, k) => <li key={k}><button type="button" className={`chip-btn wide ${k === i ? "on" : ""}`} onClick={() => { setPlaying(false); setI(k); }}>{k + 1}. {s.note}</button></li>)}

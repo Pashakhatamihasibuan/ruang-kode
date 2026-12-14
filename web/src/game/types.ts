@@ -60,7 +60,7 @@ export interface SqlRun { s: SqlStage[]; err: [string, string] | null; cols?: st
 export interface SqlIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { cols?: string[]; rows?: string[][]; n?: number }; runs: Record<string, SqlRun>; hint: string; why: string }
 export interface SqlTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: SqlRun; hint: string; why: string }
 export type SqlMission = SqlIsi | SqlTebak;
-export interface SqlGame { kind: "sql"; intro: string; parts: [string, string][]; main: SqlRun & { code: string }; missions: SqlMission[] }
+export interface SqlGame { kind: "sql"; db?: string; intro: string; parts: [string, string][]; main: SqlRun & { code: string }; missions: SqlMission[] }
 
 /* ---------- game web (HTML, CSS, Tailwind, Bootstrap, Slicing) ---------- */
 export interface WebEl {
