@@ -14,10 +14,11 @@ type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();
   const js = game.lang === "js" || game.lang === "ts";
-  const java = game.lang === "java";
+  const kt = game.lang === "kotlin";
+  const java = game.lang === "java" || kt; // Kotlin memakai pelacak JVM yang sama
   const cee = js || java; // true/false huruf kecil, keluaran di konsol
-  const lang = js ? "js" : java ? "java" : "py";
-  const kind = js ? "js" : java ? "java" : game.lang === "dsa" ? "dsa" : game.lang === "data" ? "data" : "py";
+  const lang = js ? "js" : kt ? "kotlin" : java ? "java" : "py";
+  const kind = js ? "js" : kt ? "kotlin" : java ? "java" : game.lang === "dsa" ? "dsa" : game.lang === "data" ? "data" : "py";
   const slang = kind === "dsa" || kind === "data" ? kind : lang;
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -221,7 +222,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                     <path d="M112 96l14 7-14 7-14-7z M112 103v10l-14-7v-10z M112 103v10l14-7v-10z" fill="var(--yellow)" stroke="var(--edge)" strokeWidth="1.5" />
                     <circle cx="112" cy="88" r="6" fill="#fff" stroke="var(--edge)" strokeWidth="1.5" />
                   </svg>
-                  <button type="button" className="btn primary" onClick={enter3d}>{kind === "dsa" ? "▶ Masuk lab algoritma 3D" : kind === "data" ? "▶ Masuk gudang data 3D" : java ? "▶ Masuk pabrik JVM 3D" : "▶ Masuk dunia 3D"}</button>
+                  <button type="button" className="btn primary" onClick={enter3d}>{kind === "dsa" ? "▶ Masuk lab algoritma 3D" : kind === "data" ? "▶ Masuk gudang data 3D" : kt ? "▶ Masuk bengkel Kotlin 3D" : java ? "▶ Masuk pabrik JVM 3D" : "▶ Masuk dunia 3D"}</button>
                   <p className="small muted" style={{ margin: 0 }}>Sekitar 600 KB, dimuat sekali lalu tersimpan.</p>
                 </div>
               ) : !ready && <p className="arena-loading">Menyiapkan dunia 3D…</p>}
@@ -342,6 +343,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
               {game.intro && <p>{game.intro}</p>}
               {js
                 ? <p className="small">Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null} Seret panggung untuk memutar, gulir untuk memperbesar.</p>
+                : kt ? <p className="small">Di <b>bengkel Kotlin</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
                 : java ? <p className="small">Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>
                 : <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret panggung untuk memutar, gulir untuk memperbesar.</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
@@ -357,6 +359,11 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                   <li><b>Konsol</b>: semua yang ditulis <code>console.log</code>. Berubah merah bila program error.</li>
                   {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti true, merah berarti false.</li>}
                   {stations.loop && <li><b>Dapur event loop</b>: <b>call stack</b> menumpuk fungsi yang sedang berjalan. Timer menunggu di <b>Web API</b>, lalu pindah ke <b>antrean macrotask</b>. Callback <code>then</code> dan <code>await</code> masuk <b>antrean microtask</b>, yang selalu dikosongkan lebih dulu setiap call stack kosong.</li>}
+                </> : kt ? <>
+                  <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Warna kotak menunjukkan tipe: <span className="a2-crate t-Int mini">Int</span> <span className="a2-crate t-Double mini">Double</span> <span className="a2-crate t-String mini">String</span> <span className="a2-crate t-Boolean mini">Boolean</span>. Objek dan koleksi tampil dengan isinya.</li>
+                  <li><b>Konsol</b>: semua yang ditulis <code>println</code>. Berubah merah bila terjadi exception atau kode gagal dikompilasi.</li>
+                  {stations.board && <li><b>Papan list</b>: list angka digambar sebagai batang setinggi nilainya. Batang <b>kuning</b> baru saja berubah, batang <b>biru</b> sedang ditunjuk indeks seperti <code>i</code> atau <code>j</code>.</li>}
+                  {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>, <code>when</code>, atau <code>while</code>. Lampu hijau berarti true, merah berarti false.</li>}
                 </> : java ? <>
                   <li><b>Rak Memori</b>: satu kotak untuk satu variabel. Warna kotak menunjukkan tipe: <span className="a2-crate t-int mini">int</span> <span className="a2-crate t-double mini">double</span> <span className="a2-crate t-char mini">char</span> <span className="a2-crate t-String mini">String</span> <span className="a2-crate t-boolean mini">boolean</span>. Objek dan koleksi tampil dengan isinya.</li>
                   <li><b>Konsol</b>: semua yang ditulis <code>System.out</code>. Berubah merah bila terjadi exception atau kode gagal dikompilasi.</li>
@@ -370,8 +377,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 {stations.gate && <li><b>Gerbang keputusan</b>: menguji kondisi <code>if</code>/<code>while</code>. Lampu hijau berarti True, merah berarti False.</li>}
                 </>}
                 {stations.belt && <li><b>Ban berjalan</b>: setiap putaran perulangan menaruh satu barang di ban, lengkap dengan hitungan putarannya.</li>}
-                {stations.machine && java && <li><b>Mesin method</b>: menyala saat method atau konstruktor dipanggil. Variabel lokal dan <code>this</code> ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
-                {stations.machine && !java && <li><b>Mesin fungsi</b>: menyala saat fungsi dipanggil. Variabel lokalnya ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
+                {stations.machine && java && !kt && <li><b>Mesin method</b>: menyala saat method atau konstruktor dipanggil. Variabel lokal dan <code>this</code> ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
+                {stations.machine && (!java || kt) && <li><b>Mesin fungsi</b>: menyala saat fungsi dipanggil. Variabel lokalnya ada di nampan sebelah mesin, dan nilai <code>return</code> keluar dari corong depan.</li>}
                 <li><b>{js ? "Jeka" : "Kodi"}</b>: robot yang berjalan ke stasiun yang sedang dipakai baris saat ini.</li>
                 {game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}
               </ul>

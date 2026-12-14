@@ -101,15 +101,17 @@ def trace(codes):
     return [json.loads((CACHE / f"{k}.json").read_text()) for k in keys]
 
 
-def build_all(src, byid):
+def build_all(src, byid, lang="java", tracer=None, is_main=None):
+    tracer = tracer or trace
+    is_main = is_main or (lambda b: b.get("lang") == "java" and "static void main" in (b.get("code") or ""))
     jobs, plan = [], []
     for lid, s in src.items():
         if lid.startswith("_"):
             continue
         b = byid.get(lid)
         if not b:
-            raise SystemExit(f"game java: id pelajaran tidak dikenal: {lid}")
-        mcode = s.get("main") or (b.get("code") if b.get("lang") == "java" and "static void main" in (b.get("code") or "") else None)
+            raise SystemExit(f"game {lang}: id pelajaran tidak dikenal: {lid}")
+        mcode = s.get("main") or (b.get("code") if is_main(b) else None)
         main_i = None
         if mcode:
             main_i = len(jobs)
@@ -133,9 +135,9 @@ def build_all(src, byid):
             ms.append(("isi", m, combos))
         plan.append((lid, s, b, mcode, main_i, ms))
 
-    res = trace(jobs)
+    res = tracer(jobs)
     for lid, s, b, mcode, main_i, ms in plan:
-        g = {"intro": s.get("intro") or "", "parts": s.get("parts") or [], "lang": "java"}
+        g = {"intro": s.get("intro") or "", "parts": s.get("parts") or [], "lang": lang}
         if main_i is not None:
             main = res[main_i]
             if main["err"] and not s.get("main_err"):

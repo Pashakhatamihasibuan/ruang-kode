@@ -45,8 +45,8 @@ const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 
 /** Narasi untuk JavaScript/TypeScript, termasuk event loop. */
 function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): string {
-  const java = lang === "java";
-  const con = java ? "System.out" : "console.log";
+  const java = lang === "java" || lang === "kotlin";
+  const con = lang === "kotlin" ? "println" : java ? "System.out" : "console.log";
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
   const scope = s.fn ? s.l ?? {} : s.g;
@@ -72,7 +72,9 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     case "def": return /^(export\s+)?(abstract\s+)?class\b/.test(line)
       ? `${at}: kelas ${line.replace(/^(export\s+)?(abstract\s+)?class\s+/, "").split(/[\s{<]/)[0]} didefinisikan.`
       : `${at}: deklarasi fungsi ${line.replace(/^(export\s+)?(async\s+)?function\*?\s*/, "").split("(")[0]}() sudah di-hoist, jadi bisa dipanggil sebelum barisnya. Isinya belum dijalankan.`;
-    case "if": return `${at}: kondisi ${s.cond ?? ""} bernilai ${s.c ? "true, jadi blok if dijalankan" : "false, jadi blok if dilewati"}.`;
+    case "if":
+      if (s.c == null) return `${at}: kondisi ${s.cond ?? ""} diperiksa${line.startsWith("when") ? ", lalu cabang when yang cocok dijalankan" : " dan perintah di baris yang sama dijalankan bila hasilnya true"}.`;
+      return `${at}: kondisi ${s.cond ?? ""} bernilai ${s.c ? "true, jadi blok if dijalankan" : "false, jadi blok if dilewati"}.`;
     case "while": return s.c ? `${at}: ${s.cond} masih true, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} sudah false, perulangan berhenti.`;
     case "for":
       if (s.var != null) return s.it ? `${at}: putaran ke-${s.it}, ${s.var} = ${v(scope[s.var.replace(/[[\]{}\s]/g, "").split(",")[0]])}.` : `${at}: semua isi ${s.iter} sudah dilewati, perulangan selesai.`;
