@@ -612,5 +612,315 @@
     "why": "--warna-info belum didefinisikan, jadi nilai cadangan blue dipakai."
    }
   ]
+ },
+ "css-3-3": {
+  "intro": "CSS modern punya warna yang lebih manusiawi: oklch (terang, kroma, rona), color-mix untuk mencampur warna, dan light-dark() yang memilih nilai sesuai tema terang atau gelap sistem. Di ruangan ini halaman dirender dalam tema terang.",
+  "parts": [
+   [
+    "color-scheme: light dark",
+    "Halaman mendukung dua tema."
+   ],
+   [
+    "light-dark(a, b)",
+    "a untuk terang, b untuk gelap."
+   ],
+   [
+    "oklch(55% 0.15 255)",
+    "Terang, kroma, rona."
+   ],
+   [
+    "color-mix(in oklch, …)",
+    "Mencampur dua warna."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Tema terang",
+    "brief": "Browser sedang memakai tema terang. Warna latar body yang dipakai?",
+    "html": "<p>Toko Nusantara</p>",
+    "css": "body{color-scheme:light dark;background:light-dark(#F2F4F8,#0C121B)}",
+    "ask": "cs('body','background-color')",
+    "choices": [
+     "rgb(242, 244, 248)",
+     "rgb(12, 18, 27)",
+     "rgba(0, 0, 0, 0)"
+    ],
+    "hint": "Nilai pertama untuk tema terang.",
+    "why": "light-dark() memilih nilai pertama di tema terang dan nilai kedua di tema gelap.",
+    "sel": "body"
+   },
+   {
+    "t": "Latar lembut",
+    "brief": "Badge butuh latar lembut: sedikit biru, banyak putih.",
+    "html": "<span class=\"badge\">Baru</span>",
+    "css": "body{padding:14px}\n.badge{padding:4px 8px;background:color-mix(in srgb, #2563EB {A}, white)}",
+    "blanks": {
+     "A": [
+      "15%",
+      "85%"
+     ]
+    },
+    "goal": {
+     "test": "(() => { const c = cs('.badge','background-color'); const v = c.match(/[\\d.]+/g).map(Number); return (/^color/.test(c) ? v[0] * 255 : v[0]) > 180; })()",
+     "desc": "latar terang"
+    },
+    "sel": ".badge",
+    "hint": "Persentase adalah porsi warna pertama.",
+    "why": "15% biru + 85% putih menghasilkan biru sangat muda. 85% biru terlalu pekat untuk latar badge."
+   }
+  ],
+  "main": {
+   "html": "<p>Toko Nusantara</p>\n<button class=\"tombol\">Beli</button> <span class=\"badge\">Baru</span>",
+   "css": "body{color-scheme:light dark;color:light-dark(#152033,#E4EAF2);background:light-dark(#F2F4F8,#0C121B);font:15px system-ui;padding:16px}\n.tombol{background:#255DA2;background:oklch(55% 0.15 255);color:white;border:0;padding:10px 16px;border-radius:10px}\n.badge{background:color-mix(in oklch, oklch(55% 0.15 255) 15%, white);color:oklch(45% 0.15 255);padding:4px 10px;border-radius:999px}"
+  }
+ },
+ "css-6-3": {
+  "intro": "Gambar responsif memakai srcset dan sizes agar browser memilih ukuran yang pas, width dan height agar ruangnya dipesan sebelum gambar dimuat, aspect-ratio untuk rasio kotak, dan object-fit: cover agar foto tidak gepeng. Di ruangan ini kotak foto produk dirender (tanpa foto, karena game berjalan tanpa internet).",
+  "parts": [
+   [
+    "srcset + sizes",
+    "Browser memilih file yang pas."
+   ],
+   [
+    "width / height",
+    "Ruang dipesan, layout tidak melompat."
+   ],
+   [
+    "aspect-ratio: 1 / 1",
+    "Kotak persegi."
+   ],
+   [
+    "object-fit: cover",
+    "Foto mengisi tanpa gepeng."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Kotak persegi",
+    "brief": "Foto produk harus persegi selebar 200px.",
+    "html": "<div class=\"foto\"></div>",
+    "css": "body{padding:14px}\n.foto{width:200px;aspect-ratio:{A};background:#D8C3A5}",
+    "blanks": {
+     "A": [
+      "1 / 1",
+      "16 / 9",
+      "4 / 3"
+     ]
+    },
+    "goal": {
+     "test": "H('.foto') === 200",
+     "desc": "tinggi 200px"
+    },
+    "sel": ".foto",
+    "hint": "Persegi berarti lebar = tinggi.",
+    "why": "aspect-ratio menghitung tinggi dari lebar, jadi kotak tetap persegi di layar mana pun."
+   },
+   {
+    "t": "Rasio dari 16 / 9",
+    "brief": "Kotak video selebar 320px memakai aspect-ratio 16 / 9. Berapa tingginya?",
+    "html": "<div class=\"video\"></div>",
+    "css": "body{padding:14px}\n.video{width:320px;aspect-ratio:16 / 9;background:#333}",
+    "ask": "String(H('.video'))",
+    "choices": [
+     "180",
+     "320",
+     "569"
+    ],
+    "hint": "320 × 9 / 16.",
+    "why": "Tinggi dihitung dari lebar: 320 ÷ 16 × 9 = 180px.",
+    "sel": ".video"
+   }
+  ],
+  "main": {
+   "html": "<div class=\"grid\">\n  <div class=\"foto-produk\">Kopi Gayo</div>\n  <div class=\"foto-produk\">Teh Melati</div>\n  <div class=\"foto-produk\">Gula Aren</div>\n</div>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\n.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:520px}\n.foto-produk{width:100%;aspect-ratio:1 / 1;border-radius:12px;background:#D8C3A5;display:grid;place-items:center}"
+  }
+ },
+ "css-7-3": {
+  "intro": ":has() adalah selector induk: memilih elemen berdasarkan isinya, misalnya kartu yang berisi gambar atau form yang punya isian salah. CSS juga kini mendukung nesting bawaan dengan &. Di ruangan ini pilihan paket dan form dirender.",
+  "parts": [
+   [
+    ".kartu:has(img)",
+    "Kartu yang berisi gambar."
+   ],
+   [
+    "form:has(:invalid)",
+    "Form yang ada isian salah."
+   ],
+   [
+    ".pilihan:has(input:checked)",
+    "Label tersorot saat dicentang."
+   ],
+   [
+    "& a",
+    "Nesting bawaan CSS."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Sorot pilihan",
+    "brief": "Hanya pilihan yang dicentang yang diberi garis biru.",
+    "html": "<label class=\"pilihan\"><input type=\"radio\" name=\"p\" checked> Reguler</label><label class=\"pilihan\"><input type=\"radio\" name=\"p\"> Ekspres</label>",
+    "css": "body{padding:14px}\n.pilihan{display:block;border:2px solid #ccc;padding:8px;margin-bottom:6px}\n.pilihan:has({A}){border-color:#2E5E8C}",
+    "blanks": {
+     "A": [
+      "input:checked",
+      "input",
+      "img"
+     ]
+    },
+    "goal": {
+     "test": "qa('.pilihan').map(e => getComputedStyle(e).borderTopColor).join() === 'rgb(46, 94, 140),rgb(204, 204, 204)'",
+     "desc": "hanya yang dicentang biru"
+    },
+    "sel": ".pilihan",
+    "hint": "Pilihan kedua juga punya input.",
+    "why": "input saja cocok untuk kedua label. input:checked hanya cocok untuk yang dipilih."
+   },
+   {
+    "t": "Form dengan isian salah",
+    "brief": "Email wajib diisi tetapi masih kosong. Berapa opacity tombol kirim?",
+    "html": "<form><input type=\"email\" required><button type=\"submit\">Kirim</button></form>",
+    "css": "body{padding:14px}\nform:has(:invalid) button[type=submit]{opacity:.5}",
+    "ask": "cs('button','opacity')",
+    "choices": [
+     "0.5",
+     "1",
+     "0"
+    ],
+    "hint": "Input kosong yang required dianggap :invalid.",
+    "why": "Selama ada isian yang belum valid, :has() membuat tombol redup tanpa JavaScript.",
+    "sel": "button"
+   }
+  ],
+  "main": {
+   "html": "<div class=\"kartu\"><div class=\"gbr\"></div><img alt=\"\" width=\"1\" height=\"1\"><div><h3>Kopi Gayo</h3><p>Rp85.000</p></div></div>\n<nav class=\"menu\"><a href=\"#\">Beranda</a><a href=\"#\">Produk</a><a href=\"#\">Kontak</a></nav>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\n.kartu{background:#fff;border-radius:12px;padding:12px;max-width:360px}\n.kartu:has(img){display:grid;grid-template-columns:120px 1fr;gap:12px}\n.gbr{background:#D8C3A5;aspect-ratio:1;border-radius:8px}\n.kartu img{display:none}\n.menu{display:flex;margin-top:12px;& a{padding:8px 12px;color:#1C1B19}}"
+  }
+ },
+ "css-8-2": {
+  "intro": "BEM menamai kelas dengan pola blok__elemen--modifier agar jelas dan tidak bertabrakan. Sass menambah variabel, mixin, dan nesting, lalu dikompilasi menjadi CSS biasa. Browser hanya membaca hasil kompilasinya, jadi di ruangan ini kartu dirender dari CSS hasil Sass.",
+  "parts": [
+   [
+    "$aksen",
+    "Variabel Sass."
+   ],
+   [
+    "@mixin / @include",
+    "Potongan gaya yang dipakai ulang."
+   ],
+   [
+    "&__judul",
+    "Menjadi .kartu__judul."
+   ],
+   [
+    "&--promo",
+    "Menjadi .kartu--promo."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Modifier BEM",
+    "brief": "Kartu promo memakai modifier promo. Lengkapi kelasnya.",
+    "html": "<div class=\"kartu kartu{A}\">Diskon 20%</div>",
+    "css": "body{padding:14px}\n.kartu{border:2px solid #ddd;padding:16px;border-radius:12px}\n.kartu--promo{border-color:#B4532A}",
+    "blanks": {
+     "A": [
+      "--promo",
+      "__promo",
+      "-promo"
+     ]
+    },
+    "goal": {
+     "test": "cs('.kartu','border-top-color') === 'rgb(180, 83, 42)'",
+     "desc": "garis aksen"
+    },
+    "sel": ".kartu",
+    "hint": "Modifier memakai dua tanda minus.",
+    "why": "Dua garis bawah untuk elemen, dua minus untuk modifier."
+   },
+   {
+    "t": "Hasil kompilasi",
+    "brief": "Sass `.kartu { &__judul { font-weight: 600 } }` dikompilasi menjadi .kartu__judul. Berapa ketebalan judul?",
+    "html": "<div class=\"kartu\"><h3 class=\"kartu__judul\">Kopi Gayo</h3></div>",
+    "css": ".kartu__judul{font-weight:600}",
+    "ask": "cs('h3','font-weight')",
+    "choices": [
+     "600",
+     "700",
+     "400"
+    ],
+    "hint": "Aturan hasil kompilasi menimpa bawaan h3.",
+    "why": "& menempelkan nama induk, sehingga &__judul menjadi .kartu__judul.",
+    "sel": "h3"
+   }
+  ],
+  "main": {
+   "html": "<div class=\"kartu\"><h3 class=\"kartu__judul\">Kopi Gayo</h3><p>Rp85.000</p></div>\n<div class=\"kartu kartu--promo\"><h3 class=\"kartu__judul\">Teh Melati</h3><p>Diskon 20%</p></div>",
+   "css": "/* hasil kompilasi Sass */\nbody{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\n.kartu{border-radius:12px;padding:16px;border:1px solid #ddd;background:#fff;max-width:300px;margin-bottom:10px}\n.kartu__judul{font-weight:600}\n.kartu--promo{border-color:#B4532A}"
+  }
+ },
+ "css-9-1": {
+  "intro": "Proyek: tata ulang halaman produk Toko Nusantara menjadi landing page yang rapi di ponsel dan desktop, dengan tema terang-gelap memakai variabel CSS. Di ruangan ini landing page versi ponsel dirender.",
+  "parts": [
+   [
+    "Mobile dulu",
+    "Satu kolom tanpa media query."
+   ],
+   [
+    "@media (min-width: 768px)",
+    "Tiga kolom di layar lebar."
+   ],
+   [
+    "Variabel CSS",
+    "--latar, --teks, --aksen."
+   ],
+   [
+    "[data-tema=gelap]",
+    "Tema gelap mengganti nilai variabel."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Kolom di desktop",
+    "brief": "Layar selebar 1024px. Berapa kolom grid produk?",
+    "html": "<div class=\"produk\"><div>A</div><div>B</div><div>C</div></div>",
+    "css": ":root{--latar:#FFFFFF;--teks:#1C1B19;--aksen:#B4532A}\n[data-tema=gelap]{--latar:#121418;--teks:#ECEDEA}\nbody{background:var(--latar);color:var(--teks);font:15px system-ui;margin:0;padding:16px}\n.produk{display:grid;grid-template-columns:1fr;gap:12px}\n.produk div{background:#D8C3A5;border-radius:12px;padding:16px}\n@media (min-width:768px){.produk{grid-template-columns:repeat(3,1fr)}}",
+    "ask": "String(cs('.produk','grid-template-columns').split(' ').length)",
+    "choices": [
+     "3",
+     "1",
+     "4"
+    ],
+    "hint": "Media query aktif di atas 768px.",
+    "why": "Di bawah 768px satu kolom, di atasnya tiga kolom.",
+    "vw": 1024,
+    "sel": ".produk"
+   },
+   {
+    "t": "Tema gelap",
+    "brief": "Halaman berpindah ke tema gelap. Lengkapi nilai --latar.",
+    "html": "<p>Toko Nusantara</p>",
+    "css": ":root{--latar:#FFFFFF}\n[data-tema=gelap]{--latar:{A}}\nbody{background:var(--latar)}",
+    "blanks": {
+     "A": [
+      "#121418",
+      "#FFFFFF"
+     ]
+    },
+    "goal": {
+     "test": "cs('body','background-color') === 'rgb(18, 20, 24)'",
+     "desc": "latar gelap"
+    },
+    "sel": "body",
+    "hint": "Pilih warna gelap.",
+    "why": "Hanya nilai variabel yang berubah, semua komponen ikut.",
+    "act": "document.documentElement.dataset.tema = 'gelap';"
+   }
+  ],
+  "main": {
+   "html": "<header><b>Toko Nusantara</b></header>\n<h1>Produk UMKM pilihan</h1>\n<div class=\"produk\"><div>Kopi Gayo</div><div>Teh Melati</div><div>Gula Aren</div></div>",
+   "css": ":root{--latar:#FFFFFF;--teks:#1C1B19;--aksen:#B4532A}\n[data-tema=gelap]{--latar:#121418;--teks:#ECEDEA}\nbody{background:var(--latar);color:var(--teks);font:15px system-ui;margin:0;padding:16px}\n.produk{display:grid;grid-template-columns:1fr;gap:12px}\n.produk div{background:#D8C3A5;border-radius:12px;padding:16px}\n@media (min-width:768px){.produk{grid-template-columns:repeat(3,1fr)}}"
+  }
  }
 }
