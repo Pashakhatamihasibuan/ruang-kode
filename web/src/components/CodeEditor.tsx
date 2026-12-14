@@ -4,17 +4,17 @@
    jadi tidak menambah muatan awal halaman. Sebelum siap, kode tampil sebagai teks biasa. */
 import { useEffect, useRef, useState } from "react";
 
-export type EdLang = "python" | "js" | "ts" | "java" | "kotlin" | "sql" | "html" | "css" | "shell" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart";
+export type EdLang = "python" | "js" | "ts" | "java" | "kotlin" | "sql" | "html" | "css" | "shell" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart" | "pseudo";
 
 const FILE: Record<EdLang, [string, string]> = {
   python: ["main.py", "Python"], js: ["main.js", "JavaScript"], ts: ["main.ts", "TypeScript"], java: ["Main.java", "Java"],
   kotlin: ["Main.kt", "Kotlin"], sql: ["query.sql", "SQL"], html: ["index.html", "HTML"], css: ["style.css", "CSS"], shell: ["perintah.sh", "Shell"],
-  c: ["main.c", "C"], cpp: ["main.cpp", "C++"], go: ["main.go", "Go"], rust: ["main.rs", "Rust"], ruby: ["main.rb", "Ruby"], php: ["index.php", "PHP"], r: ["analisis.R", "R"], csharp: ["Program.cs", "C#"], dart: ["main.dart", "Dart"],
+  c: ["main.c", "C"], cpp: ["main.cpp", "C++"], go: ["main.go", "Go"], rust: ["main.rs", "Rust"], ruby: ["main.rb", "Ruby"], php: ["index.php", "PHP"], r: ["analisis.R", "R"], csharp: ["Program.cs", "C#"], dart: ["main.dart", "Dart"], pseudo: ["algoritma.txt", "Pseudocode"],
 };
 const ICON: Record<EdLang, [string, string]> = {
   python: ["py", "#3572a5"], js: ["JS", "#e8c400"], ts: ["TS", "#3178c6"], java: ["J", "#e76f00"], kotlin: ["K", "#7f52ff"],
   sql: ["DB", "#c76b29"], html: ["<>", "#e44d26"], css: ["#", "#1d6fd8"], shell: ["$", "#4e9a06"],
-  c: ["C", "#5c6bc0"], cpp: ["C++", "#00599c"], go: ["Go", "#00add8"], rust: ["RS", "#b7410e"], ruby: ["RB", "#cc342d"], php: ["PHP", "#777bb4"], r: ["R", "#276dc3"], csharp: ["C#", "#68217a"], dart: ["DT", "#0175c2"],
+  c: ["C", "#5c6bc0"], cpp: ["C++", "#00599c"], go: ["Go", "#00add8"], rust: ["RS", "#b7410e"], ruby: ["RB", "#cc342d"], php: ["PHP", "#777bb4"], r: ["R", "#276dc3"], csharp: ["C#", "#68217a"], dart: ["DT", "#0175c2"], pseudo: ["PS", "#2e7d6b"],
 };
 
 interface Props {
@@ -82,6 +82,26 @@ async function loadLang(lang: EdLang) {
     case "csharp": case "dart": {
       const [{ StreamLanguage }, m] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/clike")]);
       return StreamLanguage.define(lang === "csharp" ? m.csharp : m.dart);
+    }
+    case "pseudo": {
+      const { StreamLanguage } = await import("@codemirror/language");
+      const KW = /^(DECLARE|CONSTANT|INPUT|OUTPUT|PRINT|IF|THEN|ELSE|ENDIF|CASE|OF|OTHERWISE|ENDCASE|FOR|EACH|IN|TO|STEP|DO|ENDFOR|NEXT|WHILE|ENDWHILE|REPEAT|UNTIL|BREAK|CONTINUE|FUNCTION|RETURNS|RETURN|ENDFUNCTION|PROCEDURE|ENDPROCEDURE|CALL|BYREF|BYVAL|TYPE|ENDTYPE|START|END|AND|OR|NOT|MOD|DIV|ARRAY)\b/;
+      return StreamLanguage.define({
+        name: "pseudocode",
+        token(s: any) {
+          if (s.eatSpace()) return null;
+          if (s.match("//")) { s.skipToEnd(); return "comment"; }
+          if (s.match(/^"[^"]*"?/)) return "string";
+          if (s.match(/^\d+(\.\d+)?/)) return "number";
+          if (s.match(/^(TRUE|FALSE)\b/)) return "atom";
+          if (s.match(/^(INTEGER|REAL|STRING|BOOLEAN|CHAR)\b/)) return "type";
+          if (s.match(KW)) return "keyword";
+          if (s.match(/^[A-Za-z_]\w*/)) return "variable";
+          if (s.match(/^(←|<-|<>|<=|>=|[-+*\/^&=<>])/)) return "operator";
+          s.next();
+          return null;
+        },
+      });
     }
     case "shell": {
       const [{ StreamLanguage }, { shell }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/shell")]);

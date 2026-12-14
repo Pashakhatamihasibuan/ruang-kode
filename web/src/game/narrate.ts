@@ -14,7 +14,8 @@ const RUBY: Record<string, string> = { Integer: "bilangan bulat (Integer)", Floa
 const NAT: Record<string, string> = { i32: "bilangan bulat 32-bit", i64: "bilangan bulat 64-bit", u8: "byte", u32: "bilangan bulat tanpa tanda", u64: "bilangan bulat tanpa tanda", usize: "ukuran/indeks (usize)", isize: "bilangan bulat", f32: "pecahan", f64: "pecahan 64-bit", "&str": "teks (&str)",
   float64: "pecahan 64-bit", int64: "bilangan bulat 64-bit", rune: "karakter (rune)", "std::string": "teks (std::string)", "char[]": "teks (array char)", "const char *": "teks (pointer char)", "char *": "teks (pointer char)", "unsigned int": "bilangan bulat tanpa tanda", "long long": "bilangan bulat 64-bit", enum: "enum" };
 const RT: Record<string, string> = { numeric: "angka (numeric)", integer: "bilangan bulat (integer)", character: "teks (character)", logical: "logika (TRUE/FALSE)", list: "list", "data.frame": "data frame (tabel)", factor: "faktor (kategori)", function: "fungsi", NULL: "kosong (NULL)", matrix: "matriks" };
-export const tipe = (t: string, lang?: string) => (lang === "ruby" && RUBY[t]) || (lang === "r" && RT[t]) || NAT[t] || TIPE[t] || (/\*$/.test(t) ? `pointer ke ${t.replace(/\s*\*$/, "")}` : t);
+const PS: Record<string, string> = { INTEGER: "bilangan bulat (INTEGER)", REAL: "pecahan (REAL)", STRING: "teks (STRING)", BOOLEAN: "logika (BOOLEAN)", ARRAY: "array" };
+export const tipe = (t: string, lang?: string) => (lang === "ruby" && RUBY[t]) || (lang === "r" && RT[t]) || (lang === "pseudo" && PS[t]) || NAT[t] || TIPE[t] || (/\*$/.test(t) ? `pointer ke ${t.replace(/\s*\*$/, "")}` : t);
 
 /** Kalimat penjelasan satu langkah, dalam bahasa sehari-hari. */
 export function narrate(s: Step, prev: Step | undefined, code: string, lang = "py"): string {
@@ -51,7 +52,8 @@ const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 /** Narasi untuk JavaScript/TypeScript, termasuk event loop. */
 function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): string {
   const java = lang === "java" || lang === "kotlin";
-  const T = lang === "r" ? "TRUE" : "true", F = lang === "r" ? "FALSE" : "false";
+  const up = lang === "r" || lang === "pseudo";
+  const T = up ? "TRUE" : "true", F = up ? "FALSE" : "false";
   const con = isNative(lang) ? PROF[lang].print : lang === "kotlin" ? "println" : java ? "System.out" : "console.log";
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
@@ -82,7 +84,9 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
       if (s.c == null) return `${at}: kondisi ${s.cond ?? ""} diperiksa${line.startsWith("when") ? ", lalu cabang when yang cocok dijalankan" : ` dan perintah di baris yang sama dijalankan bila hasilnya ${T}`}.`;
       return `${at}: kondisi ${s.cond ?? ""} bernilai ${s.c ? `${T}, jadi blok if dijalankan` : `${F}, jadi blok if dilewati`}.`;
     case "while": return s.c ? `${at}: ${s.cond} masih ${T}, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} sudah ${F}, perulangan berhenti.`;
+    case "until": return s.c ? `${at}: UNTIL ${s.cond} bernilai TRUE, jadi REPEAT berhenti.` : `${at}: ${s.cond} masih FALSE, jadi kembali ke REPEAT untuk putaran ke-${s.it}.`;
     case "for":
+      if (lang === "pseudo" && s.var != null && !s.it && / TO /.test(s.iter ?? "")) return `${at}: ${s.var} sudah melewati batas ${s.iter}, perulangan FOR selesai.`;
       if (s.var != null) return s.it ? `${at}: putaran ke-${s.it}, ${s.var} = ${v(scope[s.var.replace(/[[\]{}\s]/g, "").split(",")[0]])}.` : `${at}: semua isi ${s.iter} sudah dilewati, perulangan selesai.`;
       if (s.cond != null) return s.c ? `${at}: ${s.cond} bernilai ${T}, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} bernilai ${F}, perulangan selesai.`;
       break;
@@ -107,5 +111,6 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
   }
   if (changed.length) parts.push(changed.map((k) => (before[k] ? `${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : `${k} dibuat berisi ${show(scope[k])} (${tipe(scope[k][1], lang)})`)).join(", "));
   if (newOut) parts.push(`konsol menampilkan “${newOut.replace(/\n$/, "").replace(/\n/g, " ↵ ")}”`);
+  if (!parts.length && lang === "pseudo" && /^DECLARE\b/.test(line)) return `${at}: DECLARE mencatat nama dan tipe variabel. Kotak variabel biasa baru terisi saat diberi nilai.`;
   return parts.length ? `${at}: ${parts.join("; ")}.` : `${at} dijalankan.`;
 }

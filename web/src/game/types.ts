@@ -13,7 +13,7 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string; api?: unknown }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string; api?: unknown }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[]; api?: unknown }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart" | "pseudo"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[]; api?: unknown }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 const CF = /^\s*(?:static\s+|inline\s+|virtual\s+|const\s+)*[\w:<>,*&]+(?:\s*[*&])?\s+[*&]?(?!main\b)(?!if\b|for\b|while\b|switch\b|return\b)[\w:~]+\s*\([^;]*\)\s*(?:const\s*)?(?:override\s*)?\{/m;
@@ -27,6 +27,7 @@ const NATIVE_ST: Record<string, [RegExp, RegExp, RegExp, RegExp]> = {
   php: [/\b(if|while|switch|match)\s*\(/, /\b(for|foreach|while)\s*\(|\bdo\s*\{/, /\bfunction\b|\bfn\s*\(|\bclass\s+\w/, /\[\s*-?\d/],
   r: [/\b(if|while)\s*\(/, /\b(for|while)\s*\(|\brepeat\s*\{/, /\bfunction\s*\(/, /\bc\(\s*-?\d|\b\d+:\d+/],
   csharp: [/\b(if|while|switch)\s*\(/, /\b(for|foreach|while)\s*\(|\bdo\s*\{/, /^\s*(public\s+|private\s+|static\s+)*[\w<>\[\],]+\s+(?!Main\b)[A-Z]\w*\s*\([^;]*\)\s*(\{|=>)|\b(class|record|struct)\s+\w/m, /\{\s*-?\d[\d\s,.-]*\}|\[\s*-?\d/],
+  pseudo: [/\b(IF|CASE OF|WHILE|UNTIL)\b/, /^\s*(FOR|WHILE|REPEAT|DO)\b/m, /^\s*(FUNCTION|PROCEDURE)\b/m, /←\s*\[\s*-?\d|ARRAY\s*\[[^\]]*\]\s*OF\s+(INTEGER|REAL)/],
   dart: [/\b(if|while|switch)\s*\(/, /\b(for|while)\s*\(|\.forEach\(|\bdo\s*\{/, /^\s*(?!if\b|for\b|while\b|switch\b)[\w<>?]+\s+(?!main\b)\w+\s*\([^;]*\)\s*(\{|=>)|\bclass\s+\w/m, /\[\s*-?\d/],
 };
 
