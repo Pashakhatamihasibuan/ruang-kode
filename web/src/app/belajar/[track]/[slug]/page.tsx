@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { V3dHelp } from "@/components/Tutorial3D";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import fs from "node:fs";
@@ -195,7 +196,7 @@ export default async function LessonPage({ params }: P) {
 
             {l.v3 && !l.game && (
               <Section id="v3d" ic="◆" bg="var(--butter)" title={l.v3.t}>
-                <p className="muted small">Visual interaktif 3D. Ikuti langkahnya satu per satu, lalu seret panggung untuk melihat dari sudut lain.</p>
+                <div className="muted small v3d-help">Visual interaktif 3D. <V3dHelp /></div>
                 <VizFrame v3={l.v3.k} v3p={l.v3.p} lang={lang} lesson={vizLesson} title={l.v3.t} />
               </Section>
             )}
@@ -246,7 +247,7 @@ export default async function LessonPage({ params }: P) {
 
             {l.tb && l.tb.length > 0 && (
               <Section id="tabel" ic="▦" bg="var(--butter)" title={l.title.startsWith("Studi kasus") ? "Langkah studi kasus" : "Ringkasan dalam tabel"}>
-                <div style={{ display: "grid", gap: 16 }}><Tables tb={l.tb} /></div>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}><Tables tb={l.tb} /></div>
               </Section>
             )}
 
@@ -264,7 +265,7 @@ export default async function LessonPage({ params }: P) {
             {l.exs && l.exs.length > 0 && (
               <Section id="contoh-lain" ic="✚" bg="var(--sky)" title={l.code ? `Contoh lain (${l.exs.length})` : `Contoh (${l.exs.length})`}>
                 <p className="muted small">Konsep yang sama dipakai di kasus berbeda. Semua contoh hanya memakai materi yang sudah dipelajari sampai pelajaran ini.</p>
-                <div style={{ display: "grid", gap: 22 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22 }}>
                   {l.exs.map((e, i) => (
                     <div key={i} className="ex">
                       <h3 className="ex-h"><span className="ex-n">{i + (l.code ? 2 : 1)}</span>{e.t}</h3>
@@ -280,7 +281,7 @@ export default async function LessonPage({ params }: P) {
 
             {l.k !== "w" && (["html", "css", "js"] as const).some((k) => l[k]) && (
               <Section id="kode-web" ic="</>" bg="var(--peach)" title="Kode">
-                <div style={{ display: "grid", gap: 14 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
                   {(["html", "css", "js"] as const).map((k) => l[k] && <Code key={k} code={l[k]!} lang={k === "js" && l.react ? "jsx" : k} />)}
                 </div>
               </Section>
@@ -306,7 +307,7 @@ export default async function LessonPage({ params }: P) {
             )}
             {l.k !== "s" && l.k !== "w" && l.ex && l.ex.length > 0 && (
               <Section id="contoh" ic="⌗" bg="var(--butter)" title="Contoh query">
-                <div style={{ display: "grid", gap: 14 }}>{l.ex.map(([lbl, s], i) => <Code key={i} code={s} lang="sql" label={lbl} />)}</div>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>{l.ex.map(([lbl, s], i) => <Code key={i} code={s} lang="sql" label={lbl} />)}</div>
               </Section>
             )}
 
@@ -362,7 +363,7 @@ export default async function LessonPage({ params }: P) {
                       {s.a && (
                         <details>
                           <summary>Lihat jawaban</summary>
-                          <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+                          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10, marginTop: 10 }}>
                             <Code code={s.a} lang={s.lang ?? lang} label="Jawaban" />
                             {s.out != null && <Out text={s.out} />}
                           </div>

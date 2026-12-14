@@ -9,8 +9,11 @@ import { award, markDone, toast } from "@/lib/progress";
 import type { World } from "@/game/world";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { CodeEditor, type EdLang } from "@/components/CodeEditor";
+import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tutorial3D";
 
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
+
+const WORLD_NAME: Record<string, string> = { py: "Lab Python", js: "Dapur JavaScript", dsa: "Lab Algoritma", data: "Lab Data", java: "Pabrik JVM", kotlin: "Bengkel Kotlin" };
 
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();
@@ -58,6 +61,18 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [edMsg, setEdMsg] = useState<string | null>(null);
   const [synLn, setSynLn] = useState<number | null>(null);
   const canTrace = lang === "py";
+  const tutSteps: TutStep[] = [
+    { t: "Apa yang ada di ruangan ini", body: <>{js
+                ? <p>Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null}</p>
+                : kt ? <p>Di <b>bengkel Kotlin</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>.</p>
+                : java ? <p>Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>.</p>
+                : <p>Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>.</p>}<p>Buka tab <b>Komponen</b> kapan saja untuk melihat arti setiap benda.</p></> },
+    CAMERA_STEP,
+    playStep(),
+    { t: "Coba ubah kodenya", body: canTrace
+      ? <p>Buka tab <b>Langkah</b>. Kodenya bisa kamu ubah seperti di VS Code. Tekan <b>Jalankan</b> (Ctrl+Enter) dan robot akan mengikuti kodemu. Kalau ada yang salah, baris yang bermasalah diberi warna merah. Tombol <b>Asli</b> mengembalikan contoh semula.</p>
+      : <p>Buka tab <b>Langkah</b>. Kodenya bisa kamu ubah untuk bereksperimen, dan tombol <b>Asli</b> mengembalikan contoh semula. Rekaman 3D tetap memakai contoh aslinya, jadi jalankan versimu sendiri di laptop.</p> },
+  ];
   const edLang: EdLang = game.lang === "ts" ? "ts" : js ? "js" : kt ? "kotlin" : java ? "java" : "python";
   const [label, setLabel] = useState(game.main ? "Contoh utama" : "");
   const [i, setI] = useState(-1);
@@ -264,8 +279,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
+                <Tutorial3D id={kind} world={WORLD_NAME[kind]} steps={tutSteps} auto={ready} />
               </div>}
-              {want && ready && <p className="arena-hint" aria-hidden="true">Seret: putar 360° · Klik kanan atau dua jari: geser · Gulir atau cubit: zoom</p>}
             </div>
           ) : (
             <div className="arena-2d" aria-label="Panggung 2D">
@@ -374,11 +389,6 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           {tab === "ringkas" && (
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
-              {js
-                ? <p className="small">Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null} Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>
-                : kt ? <p className="small">Di <b>bengkel Kotlin</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>. Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>
-                : java ? <p className="small">Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>. Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>
-                : <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
               <p className="small muted" style={{ marginBottom: 0 }}>{canTrace ? "Ingin mencoba sendiri? Buka tab Langkah, ubah kodenya di editor, lalu tekan Jalankan. Robot akan mengikuti kodemu." : "Kode contoh bisa kamu ubah di tab Langkah untuk bereksperimen."}</p>
               {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}

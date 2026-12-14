@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { elName, type WebEl, type WebGame, type WebMission, type WebRun } from "@/game/types";
 import type { WebWorld } from "@/game/webworld";
+import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tutorial3D";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { award, markDone, toast } from "@/lib/progress";
 import { CodeEditor } from "@/components/CodeEditor";
@@ -209,6 +210,12 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
   const cur = run && i >= 0 ? run.els[focus ?? i] : undefined;
   const mf = M ? filled(M) : null;
 
+  const tutSteps: TutStep[] = [
+    { t: "Apa yang ada di ruangan ini", body: <p>Halaman dirender browser sungguhan lalu dibentangkan sebagai <b>maket</b>. Setiap elemen menjadi lempengan; makin dalam bersarang, makin tinggi lantainya. Elemen yang sedang dibahas diberi bingkai kuning dengan <b>margin</b> oranye, <b>padding</b> hijau, dan <b>konten</b> biru.{fwName}</p> },
+    CAMERA_STEP,
+    playStep("elemen"),
+    { t: "Coba ubah halamannya", body: <p>Buka tab <b>Kode</b>. Ubah HTML di <b>index.html</b> atau gaya di <b>style.css</b>, lalu tekan <b>Jalankan</b> (Ctrl+Enter). Maket 3D akan menampilkan halamanmu sendiri. Tombol <b>Asli</b> mengembalikan contoh semula.</p> },
+  ];
   return (
     <div className="arena" ref={box}>
       <div className="arena-top">
@@ -247,8 +254,8 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
+                <Tutorial3D id="web" world="Studio Web" steps={tutSteps} auto={ready} />
               </div>}
-              {want && ready && <p className="arena-hint" aria-hidden="true">Seret: putar 360° · Klik kanan atau dua jari: geser · Gulir atau cubit: zoom</p>}
             </div>
           ) : (
             <div className="arena-2d wa-2d" aria-label="Panggung 2D"><Plan run={run} k={i} focus={focus} /></div>
@@ -280,7 +287,6 @@ export function WebArena({ game, lid, track, title, nextHref, nextTitle }: { gam
           {tab === "ringkas" && (
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
-              <p className="small">Halaman dirender browser sungguhan lalu dibentangkan sebagai <b>maket</b>. Setiap elemen menjadi lempengan; makin dalam bersarang, makin tinggi lantainya. Elemen yang sedang dibahas diberi bingkai kuning dengan <b>margin</b> oranye, <b>padding</b> hijau, dan <b>konten</b> biru.{fwName}</p>
               {game.parts.length > 0 && <ul className="arena-parts">{game.parts.map(([a, b], k) => <li key={k}><b>{a}</b>: {b}</li>)}</ul>}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button type="button" className="btn primary" onClick={() => { load_(game.main, { html: game.main.html, css: game.main.css }, "Contoh utama", true); setMeta({ js: game.main.js, vw: game.vw }); setTab("elemen"); }}>▶ Putar contoh utama</button>
