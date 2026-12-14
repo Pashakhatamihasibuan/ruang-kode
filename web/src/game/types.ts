@@ -13,8 +13,19 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string; api?: unknown }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string; api?: unknown }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[]; api?: unknown }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[]; api?: unknown }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
+
+const CF = /^\s*(?:static\s+|inline\s+|virtual\s+|const\s+)*[\w:<>,*&]+(?:\s*[*&])?\s+[*&]?(?!main\b)(?!if\b|for\b|while\b|switch\b|return\b)[\w:~]+\s*\([^;]*\)\s*(?:const\s*)?(?:override\s*)?\{/m;
+/** C, C++, Go, Rust, Ruby, PHP: [gerbang, ban, mesin, papan] */
+const NATIVE_ST: Record<string, [RegExp, RegExp, RegExp, RegExp]> = {
+  c: [/\b(if|while|switch)\s*\(/, /\b(for|while)\s*\(|\bdo\s*\{/, CF, /\w\s*\[\w*\]\s*=\s*\{\s*-?\d/],
+  cpp: [/\b(if|while|switch)\s*\(/, /\b(for|while)\s*\(|\bdo\s*\{/, new RegExp(CF.source + "|\\b(class|struct)\\s+\\w+[^;]*\\{", "m"), /vector<\s*(int|double|long|float)|\w\s*\[\w*\]\s*=\s*\{\s*-?\d|array<\s*(int|double)/],
+  go: [/^\s*(\}\s*else\s+)?(if|switch)\b/m, /^\s*for\b/m, /^\s*func\s+(\([^)]*\)\s*)?(?!main\b)\w+|func\s*\(/m, /\[\d*\](int|float64|int64)\s*\{/],
+  rust: [/\b(if|while|match)\b/, /\b(for|while|loop)\b/, /^\s*(pub\s+)?fn\s+(?!main\b)\w+|\|[\w\s,:&()]*\|\s*[^|]/m, /vec!\[\s*-?\d|=\s*\[\s*-?\d/],
+  ruby: [/^\s*(if|elsif|unless|while|until|case)\b|\s(if|unless)\s/m, /\.(each|each_with_index|times|upto|downto|map|select|reject|reduce|sum|each_char)\b|^\s*(for|while|until)\b/m, /^\s*def\b/m, /\[\s*-?\d/],
+  php: [/\b(if|while|switch|match)\s*\(/, /\b(for|foreach|while)\s*\(|\bdo\s*\{/, /\bfunction\b|\bfn\s*\(|\bclass\s+\w/, /\[\s*-?\d/],
+};
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
 export function stationsFor(code: string, lang = "py"): Stations {
@@ -26,6 +37,8 @@ export function stationsFor(code: string, lang = "py"): Stations {
     machine: /^\s*(?:private\s+|inline\s+|suspend\s+)*fun\s+(?!main\b)|\bclass\s+\w/m.test(code),
     board: /\b(listOf|mutableListOf|arrayOf|intArrayOf|IntArray|arrayListOf)\b/.test(code),
   };
+  const nat = NATIVE_ST[lang];
+  if (nat) return { gate: nat[0].test(code), belt: nat[1].test(code), machine: nat[2].test(code), board: nat[3].test(code) };
   if (lang === "java") code = code.replace(/String\[\]\s+args/g, "");
   if (lang === "java") return {
     gate: /\b(if|while|switch)\s*\(/.test(code),

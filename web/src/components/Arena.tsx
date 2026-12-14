@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameData, Mission, Run, Step, Stations, Val } from "@/game/types";
+import { isNative, PROF } from "@/game/langs";
 import { mergeStations, stationsFor } from "@/game/types";
 import { fmt, frac, pickBoard, range } from "@/game/board";
 import { narrate, tipe } from "@/game/narrate";
@@ -13,16 +14,17 @@ import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tu
 
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 
-const WORLD_NAME: Record<string, string> = { py: "Lab Python", js: "Dapur JavaScript", dsa: "Lab Algoritma", data: "Lab Data", java: "Pabrik JVM", kotlin: "Bengkel Kotlin" };
+const WORLD_NAME: Record<string, string> = Object.fromEntries(Object.entries(PROF).map(([k, p]) => [k, p.title]));
 
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();
   const js = game.lang === "js" || game.lang === "ts";
   const kt = game.lang === "kotlin";
   const java = game.lang === "java" || kt; // Kotlin memakai pelacak JVM yang sama
-  const cee = js || java; // true/false huruf kecil, keluaran di konsol
-  const lang = js ? "js" : kt ? "kotlin" : java ? "java" : "py";
-  const kind = js ? "js" : kt ? "kotlin" : java ? "java" : game.lang === "dsa" ? "dsa" : game.lang === "data" ? "data" : "py";
+  const nat = isNative(game.lang) ? game.lang : null; // C, C++, Go, Rust, Ruby, PHP: direkam saat build
+  const cee = js || java || !!nat; // true/false huruf kecil, keluaran di konsol
+  const lang = nat ?? (js ? "js" : kt ? "kotlin" : java ? "java" : "py");
+  const kind = nat ?? (js ? "js" : kt ? "kotlin" : java ? "java" : game.lang === "dsa" ? "dsa" : game.lang === "data" ? "data" : "py");
   const slang = kind === "dsa" || kind === "data" ? kind : lang;
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -67,6 +69,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 ? <p>Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null}</p>
                 : kt ? <p>Di <b>bengkel Kotlin</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>.</p>
                 : java ? <p>Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>.</p>
+                : nat ? <p>Di <b>{PROF[nat].title}</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam {nat === "ruby" || nat === "php" ? "pelacak" : "debugger"} saat program sungguhan dijalankan. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, deret angka tampil sebagai batang di <b>{PROF[nat].board.toLowerCase()}</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin</b> di tengah ruangan</> : null}, dan setiap <code>{PROF[nat].print}</code> muncul di <b>Terminal</b>.</p>
                 : <p>Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>.</p>}<p>Buka tab <b>Komponen</b> kapan saja untuk melihat arti setiap benda.</p></> },
     CAMERA_STEP,
     playStep(),
@@ -74,7 +77,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       ? <p>Buka tab <b>Langkah</b>. Kodenya bisa kamu ubah seperti di VS Code. Tekan <b>Jalankan</b> (Ctrl+Enter) dan robot akan mengikuti kodemu. Kalau ada yang salah, baris yang bermasalah diberi warna merah. Tombol <b>Asli</b> mengembalikan contoh semula.</p>
       : <p>Buka tab <b>Langkah</b>. Kodenya bisa kamu ubah untuk bereksperimen, dan tombol <b>Asli</b> mengembalikan contoh semula. Rekaman 3D tetap memakai contoh aslinya, jadi jalankan versimu sendiri di laptop.</p> },
   ];
-  const edLang: EdLang = game.lang === "ts" ? "ts" : js ? "js" : kt ? "kotlin" : java ? "java" : "python";
+  const edLang: EdLang = nat ?? (game.lang === "ts" ? "ts" : js ? "js" : kt ? "kotlin" : java ? "java" : "python");
   const [label, setLabel] = useState(game.main ? "Contoh utama" : "");
   const [i, setI] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -291,7 +294,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
               <div className="a2-st">
                 <b className="a2-h">Memori</b>
                 <div className="a2-crates">
-                  {vars2d.length ? vars2d.map(([k, v]) => <span key={k} className={`a2-crate t-${v[1]}`} title={tipe(v[1])}><small>{k}</small><code>{v[0]}</code></span>) : <span className="muted small">kosong</span>}
+                  {vars2d.length ? vars2d.map(([k, v]) => <span key={k} className={`a2-crate t-${v[1]}`} title={tipe(v[1], lang)}><small>{k}</small><code>{v[0]}</code></span>) : <span className="muted small">kosong</span>}
                 </div>
               </div>
               {stations.machine && (
