@@ -5,6 +5,8 @@ import { catalog, track, lessonHref, lessonCount, groupName, strip, clip, SITE_U
 import { DoneMarks, TrackProgress } from "@/components/ProgressMarks";
 import { ResumeTrack } from "@/components/ResumeTrack";
 import { OfflineSave } from "@/components/Offline";
+import { LevelStepper, TrackRoadmap } from "@/components/TrackRoadmap";
+import { OpenOnHash } from "@/components/OpenOnHash";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -65,9 +67,12 @@ export default async function TrackPage({ params }: P) {
           {first && <ResumeTrack track={t.k} ids={ids} fallback={lessonHref(t, first)} />}
         </div>
       </section>
+      <LevelStepper t={t} />
+      <TrackRoadmap t={t} />
+      <h2 className="sr-only">Daftar modul</h2>
       <div className="mods">
         {t.mods.map((m, mi) => (
-          <details className="card mod" key={mi} open={mi < 2}>
+          <details className="card mod" key={mi} id={`m-${mi + 1}`} style={{ scrollMarginTop: 96 }} open={mi < 2}>
             <summary>
               <span className="n" aria-hidden="true">{mi + 1}</span>
               <div><h2>{m.t}</h2><p>{[m.lvl, `${m.lessons.length} pelajaran`].filter(Boolean).join(" · ")}{m.d ? ` · ${strip(m.d)}` : ""}</p></div>
@@ -88,6 +93,7 @@ export default async function TrackPage({ params }: P) {
         ))}
       </div>
       <DoneMarks />
+      <OpenOnHash />
     </div>
   );
 }

@@ -289,7 +289,7 @@ export default async function LessonPage({ params }: P) {
 
             {l.k === "w" && (
               <Section id="lab" ic="▶" bg="var(--peach)" title="Coba langsung">
-                <WebLab init={{ html: l.html, css: l.css, js: l.js }} react={l.react} tw={l.tw} bs={l.bs} showConsole={l.console} task={l.task} lid={l.id} track={t.k} />
+                <WebLab init={{ html: l.html, css: l.css, js: l.js }} react={l.react} tw={l.tw} bs={l.bs} jq={l.jq} showConsole={l.console} task={l.task} lid={l.id} track={t.k} />
               </Section>
             )}
 

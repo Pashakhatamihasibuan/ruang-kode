@@ -294,7 +294,7 @@ ${scr(c.js)}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);<\/script></body></html>`;
   const fw=l.tw?`<script src="${TW_CDN}"><\/script><script>if(!window.tailwind){window.tailwind={};console.error('Tailwind CSS belum termuat. Periksa koneksi internet lalu tekan Jalankan lagi.')}<\/script>`
     :l.bs?(window.BS_CSS?`<style>${window.BS_CSS}</style>`:`<link rel="stylesheet" href="${BS_CDN[0]}">`):'';
-  const fwEnd=l.bs?`<script src="${BS_CDN[1]}"><\/script>`:'';
+  const fwEnd=(l.bs?`<script src="${BS_CDN[1]}"><\/script>`:'')+(l.jq?'<script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"><\/script>':'');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fw}${css}</head><body>${c.html||''}${boot}${fwEnd}${c.js!=null?`<script>${scr(c.js)}<\/script>`:''}</body></html>`;
 }
 let MSGH=null;
