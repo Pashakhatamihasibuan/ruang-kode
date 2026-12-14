@@ -101,8 +101,18 @@ const strip=s=>String(s||'').replace(/<[^>]+>/g,'').trim();
 const kecil=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
 const titik=s=>/[.!?]$/.test(s)?s:s+'.';
 function analogi(title,mod){if(/^(Mini|Besar) \d+:/.test(title))return '';for(const [rx,t] of ANALOGI)if(rx.test(title))return t;for(const [rx,t] of ANALOGI)if(rx.test(mod))return t;return ''}
+/* penjelasan pemula yang ditulis per pelajaran (src/pemula/*.json): [intinya, bayangkan, di dunia kerja] */
+function pemulaHTML(x,m,pm,points){
+  const [i,a,k]=pm,pos=x.li===0?'Pelajaran pertama di modul':'Bagian dari modul';
+  const row=(ic,h,v)=>v?`<div class="pm-r"><span class="pm-ic" aria-hidden="true">${ic}</span><div><b>${h}</b><p>${v}</p></div></div>`:'';
+  const pts=(points||[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,4);
+  return `<aside class="sekilas pemula" aria-label="Penjelasan sederhana pelajaran ini"><div class="sk-h"><span class="sk-ic" aria-hidden="true">✦</span><b>Penjelasan sederhana</b><span class="pm-mod">${pos} ${esc(strip(m.t))}</span></div>
+   ${row('💡','Intinya',i)}${row('🧩','Bayangkan',a)}${row('💼','Di dunia kerja',k)}
+   ${pts.length?`<div class="sk-pt"><span>Setelah pelajaran ini kamu akan paham:</span><ul>${pts.map(s=>`<li>${titik(s)}</li>`).join('')}</ul></div>`:''}</aside>`}
 window.sekilasHTML=function(x,y,points){const l=y.l,m=y.m||x.m;if(!m)return '';
-  const t=strip(x.title),md=strip(m.d),an=l&&l.an!=null?l.an:analogi(t,strip(m.t));
+  const t=strip(x.title),md=strip(m.d),pm=l&&l.pm||window.PEMULA&&PEMULA[x.src?x.src.title:x.title]||window.PEMULA&&PEMULA[t];
+  if(pm)return pemulaHTML(x,m,pm,points);
+  const an=l&&l.an!=null?l.an:analogi(t,strip(m.t));
   const pos=x.li===0?'Pelajaran ini membuka modul':'Pelajaran ini bagian dari modul';
   let p=`${an?an+' ':`Pelajaran <b>${esc(t)}</b> dijelaskan dengan bahasa sederhana: apa maksudnya, kenapa penting, dan bagaimana menerapkannya. `}${pos} <b>${esc(strip(m.t))}</b>.${md?' '+esc(titik(md.charAt(0).toUpperCase()+md.slice(1))):''}`;
   const pts=(points||[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,4);
