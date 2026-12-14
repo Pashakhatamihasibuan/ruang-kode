@@ -28,7 +28,20 @@ const done = (code) => {
 const p = spawn(DART, ["--enable-vm-service=0", "--pause-isolates-on-start", "--disable-service-auth-codes", "--no-dds", "main.dart"], { cwd: DIR });
 let so = "";
 let se = "";
-p.stderr.on("data", (d) => (se += d));
+let cerrT = null;
+p.stderr.on("data", (d) => {
+  se += d;
+  // galat kompilasi bisa muncul setelah VM service sudah mendengarkan; isolate tidak pernah mulai
+  if (!cerrT && /main\.dart:\d+:\d+: Error: /.test(se)) {
+    cerrT = setTimeout(() => {
+      const m = se.match(/main\.dart:(\d+):\d+: Error: (.*)/);
+      res.compile = [Number(m[1]), m[2]];
+      res.steps = [];
+      p.kill("SIGKILL");
+      done(0);
+    }, 300);
+  }
+});
 const timer = setTimeout(() => { res.cut = true; res.stderr = se; p.kill("SIGKILL"); done(0); }, TIMEOUT);
 const exited = new Promise((r) => p.on("exit", (c) => r(c)));
 const url = await Promise.race([
