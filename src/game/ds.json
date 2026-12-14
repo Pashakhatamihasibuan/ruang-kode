@@ -1,0 +1,1231 @@
+{
+ "_kind": "web",
+ "ds-1-1": {
+  "intro": "Design system adalah satu sumber kebenaran: prinsip, token, komponen, pola, pedoman, dan tata kelola. Atomic design membaca layar dari yang terkecil: atom (tombol, input), molekul (kolom pencarian), sampai organisme (kartu). Di ruangan ini satu halaman kecil dirender sungguhan, jadi kamu bisa menunjuk mana atom, mana molekul.",
+  "parts": [
+   [
+    "<button>",
+    "Atom: bagian terkecil yang masih bermakna."
+   ],
+   [
+    "label + input + button",
+    "Molekul: beberapa atom yang bekerja bersama."
+   ],
+   [
+    "Kartu produk",
+    "Organisme: molekul dan atom membentuk bagian layar."
+   ],
+   [
+    "Satu sumber",
+    "Desainer dan developer memakai komponen yang sama."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Lengkapi molekul pencarian",
+    "brief": "Molekul pencarian butuh atom kolom isian yang terhubung ke label \"Cari\".",
+    "html": "<div class=\"cari\"><label for=\"q\">Cari</label>{A}<button>Cari</button></div>",
+    "css": "",
+    "blanks": {
+     "A": [
+      "<input id=\"q\">",
+      "<p id=\"q\">pulsa</p>",
+      "<span>q</span>"
+     ]
+    },
+    "goal": {
+     "test": "q('label').control !== null && q('label').control.tagName === 'INPUT'",
+     "desc": "label terhubung ke input"
+    },
+    "sel": "label",
+    "hint": "Molekul ini butuh atom yang bisa diisi.",
+    "why": "Label, input, dan tombol baru bermakna sebagai pencarian kalau ketiganya hadir dan terhubung."
+   },
+   {
+    "t": "Hitung atom tombol",
+    "brief": "Organisme kartu di bawah ini memakai berapa atom tombol?",
+    "html": "<section class=\"kartu\"><h2>Celengan</h2><div class=\"cari\"><label for=\"q\">Cari</label><input id=\"q\"><button>Cari</button></div><button>Tambah tabungan</button></section>",
+    "css": "",
+    "ask": "String(n('button'))",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "sel": "button",
+    "hint": "Hitung elemen button di seluruh kartu.",
+    "why": "Satu tombol ada di dalam molekul pencarian dan satu lagi berdiri sendiri di kartu."
+   }
+  ],
+  "main": {
+   "html": "<section class=\"kartu\">\n  <h2>Celengan</h2>\n  <div class=\"cari\">\n    <label for=\"q\">Cari transaksi</label>\n    <input id=\"q\" placeholder=\"misal: pulsa\">\n    <button>Cari</button>\n  </div>\n  <button class=\"utama\">Tambah tabungan</button>\n</section>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.kartu{background:#fff;border-radius:12px;padding:16px;max-width:340px;display:grid;gap:12px}\nh2{margin:0;font-size:20px}\n.cari{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\nlabel{width:100%;font-size:14px}\ninput{flex:1;min-height:40px;padding:0 10px;border:1px solid #C9CFCC;border-radius:8px}\nbutton{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#0F766E;color:#fff;font:600 15px system-ui}"
+  }
+ },
+ "ds-1-2": {
+  "intro": "Tanda sebuah tim butuh design system: tampilan yang sama dibuat berulang kali dengan nilai berbeda. Audit visual menghitung berapa warna, ukuran huruf, dan varian tombol yang sebenarnya dipakai. Di ruangan ini enam tombol \"utama\" dari enam halaman berbeda dijajarkan supaya kekacauannya terlihat.",
+  "parts": [
+   [
+    "14 warna biru",
+    "Tanda tidak ada token warna."
+   ],
+   [
+    "6 varian tombol",
+    "Satu komponen dibuat ulang di tiap halaman."
+   ],
+   [
+    "Audit visual",
+    "Menghitung yang ada sebelum merapikan."
+   ],
+   [
+    "Target",
+    "1 biru aksi, 1 tombol utama, 3 radius."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Hitung varian warna",
+    "brief": "Audit: berapa warna latar berbeda yang dipakai tombol utama di bawah ini?",
+    "html": "<div class=\"baris\"><button style=\"background:#2563EB\">Bayar</button><button style=\"background:#1D4ED8\">Simpan</button><button style=\"background:#2563EB\">Kirim</button><button style=\"background:#3B82F6\">Lanjut</button></div>",
+    "css": "button{color:#fff;border:0;padding:8px 14px}",
+    "ask": "String(new Set(qa('button').map(e => getComputedStyle(e).backgroundColor)).size)",
+    "choices": [
+     "3",
+     "4",
+     "1"
+    ],
+    "hint": "Dua tombol memakai kode warna yang sama.",
+    "why": "Empat tombol tetapi hanya tiga warna unik, karena Bayar dan Kirim sama-sama #2563EB. Itulah yang dicatat audit."
+   },
+   {
+    "t": "Satu tombol utama",
+    "brief": "Setelah audit, semua tombol utama harus memakai kelas yang sama agar warnanya seragam.",
+    "html": "<button class=\"btn\">Simpan</button> <button class=\"{A}\">Bayar</button>",
+    "css": ".btn{background:#0F766E;color:#fff;border:0;padding:8px 14px}\n.btn-lama{background:#2563EB;color:#fff;border:0;padding:8px 14px}",
+    "blanks": {
+     "A": [
+      "btn",
+      "btn-lama"
+     ]
+    },
+    "goal": {
+     "test": "new Set(qa('button').map(e => getComputedStyle(e).backgroundColor)).size === 1",
+     "desc": "kedua tombol berwarna sama"
+    },
+    "sel": "button",
+    "hint": "Pakai kelas yang sama dengan tombol Simpan.",
+    "why": "Satu komponen yang dipakai ulang menjamin tampilan seragam, bukan menyalin warna per halaman."
+   }
+  ],
+  "main": {
+   "html": "<p class=\"judul\">Tombol utama dari 6 halaman</p>\n<div class=\"baris\">\n  <button style=\"background:#2563EB;border-radius:2px\">Bayar</button>\n  <button style=\"background:#1D4ED8;border-radius:4px\">Simpan</button>\n  <button style=\"background:#3B82F6;border-radius:6px\">Kirim</button>\n  <button style=\"background:#1E40AF;border-radius:8px\">Lanjut</button>\n  <button style=\"background:#0EA5E9;border-radius:10px\">Setor</button>\n  <button style=\"background:#60A5FA;border-radius:12px\">Oke</button>\n</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.judul{margin:0 0 12px;font-weight:600}\n.baris{display:flex;flex-wrap:wrap;gap:10px}\nbutton{min-height:40px;padding:0 14px;border:0;color:#fff;font:600 15px system-ui}"
+  }
+ },
+ "ds-2-1": {
+  "intro": "Design system dimulai kecil: audit, buat token dan dua komponen, lalu uji di satu halaman pilot. Di ruangan ini halaman Profil sebelum pilot dirender, lengkap dengan radius sudut yang berbeda-beda di tiap kartu.",
+  "parts": [
+   [
+    "Audit",
+    "Hitung nilai yang dipakai sekarang."
+   ],
+   [
+    "Token",
+    "Warna, tipografi, jarak, radius."
+   ],
+   [
+    "Pilot",
+    "Satu halaman (Profil) memakai sistem."
+   ],
+   [
+    "Ukur",
+    "Bandingkan waktu pengerjaan sebelum dan sesudah."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Audit radius",
+    "brief": "Sebelum pilot: berapa radius sudut berbeda yang dipakai kartu di halaman ini?",
+    "html": "<div class=\"k\" style=\"border-radius:4px\">Nama</div><div class=\"k\" style=\"border-radius:6px\">Email</div><div class=\"k\" style=\"border-radius:4px\">Telepon</div><div class=\"k\" style=\"border-radius:12px\">Rekening</div>",
+    "css": ".k{border:1px solid #999;padding:8px;margin:6px}",
+    "ask": "String(new Set(qa('.k').map(e => getComputedStyle(e).borderTopLeftRadius)).size)",
+    "choices": [
+     "3",
+     "4",
+     "1"
+    ],
+    "hint": "Nama dan Telepon sama-sama 4px.",
+    "why": "Ada 4px, 6px, dan 12px, jadi tiga nilai berbeda untuk satu jenis kartu."
+   },
+   {
+    "t": "Satu radius setelah pilot",
+    "brief": "Token radius md bernilai 12px. Terapkan ke semua kartu Profil.",
+    "html": "<div class=\"k\">Nama</div><div class=\"k\">Email</div><div class=\"k\">Rekening</div>",
+    "css": ".k{border:1px solid #999;padding:8px;margin:6px;border-radius:{A}}",
+    "blanks": {
+     "A": [
+      "12px",
+      "12",
+      "1.2"
+     ]
+    },
+    "goal": {
+     "test": "qa('.k').every(e => getComputedStyle(e).borderTopLeftRadius === '12px')",
+     "desc": "semua kartu ber-radius 12px"
+    },
+    "sel": ".k",
+    "hint": "Panjang di CSS butuh satuan.",
+    "why": "Angka tanpa satuan tidak sah untuk border-radius, jadi browser mengabaikannya dan sudut kembali tajam."
+   }
+  ],
+  "main": {
+   "html": "<h2>Profil</h2>\n<div class=\"k\" style=\"border-radius:4px\">Nama: Sari</div>\n<div class=\"k\" style=\"border-radius:6px\">Email: sari@contoh.id</div>\n<div class=\"k\" style=\"border-radius:10px\">Rekening: BRI •••• 2231</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\nh2{margin:0 0 12px}\n.k{background:#fff;border:1px solid #C9CFCC;padding:12px 16px;margin-bottom:10px;max-width:320px}"
+  }
+ },
+ "ds-3-1": {
+  "intro": "Prinsip desain menerjemahkan nilai produk menjadi keputusan sehari-hari. Celengan punya tiga: angka pasti, satu langkah satu keputusan, dan bahasa teman. Di ruangan ini pesan error versi lama dan versi baru dirender berdampingan.",
+  "parts": [
+   [
+    "Angka pasti",
+    "\"Kurang Rp 12.000\", bukan \"saldo tidak cukup\"."
+   ],
+   [
+    "Satu keputusan",
+    "Satu tombol utama per layar."
+   ],
+   [
+    "Bahasa teman",
+    "Tanpa kode error yang membingungkan."
+   ],
+   [
+    "Langkah berikutnya",
+    "Pesan memberi tahu apa yang bisa dilakukan."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Tulis pesan yang membantu",
+    "brief": "Pilih pesan error yang menyebut angka pasti dan langkah berikutnya.",
+    "html": "<p class=\"err\">{A}</p>",
+    "css": ".err{background:#FEF2F2;color:#B91C1C;padding:12px}",
+    "blanks": {
+     "A": [
+      "Saldo kurang Rp 12.000. Isi saldo atau pilih metode lain.",
+      "Transaksi gagal. Kode E-402.",
+      "Terjadi kesalahan."
+     ]
+    },
+    "goal": {
+     "test": "/Rp/.test(q('.err').textContent) && /Isi saldo/.test(q('.err').textContent)",
+     "desc": "pesan memuat nominal dan solusi"
+    },
+    "sel": ".err",
+    "hint": "Prinsip pertama: angka pasti.",
+    "why": "Pengguna tahu persis kurang berapa dan apa yang harus dilakukan, jadi tidak perlu menebak."
+   },
+   {
+    "t": "Satu langkah, satu keputusan",
+    "brief": "Berapa tombol utama di layar konfirmasi ini?",
+    "html": "<p>Setor Rp 50.000 ke Celengan Liburan?</p><button class=\"utama\">Setor sekarang</button> <button class=\"kedua\">Nanti saja</button>",
+    "css": ".utama{background:#0F766E;color:#fff;border:0;padding:10px 14px}.kedua{background:#fff;border:1px solid #C9CFCC;padding:10px 14px}",
+    "ask": "String(n('.utama'))",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "sel": ".utama",
+    "hint": "Hitung tombol berkelas utama saja.",
+    "why": "Hanya satu aksi yang ditonjolkan, sedangkan pilihan lain tampil sebagai tombol kedua."
+   }
+  ],
+  "main": {
+   "html": "<p class=\"err lama\">Transaksi gagal. Kode E-402.</p>\n<p class=\"err baru\">Saldo GoPay kurang Rp 12.000. Isi saldo atau pilih metode lain.</p>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.err{background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:12px 14px;max-width:340px}\n.lama{opacity:.55;text-decoration:line-through}"
+  }
+ },
+ "ds-3-2": {
+  "intro": "Ikon, ilustrasi, dan gerak juga butuh aturan: ukuran ikon dari skala tetap, ketebalan garis yang sama, dan durasi animasi dari token. Di ruangan ini menu dengan ikon 24px dirender, dan token durasi menentukan kecepatan dropdown.",
+  "parts": [
+   [
+    "--icon-size-md: 24px",
+    "Ukuran ikon dari skala."
+   ],
+   [
+    "--icon-stroke: 1.75",
+    "Ketebalan garis seragam."
+   ],
+   [
+    "--motion-duration-base",
+    "Durasi panel dan dropdown."
+   ],
+   [
+    "prefers-reduced-motion",
+    "Durasi 0 untuk yang sensitif gerak."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Ikon ukuran menengah",
+    "brief": "Ikon menu harus memakai token ukuran md (24px).",
+    "html": "<span class=\"ikon\"></span>",
+    "css": ":root{--icon-size-sm:16px;--icon-size-md:24px;--icon-stroke:1.75;--motion-duration-fast:150ms;--motion-duration-base:250ms;--motion-easing-standard:cubic-bezier(.2,0,0,1)}\n.ikon{display:inline-block;background:#0F766E;width:var(--icon-size-{A});height:24px}",
+    "blanks": {
+     "A": [
+      "md",
+      "sm",
+      "lg"
+     ]
+    },
+    "goal": {
+     "test": "W('.ikon') === 24",
+     "desc": "lebar ikon 24px"
+    },
+    "sel": ".ikon",
+    "hint": "Lihat token yang bernilai 24px.",
+    "why": "sm bernilai 16px, sedangkan lg tidak ada di skala sehingga var() gagal dan lebar ikon menjadi 0."
+   },
+   {
+    "t": "Durasi dropdown",
+    "brief": "Berapa durasi transisi dropdown menurut browser?",
+    "html": "<div class=\"dropdown\">Riwayat</div>",
+    "css": ":root{--icon-size-sm:16px;--icon-size-md:24px;--icon-stroke:1.75;--motion-duration-fast:150ms;--motion-duration-base:250ms;--motion-easing-standard:cubic-bezier(.2,0,0,1)}\n.dropdown{transition:opacity var(--motion-duration-base) var(--motion-easing-standard)}",
+    "ask": "cs('.dropdown','transition-duration')",
+    "choices": [
+     "0.25s",
+     "0.15s",
+     "250"
+    ],
+    "sel": ".dropdown",
+    "hint": "Dropdown memakai token base, dan browser melaporkan detik.",
+    "why": "250ms ditulis ulang oleh browser menjadi 0.25s. Token fast (150ms) khusus hover dan fokus."
+   }
+  ],
+  "main": {
+   "html": "<nav class=\"menu\">\n  <a href=\"#\"><svg class=\"ikon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg> Beranda</a>\n  <a href=\"#\"><svg class=\"ikon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg> Tabungan</a>\n  <a href=\"#\"><svg class=\"ikon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg> Profil</a>\n</nav>\n<div class=\"dropdown\">Riwayat setoran</div>",
+   "css": ":root{--icon-size-sm:16px;--icon-size-md:24px;--icon-stroke:1.75;--motion-duration-fast:150ms;--motion-duration-base:250ms;--motion-easing-standard:cubic-bezier(.2,0,0,1)}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.menu{display:flex;gap:16px}\n.menu a{display:flex;align-items:center;gap:6px;color:#1C1B19;text-decoration:none}\n.ikon{width:var(--icon-size-md);height:var(--icon-size-md);stroke-width:var(--icon-stroke)}\n.dropdown{margin-top:16px;background:#fff;border-radius:10px;padding:12px;max-width:220px;transition:opacity var(--motion-duration-base) var(--motion-easing-standard)}"
+  }
+ },
+ "ds-4-1": {
+  "intro": "Token disusun tiga lapis: primitif menyimpan nilai mentah (teal.700), semantik memberi peran (color.action.primary), dan komponen dipakai satu komponen (button.primary.bg). Di ruangan ini hasil build tokens.json menjadi variabel CSS, dan tombol hanya mengenal lapisan komponen.",
+  "parts": [
+   [
+    "teal.700 = #0F766E",
+    "Primitif: nilai mentah."
+   ],
+   [
+    "color.action.primary",
+    "Semantik: peran, merujuk primitif."
+   ],
+   [
+    "button.primary.bg",
+    "Komponen: merujuk semantik."
+   ],
+   [
+    "{teal.700}",
+    "Alias: token yang menunjuk token lain."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Ganti warna aksi lewat semantik",
+    "brief": "Tim memutuskan warna aksi utama menjadi teal 900. Ubah satu baris di lapisan semantik saja.",
+    "html": "<button class=\"btn\">Setor</button>",
+    "css": ":root{--teal-700:#0F766E;--teal-900:#134E4A;--color-action-primary:var({A});--button-primary-bg:var(--color-action-primary)}\n.btn{background:var(--button-primary-bg);color:#fff;border:0;padding:10px 16px}",
+    "blanks": {
+     "A": [
+      "--teal-900",
+      "--teal-700",
+      "teal-900"
+     ]
+    },
+    "goal": {
+     "test": "cs('.btn','background-color') === 'rgb(19, 78, 74)'",
+     "desc": "tombol berwarna teal 900"
+    },
+    "sel": ".btn",
+    "hint": "Nama variabel CSS selalu diawali dua tanda minus.",
+    "why": "Komponen tidak disentuh sama sekali. Mengganti rujukan di lapisan semantik langsung mengubah semua tombol."
+   },
+   {
+    "t": "Telusuri rantai token",
+    "brief": "Warna apa yang akhirnya dipakai tombol?",
+    "html": "<button class=\"btn\">Setor</button>",
+    "css": ":root{--teal-700:#0F766E;--teal-300:#5EEAD4;--teal-900:#134E4A;--color-action-primary:var(--teal-700);--button-primary-bg:var(--color-action-primary)}\n.btn{background:var(--button-primary-bg);color:#fff;border:0;padding:10px 16px}",
+    "ask": "cs('.btn','background-color')",
+    "choices": [
+     "rgb(15, 118, 110)",
+     "rgb(94, 234, 212)",
+     "rgba(0, 0, 0, 0)"
+    ],
+    "sel": ".btn",
+    "hint": "button-primary-bg → color-action-primary → teal-700.",
+    "why": "Rantai alias berakhir di teal-700 (#0F766E), yang browser tulis sebagai rgb(15, 118, 110)."
+   }
+  ],
+  "main": {
+   "html": "<button class=\"btn\">Setor sekarang</button>",
+   "css": ":root{--teal-700:#0F766E;--teal-300:#5EEAD4;--teal-900:#134E4A;--color-action-primary:var(--teal-700);--button-primary-bg:var(--color-action-primary)}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.btn{background:var(--button-primary-bg);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;font:600 16px system-ui}"
+  }
+ },
+ "ds-4-2": {
+  "intro": "Warna fungsional punya peran (aksi, sukses, error), dan setiap pasangan teks dan latar harus lulus kontras WCAG: minimal 4.5:1 untuk teks normal. Di ruangan ini empat pasangan warna dirender, dan rasio kontrasnya bisa dihitung dari warna yang benar-benar tampil.",
+  "parts": [
+   [
+    "4.5:1",
+    "Minimal AA untuk teks normal."
+   ],
+   [
+    "3:1",
+    "Teks besar dan komponen UI."
+   ],
+   [
+    "#5EEAD4 di atas putih",
+    "1,6: hanya untuk dekorasi."
+   ],
+   [
+    "#B91C1C / #FEF2F2",
+    "Pesan error yang tetap terbaca."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Teks yang lulus AA",
+    "brief": "Pilih warna teks di atas latar putih yang lulus kontras 4.5:1.",
+    "html": "<p>Setoran berhasil</p>",
+    "css": "body{background:#fff}\np{color:{A};font-size:16px}",
+    "blanks": {
+     "A": [
+      "#0F766E",
+      "#5EEAD4",
+      "#99F6E4"
+     ]
+    },
+    "goal": {
+     "test": "(() => { const L = (c) => { const v = c.match(/[\\d.]+/g).slice(0,3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]; }; const a = L(cs('p','color')), b = L('rgb(255, 255, 255)'); return ((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)) >= 4.5; })()",
+     "desc": "kontras minimal 4.5:1"
+    },
+    "sel": "p",
+    "hint": "Teal tua, bukan teal muda.",
+    "why": "#0F766E mencapai sekitar 5,5:1, sedangkan teal muda hanya sekitar 1,6:1 dan sulit dibaca."
+   },
+   {
+    "t": "Hitung kontras pesan error",
+    "brief": "Berapa rasio kontras teks error #B91C1C di atas latar #FEF2F2?",
+    "html": "<div class=\"kotak\"><p>Nominal kurang dari Rp 10.000.</p></div>",
+    "css": ".kotak{background:#FEF2F2;padding:8px}\np{color:#B91C1C}",
+    "ask": "(() => { const L = (c) => { const v = c.match(/[\\d.]+/g).slice(0,3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]; }; const a = L(cs('p','color')), b = L(cs('.kotak','background-color')); return ((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)).toFixed(1); })()",
+    "choices": [
+     "5.9",
+     "1.6",
+     "17.4"
+    ],
+    "sel": "p",
+    "hint": "Pasangan ini tercatat lulus AA di tabel.",
+    "why": "Latar merah sangat muda tetap jauh lebih terang daripada teks merah tua, jadi kontrasnya sekitar 5,9:1."
+   }
+  ],
+  "main": {
+   "html": "<p class=\"p1\">Teks utama #1C1B19</p>\n<p class=\"p2\">Aksi #0F766E</p>\n<p class=\"p3\">Dekorasi #5EEAD4</p>\n<p class=\"p4\">Error #B91C1C</p>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\np{margin:0 0 8px;padding:10px 14px;border-radius:8px;background:#fff;max-width:300px;font-weight:600}\n.p1{color:#1C1B19}.p2{color:#0F766E}.p3{color:#5EEAD4}.p4{color:#B91C1C;background:#FEF2F2}"
+  }
+ },
+ "ds-4-3": {
+  "intro": "Skala tipografi memakai rasio tetap (di sini 1,25) sehingga setiap ukuran punya alasan, dan skala jarak memakai kelipatan 4/8 px. Di ruangan ini kartu saldo memakai token ukuran dan jarak, jadi kamu bisa melihat lompatan dari keterangan sampai judul.",
+  "parts": [
+   [
+    "--font-size-200: 1rem",
+    "16px, ukuran isi."
+   ],
+   [
+    "× 1,25",
+    "Setiap langkah naik 25%."
+   ],
+   [
+    "--font-size-500",
+    "Sekitar 31px untuk judul."
+   ],
+   [
+    "--space-200: 1rem",
+    "Jarak dasar 16px."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Ukuran judul",
+    "brief": "Judul saldo harus memakai langkah judul terbesar (sekitar 31px).",
+    "html": "<h2>Rp 2.400.000</h2>",
+    "css": ":root{--font-size-100:.8rem;--font-size-200:1rem;--font-size-300:1.25rem;--font-size-400:1.563rem;--font-size-500:1.953rem;--space-050:.25rem;--space-100:.5rem;--space-200:1rem;--space-300:1.5rem;--space-400:2rem}\nh2{margin:0;font-size:var(--font-size-{A})}",
+    "blanks": {
+     "A": [
+      "500",
+      "200",
+      "100"
+     ]
+    },
+    "goal": {
+     "test": "parseFloat(cs('h2','font-size')) > 30",
+     "desc": "judul di atas 30px"
+    },
+    "sel": "h2",
+    "hint": "Angka token lebih besar berarti huruf lebih besar.",
+    "why": "1.953rem × 16px kira-kira 31px, sedangkan 200 hanya 16px dan 100 hanya 12,8px."
+   },
+   {
+    "t": "Jarak dalam kartu",
+    "brief": "Kartu memakai padding var(--space-200). Berapa padding atasnya?",
+    "html": "<div class=\"kartu\">Saldo</div>",
+    "css": ":root{--font-size-100:.8rem;--font-size-200:1rem;--font-size-300:1.25rem;--font-size-400:1.563rem;--font-size-500:1.953rem;--space-050:.25rem;--space-100:.5rem;--space-200:1rem;--space-300:1.5rem;--space-400:2rem}\n.kartu{padding:var(--space-200)}",
+    "ask": "cs('.kartu','padding-top')",
+    "choices": [
+     "16px",
+     "8px",
+     "200px"
+    ],
+    "sel": ".kartu",
+    "hint": "1rem sama dengan ukuran huruf dasar.",
+    "why": "--space-200 bernilai 1rem, dan ukuran dasar browser 16px."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"kartu\">\n  <p class=\"ket\">Saldo tabungan</p>\n  <h2>Rp 2.400.000</h2>\n  <p>Target liburan tercapai 60%.</p>\n</div>",
+   "css": ":root{--font-size-100:.8rem;--font-size-200:1rem;--font-size-300:1.25rem;--font-size-400:1.563rem;--font-size-500:1.953rem;--space-050:.25rem;--space-100:.5rem;--space-200:1rem;--space-300:1.5rem;--space-400:2rem}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.kartu{background:#fff;border-radius:12px;padding:var(--space-300);max-width:320px;display:grid;gap:var(--space-100)}\n.ket{margin:0;font-size:var(--font-size-100);color:#5B6360}\nh2{margin:0;font-size:var(--font-size-500)}\np{margin:0;font-size:var(--font-size-200)}"
+  }
+ },
+ "ds-4-4": {
+  "intro": "Mode gelap yang rapi cukup mengganti nilai token, bukan menulis ulang komponen. Blok [data-theme=dark] memberi nilai baru untuk token yang sama. Di ruangan ini kartu saldo dirender dalam mode terang, dan tombolnya mengganti tema.",
+  "parts": [
+   [
+    "--color-surface",
+    "Token yang dipakai komponen."
+   ],
+   [
+    "[data-theme=dark]",
+    "Menimpa nilai token untuk tema gelap."
+   ],
+   [
+    "Bukan dibalik",
+    "Warna dipilih ulang agar tetap nyaman."
+   ],
+   [
+    "Komponen tetap",
+    "Kartu dan tombol tidak berubah kodenya."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Lengkapi latar gelap",
+    "brief": "Tema gelap belum punya --color-bg. Isi nilainya agar latar halaman ikut gelap.",
+    "html": "<div class=\"kartu\">Saldo</div>",
+    "css": ":root{--color-bg:#F6F7F5;--color-surface:#FFFFFF}\n[data-theme=dark]{--color-bg:{A};--color-surface:#1D201F}\nbody{background:var(--color-bg)}\n.kartu{background:var(--color-surface);padding:16px}",
+    "act": "document.documentElement.dataset.theme = 'dark';",
+    "blanks": {
+     "A": [
+      "#121413",
+      "#F6F7F5",
+      "#FFFFFF"
+     ]
+    },
+    "goal": {
+     "test": "cs('body','background-color') === 'rgb(18, 20, 19)'",
+     "desc": "latar gelap #121413"
+    },
+    "sel": "body",
+    "hint": "Pilih warna yang gelap.",
+    "why": "Hanya nilai token yang diganti. body tetap memakai var(--color-bg) dan otomatis berubah."
+   },
+   {
+    "t": "Warna teks di tema gelap",
+    "brief": "Halaman sudah berpindah ke tema gelap. Warna teks apa yang dipakai?",
+    "html": "<p>Saldo tabungan</p>",
+    "css": ":root{--color-text:#1C1B19}\n[data-theme=dark]{--color-text:#ECEDEA}\np{color:var(--color-text)}",
+    "act": "document.documentElement.dataset.theme = 'dark';",
+    "ask": "cs('p','color')",
+    "choices": [
+     "rgb(236, 237, 234)",
+     "rgb(28, 27, 25)",
+     "rgb(0, 0, 0)"
+    ],
+    "sel": "p",
+    "hint": "Blok dark menimpa --color-text.",
+    "why": "Atribut data-theme=dark di html membuat nilai #ECEDEA yang berlaku."
+   }
+  ]
+ },
+ "ds-4-5": {
+  "intro": "Format DTCG menyimpan token sebagai JSON dengan $value dan $type, lalu alat build mengubahnya ke tiap platform: variabel CSS untuk web, XML untuk Android, Swift untuk iOS. Di ruangan ini hasil build untuk web dipakai sebuah tombol.",
+  "parts": [
+   [
+    "\"$value\"",
+    "Nilai token."
+   ],
+   [
+    "\"$type\": \"color\"",
+    "Jenis token."
+   ],
+   [
+    "{color.blue.600}",
+    "Alias ke token lain."
+   ],
+   [
+    "--color-action-primary",
+    "Nama hasil build: titik menjadi tanda minus."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Dari JSON ke CSS",
+    "brief": "Token color.action.primary sudah di-build ke CSS. Pakai di tombol.",
+    "html": "<button class=\"btn\">Bayar</button>",
+    "css": ":root{--color-blue-600:#2563EB;--color-action-primary:var(--color-blue-600);--space-md:16px}\n.btn{background:var({A});color:#fff;border:0;padding:10px}",
+    "blanks": {
+     "A": [
+      "--color-action-primary",
+      "color.action.primary",
+      "{color.action.primary}"
+     ]
+    },
+    "goal": {
+     "test": "cs('.btn','background-color') === 'rgb(37, 99, 235)'",
+     "desc": "tombol biru #2563EB"
+    },
+    "sel": ".btn",
+    "hint": "Di CSS, titik menjadi minus dan ada awalan --.",
+    "why": "Penulisan titik dan kurung kurawal hanya berlaku di JSON. Di CSS namanya --color-action-primary."
+   },
+   {
+    "t": "Token dimensi",
+    "brief": "Tombol memakai padding var(--space-md). Berapa padding atasnya?",
+    "html": "<button class=\"btn\">Bayar</button>",
+    "css": ":root{--color-blue-600:#2563EB;--color-action-primary:var(--color-blue-600);--space-md:16px}\n.btn{padding:var(--space-md)}",
+    "ask": "cs('.btn','padding-top')",
+    "choices": [
+     "16px",
+     "md",
+     "0px"
+    ],
+    "sel": ".btn",
+    "hint": "Lihat nilai --space-md.",
+    "why": "Token bertipe dimension menyimpan nilai dengan satuan, di sini 16px."
+   }
+  ],
+  "main": {
+   "html": "<button class=\"btn\">Bayar</button>",
+   "css": ":root{--color-blue-600:#2563EB;--color-action-primary:var(--color-blue-600);--space-md:16px}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.btn{background:var(--color-action-primary);color:#fff;border:0;border-radius:12px;padding:var(--space-md);font:600 16px system-ui}"
+  }
+ },
+ "ds-5-1": {
+  "intro": "Komponen tombol yang lengkap menangani semua keadaan: biasa, disorot, fokus keyboard, ditekan, nonaktif, dan memuat. Varian (primary, secondary, danger) dibedakan dengan kelas. Di ruangan ini kelima tombol dirender sungguhan.",
+  "parts": [
+   [
+    ".btn--primary",
+    "Varian aksi utama."
+   ],
+   [
+    ".btn:disabled",
+    "Pudar dan tidak bisa diklik."
+   ],
+   [
+    "aria-busy=true",
+    "Sedang memuat, dengan pemutar."
+   ],
+   [
+    "min-height: 44px",
+    "Target sentuh yang nyaman."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Tinggi tombol",
+    "brief": "Katalog menetapkan tinggi tombol minimal 44px agar mudah disentuh.",
+    "html": "<button class=\"btn\">Simpan</button>",
+    "css": ".btn{min-height:{A};padding:0 18px;border:0;font:600 15px system-ui}",
+    "blanks": {
+     "A": [
+      "44px",
+      "24px",
+      "32px"
+     ]
+    },
+    "goal": {
+     "test": "H('.btn') >= 44",
+     "desc": "tinggi minimal 44px"
+    },
+    "sel": ".btn",
+    "hint": "Angka yang sama dengan pedoman katalog.",
+    "why": "24px memang batas minimum WCAG, tetapi standar komponen ini 44px agar nyaman di layar sentuh."
+   },
+   {
+    "t": "Tombol nonaktif",
+    "brief": "Berapa opacity tombol yang dinonaktifkan?",
+    "html": "<button class=\"btn\" disabled>Nonaktif</button>",
+    "css": ".btn{background:#0F766E;color:#fff;border:0;padding:10px 16px}\n.btn:disabled{opacity:.45;cursor:not-allowed}",
+    "ask": "cs('.btn','opacity')",
+    "choices": [
+     "0.45",
+     "1",
+     "0"
+    ],
+    "sel": ".btn",
+    "hint": "Atribut disabled mengaktifkan :disabled.",
+    "why": "Tombol tetap terlihat tetapi pudar, sehingga pengguna tahu aksinya ada tetapi belum bisa dipakai."
+   }
+  ]
+ },
+ "ds-5-2": {
+  "intro": "Komponen form punya anatomi tetap: label, kolom isian, teks bantuan, dan pesan error. aria-describedby menghubungkan teks bantuan dan error ke input agar dibacakan pembaca layar, dan aria-invalid menandai isian yang salah.",
+  "parts": [
+   [
+    "<label for>",
+    "Nama kolom, terhubung ke input."
+   ],
+   [
+    "aria-describedby",
+    "Menunjuk id teks bantuan dan error."
+   ],
+   [
+    "aria-invalid=\"true\"",
+    "Menandai isian yang salah."
+   ],
+   [
+    "Pesan error",
+    "Menyebut apa yang salah dan batasnya."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Hubungkan teks bantuan",
+    "brief": "Input harus menunjuk ke teks bantuan lewat aria-describedby.",
+    "html": "<label for=\"nominal\">Nominal</label><input id=\"nominal\" aria-describedby=\"{A}\"><p id=\"nominal-bantu\">Minimal Rp 10.000</p>",
+    "css": "",
+    "blanks": {
+     "A": [
+      "nominal-bantu",
+      "#nominal-bantu",
+      "bantu"
+     ]
+    },
+    "goal": {
+     "test": "document.getElementById(q('input').getAttribute('aria-describedby')) === q('p')",
+     "desc": "input terhubung ke teks bantuan"
+    },
+    "sel": "input",
+    "hint": "Isi dengan id persis, tanpa tanda pagar.",
+    "why": "aria-describedby berisi daftar id, bukan selector CSS, jadi #nominal-bantu tidak ditemukan."
+   },
+   {
+    "t": "Tampilan saat salah",
+    "brief": "Input diberi aria-invalid=\"true\". Berapa tebal garis tepinya sekarang?",
+    "html": "<input aria-invalid=\"true\">",
+    "css": "input{border:1px solid #C9CFCC}\ninput[aria-invalid=true]{border:2px solid #B91C1C}",
+    "ask": "cs('input','border-top-width')",
+    "choices": [
+     "2px",
+     "1px",
+     "0px"
+    ],
+    "sel": "input",
+    "hint": "Selector atribut lebih spesifik.",
+    "why": "Aturan [aria-invalid=true] menimpa garis biasa, sehingga tepi menebal dan berwarna merah."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"field\">\n  <label for=\"nominal\">Nominal setoran</label>\n  <input id=\"nominal\" inputmode=\"numeric\" value=\"5000\" aria-describedby=\"nominal-bantu nominal-err\" aria-invalid=\"true\">\n  <p id=\"nominal-bantu\" class=\"bantu\">Minimal Rp 10.000</p>\n  <p id=\"nominal-err\" class=\"err\">Nominal kurang dari Rp 10.000.</p>\n</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.field{display:grid;gap:6px;max-width:300px}\nlabel{font-weight:600}\ninput{min-height:44px;padding:0 12px;border:1px solid #C9CFCC;border-radius:10px;font:16px system-ui}\ninput[aria-invalid=true]{border:2px solid #B91C1C}\n.bantu{margin:0;font-size:14px;color:#5B6360}\n.err{margin:0;font-size:14px;color:#B91C1C}"
+  }
+ },
+ "ds-5-3": {
+  "intro": "Tiga komponen umpan balik punya tugas berbeda. Toast memberi konfirmasi ringan lalu hilang (role=status). Banner bertahan selama di halaman (role=alert untuk yang mendesak). Modal memblokir layar untuk keputusan yang harus dijawab.",
+  "parts": [
+   [
+    "Toast role=status",
+    "Konfirmasi ringan, tidak memblokir."
+   ],
+   [
+    "Banner role=alert",
+    "Informasi penting selama di halaman."
+   ],
+   [
+    "<dialog>",
+    "Keputusan yang harus dijawab."
+   ],
+   [
+    "Tombol bahaya",
+    "Label aksi yang jelas: \"Hapus alamat\"."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Peran toast",
+    "brief": "Toast \"Alamat disimpan\" hanya konfirmasi ringan yang tidak perlu memotong pembaca layar. Pilih perannya.",
+    "html": "<div class=\"toast\" role=\"{A}\">Alamat disimpan</div>",
+    "css": ".toast{background:#1C1B19;color:#fff;padding:10px}",
+    "blanks": {
+     "A": [
+      "status",
+      "alert",
+      "dialog"
+     ]
+    },
+    "goal": {
+     "test": "q('.toast').getAttribute('role') === 'status'",
+     "desc": "role status"
+    },
+    "sel": ".toast",
+    "hint": "alert untuk yang mendesak, dialog untuk modal.",
+    "why": "role=status dibacakan dengan sopan tanpa menyela, cocok untuk konfirmasi."
+   },
+   {
+    "t": "Posisi toast",
+    "brief": "Toast menempel di bawah layar. Berapa jaraknya (px) dari tepi bawah layar?",
+    "html": "<div class=\"toast\" role=\"status\">Alamat disimpan</div>",
+    "css": ".toast{position:fixed;bottom:24px;left:24px;padding:10px}",
+    "ask": "String(innerHeight - (Y('.toast') + H('.toast')))",
+    "choices": [
+     "24",
+     "0",
+     "10"
+    ],
+    "sel": ".toast",
+    "hint": "Lihat nilai bottom.",
+    "why": "position:fixed dengan bottom:24px menjaga toast tetap 24px dari bawah layar, di atas konten."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"banner\" role=\"alert\">Koneksi terputus. Perubahan akan dikirim saat online kembali.</div>\n<p>Daftar alamat: Rumah, Kantor</p>\n<div class=\"toast\" role=\"status\">Alamat disimpan</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.banner{background:#FEF3C7;color:#78350F;border-radius:10px;padding:12px 14px}\n.toast{position:fixed;bottom:24px;left:24px;background:#1C1B19;color:#fff;border-radius:10px;padding:10px 16px}"
+  }
+ },
+ "ds-6-1": {
+  "intro": "Dokumentasi komponen menjawab kapan dipakai, kapan tidak, varian apa saja, ukurannya, dan aturan aksesibilitasnya. Di ruangan ini katalog tombol dirender: tiga varian dan tiga ukuran.",
+  "parts": [
+   [
+    "primary",
+    "Satu per layar."
+   ],
+   [
+    "secondary / danger",
+    "Aksi pendamping dan aksi berbahaya."
+   ],
+   [
+    "sm 36 · md 44 · lg 52",
+    "Tinggi tiap ukuran."
+   ],
+   [
+    "\"Bayar Rp 128.000\"",
+    "Label spesifik, bukan \"Klik di sini\"."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Ukuran besar",
+    "brief": "Berapa tinggi tombol ukuran lg (px)?",
+    "html": "<button class=\"btn btn--primary btn--lg\">Bayar</button>",
+    "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.baris{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}\n.btn{border:0;border-radius:12px;padding:0 16px;font:600 15px system-ui}\n.btn--primary{background:#0F766E;color:#fff}\n.btn--secondary{background:#fff;color:#1C1B19;border:1px solid #C9CFCC}\n.btn--danger{background:#B91C1C;color:#fff}\n.btn--sm{height:36px}.btn--md{height:44px}.btn--lg{height:52px}",
+    "ask": "String(H('.btn--lg'))",
+    "choices": [
+     "52",
+     "44",
+     "36"
+    ],
+    "sel": ".btn--lg",
+    "hint": "Lihat tabel ukuran di dokumentasi.",
+    "why": "Dokumentasi menetapkan lg 52px, md 44px (default), dan sm 36px."
+   },
+   {
+    "t": "Satu primary per layar",
+    "brief": "Layar pembayaran ini hanya boleh punya satu tombol primary.",
+    "html": "<button class=\"btn btn--primary btn--md\">Bayar Rp 128.000</button> <button class=\"btn btn--{A} btn--md\">Batal</button>",
+    "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.baris{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}\n.btn{border:0;border-radius:12px;padding:0 16px;font:600 15px system-ui}\n.btn--primary{background:#0F766E;color:#fff}\n.btn--secondary{background:#fff;color:#1C1B19;border:1px solid #C9CFCC}\n.btn--danger{background:#B91C1C;color:#fff}\n.btn--sm{height:36px}.btn--md{height:44px}.btn--lg{height:52px}",
+    "blanks": {
+     "A": [
+      "secondary",
+      "primary"
+     ]
+    },
+    "goal": {
+     "test": "n('.btn--primary') === 1",
+     "desc": "tepat satu primary"
+    },
+    "sel": ".btn",
+    "hint": "Batal adalah aksi pendamping.",
+    "why": "Dua tombol primary membuat pengguna ragu mana aksi yang diharapkan."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"baris\">\n  <button class=\"btn btn--primary btn--lg\">Bayar Rp 128.000</button>\n  <button class=\"btn btn--secondary btn--md\">Batal</button>\n  <button class=\"btn btn--danger btn--sm\">Hapus</button>\n</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.baris{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}\n.btn{border:0;border-radius:12px;padding:0 16px;font:600 15px system-ui}\n.btn--primary{background:#0F766E;color:#fff}\n.btn--secondary{background:#fff;color:#1C1B19;border:1px solid #C9CFCC}\n.btn--danger{background:#B91C1C;color:#fff}\n.btn--sm{height:36px}.btn--md{height:44px}.btn--lg{height:52px}"
+  }
+ },
+ "ds-6-2": {
+  "intro": "Design system dirilis dengan nomor versi semantik: MAJOR untuk perubahan yang merusak (BREAKING), MINOR untuk fitur baru, PATCH untuk perbaikan. Changelog dan panduan migrasi membantu tim berpindah, dan metrik adopsi menunjukkan apakah sistem benar-benar dipakai.",
+  "parts": [
+   [
+    "3.0.0 BREAKING",
+    "type diganti variant."
+   ],
+   [
+    "2.4.0 feat",
+    "Fitur baru, aman."
+   ],
+   [
+    "2.3.1 fix",
+    "Perbaikan bug."
+   ],
+   [
+    "64% → 81%",
+    "Adopsi naik, tombol lokal turun."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Migrasi ke versi 3",
+    "brief": "Versi 3.0.0 mengganti nama properti type menjadi variant. Perbarui tombol agar tetap bergaya primary.",
+    "html": "<button class=\"btn\" data-{A}=\"primary\">Simpan</button>",
+    "css": ".btn{border:0;padding:10px 16px}\n.btn[data-variant=primary]{background:#0F766E;color:#fff}",
+    "blanks": {
+     "A": [
+      "variant",
+      "type"
+     ]
+    },
+    "goal": {
+     "test": "cs('.btn','background-color') === 'rgb(15, 118, 110)'",
+     "desc": "tombol kembali teal"
+    },
+    "sel": ".btn",
+    "hint": "Baca baris BREAKING di changelog.",
+    "why": "Karena perubahan ini merusak, nomor MAJOR naik dan tim harus mengganti type dengan variant."
+   },
+   {
+    "t": "Hitung tombol lokal",
+    "brief": "Metrik adopsi: berapa tombol lokal (bukan komponen sistem) yang masih ada di layar ini?",
+    "html": "<button class=\"ds-btn\">Simpan</button><button class=\"btn-lokal\">Kirim</button><button class=\"ds-btn\">Bayar</button><button class=\"btn-lokal\">Oke</button><button class=\"btn-lokal\">Lanjut</button>",
+    "css": "button{margin:4px}",
+    "ask": "String(n('.btn-lokal'))",
+    "choices": [
+     "3",
+     "2",
+     "5"
+    ],
+    "sel": ".btn-lokal",
+    "hint": "Hitung kelas btn-lokal saja.",
+    "why": "Tiga tombol masih dibuat sendiri. Target tim adalah memindahkannya ke komponen sistem."
+   }
+  ],
+  "main": {
+   "html": "<ul class=\"log\">\n  <li><b>3.0.0</b> BREAKING Button: type → variant</li>\n  <li><b>2.4.0</b> feat TextField: prefix Rp</li>\n  <li><b>2.3.1</b> fix Modal: fokus kembali</li>\n</ul>\n<button class=\"btn\" data-variant=\"primary\">Simpan</button>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.log{background:#fff;border-radius:12px;padding:12px 12px 12px 32px;max-width:340px}\n.btn{border:0;border-radius:12px;padding:10px 16px;font:600 15px system-ui}\n.btn[data-variant=primary]{background:#0F766E;color:#fff}"
+  }
+ },
+ "ds-6-3": {
+  "intro": "Aksesibilitas dibangun di dalam komponen, jadi setiap tim yang memakainya otomatis mendapatkannya: fokus terlihat, tinggi cukup, kontras terjaga di semua keadaan, dan ARIA yang tepat. Di ruangan ini tombol sedang difokuskan dengan keyboard.",
+  "parts": [
+   [
+    ":focus-visible",
+    "Garis fokus 2px saat memakai keyboard."
+   ],
+   [
+    "min-height: 44px",
+    "Target sentuh nyaman."
+   ],
+   [
+    "Kontras ≥ 4.5:1",
+    "Di semua state."
+   ],
+   [
+    "aria-busy",
+    "Memberi tahu sedang memuat."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Garis fokus",
+    "brief": "Dokumentasi: garis fokus 2px. Tombol sedang difokuskan, lengkapi tebal garisnya.",
+    "html": "<button class=\"btn\">Simpan</button>",
+    "css": ".btn{border:0;padding:10px 16px;background:#0F766E;color:#fff}\n.btn:focus-visible{outline:{A} solid #1C1B19}",
+    "act": "document.querySelector('.btn').focus();",
+    "blanks": {
+     "A": [
+      "2px",
+      "0px"
+     ]
+    },
+    "goal": {
+     "test": "cs('.btn','outline-width') === '2px'",
+     "desc": "garis fokus 2px"
+    },
+    "sel": ".btn",
+    "hint": "Garis 0px sama dengan tidak ada fokus.",
+    "why": "Tanpa garis fokus, pengguna keyboard tidak tahu tombol mana yang aktif."
+   },
+   {
+    "t": "Tinggi minimal",
+    "brief": "Huruf tombol hanya 14px. Berapa tinggi tombolnya?",
+    "html": "<button class=\"btn\">Simpan</button>",
+    "css": ".btn{min-height:44px;padding:0 16px;border:0;font-size:14px}",
+    "ask": "String(H('.btn'))",
+    "choices": [
+     "44",
+     "14",
+     "24"
+    ],
+    "sel": ".btn",
+    "hint": "min-height menjaga batas bawah.",
+    "why": "Isi tombol pendek, tetapi min-height memaksa tinggi tetap 44px."
+   }
+  ],
+  "main": {
+   "html": "<button class=\"btn\">Simpan</button>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.btn{min-height:44px;border:0;border-radius:12px;padding:0 18px;background:#0F766E;color:#fff;font:600 16px system-ui}\n.btn:focus-visible{outline:2px solid #1C1B19;outline-offset:2px}",
+   "act": "document.querySelector('.btn').focus();"
+  }
+ },
+ "ds-7-1": {
+  "intro": "Proyek mini: merapikan aplikasi Celengan menjadi design system kecil. Token tiga lapis, skala radius dan jarak, lalu komponen kartu dan tombol yang memakai token itu. Di ruangan ini layar beranda Celengan sudah dibangun dari token.",
+  "parts": [
+   [
+    "Token tiga lapis",
+    "Primitif → semantik → komponen."
+   ],
+   [
+    "--radius-sm/md/lg",
+    "Hanya tiga radius."
+   ],
+   [
+    "Kartu & tombol",
+    "Komponen yang dipakai ulang."
+   ],
+   [
+    "Audit sebelum-sesudah",
+    "Bukti perbaikan."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Radius kartu",
+    "brief": "Kartu memakai radius besar 20px dari skala.",
+    "html": "<section class=\"kartu\">Saldo</section>",
+    "css": ":root{--teal-700:#0F766E;--color-action-primary:var(--teal-700);--button-primary-bg:var(--color-action-primary);--radius-sm:4px;--radius-md:12px;--radius-lg:20px;--space-200:16px;--space-300:24px}\n.kartu{border:1px solid #ccc;padding:16px;border-radius:var(--radius-{A})}",
+    "blanks": {
+     "A": [
+      "lg",
+      "md",
+      "xl"
+     ]
+    },
+    "goal": {
+     "test": "cs('.kartu','border-top-left-radius') === '20px'",
+     "desc": "radius 20px"
+    },
+    "sel": ".kartu",
+    "hint": "Skala hanya punya sm, md, lg.",
+    "why": "xl tidak ada di skala sehingga var() gagal, dan md bernilai 12px."
+   },
+   {
+    "t": "Warna tombol Celengan",
+    "brief": "Warna apa yang dipakai tombol setelah melewati tiga lapis token?",
+    "html": "<button class=\"btn\">Setor</button>",
+    "css": ":root{--teal-700:#0F766E;--color-action-primary:var(--teal-700);--button-primary-bg:var(--color-action-primary);--radius-sm:4px;--radius-md:12px;--radius-lg:20px;--space-200:16px;--space-300:24px}\n.btn{background:var(--button-primary-bg);color:#fff;border:0;padding:10px}",
+    "ask": "cs('.btn','background-color')",
+    "choices": [
+     "rgb(15, 118, 110)",
+     "rgb(37, 99, 235)",
+     "rgba(0, 0, 0, 0)"
+    ],
+    "sel": ".btn",
+    "hint": "Ujungnya teal-700.",
+    "why": "Komponen → semantik → primitif teal-700 (#0F766E)."
+   }
+  ],
+  "main": {
+   "html": "<section class=\"kartu\">\n  <p class=\"ket\">Celengan Liburan</p>\n  <h2>Rp 2.400.000</h2>\n  <button class=\"btn\">Setor sekarang</button>\n</section>",
+   "css": ":root{--teal-700:#0F766E;--color-action-primary:var(--teal-700);--button-primary-bg:var(--color-action-primary);--radius-sm:4px;--radius-md:12px;--radius-lg:20px;--space-200:16px;--space-300:24px}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.kartu{background:#fff;border-radius:var(--radius-lg);padding:var(--space-300);max-width:300px;display:grid;gap:8px}\n.ket{margin:0;color:#5B6360;font-size:14px}\nh2{margin:0}\n.btn{min-height:44px;border:0;border-radius:var(--radius-md);background:var(--button-primary-bg);color:#fff;font:600 16px system-ui}"
+  }
+ },
+ "ds-8-1": {
+  "intro": "Papan fondasi menampilkan semua token dasar: warna lengkap dengan kontrasnya, skala huruf, dan skala jarak. Sumbernya satu berkas tokens.json berformat DTCG 2025.10 yang di-build ke CSS. Di ruangan ini papan fondasi mini dirender.",
+  "parts": [
+   [
+    "Swatch warna",
+    "Nama token, nilai, dan kontras."
+   ],
+   [
+    "Skala jarak 8pt",
+    "8, 16, 24 px."
+   ],
+   [
+    "tokens.json",
+    "Satu sumber untuk desain dan kode."
+   ],
+   [
+    "DTCG 2025.10",
+    "Format token yang bisa dibaca banyak alat."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Padding dari skala",
+    "brief": "Kartu fondasi memakai padding 24px dari skala jarak.",
+    "html": "<div class=\"kartu\">Fondasi</div>",
+    "css": ":root{--teal-700:#0F766E;--gray-900:#1C1B19;--space-100:8px;--space-200:16px;--space-300:24px}\n.kartu{border:1px solid #ccc;padding:var(--space-{A})}",
+    "blanks": {
+     "A": [
+      "300",
+      "200",
+      "100"
+     ]
+    },
+    "goal": {
+     "test": "cs('.kartu','padding-top') === '24px'",
+     "desc": "padding 24px"
+    },
+    "sel": ".kartu",
+    "hint": "100 = 8px, dan setiap langkah naik 8px.",
+    "why": "Skala 8pt: 100 = 8px, 200 = 16px, 300 = 24px."
+   },
+   {
+    "t": "Kontras swatch",
+    "brief": "Apakah teks putih di atas swatch teal.700 lulus AA (4.5:1)?",
+    "html": "<div class=\"swatch\">teal.700</div>",
+    "css": ":root{--teal-700:#0F766E;--gray-900:#1C1B19;--space-100:8px;--space-200:16px;--space-300:24px}\n.swatch{background:var(--teal-700);color:#fff;padding:8px}",
+    "ask": "(() => { const L = (c) => { const v = c.match(/[\\d.]+/g).slice(0,3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]; }; const a = L(cs('.swatch','color')), b = L(cs('.swatch','background-color')); return ((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)) >= 4.5 ? 'lulus' : 'gagal'; })()",
+    "choices": [
+     "lulus",
+     "gagal"
+    ],
+    "sel": ".swatch",
+    "hint": "Rasio teal.700 dengan putih sekitar 5,5.",
+    "why": "Papan fondasi mencantumkan kontras ini supaya tim tahu pasangan mana yang aman untuk teks."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"papan\">\n  <div class=\"swatch\" style=\"background:var(--teal-700)\">teal.700</div>\n  <div class=\"swatch\" style=\"background:var(--gray-900)\">gray.900</div>\n</div>\n<div class=\"jarak\"><i style=\"width:var(--space-100)\"></i><i style=\"width:var(--space-200)\"></i><i style=\"width:var(--space-300)\"></i></div>",
+   "css": ":root{--teal-700:#0F766E;--gray-900:#1C1B19;--space-100:8px;--space-200:16px;--space-300:24px}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.papan{display:flex;gap:12px}\n.swatch{width:120px;height:80px;border-radius:12px;color:#fff;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:14px}\n.jarak{display:flex;gap:12px;margin-top:16px;align-items:flex-end}\n.jarak i{display:block;height:24px;background:#5EEAD4}"
+  }
+ },
+ "ds-8-2": {
+  "intro": "Papan komponen menata setiap komponen dan semua keadaannya, lalu redline mencatat ukuran dan jarak untuk developer: padding, tinggi, radius, dan gap. Di ruangan ini baris state tombol dirender dengan ukuran sesuai redline.",
+  "parts": [
+   [
+    "Default · hover · disabled",
+    "Semua state berdampingan."
+   ],
+   [
+    "padding 0 16px",
+    "Redline jarak dalam."
+   ],
+   [
+    "min-height 44px",
+    "Redline tinggi."
+   ],
+   [
+    "gap 12px",
+    "Redline jarak antartombol."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Baca redline",
+    "brief": "Berapa padding kiri tombol menurut CSS hasil redline?",
+    "html": "<button class=\"btn\">Default</button>",
+    "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.baris{display:flex;gap:12px}\n.btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;font:600 15px system-ui;background:#0F766E;color:#fff}\n.btn--hover{filter:brightness(1.08)}\n.btn:disabled{opacity:.45}",
+    "ask": "cs('.btn','padding-left')",
+    "choices": [
+     "16px",
+     "12px",
+     "44px"
+    ],
+    "sel": ".btn",
+    "hint": "padding: 0 16px berarti atas-bawah 0, kiri-kanan 16px.",
+    "why": "Nilai kedua pada padding berlaku untuk kiri dan kanan."
+   },
+   {
+    "t": "Gap antartombol",
+    "brief": "Redline: jarak antartombol 12px.",
+    "html": "<div class=\"baris\"><button class=\"btn\">A</button><button class=\"btn\">B</button></div>",
+    "css": ".baris{display:flex;gap:{A}}\n.btn{padding:8px 16px;border:0}",
+    "blanks": {
+     "A": [
+      "12px",
+      "12",
+      "1.2rem"
+     ]
+    },
+    "goal": {
+     "test": "Math.round(qa('.btn')[1].getBoundingClientRect().left - qa('.btn')[0].getBoundingClientRect().right) === 12",
+     "desc": "jarak 12px"
+    },
+    "sel": ".baris",
+    "hint": "Gunakan satuan px.",
+    "why": "1.2rem sama dengan 19,2px, sedangkan 12 tanpa satuan diabaikan browser."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"baris\">\n  <button class=\"btn\">Default</button>\n  <button class=\"btn btn--hover\">Hover</button>\n  <button class=\"btn\" disabled>Disabled</button>\n</div>",
+   "css": "body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\n.baris{display:flex;gap:12px}\n.btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;font:600 15px system-ui;background:#0F766E;color:#fff}\n.btn--hover{filter:brightness(1.08)}\n.btn:disabled{opacity:.45}"
+  }
+ },
+ "ds-8-3": {
+  "intro": "Design system multi-brand memakai satu set komponen untuk beberapa brand. Komponen hanya membaca token semantik, dan setiap brand memberi nilai berbeda untuk token itu. Di ruangan ini tombol yang sama tampil dalam dua brand.",
+  "parts": [
+   [
+    "Satu komponen",
+    "Kode tombol tidak berubah."
+   ],
+   [
+    "--brand-primary",
+    "Token semantik yang dibaca komponen."
+   ],
+   [
+    ".brand-b",
+    "Menimpa nilai token untuk brand kedua."
+   ],
+   [
+    "Tema per brand",
+    "Ganti kelas pembungkus, bukan komponen."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Pindah ke brand ungu",
+    "brief": "Tampilkan tombol ini dalam brand kedua (ungu) tanpa mengubah komponen.",
+    "html": "<section class=\"{A}\"><button class=\"btn\">Setor</button></section>",
+    "css": ":root{--brand-primary:#0F766E}\n.brand-b{--brand-primary:#7C3AED}\n.btn{background:var(--brand-primary);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:600 15px system-ui}",
+    "blanks": {
+     "A": [
+      "brand-b",
+      "brand-a"
+     ]
+    },
+    "goal": {
+     "test": "cs('.btn','background-color') === 'rgb(124, 58, 237)'",
+     "desc": "tombol ungu"
+    },
+    "sel": ".btn",
+    "hint": "Brand ungu menimpa --brand-primary.",
+    "why": "Pembungkus .brand-b mengganti nilai token, sehingga komponen yang sama ikut berubah."
+   },
+   {
+    "t": "Warna brand pertama",
+    "brief": "Warna apa yang dipakai tombol di brand pertama?",
+    "html": "<section class=\"brand-a\"><button class=\"btn\">Setor</button></section>",
+    "css": ":root{--brand-primary:#0F766E}\n.brand-b{--brand-primary:#7C3AED}\n.btn{background:var(--brand-primary);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:600 15px system-ui}",
+    "ask": "cs('.btn','background-color')",
+    "choices": [
+     "rgb(15, 118, 110)",
+     "rgb(124, 58, 237)",
+     "rgba(0, 0, 0, 0)"
+    ],
+    "sel": ".btn",
+    "hint": "brand-a tidak menimpa token.",
+    "why": "Tanpa penimpaan, nilai dari :root (#0F766E) yang berlaku."
+   }
+  ],
+  "main": {
+   "html": "<section class=\"brand-a\"><p>Celengan</p><button class=\"btn\">Setor</button></section>\n<section class=\"brand-b\"><p>Dompet Ungu</p><button class=\"btn\">Setor</button></section>",
+   "css": ":root{--brand-primary:#0F766E}\n.brand-b{--brand-primary:#7C3AED}\n.btn{background:var(--brand-primary);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:600 15px system-ui}\nbody{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#F6F7F5;color:#1C1B19}\nsection{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;max-width:260px}\np{margin:0 0 8px;font-weight:600}"
+  }
+ }
+}
