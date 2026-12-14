@@ -204,6 +204,8 @@ def _legacy(root):
     v3 = (js / "viz3d.js").read_text()
     (lab / "v3d.js").write_text(v3)
     (lab / "v3d.css").write_text(_css_subset((lab / "legacy.css").read_text(), v3 + (lab / "v3d.html").read_text()))
+    # pelacak Python game ikut dikirim ke browser agar kode yang diedit pelajar bisa direkam ulang di Pyodide
+    (lab / "gametrace.py").write_text((root / "tools" / "build" / "game.py").read_text())
     sq = "\n".join((js / f).read_text() for f in ["sqlengine.js", "sqldata.js", "sqldata-bi.js"])
     sq = sq.replace("if(typeof module!=='undefined')module.exports=SQLE;", "")
     (root / "web" / "src" / "lib" / "sqle.js").write_text("// Dibuat otomatis oleh tools/build/webdata.py dari src/js. Jangan diedit.\n/* eslint-disable */\n" + sq + "\nexport { SQLE, SEED };\n")
