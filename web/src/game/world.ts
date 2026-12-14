@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { fmt, frac, pickBoard, range } from "./board";
-import { PROF, type Kind } from "./langs";
+import { prof, type Kind, type Prof } from "./langs";
 import { Stage, rugMaterial } from "./stage";
 import type { Stations, Step, Val } from "./types";
 
@@ -31,7 +31,6 @@ const TYPE_COLOR: Record<string, number> = {
 };
 const LIGHT = ["MutableList", "MutableMap", "MutableSet", "IntArray", "DoubleArray", "LongArray", "BooleanArray", "CharArray", "Array<String>", "Pair", "boolean[]", "int[]", "long[]", "double[]", "char[]", "String[]", "ArrayList", "LinkedList", "List", "ArrayDeque", "PriorityQueue", "HashMap", "TreeMap", "LinkedHashMap", "HashSet", "TreeSet", "LinkedHashSet", "Optional", "Boolean", "bool", "list", "tuple", "dict", "set", "obj", "deque", "boolean", "array", "object", "Map", "Set", "Promise", "Error", "undefined", "symbol", "Date"];
 const INDEXED = ["list", "tuple", "deque", "array"];
-const TITLES = Object.fromEntries(Object.entries(PROF).map(([k, p]) => [k, { title: p.title, sub: p.sub }])) as Record<Kind, { title: string; sub: string }>;
 const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 interface Chip { key: string; g: THREE.Group; set: (t: string) => void }
 const RED = 0xd8301f, BLUE = 0x1d4fc4, YELLOW = 0xf5c400, GREEN = 0x2f9e5b;
@@ -92,9 +91,12 @@ export class World {
   private board?: { g: THREE.Group; bars: { pivot: THREE.Group; mat: THREE.MeshStandardMaterial }[]; strip: { cv: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture }; label: ReturnType<World["sign"]>; name?: string };
   private chips: Record<"st" | "api" | "mac" | "mic", Chip[]> = { st: [], api: [], mac: [], mic: [] };
 
-  constructor(private canvas: HTMLCanvasElement, theme: Theme, kind: Kind = "py") {
+  private p: Prof;
+
+  constructor(private canvas: HTMLCanvasElement, theme: Theme, kind: Kind = "py", track?: string) {
     this.theme = theme;
     this.kind = kind;
+    this.p = prof(kind, track);
     this.motion = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -104,7 +106,7 @@ export class World {
     this.edgeMat.visible = false; // gaya realistis: tanpa garis tepi kartun
     this.groundMat = rugMaterial(theme);
     this.plateMat = new THREE.MeshStandardMaterial({ color: p.plate, roughness: 0.7 });
-    this.rig = new Stage(this.renderer, this.scene, canvas, theme, TITLES[kind], (ms) => this.wake(ms));
+    this.rig = new Stage(this.renderer, this.scene, canvas, theme, { title: this.p.title, sub: this.p.sub }, (ms) => this.wake(ms));
 
     this.build();
     this.ro = new ResizeObserver(() => this.resize());
@@ -173,7 +175,7 @@ export class World {
     this.screen = { cv, tex, ctx };
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 2.95), new THREE.MeshBasicMaterial({ map: tex }));
     scr.position.set(3.9, 3, -4.41);
-    const sl = this.sign(PROF[this.kind].con, 3, 0.55);
+    const sl = this.sign(this.p.con, 3, 0.55);
     sl.mesh.position.set(3.9, 0.04, -3.6); sl.mesh.rotation.x = -Math.PI / 2;
     this.scene.add(stand, mon, scr, sl.mesh);
     this.statics.push(mon, stand);
@@ -181,7 +183,7 @@ export class World {
 
     // gerbang keputusan
     this.gate = new THREE.Group();
-    const GC = PROF[this.kind].gate;
+    const GC = this.p.gate;
     const pl = this.box(0.5, 2.6, 0.5, GC), pr = this.box(0.5, 2.6, 0.5, GC), top = this.box(3.4, 0.5, 0.6, GC);
     pl.position.set(-1.45, 1.3, 0); pr.position.set(1.45, 1.3, 0); top.position.set(0, 2.85, 0);
     this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshStandardMaterial({ color: 0x9a948a, emissive: 0x000000 }));
@@ -190,7 +192,7 @@ export class World {
     this.gateLabel.mesh.position.set(0, 2.85, 0.31);
     const tT = this.box(1.6, 0.08, 2, GREEN), tF = this.box(1.6, 0.08, 2, 0x9a948a);
     tT.position.set(-0.85, 0.04, 2.1); tF.position.set(0.85, 0.04, 2.1);
-    const lc = PROF[this.kind].lc;
+    const lc = this.p.lc;
     const lT = this.sign(lc ? "true" : "True", 1.4, 0.5, "#2f9e5b"), lF = this.sign(lc ? "false" : "False", 1.4, 0.5, "#7a7468");
     lT.mesh.rotation.x = lF.mesh.rotation.x = -Math.PI / 2;
     lT.mesh.position.set(-0.85, 0.1, 2.6); lF.mesh.position.set(0.85, 0.1, 2.6);
@@ -221,13 +223,13 @@ export class World {
 
     // mesin fungsi
     this.machine = new THREE.Group();
-    this.machineBody = this.box(2.6, 2, 2, PROF[this.kind].machine);
+    this.machineBody = this.box(2.6, 2, 2, this.p.machine);
     this.machineBody.position.set(0, 1, 0);
     const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.45, 0.9, 4, 1, true), new THREE.MeshStandardMaterial({ color: this.kind === "js" ? 0x2b2b2b : YELLOW, side: THREE.DoubleSide }));
     hop.rotation.y = Math.PI / 4; hop.position.set(0, 2.45, 0);
     hop.add(new THREE.LineSegments(new THREE.EdgesGeometry(hop.geometry), this.edgeMat));
     const chute = this.box(1, 0.5, 0.9, 0x2b2b2b); chute.position.set(0, 0.3, 1.3);
-    this.machineLabel = this.sign(PROF[this.kind].fnWord, 2.4, 0.6);
+    this.machineLabel = this.sign(this.p.fnWord, 2.4, 0.6);
     this.machineLabel.mesh.position.set(0, 1.25, 1.01);
     const tray = this.box(3.6, 0.16, 1.8, this.plateMat); tray.position.set(3.4, 0.08, 0.2);
     const trayLabel = this.sign("lokal", 1.4, 0.42); trayLabel.mesh.rotation.x = -Math.PI / 2; trayLabel.mesh.position.set(3.4, 0.18, 1.3);
@@ -339,7 +341,7 @@ export class World {
     if (!B) return;
     const b = pickBoard(s, prev, B.name);
     B.name = b?.name;
-    const head = PROF[this.kind].board;
+    const head = this.p.board;
     B.label.set(b ? `${head} · ${b.name}${b.n > b.vals.length ? ` (${b.vals.length} dari ${b.n})` : ""}` : `${head} · belum ada deret angka`);
     const vals = b?.vals ?? [];
     const rg = range(vals);
@@ -370,7 +372,7 @@ export class World {
       const pt = ptrAt.get(i);
       if (pt) { ctx.fillStyle = "#1d4fc4"; ctx.font = fitText(ctx, "▲ " + pt.join(","), cw - 8, 44, 800, true); ctx.fillText("▲ " + pt.join(","), x, 190); }
     });
-    if (!vals.length) { ctx.fillStyle = P.ink; ctx.font = "600 52px Jost, system-ui, sans-serif"; ctx.fillText(PROF[this.kind].boardEmpty, cv.width / 2, cv.height / 2); }
+    if (!vals.length) { ctx.fillStyle = P.ink; ctx.font = "600 52px Jost, system-ui, sans-serif"; ctx.fillText(this.p.boardEmpty, cv.width / 2, cv.height / 2); }
     tex.needsUpdate = true;
   }
 
@@ -611,11 +613,11 @@ export class World {
       this.syncCrates(this.locals, {}, (i) => this.localSlot(i), true);
       this.drawScreen("", null);
       this.setLamp(null);
-      this.gateLabel.set(PROF[this.kind].paren ? "if (kondisi)" : "if kondisi");
+      this.gateLabel.set(this.p.paren ? "if (kondisi)" : "if kondisi");
       this.syncLoop(null);
       this.drawBoard(null, null);
       this.beltLabel.set("PERULANGAN · putaran 0");
-      this.machineLabel.set(PROF[this.kind].fnWord);
+      this.machineLabel.set(this.p.fnWord);
       this.tokens.forEach((t) => { this.scene.remove(t); this.disposeObj(t); }); this.tokens = [];
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); this.retToken = null; }
       (this.alarm.material as THREE.MeshStandardMaterial).emissive.setHex(0x000000);
@@ -631,7 +633,7 @@ export class World {
     (this.alarm.material as THREE.MeshStandardMaterial).emissive.setHex(s.k === "error" ? 0xd8301f : 0x000000);
     const mb = this.machineBody.material as THREE.MeshStandardMaterial;
     mb.emissive.setHex(s.fn ? 0x14306e : 0x000000);
-    this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : PROF[this.kind].fnWord);
+    this.machineLabel.set(s.fn ? call(s.fn) : fns.length ? call(fns[fns.length - 1]) : this.p.fnWord);
     if (s.q) this.syncLoop(s.q);
     if (this.board) this.drawBoard(s, prev);
 
@@ -639,7 +641,7 @@ export class World {
     this.botTarget.copy(P);
 
     if ((s.k === "if" || s.k === "while" || s.k === "case") && s.cond != null) {
-      this.gateLabel.set(PROF[this.kind].paren ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
+      this.gateLabel.set(this.p.paren ? `${s.k} (${s.cond})` : `${s.k === "case" ? "case" : s.k} ${s.cond}`);
       this.setLamp(s.c == null ? null : !!s.c);
       const b = this.ball.position;
       b.set(0, 0.3, -1.2);
@@ -664,7 +666,7 @@ export class World {
     if (s.k === "leave") {
       if (this.retToken) { this.scene.remove(this.retToken); this.disposeObj(this.retToken); }
       const m = this.machine.position;
-      const none = PROF[this.kind].none;
+      const none = this.p.none;
       const rt = this.token(s.ret ? s.ret[0] : none, TYPE_COLOR[s.ret?.[1] ?? "NoneType"] ?? YELLOW);
       rt.position.set(m.x, 0.3, m.z + 1.4);
       this.scene.add(rt);

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameData, Mission, Run, Step, Stations, Val } from "@/game/types";
-import { isNative, PROF } from "@/game/langs";
+import { isNative, PROF, prof } from "@/game/langs";
 import { mergeStations, stationsFor } from "@/game/types";
 import { fmt, frac, pickBoard, range } from "@/game/board";
 import { narrate, tipe } from "@/game/narrate";
@@ -14,7 +14,6 @@ import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tu
 
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 
-const WORLD_NAME: Record<string, string> = Object.fromEntries(Object.entries(PROF).map(([k, p]) => [k, p.title]));
 
 export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: GameData; lid: string; track: string; title: string; nextHref?: string; nextTitle?: string }) {
   const theme = useTheme();
@@ -66,10 +65,10 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const apiRef = useRef<unknown>(game.api);
   const tutSteps: TutStep[] = [
     { t: "Apa yang ada di ruangan ini", body: <>{js
-                ? <p>Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null}</p>
-                : kt ? <p>Di <b>bengkel Kotlin</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>.</p>
+                ? <p>Di <b>{prof("js", track).title}</b> ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null}</p>
+                : kt ? <p>Di <b>{prof("kotlin", track).title}</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger. Setiap <code>val</code> dan <code>var</code> menjadi kotak di rak <b>Memori</b>{stations.board ? <>, list angka tampil sebagai batang di <b>papan list</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin merah</b></> : null}, dan setiap <code>println</code> muncul di <b>Konsol</b>.</p>
                 : java ? <p>Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>.</p>
-                : nat ? <p>Di <b>{PROF[nat].title}</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam {nat === "ruby" || nat === "php" ? "pelacak" : "debugger"} saat program sungguhan dijalankan. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, deret angka tampil sebagai batang di <b>{PROF[nat].board.toLowerCase()}</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin</b> di tengah ruangan</> : null}, dan setiap <code>{PROF[nat].print}</code> muncul di <b>Terminal</b>.</p>
+                : nat ? <p>Di <b>{prof(nat, track).title}</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam {nat === "ruby" || nat === "php" ? "pelacak" : "debugger"} saat program sungguhan dijalankan. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, deret angka tampil sebagai batang di <b>{PROF[nat].board.toLowerCase()}</b></> : null}{stations.machine ? <>, fungsi yang dipanggil menyalakan <b>mesin</b> di tengah ruangan</> : null}, dan setiap <code>{PROF[nat].print}</code> muncul di <b>Terminal</b>.</p>
                 : <p>Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>.</p>}<p>Buka tab <b>Komponen</b> kapan saja untuk melihat arti setiap benda.</p></> },
     CAMERA_STEP,
     playStep(),
@@ -130,7 +129,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       if (!alive || !cv.current) return;
       if (!m.webglOk()) { setFailed(true); return; }
       try {
-        w = new m.World(cv.current, theme, kind);
+        w = new m.World(cv.current, theme, kind, track);
         w.setStations(baseStations);
         world.current = w;
         w.start();
@@ -286,7 +285,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1.2)} aria-label="Perbesar">＋</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.zoomBy(1 / 1.2)} aria-label="Perkecil">－</button>
                 <button type="button" className="btn sm" onClick={() => world.current?.resetView()}>Pusat</button>
-                <Tutorial3D id={kind} world={WORLD_NAME[kind]} steps={tutSteps} auto={ready} />
+                <Tutorial3D id={kind} world={prof(kind, track).title} steps={tutSteps} auto={ready} />
               </div>}
             </div>
           ) : (

@@ -1,0 +1,613 @@
+{
+ "_kind": "native",
+ "_lang": "php",
+ "laravel-1-1": {
+  "intro": "Laravel dipasang lewat Composer, lalu composer run dev menjalankan server di localhost:8000. Setiap permintaan masuk lewat public/index.php, melewati router, lalu dijawab controller. Di sini alur itu ditiru dengan fungsi PHP biasa.",
+  "parts": [
+   [
+    "laravel new toko",
+    "Membuat proyek baru dari installer."
+   ],
+   [
+    "composer run dev",
+    "Menjalankan server, antrean, dan Vite sekaligus."
+   ],
+   [
+    "public/index.php",
+    "Pintu masuk semua permintaan."
+   ]
+  ],
+  "main": "<?php\n$rute = [\n    '/' => fn () => 'Selamat datang di Toko',\n    '/tentang' => fn () => 'Toko kopi sejak 2026',\n];\n\nfunction tangani(array $rute, string $alamat): string\n{\n    if (!isset($rute[$alamat])) {\n        return '404 Halaman tidak ditemukan';\n    }\n    return $rute[$alamat]();\n}\n\nforeach (['/', '/tentang', '/promo'] as $alamat) {\n    echo $alamat . ' -> ' . tangani($rute, $alamat) . PHP_EOL;\n}\n",
+  "missions": [
+   {
+    "t": "Alamat yang tidak ada",
+    "brief": "Lengkapi pemeriksaan agar alamat yang tidak terdaftar dijawab 404.",
+    "code": "<?php\n$rute = ['/' => 'Beranda'];\n$alamat = '/promo';\necho {A} ? $rute[$alamat] : '404';",
+    "blanks": {
+     "A": [
+      "isset($rute[$alamat])",
+      "$alamat"
+     ]
+    },
+    "goal": {
+     "out": "404"
+    },
+    "hint": "Periksa apakah kunci itu ada.",
+    "why": "Router Laravel menjawab 404 untuk alamat yang tidak cocok dengan rute mana pun."
+   },
+   {
+    "t": "Port server",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$port = 8000;\necho \"http://localhost:$port\";",
+    "choices": [
+     "http://localhost:8000",
+     "http://localhost:$port",
+     "http://localhost:3000"
+    ],
+    "hint": "Petik dua menyisipkan variabel.",
+    "why": "Server pengembangan Laravel berjalan di port 8000."
+   }
+  ]
+ },
+ "laravel-1-2": {
+  "intro": "Artisan adalah alat baris perintah Laravel. make:model Produk -mcr membuat model, migrasi, dan controller resource sekaligus. Di sini nama berkas yang dibuat Artisan ditiru dengan kode.",
+  "parts": [
+   [
+    "php artisan make:model Produk -mcr",
+    "Model, migrasi (-m), controller (-c) resource (-r)."
+   ],
+   [
+    "php artisan migrate",
+    "Membuat tabel dari berkas migrasi."
+   ],
+   [
+    "php artisan route:list",
+    "Melihat semua rute."
+   ],
+   [
+    "php artisan tinker",
+    "Mencoba kode langsung."
+   ]
+  ],
+  "main": "<?php\n$model = 'Produk';\n$opsi = 'mcr';\n$berkas = [\"app/Models/$model.php\"];\nif (str_contains($opsi, 'm')) {\n    $berkas[] = 'database/migrations/..._create_' . strtolower($model) . 's_table.php';\n}\nif (str_contains($opsi, 'c')) {\n    $berkas[] = \"app/Http/Controllers/{$model}Controller.php\";\n}\nforeach ($berkas as $b) {\n    echo \"dibuat: $b\" . PHP_EOL;\n}\n",
+  "missions": [
+   {
+    "t": "Nama tabel",
+    "brief": "Laravel menamai tabel dengan huruf kecil dan bentuk jamak (s). Lengkapi agar tampil produks.",
+    "code": "<?php\n$model = 'Produk';\necho {A} . 's';",
+    "blanks": {
+     "A": [
+      "strtolower($model)",
+      "$model"
+     ]
+    },
+    "goal": {
+     "out": "produks"
+    },
+    "hint": "Ubah ke huruf kecil.",
+    "why": "Model Produk otomatis memakai tabel produks, kecuali diatur lain."
+   },
+   {
+    "t": "Jumlah berkas",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$berkas = ['app/Models/Kategori.php'];\n$opsi = 'm';\nif (str_contains($opsi, 'm')) $berkas[] = 'migrasi';\nif (str_contains($opsi, 'c')) $berkas[] = 'controller';\necho count($berkas);",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Opsi hanya m.",
+    "why": "Tanpa -c, Artisan tidak membuat controller."
+   }
+  ]
+ },
+ "laravel-1-3": {
+  "intro": "Route::get mendaftarkan alamat dan fungsi yang menjawabnya. Bagian {nama} di alamat diteruskan sebagai parameter. Di sini router ditiru: pola alamat diubah menjadi pola pencocokan, lalu parameter diambil dari alamat.",
+  "parts": [
+   [
+    "Route::get('/sapa/{nama}', ...)",
+    "Parameter {nama} diambil dari alamat."
+   ],
+   [
+    "->whereNumber('id')",
+    "Hanya cocok jika id berupa angka."
+   ],
+   [
+    "->name('produk.show')",
+    "Nama rute untuk membuat tautan."
+   ],
+   [
+    "Route::resource",
+    "Tujuh rute CRUD sekaligus."
+   ]
+  ],
+  "main": "<?php\n$rute = [];\nfunction get(array &$rute, string $pola, callable $aksi): void\n{\n    $regex = '#^' . preg_replace('#\\{(\\w+)\\}#', '([^/]+)', $pola) . '$#';\n    $rute[] = [$regex, $aksi];\n}\n\nget($rute, '/', fn () => 'Beranda');\nget($rute, '/sapa/{nama}', fn (string $nama) => \"Halo, {$nama}! Selamat datang di toko kami.\");\n\nforeach (['/', '/sapa/Rina', '/kontak'] as $alamat) {\n    $jawab = '404';\n    foreach ($rute as [$regex, $aksi]) {\n        if (preg_match($regex, $alamat, $m)) {\n            $jawab = $aksi(...array_slice($m, 1));\n            break;\n        }\n    }\n    echo \"$alamat -> $jawab\" . PHP_EOL;\n}\n",
+  "missions": [
+   {
+    "t": "whereNumber",
+    "brief": "Rute /produk/{id} hanya untuk id angka. Lengkapi pemeriksaan agar /produk/abc ditolak.",
+    "code": "<?php\n$id = 'abc';\necho {A}($id) ? 'detail produk' : '404';",
+    "blanks": {
+     "A": [
+      "ctype_digit",
+      "is_string"
+     ]
+    },
+    "goal": {
+     "out": "404"
+    },
+    "hint": "Periksa apakah semua karakternya angka.",
+    "why": "whereNumber membuat rute tidak cocok jika id bukan angka, sehingga hasilnya 404."
+   },
+   {
+    "t": "Rute resource",
+    "brief": "Route::resource membuat tujuh rute. Apa yang tampil di layar?",
+    "code": "<?php\n$aksi = ['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'];\necho count($aksi);",
+    "choices": [
+     "7",
+     "5",
+     "4"
+    ],
+    "hint": "Hitung isi array.",
+    "why": "index, create, store, show, edit, update, dan destroy mencakup seluruh CRUD."
+   }
+  ]
+ },
+ "laravel-2-1": {
+  "intro": "Controller mengambil data lalu mengirimnya ke view Blade. Blade menampilkan nilai dengan {{ }}, mengulang dengan @forelse, dan memilih tampilan dengan @if. Di sini hasil Blade ditiru dengan PHP biasa yang mencetak HTML.",
+  "parts": [
+   [
+    "{{ $p->nama }}",
+    "Menampilkan nilai; karakter HTML di-escape otomatis."
+   ],
+   [
+    "@forelse ... @empty",
+    "Mengulang, atau menampilkan pesan jika kosong."
+   ],
+   [
+    "number_format($harga, 0, ',', '.')",
+    "Format Rp85.000."
+   ]
+  ],
+  "main": "<?php\n$produk = [\n    ['nama' => 'Kopi Gayo', 'harga' => 85000, 'stok' => 4],\n    ['nama' => 'Teh <Melati>', 'harga' => 30000, 'stok' => 0],\n];\necho '<h1>Katalog (' . count($produk) . ' produk)</h1>' . PHP_EOL;\nforeach ($produk as $p) {\n    $nama = htmlspecialchars($p['nama']);\n    $harga = number_format($p['harga'], 0, ',', '.');\n    $habis = $p['stok'] === 0 ? ' <span>Habis</span>' : '';\n    echo \"<h2>$nama</h2> Rp$harga$habis\" . PHP_EOL;\n}\n",
+  "missions": [
+   {
+    "t": "Format harga",
+    "brief": "Tampilkan harga dengan titik ribuan: Rp1.250.000.",
+    "code": "<?php\n$harga = 1250000;\necho 'Rp' . number_format($harga, 0, ',', {A});",
+    "blanks": {
+     "A": [
+      "'.'",
+      "','"
+     ]
+    },
+    "goal": {
+     "out": "Rp1.250.000"
+    },
+    "hint": "Argumen terakhir adalah pemisah ribuan.",
+    "why": "Indonesia memakai titik untuk ribuan dan koma untuk desimal."
+   },
+   {
+    "t": "Escape otomatis",
+    "brief": "{{ }} meng-escape HTML. Apa yang tampil di layar?",
+    "code": "<?php\necho htmlspecialchars('<b>Kopi</b>');",
+    "choices": [
+     "&lt;b&gt;Kopi&lt;/b&gt;",
+     "<b>Kopi</b>",
+     "Kopi"
+    ],
+    "hint": "Tanda < diubah menjadi entitas.",
+    "why": "Escape mencegah serangan XSS dari teks yang diisi pengguna."
+   }
+  ]
+ },
+ "laravel-2-2": {
+  "intro": "Migrasi mendefinisikan tabel dengan kode, dan model Eloquent mewakili satu baris tabel. $fillable mengatur kolom mana yang boleh diisi massal lewat create. Di sini model ditiru dengan class kecil.",
+  "parts": [
+   [
+    "Schema::create('produks', ...)",
+    "Membuat tabel beserta kolomnya."
+   ],
+   [
+    "$table->unsignedInteger('stok')->default(0)",
+    "Kolom angka dengan nilai bawaan."
+   ],
+   [
+    "protected $fillable",
+    "Kolom yang boleh diisi lewat create()."
+   ],
+   [
+    "belongsTo(Kategori::class)",
+    "Relasi ke tabel lain."
+   ]
+  ],
+  "main": "<?php\nclass Produk\n{\n    protected array $fillable = ['nama', 'harga', 'stok'];\n    public array $atribut = ['stok' => 0];\n\n    public static function create(array $data): Produk\n    {\n        $p = new Produk();\n        foreach ($data as $kolom => $nilai) {\n            if (in_array($kolom, $p->fillable)) {\n                $p->atribut[$kolom] = $nilai;\n            }\n        }\n        return $p;\n    }\n}\n\n$p = Produk::create(['nama' => 'Kopi Gayo', 'harga' => 85000, 'is_admin' => true]);\nprint_r($p->atribut);\n",
+  "missions": [
+   {
+    "t": "Kolom yang aman",
+    "brief": "Kolom harga harus ikut tersimpan. Lengkapi $fillable.",
+    "code": "<?php\n$fillable = ['nama', {A}];\n$data = ['nama' => 'Teh', 'harga' => 30000];\n$simpan = array_intersect_key($data, array_flip($fillable));\necho count($simpan);",
+    "blanks": {
+     "A": [
+      "'harga'",
+      "'stok'"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Kolom yang dikirim adalah nama dan harga.",
+    "why": "Kolom di luar $fillable dibuang, sehingga pengguna tidak bisa menyelipkan kolom seperti is_admin."
+   },
+   {
+    "t": "Nilai bawaan",
+    "brief": "Produk dibuat tanpa stok. Apa yang tampil di layar?",
+    "code": "<?php\n$atribut = ['stok' => 0];\n$atribut = array_merge($atribut, ['nama' => 'Gula']);\necho $atribut['stok'];",
+    "choices": [
+     "0",
+     "",
+     "null"
+    ],
+    "hint": "->default(0) di migrasi.",
+    "why": "Kolom dengan default terisi otomatis jika tidak dikirim."
+   }
+  ]
+ },
+ "laravel-2-3": {
+  "intro": "Relasi hasMany menghubungkan satu kategori dengan banyak produk. withCount menghitung jumlahnya, dan with mengambil produk sekaligus agar tidak terjadi kueri berulang (masalah N+1). Di sini relasi ditiru dengan array.",
+  "parts": [
+   [
+    "hasMany(Produk::class)",
+    "Satu kategori punya banyak produk."
+   ],
+   [
+    "withCount('produk')",
+    "Menambah kolom produk_count."
+   ],
+   [
+    "with(['produk' => ...])",
+    "Eager loading dengan syarat."
+   ],
+   [
+    "preventLazyLoading",
+    "Memberi galat jika lupa eager loading."
+   ]
+  ],
+  "main": "<?php\n$kategori = [['id' => 1, 'nama' => 'Teh'], ['id' => 2, 'nama' => 'Kopi']];\n$produk = [\n    ['nama' => 'Gayo', 'kategori_id' => 2, 'stok' => 4],\n    ['nama' => 'Toraja', 'kategori_id' => 2, 'stok' => 0],\n    ['nama' => 'Melati', 'kategori_id' => 1, 'stok' => 7],\n];\n$kueri = 1;\nforeach ($kategori as $k) {\n    $milik = array_filter($produk, fn ($p) => $p['kategori_id'] === $k['id']);\n    $ada = array_filter($milik, fn ($p) => $p['stok'] > 0);\n    echo $k['nama'] . ': ' . count($milik) . ' produk, tersedia ' . implode(', ', array_column($ada, 'nama')) . PHP_EOL;\n}\necho \"kueri: $kueri + 1 (dengan with)\" . PHP_EOL;\n",
+  "missions": [
+   {
+    "t": "Produk milik kategori",
+    "brief": "Ambil produk yang kategori_id-nya 2.",
+    "code": "<?php\n$produk = [['kategori_id' => 2], ['kategori_id' => 1], ['kategori_id' => 2]];\n$milik = array_filter($produk, fn ($p) => $p['kategori_id'] {A} 2);\necho count($milik);",
+    "blanks": {
+     "A": [
+      "===",
+      "!=="
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Sama dengan id kategori.",
+    "why": "hasMany mencari baris yang foreign key-nya sama dengan id induk."
+   },
+   {
+    "t": "Masalah N+1",
+    "brief": "Tanpa eager loading, 1 kueri kategori ditambah 1 kueri per kategori. Ada 10 kategori. Apa yang tampil di layar?",
+    "code": "<?php\n$kategori = 10;\necho 1 + $kategori;",
+    "choices": [
+     "11",
+     "2",
+     "10"
+    ],
+    "hint": "Satu ditambah satu per kategori.",
+    "why": "Dengan with('produk'), kuerinya menjadi 2 saja berapa pun jumlah kategorinya."
+   }
+  ]
+ },
+ "laravel-3-1": {
+  "intro": "$request->validate memeriksa isian dengan aturan seperti required, integer, dan min. Jika ada yang salah, Laravel kembali ke form beserta pesan galat. Di sini validator ditiru agar terlihat aturan mana yang gagal.",
+  "parts": [
+   [
+    "'required'",
+    "Wajib diisi."
+   ],
+   [
+    "'integer', 'min:1000'",
+    "Harus angka bulat minimal 1000."
+   ],
+   [
+    "@csrf",
+    "Token yang mencegah form palsu dari situs lain."
+   ],
+   [
+    "redirect()->with('status', ...)",
+    "Pesan sukses sekali tampil."
+   ]
+  ],
+  "main": "<?php\nfunction validasi(array $data, array $aturan): array\n{\n    $galat = [];\n    foreach ($aturan as $kolom => $daftar) {\n        $nilai = $data[$kolom] ?? null;\n        foreach ($daftar as $a) {\n            if ($a === 'required' && ($nilai === null || $nilai === '')) {\n                $galat[$kolom] = \"$kolom wajib diisi\";\n            } elseif (str_starts_with($a, 'min:') && is_int($nilai) && $nilai < (int) substr($a, 4)) {\n                $galat[$kolom] = \"$kolom minimal \" . substr($a, 4);\n            }\n        }\n    }\n    return $galat;\n}\n\n$aturan = ['nama' => ['required'], 'harga' => ['required', 'min:1000']];\nprint_r(validasi(['nama' => '', 'harga' => 500], $aturan));\nprint_r(validasi(['nama' => 'Kopi', 'harga' => 85000], $aturan));\n",
+  "missions": [
+   {
+    "t": "Harga minimal",
+    "brief": "Harga 500 harus ditolak oleh aturan min:1000. Lengkapi perbandingannya.",
+    "code": "<?php\n$harga = 500;\n$min = (int) substr('min:1000', 4);\necho $harga {A} $min ? 'harga terlalu kecil' : 'ok';",
+    "blanks": {
+     "A": [
+      "<",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "harga terlalu kecil"
+    },
+    "hint": "Gagal jika lebih kecil dari batas.",
+    "why": "min:1000 menolak angka di bawah 1000."
+   },
+   {
+    "t": "Isian kosong",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$data = ['nama' => ''];\n$nilai = $data['nama'] ?? null;\necho ($nilai === null || $nilai === '') ? 'wajib diisi' : 'ok';",
+    "choices": [
+     "wajib diisi",
+     "ok",
+     "null"
+    ],
+    "hint": "Teks kosong juga dianggap belum diisi.",
+    "why": "required menolak null maupun teks kosong."
+   }
+  ]
+ },
+ "laravel-3-2": {
+  "intro": "Middleware auth menolak tamu sebelum sampai ke controller, dan policy menentukan siapa yang boleh mengubah data tertentu. Gate::authorize menghasilkan 403 jika tidak berhak. Di sini keduanya ditiru dengan fungsi.",
+  "parts": [
+   [
+    "middleware('auth')",
+    "Tamu diarahkan ke halaman login."
+   ],
+   [
+    "ProdukPolicy::update",
+    "Aturan: admin atau pemilik toko."
+   ],
+   [
+    "Gate::authorize('update', $produk)",
+    "403 jika aturan mengembalikan false."
+   ]
+  ],
+  "main": "<?php\nfunction bolehUbah(array $user, array $produk): bool\n{\n    return $user['is_admin'] || $produk['toko_id'] === $user['toko_id'];\n}\n\nfunction ubahHarga(?array $user, array $produk): string\n{\n    if ($user === null) {\n        return '302 ke /login';\n    }\n    if (!bolehUbah($user, $produk)) {\n        return '403 Tidak berhak';\n    }\n    return '200 Harga diperbarui';\n}\n\n$produk = ['nama' => 'Kopi', 'toko_id' => 7];\necho ubahHarga(null, $produk) . PHP_EOL;\necho ubahHarga(['is_admin' => false, 'toko_id' => 3], $produk) . PHP_EOL;\necho ubahHarga(['is_admin' => false, 'toko_id' => 7], $produk) . PHP_EOL;\n",
+  "missions": [
+   {
+    "t": "Admin selalu boleh",
+    "brief": "Admin dari toko lain juga boleh mengubah. Lengkapi aturannya.",
+    "code": "<?php\n$user = ['is_admin' => true, 'toko_id' => 3];\n$produk = ['toko_id' => 7];\n$boleh = $user['is_admin'] {A} $produk['toko_id'] === $user['toko_id'];\necho $boleh ? 'boleh' : '403';",
+    "blanks": {
+     "A": [
+      "||",
+      "&&"
+     ]
+    },
+    "goal": {
+     "out": "boleh"
+    },
+    "hint": "Cukup salah satu syarat terpenuhi.",
+    "why": "|| membuat admin atau pemilik toko sama-sama lolos."
+   },
+   {
+    "t": "Tamu",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$user = null;\necho $user === null ? 'ke /login' : 'masuk';",
+    "choices": [
+     "ke /login",
+     "masuk",
+     "403"
+    ],
+    "hint": "Belum login.",
+    "why": "Middleware auth mengarahkan tamu ke login sebelum policy diperiksa."
+   }
+  ]
+ },
+ "laravel-3-3": {
+  "intro": "API Resource mengubah model menjadi JSON dengan bentuk yang kamu pilih, sehingga kolom rahasia tidak ikut terkirim. whenLoaded hanya menyertakan relasi yang sudah dimuat. Di sini resource ditiru dan hasilnya dicetak sebagai JSON.",
+  "parts": [
+   [
+    "toArray()",
+    "Menentukan kolom yang dikirim."
+   ],
+   [
+    "whenLoaded('kategori')",
+    "Disertakan hanya jika relasi dimuat."
+   ],
+   [
+    "auth:sanctum",
+    "Token wajib untuk menulis data."
+   ]
+  ],
+  "main": "<?php\nfunction produkResource(array $p): array\n{\n    $hasil = ['id' => $p['id'], 'nama' => $p['nama'], 'harga' => $p['harga']];\n    if (isset($p['kategori'])) {\n        $hasil['kategori'] = $p['kategori']['nama'];\n    }\n    return $hasil;\n}\n\n$produk = [\n    ['id' => 1, 'nama' => 'Kopi Gayo', 'harga' => 85000, 'modal' => 60000, 'kategori' => ['nama' => 'Kopi']],\n    ['id' => 2, 'nama' => 'Teh Melati', 'harga' => 30000, 'modal' => 18000],\n];\necho json_encode(['data' => array_map('produkResource', $produk)], JSON_PRETTY_PRINT) . PHP_EOL;\n",
+  "missions": [
+   {
+    "t": "Sembunyikan modal",
+    "brief": "Kolom modal tidak boleh terkirim. Pilih kolom yang dikirim.",
+    "code": "<?php\n$p = ['nama' => 'Kopi', 'harga' => 85000, 'modal' => 60000];\n$kirim = ['nama' => $p['nama'], {A}];\necho json_encode($kirim);",
+    "blanks": {
+     "A": [
+      "'harga' => $p['harga']",
+      "'modal' => $p['modal']"
+     ]
+    },
+    "goal": {
+     "out": "{\"nama\":\"Kopi\",\"harga\":85000}"
+    },
+    "hint": "Pelanggan cukup tahu harga jual.",
+    "why": "Resource menulis kolom satu per satu, jadi kolom baru di database tidak bocor otomatis."
+   },
+   {
+    "t": "Relasi belum dimuat",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$p = ['nama' => 'Teh'];\n$hasil = ['nama' => $p['nama']];\nif (isset($p['kategori'])) $hasil['kategori'] = $p['kategori'];\necho count($hasil);",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "Kunci kategori tidak ada.",
+    "why": "whenLoaded mencegah kueri tambahan diam-diam saat relasi belum dimuat."
+   }
+  ]
+ },
+ "laravel-4-1": {
+  "intro": "Pest menulis tes dengan it('...', function () { ... }) dan rangkaian assert. Tes fitur mengirim permintaan ke aplikasi lalu memeriksa status dan isinya. Di sini aplikasi dan assert ditiru agar terlihat tes yang lulus dan gagal.",
+  "parts": [
+   [
+    "it('menampilkan katalog', ...)",
+    "Satu tes dengan nama yang jelas."
+   ],
+   [
+    "->assertOk()",
+    "Status harus 200."
+   ],
+   [
+    "->assertSee('Kopi Gayo')",
+    "Halaman harus memuat teks itu."
+   ],
+   [
+    "->assertRedirect('/login')",
+    "Tamu harus diarahkan ke login."
+   ]
+  ],
+  "main": "<?php\nfunction aplikasi(string $metode, string $alamat, ?string $user): array\n{\n    if ($metode === 'POST' && $user === null) {\n        return [302, '/login'];\n    }\n    return [200, 'Katalog: Kopi Gayo'];\n}\n\nfunction it(string $nama, callable $tes): void\n{\n    echo ($tes() ? 'LULUS ' : 'GAGAL ') . $nama . PHP_EOL;\n}\n\nit('menampilkan katalog', function () {\n    [$status, $isi] = aplikasi('GET', '/produk', null);\n    return $status === 200 && str_contains($isi, 'Kopi Gayo');\n});\nit('menolak tamu menambah produk', function () {\n    [$status, $ke] = aplikasi('POST', '/produk', null);\n    return $status === 302 && $ke === '/login';\n});\n",
+  "missions": [
+   {
+    "t": "Status yang diharapkan",
+    "brief": "Tes untuk admin yang menambah produk harus lulus. Pilih status yang diharapkan.",
+    "code": "<?php\nfunction aplikasi(?string $user): int { return $user === null ? 302 : 201; }\necho aplikasi('admin') === {A} ? 'LULUS' : 'GAGAL';",
+    "blanks": {
+     "A": [
+      "201",
+      "302",
+      "404"
+     ]
+    },
+    "goal": {
+     "out": "LULUS"
+    },
+    "hint": "201 berarti data baru dibuat.",
+    "why": "Tes menulis hasil yang benar menurut aturan, lalu aplikasi harus memenuhinya."
+   },
+   {
+    "t": "assertSee",
+    "brief": "Apa yang tampil di layar?",
+    "code": "<?php\n$isi = 'Katalog: Teh Melati';\necho str_contains($isi, 'Kopi') ? 'LULUS' : 'GAGAL';",
+    "choices": [
+     "GAGAL",
+     "LULUS",
+     "Kopi"
+    ],
+    "hint": "Teks Kopi tidak ada di halaman.",
+    "why": "assertSee gagal jika teks tidak ditemukan di respons."
+   }
+  ]
+ },
+ "laravel-4-2": {
+  "intro": "Pekerjaan lambat seperti mengirim email dimasukkan ke antrean dengan dispatch, sehingga pengguna langsung mendapat jawaban. Cache::remember menyimpan hasil mahal selama beberapa detik. Di sini antrean dan cache ditiru dengan array.",
+  "parts": [
+   [
+    "KirimInvoice::dispatch($pesanan)",
+    "Masuk antrean, dikerjakan worker nanti."
+   ],
+   [
+    "php artisan queue:work",
+    "Worker yang mengambil tugas dari antrean."
+   ],
+   [
+    "Cache::remember('kunci', 600, fn)",
+    "Hitung sekali, simpan 10 menit."
+   ],
+   [
+    "Schedule::command(...)->dailyAt('06:00')",
+    "Tugas terjadwal harian."
+   ]
+  ],
+  "main": "<?php\n$antrean = [];\n$antrean[] = 'kirim invoice #101';\n$antrean[] = 'kirim invoice #102';\necho 'checkout selesai, antrean: ' . count($antrean) . PHP_EOL;\nwhile ($antrean) {\n    echo 'worker: ' . array_shift($antrean) . PHP_EOL;\n}\n\n$cache = [];\n$hitung = 0;\nfunction ingat(array &$cache, string $kunci, callable $f)\n{\n    if (!array_key_exists($kunci, $cache)) {\n        $cache[$kunci] = $f();\n    }\n    return $cache[$kunci];\n}\nforeach ([1, 2, 3] as $kunjungan) {\n    ingat($cache, 'terlaris', function () use (&$hitung) {\n        $hitung++;\n        return ['Kopi Gayo', 'Teh Melati'];\n    });\n}\necho \"kueri terlaris dijalankan $hitung kali\" . PHP_EOL;\n",
+  "missions": [
+   {
+    "t": "Urutan antrean",
+    "brief": "Antrean dikerjakan dari yang paling dulu masuk. Lengkapi.",
+    "code": "<?php\n$antrean = ['#101', '#102', '#103'];\necho {A}($antrean);",
+    "blanks": {
+     "A": [
+      "array_shift",
+      "array_pop"
+     ]
+    },
+    "goal": {
+     "out": "#101"
+    },
+    "hint": "Ambil dari depan.",
+    "why": "Antrean bersifat FIFO: yang pertama masuk, pertama dikerjakan."
+   },
+   {
+    "t": "Cache",
+    "brief": "Halaman dibuka 5 kali dalam 10 menit. Apa yang tampil di layar?",
+    "code": "<?php\n$cache = [];\n$kueri = 0;\nfor ($i = 0; $i < 5; $i++) {\n    if (!isset($cache['x'])) { $cache['x'] = 1; $kueri++; }\n}\necho $kueri;",
+    "choices": [
+     "1",
+     "5",
+     "0"
+    ],
+    "hint": "Setelah tersimpan, kueri tidak diulang.",
+    "why": "Cache::remember menjalankan fungsi hanya saat kuncinya belum ada."
+   }
+  ]
+ },
+ "laravel-4-3": {
+  "intro": "Setiap rilis di server mengikuti urutan yang sama: ambil kode, pasang paket, migrasi, optimasi, build aset, lalu muat ulang worker. Jika satu langkah gagal, proses berhenti agar situs tidak rusak setengah jalan.",
+  "parts": [
+   [
+    "composer install --no-dev",
+    "Paket produksi saja."
+   ],
+   [
+    "php artisan migrate --force",
+    "Migrasi di produksi."
+   ],
+   [
+    "php artisan optimize",
+    "Cache konfigurasi, rute, dan view."
+   ],
+   [
+    "php artisan queue:restart",
+    "Worker memakai kode baru."
+   ]
+  ],
+  "main": "<?php\n$langkah = [\n    'git pull origin main' => true,\n    'composer install --no-dev' => true,\n    'php artisan migrate --force' => true,\n    'php artisan optimize' => true,\n    'npm run build' => true,\n    'php artisan queue:restart' => true,\n];\n$nomor = 1;\nforeach ($langkah as $perintah => $berhasil) {\n    if (!$berhasil) {\n        echo \"GAGAL di $perintah, rilis dihentikan\" . PHP_EOL;\n        break;\n    }\n    echo $nomor++ . \". $perintah\" . PHP_EOL;\n}\n",
+  "missions": [
+   {
+    "t": "Berhenti saat gagal",
+    "brief": "Langkah migrate gagal. Rilis harus berhenti sebelum optimize. Lengkapi.",
+    "code": "<?php\n$langkah = ['pull' => true, 'migrate' => false, 'optimize' => true];\nforeach ($langkah as $p => $ok) {\n    if (!$ok) {\n        echo \"gagal: $p\";\n        {A};\n    }\n    echo \"$p, \";\n}",
+    "blanks": {
+     "A": [
+      "break",
+      "continue"
+     ]
+    },
+    "goal": {
+     "out": "pull, gagal: migrate"
+    },
+    "hint": "Keluar dari perulangan.",
+    "why": "Melanjutkan setelah migrasi gagal bisa membuat kode baru berjalan di atas tabel lama."
+   },
+   {
+    "t": "Jadwal setiap menit",
+    "brief": "Crontab * * * * * menjalankan schedule:run setiap menit. Berapa kali dalam satu jam?",
+    "code": "<?php\necho 60 * 1;",
+    "choices": [
+     "60",
+     "1",
+     "24"
+    ],
+    "hint": "Satu kali per menit.",
+    "why": "schedule:run sendiri yang memutuskan tugas mana yang waktunya tiba, misalnya laporan pukul 06.00."
+   }
+  ]
+ }
+}

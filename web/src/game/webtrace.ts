@@ -2,7 +2,7 @@
    ekstraktor yang sama seperti saat build, sehingga maket 3D bisa menampilkan halaman buatan pelajar. */
 import type { WebRun } from "./types";
 
-export function traceWeb(job: { html: string; css: string; js?: string; fw?: "tw" | "bs" | null; vw?: number; sel?: string }, timeoutMs = 20000): Promise<WebRun> {
+export function traceWeb(job: { html: string; css: string; js?: string; fw?: "tw" | "bs" | "jq" | null; vw?: number; sel?: string; act?: string }, timeoutMs = 20000): Promise<WebRun> {
   return new Promise((resolve, reject) => {
     const ifr = document.createElement("iframe");
     ifr.src = "/lab/web";
@@ -17,7 +17,7 @@ export function traceWeb(job: { html: string; css: string; js?: string; fw?: "tw
     const h = (e: MessageEvent) => {
       if (e.source !== ifr.contentWindow || !e.data?.rkWeb) return;
       const d = e.data;
-      if (d.ready) { ifr.contentWindow!.postMessage({ rkTrace: 1, html: job.html, css: job.css, js: job.js ?? "", fw: job.fw ?? null, sel: job.sel ?? null }, "*"); return; }
+      if (d.ready) { ifr.contentWindow!.postMessage({ rkTrace: 1, html: job.html, css: job.css, js: job.js ?? "", fw: job.fw ?? null, sel: job.sel ?? null, act: job.act ?? "" }, "*"); return; }
       if (d.fail) { end(); reject(new Error("Halaman tidak bisa dibaca: " + d.fail)); return; }
       if (d.trace) { end(); resolve(d.trace as WebRun); }
     };

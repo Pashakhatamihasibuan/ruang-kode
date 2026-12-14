@@ -7,11 +7,13 @@
   function esc(s, tag) { return String(s || "").replace(new RegExp("</" + tag, "gi"), "<\\/" + tag); }
   function traceDoc(d) {
     var fw = d.fw === "tw" ? '<script src="https://cdn.tailwindcss.com"></scr' + 'ipt>'
-      : d.fw === "bs" ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">' : "";
+      : d.fw === "bs" ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">'
+      : d.fw === "jq" ? '<script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></scr' + 'ipt>' : "";
     var wait = d.fw === "tw" ? 450 : 60;
     var pre = '<script>window.__rkErr=null;addEventListener("error",function(e){if(!window.__rkErr)window.__rkErr=String(e.message||e)});</scr' + 'ipt>';
     var post = '<script src="/lab/webextract.js"></scr' + 'ipt><script>(function(){var sel=' + JSON.stringify(d.sel || null) + ';' +
-      'function go(){try{var r=RK_EXTRACT(sel);if(window.__rkErr)r.err=["Error",window.__rkErr];parent.postMessage({rkWeb:1,trace:r},"*")}catch(e){parent.postMessage({rkWeb:1,fail:String(e&&e.message||e)},"*")}}' +
+      'var act=' + JSON.stringify(d.act || "") + ';' +
+      'function go(){try{if(act){try{(0,eval)(act)}catch(e){if(!window.__rkErr)window.__rkErr=String(e.message||e)}}var r=RK_EXTRACT(sel);if(window.__rkErr)r.err=["Error",window.__rkErr];parent.postMessage({rkWeb:1,trace:r},"*")}catch(e){parent.postMessage({rkWeb:1,fail:String(e&&e.message||e)},"*")}}' +
       'function later(){setTimeout(go,' + (wait + 40) + ')}' +
       'var done=0;function start(){if(done)return;done=1;(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(later,later)}' +
       'if(document.readyState==="complete")start();else{addEventListener("load",start);setTimeout(start,2500)}})();</scr' + 'ipt>';

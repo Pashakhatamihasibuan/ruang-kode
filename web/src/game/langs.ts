@@ -35,3 +35,20 @@ export const PROF: Record<Kind, Prof> = {
   ruby: P({ title: "Taman Ruby", sub: "Variabel, array, hash, dan method", con: "KONSOL · puts", print: "puts", paren: false, machine: 0xcc342d, gate: 0x8b1e1a, fnWord: "METHOD", board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "nil" }),
   php: P({ title: "Kantor PHP", sub: "Variabel, array, fungsi, dan objek", con: "HALAMAN · echo", print: "echo", machine: 0x777bb4, gate: 0x4f5b93, board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "null" }),
 };
+
+/** Jalur framework memakai mesin bahasa dasarnya, tetapi ruangannya diberi nama dan warna sendiri. */
+const FLAVOR: Record<string, Partial<Prof> & Pick<Prof, "title" | "sub">> = {
+  react: { title: "Studio React", sub: "Komponen, state, dan render ulang", machine: 0x61dafb, gate: 0x20232a },
+  vue: { title: "Kebun Vue", sub: "Data reaktif, v-model, dan komponen", machine: 0x42b883, gate: 0x35495e },
+  nextjs: { title: "Dapur Next.js", sub: "Halaman, server, dan data", machine: 0x111111, gate: 0x0070f3 },
+  angular: { title: "Studio Angular", sub: "Komponen, signal, dan router", machine: 0xdd0031, gate: 0x7b1fa2 },
+  svelte: { title: "Bengkel Svelte", sub: "Rune, state, dan komponen", machine: 0xff3e00, gate: 0x40b3ff },
+  jquery: { title: "Meja jQuery", sub: "Selector, event, dan elemen", machine: 0x0769ad, gate: 0x7acef4 },
+  laravel: { title: "Kantor Laravel", sub: "Rute, controller, dan Eloquent", machine: 0xff2d20, gate: 0x8f1d16 },
+  compose: { title: "Studio Compose", sub: "Composable, state, dan rekomposisi", machine: 0x4285f4, gate: 0x34a853 },
+  kmp: { title: "Jembatan Multiplatform", sub: "Kode bersama untuk Android dan iOS", machine: 0x7f52ff, gate: 0xe44857 },
+};
+export function prof(kind: Kind, track?: string): Prof {
+  const f = track ? FLAVOR[track] : undefined;
+  return f ? { ...PROF[kind], ...f } : PROF[kind];
+}

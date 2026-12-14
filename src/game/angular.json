@@ -1,0 +1,624 @@
+{
+ "_kind": "js",
+ "angular-1-1": {
+  "intro": "Angular CLI membuat kerangka proyek dan komponen. Perintah ng generate component kartu-produk membuat kelas KartuProduk dengan selector app-kartu-produk. Di dunia ini, cara CLI menamai berkas ditiru dengan kode.",
+  "parts": [
+   [
+    "ng new",
+    "Membuat proyek baru lengkap dengan konfigurasi."
+   ],
+   [
+    "ng serve",
+    "Menjalankan server pengembangan di localhost:4200."
+   ],
+   [
+    "ng generate component",
+    "Membuat komponen: nama-kebab untuk berkas, NamaPascal untuk kelas, app-nama untuk selector."
+   ]
+  ],
+  "main": "const nama = \"kartu-produk\";\nconst kata = nama.split(\"-\");\nconst kelas = kata.map((k) => k[0].toUpperCase() + k.slice(1)).join(\"\");\nconst selector = \"app-\" + nama;\nconsole.log(\"berkas:\", nama + \".ts\");\nconsole.log(\"kelas:\", kelas);\nconsole.log(\"selector:\", selector);",
+  "missions": [
+   {
+    "t": "Nama selector",
+    "brief": "Selector komponen buatan CLI diawali prefiks app-. Lengkapi agar tampil app-keranjang.",
+    "code": "const nama = \"keranjang\";\nconsole.log({A} + nama);",
+    "blanks": {
+     "A": [
+      "\"app-\"",
+      "\"ng-\"",
+      "\"<\""
+     ]
+    },
+    "goal": {
+     "out": "app-keranjang"
+    },
+    "hint": "Prefiks bawaan proyek Angular adalah app.",
+    "why": "Prefiks app- mencegah nama komponenmu bentrok dengan elemen HTML bawaan."
+   },
+   {
+    "t": "Port bawaan",
+    "brief": "ng serve membuka aplikasi di alamat ini. Apa yang tampil di layar?",
+    "code": "const port = 4200;\nconsole.log(\"http://localhost:\" + port);",
+    "choices": [
+     "http://localhost:4200",
+     "http://localhost:3000",
+     "http://localhost:port"
+    ],
+    "hint": "Variabel port berisi angka.",
+    "why": "Angular memakai port 4200 secara bawaan; buka alamat itu di browser setelah ng serve."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-1-2": {
+  "intro": "Komponen adalah kelas dengan template. {{ nama }} menampilkan isi properti, [src] mengikat atribut, dan (click) memanggil method. Saat method mengubah properti, template ikut berubah.",
+  "parts": [
+   [
+    "{{ nama }}",
+    "Interpolasi: menampilkan nilai properti di HTML."
+   ],
+   [
+    "[src]=\"foto\"",
+    "Property binding: atribut diisi dari properti."
+   ],
+   [
+    "(click)=\"ganti()\"",
+    "Event binding: memanggil method saat diklik."
+   ]
+  ],
+  "main": "class Sapa {\n  nama = \"Rina\";\n  ganti() {\n    this.nama = this.nama === \"Rina\" ? \"Budi\" : \"Rina\";\n  }\n  template() {\n    return \"<h1>Halo, \" + this.nama + \"!</h1>\";\n  }\n}\nconst k = new Sapa();\nconsole.log(k.template());\nk.ganti();\nconsole.log(k.template());",
+  "missions": [
+   {
+    "t": "Klik dua kali",
+    "brief": "Tombol Ganti nama diklik dua kali. Pilih nilai awal agar akhirnya tampil Halo, Budi!",
+    "code": "class Sapa {\n  nama = {A};\n  ganti() { this.nama = this.nama === \"Rina\" ? \"Budi\" : \"Rina\"; }\n}\nconst k = new Sapa();\nk.ganti();\nk.ganti();\nconsole.log(\"Halo, \" + k.nama + \"!\");",
+    "blanks": {
+     "A": [
+      "\"Budi\"",
+      "\"Rina\""
+     ]
+    },
+    "goal": {
+     "out": "Halo, Budi!"
+    },
+    "hint": "Dua kali ganti kembali ke nama awal.",
+    "why": "ganti() menukar Rina dan Budi, jadi dua klik membawa nama kembali ke awal."
+   },
+   {
+    "t": "Interpolasi",
+    "brief": "Apa yang tampil di layar?",
+    "code": "class Kartu {\n  produk = \"Kopi Gayo\";\n  harga = 85000;\n}\nconst k = new Kartu();\nconsole.log(k.produk + \" - Rp\" + k.harga);",
+    "choices": [
+     "Kopi Gayo - Rp85000",
+     "produk - Rpharga",
+     "Kopi Gayo - Rp"
+    ],
+    "hint": "{{ }} menampilkan isi properti.",
+    "why": "Template {{ produk }} - Rp{{ harga }} membaca nilai properti kelas, bukan namanya."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-1-3": {
+  "intro": "Signal adalah kotak nilai yang reaktif. Baca dengan jumlah(), ubah dengan set atau update. computed menghitung ulang dari signal lain, jadi total dan gratis ongkir selalu sesuai jumlah. Di sini signal ditiru dengan fungsi biasa.",
+  "parts": [
+   [
+    "signal(0)",
+    "Membuat signal dengan nilai awal 0."
+   ],
+   [
+    "jumlah.update(n => n + 1)",
+    "Mengubah nilai berdasarkan nilai lama."
+   ],
+   [
+    "computed(() => ...)",
+    "Nilai turunan yang selalu dihitung dari signal lain."
+   ]
+  ],
+  "main": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nconst harga = 85000;\nconst jumlah = signal(0);\nconst total = computed(() => jumlah() * harga);\nconst gratisOngkir = computed(() => total() >= 150000);\njumlah.update((n) => n + 1);\nconsole.log(jumlah(), \"x Kopi =\", total(), gratisOngkir());\njumlah.update((n) => n + 1);\nconsole.log(jumlah(), \"x Kopi =\", total(), gratisOngkir());",
+  "missions": [
+   {
+    "t": "Tombol kurang",
+    "brief": "Tombol kurang tidak boleh membuat jumlah negatif. Lengkapi agar hasilnya 0.",
+    "code": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nconst jumlah = signal(0);\njumlah.update((n) => {A});\nconsole.log(jumlah());",
+    "blanks": {
+     "A": [
+      "Math.max(0, n - 1)",
+      "n - 1"
+     ]
+    },
+    "goal": {
+     "out": "0"
+    },
+    "hint": "Ambil yang lebih besar antara 0 dan n - 1.",
+    "why": "Math.max(0, n - 1) menjaga jumlah tetap 0 saat dikurangi dari 0."
+   },
+   {
+    "t": "computed ikut berubah",
+    "brief": "Apa yang tampil di layar?",
+    "code": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nconst jumlah = signal(1);\nconst total = computed(() => jumlah() * 30000);\njumlah.set(3);\nconsole.log(total());",
+    "choices": [
+     "90000",
+     "30000",
+     "3"
+    ],
+    "hint": "computed membaca nilai jumlah yang terbaru.",
+    "why": "total dihitung ulang dari jumlah saat dibaca, jadi 3 × 30.000 = 90.000."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-2-1": {
+  "intro": "@for mengulang daftar, @if menampilkan bagian tertentu, dan @empty muncul saat daftar kosong. Daftar hasil pencarian dihitung dengan computed dari kata kunci dan produk.",
+  "parts": [
+   [
+    "@for (p of hasil(); track p.id)",
+    "Mengulang setiap produk; track membantu Angular mengenali baris."
+   ],
+   [
+    "@if (p.stok === 0)",
+    "Menampilkan label Habis hanya untuk stok 0."
+   ],
+   [
+    "@empty",
+    "Isi pengganti saat tidak ada hasil."
+   ]
+  ],
+  "main": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nconst kata = signal(\"\");\nconst produk = [\n  { id: 1, nama: \"Kopi Gayo\", stok: 4 },\n  { id: 2, nama: \"Teh Melati\", stok: 0 },\n];\nconst hasil = computed(() => produk.filter((p) => p.nama.toLowerCase().includes(kata().toLowerCase())));\nfunction tampil() {\n  if (hasil().length === 0) return console.log(\"Produk tidak ditemukan.\");\n  for (const p of hasil()) console.log(p.nama + (p.stok === 0 ? \" (Habis)\" : \"\"));\n}\ntampil();\nkata.set(\"teh\");\ntampil();\nkata.set(\"susu\");\ntampil();",
+  "missions": [
+   {
+    "t": "Pencarian tanpa huruf besar",
+    "brief": "Pengguna mengetik KOPI. Lengkapi agar Kopi Gayo tetap ditemukan.",
+    "code": "const kata = \"KOPI\";\nconst nama = \"Kopi Gayo\";\nconsole.log(nama.toLowerCase().includes({A}));",
+    "blanks": {
+     "A": [
+      "kata.toLowerCase()",
+      "kata"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Samakan huruf keduanya dulu.",
+    "why": "includes membedakan huruf besar dan kecil, jadi keduanya diubah ke huruf kecil."
+   },
+   {
+    "t": "@empty",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const hasil = [];\nif (hasil.length === 0) console.log(\"Produk tidak ditemukan.\");\nelse for (const p of hasil) console.log(p);",
+    "choices": [
+     "Produk tidak ditemukan.",
+     "",
+     "undefined"
+    ],
+    "hint": "Daftar kosong.",
+    "why": "@empty menampilkan pesan saat @for tidak punya isi untuk diulang."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-2-2": {
+  "intro": "Komponen induk mengirim data ke anak lewat input, dan anak memberi kabar ke induk lewat output. Di sini tombol Beli pada kartu memanggil emit, lalu induk menambah produk ke keranjang.",
+  "parts": [
+   [
+    "produk = input.required()",
+    "Data yang wajib dikirim induk: [produk]=\"p\"."
+   ],
+   [
+    "beli = output()",
+    "Saluran kabar dari anak: (beli)=\"tambah($event)\"."
+   ],
+   [
+    "beli.emit(produk())",
+    "Anak mengirim produk ke induk."
+   ]
+  ],
+  "main": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nfunction output() {\n  const pendengar = [];\n  return { subscribe: (f) => pendengar.push(f), emit: (x) => pendengar.forEach((f) => f(x)) };\n}\nconst keranjang = signal([]);\nconst tambah = (p) => keranjang.update((k) => [...k, p]);\nconst kartu = { produk: { id: 1, nama: \"Kopi Gayo\" }, beli: output() };\nkartu.beli.subscribe(tambah);\nkartu.beli.emit(kartu.produk);\nkartu.beli.emit(kartu.produk);\nconsole.log(\"Keranjang:\", keranjang().length, \"item\");",
+  "missions": [
+   {
+    "t": "Kirim ke induk",
+    "brief": "Lengkapi agar klik Beli menambah keranjang menjadi 1 item.",
+    "code": "const pendengar = [];\nconst beli = { subscribe: (f) => pendengar.push(f), emit: (x) => pendengar.forEach((f) => f(x)) };\nlet keranjang = [];\nbeli.subscribe((p) => { keranjang = [...keranjang, p]; });\nbeli.{A}(\"Kopi\");\nconsole.log(keranjang.length);",
+    "blanks": {
+     "A": [
+      "emit",
+      "subscribe"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Anak mengirim kabar dengan emit.",
+    "why": "emit menjalankan semua pendengar yang dipasang induk lewat (beli)."
+   },
+   {
+    "t": "Array baru",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const lama = [\"Kopi\"];\nconst baru = [...lama, \"Teh\"];\nconsole.log(lama.length, baru.length);",
+    "choices": [
+     "1 2",
+     "2 2",
+     "1 1"
+    ],
+    "hint": "Spread membuat array baru.",
+    "why": "update((k) => [...k, p]) membuat array baru sehingga signal tahu ada perubahan; array lama tidak diubah."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-2-3": {
+  "intro": "Service menyimpan data dan logika yang dipakai banyak komponen. Dengan providedIn: 'root', Angular membuat satu objek saja, dan setiap inject() mendapat objek yang sama. Di sini inject ditiru dengan tempat penyimpanan bersama.",
+  "parts": [
+   [
+    "@Injectable({ providedIn: 'root' })",
+    "Satu service untuk seluruh aplikasi."
+   ],
+   [
+    "inject(KeranjangService)",
+    "Meminta service dari Angular, bukan membuat sendiri dengan new."
+   ],
+   [
+    "computed",
+    "Jumlah dan total selalu dihitung dari isi keranjang."
+   ]
+  ],
+  "main": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nclass KeranjangService {\n  item = signal([]);\n  jumlah = computed(() => this.item().length);\n  total = computed(() => this.item().reduce((s, i) => s + i.harga, 0));\n  tambah(nama, harga) { this.item.update((x) => [...x, { nama, harga }]); }\n}\nconst wadah = new Map();\nfunction inject(Kelas) {\n  if (!wadah.has(Kelas)) wadah.set(Kelas, new Kelas());\n  return wadah.get(Kelas);\n}\nconst diHeader = inject(KeranjangService);\nconst diHalaman = inject(KeranjangService);\ndiHalaman.tambah(\"Kopi\", 85000);\nconsole.log(\"Keranjang (\" + diHeader.jumlah() + \")\", diHeader.total());\nconsole.log(diHeader === diHalaman);",
+  "missions": [
+   {
+    "t": "Objek yang sama",
+    "brief": "Header harus melihat item yang ditambah di halaman lain. Pilih cara mendapat service.",
+    "code": "class Keranjang { item = []; }\nconst wadah = new Map();\nfunction inject(K) { if (!wadah.has(K)) wadah.set(K, new K()); return wadah.get(K); }\nconst halaman = inject(Keranjang);\nconst header = {A};\nhalaman.item.push(\"Kopi\");\nconsole.log(header.item.length);",
+    "blanks": {
+     "A": [
+      "inject(Keranjang)",
+      "new Keranjang()"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "new selalu membuat objek baru yang kosong.",
+    "why": "inject() memberi objek service yang sama, sehingga data keranjang terbagi ke semua komponen."
+   },
+   {
+    "t": "Total dengan reduce",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const item = [{ harga: 85000 }, { harga: 30000 }];\nconsole.log(item.reduce((s, i) => s + i.harga, 0));",
+    "choices": [
+     "115000",
+     "2",
+     "85000"
+    ],
+    "hint": "reduce menjumlahkan harga satu per satu.",
+    "why": "Mulai dari 0, lalu ditambah 85.000 dan 30.000."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-3-1": {
+  "intro": "Router mencocokkan alamat dengan daftar rute dari atas ke bawah. :id menangkap bagian alamat, guard canActivate bisa menolak, dan ** menangkap alamat yang tidak dikenal. Di sini pencocokan rute ditiru dengan kode.",
+  "parts": [
+   [
+    "path: 'produk/:id'",
+    "Bagian :id dibaca sebagai parameter."
+   ],
+   [
+    "canActivate",
+    "Guard: rute hanya terbuka jika fungsi mengembalikan true."
+   ],
+   [
+    "path: '**'",
+    "Rute cadangan untuk halaman tidak ditemukan."
+   ],
+   [
+    "loadComponent",
+    "Lazy loading: kode halaman baru diunduh saat dibuka."
+   ]
+  ],
+  "main": "const sudahMasuk = false;\nconst routes = [\n  { path: \"\", nama: \"Beranda\" },\n  { path: \"produk/:id\", nama: \"Detail\" },\n  { path: \"admin\", nama: \"Admin\", guard: () => sudahMasuk },\n  { path: \"**\", nama: \"TidakAda\" },\n];\nfunction cocok(url) {\n  const bagian = url.split(\"/\").filter(Boolean);\n  for (const r of routes) {\n    if (r.path === \"**\") return r.nama;\n    const pola = r.path.split(\"/\").filter(Boolean);\n    if (pola.length !== bagian.length) continue;\n    const param = {};\n    const sama = pola.every((p, i) => (p.startsWith(\":\") ? (param[p.slice(1)] = bagian[i], true) : p === bagian[i]));\n    if (!sama) continue;\n    if (r.guard && !r.guard()) return \"ditolak guard\";\n    return r.nama + JSON.stringify(param);\n  }\n}\nconsole.log(cocok(\"/\"));\nconsole.log(cocok(\"/produk/7\"));\nconsole.log(cocok(\"/admin\"));\nconsole.log(cocok(\"/promo\"));",
+  "missions": [
+   {
+    "t": "Baca parameter",
+    "brief": "Alamat /produk/42 dibuka. Lengkapi agar id yang terbaca 42.",
+    "code": "const url = \"/produk/42\";\nconst bagian = url.split(\"/\").filter(Boolean);\nconst id = bagian[{A}];\nconsole.log(id);",
+    "blanks": {
+     "A": [
+      "1",
+      "0",
+      "2"
+     ]
+    },
+    "goal": {
+     "out": "42"
+    },
+    "hint": "bagian berisi [\"produk\", \"42\"].",
+    "why": "Rute produk/:id memetakan bagian kedua alamat ke parameter id."
+   },
+   {
+    "t": "Guard",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const sudahMasuk = false;\nconst bolehMasuk = () => sudahMasuk;\nconsole.log(bolehMasuk() ? \"Admin\" : \"ke halaman login\");",
+    "choices": [
+     "ke halaman login",
+     "Admin",
+     "false"
+    ],
+    "hint": "Guard mengembalikan false.",
+    "why": "canActivate yang mengembalikan false membuat router tidak membuka halaman admin."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-3-2": {
+  "intro": "Reactive form menyimpan nilai dan aturan setiap isian. Validators.required dan minLength memeriksa isian, lalu form.invalid bernilai true selama masih ada yang salah, sehingga tombol Daftar nonaktif.",
+  "parts": [
+   [
+    "fb.group({...})",
+    "Mengelompokkan isian form beserta aturannya."
+   ],
+   [
+    "Validators.required",
+    "Isian wajib diisi."
+   ],
+   [
+    "Validators.minLength(3)",
+    "Minimal 3 huruf."
+   ],
+   [
+    "form.invalid",
+    "true jika ada aturan yang dilanggar."
+   ]
+  ],
+  "main": "const Validators = {\n  required: (v) => (v.trim() === \"\" ? \"wajib diisi\" : null),\n  minLength: (n) => (v) => (v.length < n ? \"minimal \" + n + \" huruf\" : null),\n  email: (v) => (/^\\S+@\\S+\\.\\S+$/.test(v) ? null : \"email tidak valid\"),\n};\nconst aturan = {\n  nama: [Validators.required, Validators.minLength(3)],\n  email: [Validators.required, Validators.email],\n};\nfunction periksa(nilai) {\n  const galat = {};\n  for (const kolom in aturan) {\n    for (const cek of aturan[kolom]) {\n      const pesan = cek(nilai[kolom]);\n      if (pesan) { galat[kolom] = pesan; break; }\n    }\n  }\n  return galat;\n}\nconsole.log(periksa({ nama: \"Al\", email: \"al@mail\" }));\nconst ok = periksa({ nama: \"Alya\", email: \"alya@mail.com\" });\nconsole.log(\"invalid:\", Object.keys(ok).length > 0);",
+  "missions": [
+   {
+    "t": "Panjang minimal",
+    "brief": "Nama Rio (3 huruf) harus lolos aturan minimal 3 huruf. Pilih syaratnya.",
+    "code": "const minLength = (n) => (v) => (v.length {A} n ? \"terlalu pendek\" : null);\nconsole.log(minLength(3)(\"Rio\"));",
+    "blanks": {
+     "A": [
+      "<",
+      "<="
+     ]
+    },
+    "goal": {
+     "out": "null"
+    },
+    "hint": "Tepat 3 huruf sudah cukup.",
+    "why": "Hanya panjang di bawah 3 yang ditolak; null berarti tidak ada galat."
+   },
+   {
+    "t": "Tombol nonaktif",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const galat = { email: \"email tidak valid\" };\nconst invalid = Object.keys(galat).length > 0;\nconsole.log(invalid ? \"tombol nonaktif\" : \"tombol aktif\");",
+    "choices": [
+     "tombol nonaktif",
+     "tombol aktif",
+     "email tidak valid"
+    ],
+    "hint": "Masih ada satu galat.",
+    "why": "[disabled]=\"form.invalid\" menonaktifkan tombol selama ada isian yang salah."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-3-3": {
+  "intro": "httpResource mengambil data dari API setiap kali signal yang dipakainya berubah, dan menyediakan isLoading, error, dan value. Template memilih tampilan sesuai keadaan itu. Di sini API ditiru agar bisa dijalankan.",
+  "parts": [
+   [
+    "httpResource(() => url)",
+    "Mengambil data ulang saat kata kunci berubah."
+   ],
+   [
+    "isLoading()",
+    "true selama data dimuat."
+   ],
+   [
+    "error()",
+    "Berisi galat jika permintaan gagal."
+   ],
+   [
+    "value()",
+    "Data hasil, misalnya daftar produk."
+   ]
+  ],
+  "api": {
+   "GET /api/produk": [
+    {
+     "id": 1,
+     "nama": "Kopi Gayo",
+     "harga": 85000
+    },
+    {
+     "id": 2,
+     "nama": "Teh Melati",
+     "harga": 30000
+    }
+   ]
+  },
+  "main": "async function muat(kata) {\n  console.log(\"Memuat...\");\n  try {\n    const res = await fetch(\"/api/produk\");\n    const data = await res.json();\n    const hasil = data.filter((p) => p.nama.toLowerCase().includes(kata));\n    for (const p of hasil) console.log(p.nama + \" - Rp\" + p.harga);\n  } catch (e) {\n    console.log(\"Gagal memuat data. Coba lagi.\");\n  }\n}\nawait muat(\"kopi\");",
+  "missions": [
+   {
+    "t": "Kata kunci di alamat",
+    "brief": "Kata kunci berisi spasi harus aman di URL. Lengkapi agar hasilnya /api/produk?q=teh%20melati.",
+    "code": "const kata = \"teh melati\";\nconsole.log(`/api/produk?q=${{A}(kata)}`);",
+    "blanks": {
+     "A": [
+      "encodeURIComponent",
+      "String"
+     ]
+    },
+    "goal": {
+     "out": "/api/produk?q=teh%20melati"
+    },
+    "hint": "Spasi diubah menjadi %20.",
+    "why": "encodeURIComponent mengubah karakter khusus agar alamat API tetap benar."
+   },
+   {
+    "t": "Tiga keadaan",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const isLoading = false;\nconst error = null;\nconst value = [{ nama: \"Kopi\" }];\nif (isLoading) console.log(\"Memuat...\");\nelse if (error) console.log(\"Gagal\");\nelse console.log(value.length + \" produk\");",
+    "choices": [
+     "1 produk",
+     "Memuat...",
+     "Gagal"
+    ],
+    "hint": "Tidak sedang memuat dan tidak ada galat.",
+    "why": "@if/@else if/@else di template memeriksa isLoading, lalu error, lalu menampilkan data."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-4-1": {
+  "intro": "Tes komponen membuat komponen, menjalankan aksinya, lalu memeriksa hasil dengan expect. Di sini expect ditiru sehingga terlihat tes mana yang lulus dan mana yang gagal.",
+  "parts": [
+   [
+    "TestBed.createComponent",
+    "Membuat komponen untuk diuji."
+   ],
+   [
+    "komp.tambah()",
+    "Menjalankan aksi seperti pengguna mengeklik."
+   ],
+   [
+    "expect(x).toBe(y)",
+    "Tes gagal jika x tidak sama dengan y."
+   ]
+  ],
+  "main": "function signal(v) {\n  const s = () => v;\n  s.set = (n) => { v = n; };\n  s.update = (f) => { v = f(v); };\n  return s;\n}\nconst computed = (f) => () => f();\nfunction expect(x) {\n  return { toBe: (y) => console.log(x === y ? \"lulus\" : \"GAGAL: \" + x + \" bukan \" + y) };\n}\nclass Keranjang {\n  jumlah = signal(0);\n  total = computed(() => this.jumlah() * 85000);\n  tambah() { this.jumlah.update((n) => n + 1); }\n}\nconst komp = new Keranjang();\nkomp.tambah();\nkomp.tambah();\nexpect(komp.total()).toBe(170000);\nexpect(komp.jumlah() === 0).toBe(false);",
+  "missions": [
+   {
+    "t": "Nilai yang diharapkan",
+    "brief": "Lengkapi angka harapan agar tes lulus setelah tiga kali tambah.",
+    "code": "function expect(x) { return { toBe: (y) => console.log(x === y ? \"lulus\" : \"GAGAL\") }; }\nlet jumlah = 0;\nfor (let i = 0; i < 3; i++) jumlah++;\nexpect(jumlah * 85000).toBe({A});",
+    "blanks": {
+     "A": [
+      "255000",
+      "85000",
+      "3"
+     ]
+    },
+    "goal": {
+     "out": "lulus"
+    },
+    "hint": "3 × 85.000.",
+    "why": "Tes menulis hasil yang benar menurut aturan bisnis, lalu membandingkannya dengan hasil kode."
+   },
+   {
+    "t": "Tes gagal",
+    "brief": "Apa yang tampil di layar?",
+    "code": "function expect(x) { return { toBe: (y) => console.log(x === y ? \"lulus\" : \"GAGAL\") }; }\nexpect(\"10\").toBe(10);",
+    "choices": [
+     "GAGAL",
+     "lulus",
+     "10"
+    ],
+    "hint": "toBe memakai ===.",
+    "why": "Teks \"10\" dan angka 10 berbeda tipe, jadi tes gagal."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-4-2": {
+  "intro": "@defer menunda komponen berat sampai dibutuhkan, misalnya saat terlihat di layar. Sebelum itu tampil @placeholder. SSR membuat HTML di server agar halaman cepat tampil dan mudah dibaca mesin pencari.",
+  "parts": [
+   [
+    "@defer (on viewport)",
+    "Muat saat bagian itu terlihat."
+   ],
+   [
+    "@placeholder",
+    "Tampilan sementara sebelum dimuat."
+   ],
+   [
+    "@loading",
+    "Tampilan selama kode sedang diunduh."
+   ],
+   [
+    "ng add @angular/ssr",
+    "Menambahkan render di server untuk SEO."
+   ]
+  ],
+  "main": "let terlihat = false;\nlet dimuat = false;\nfunction render() {\n  if (dimuat) return \"<app-grafik-penjualan>\";\n  if (terlihat) { dimuat = true; return \"Memuat grafik...\"; }\n  return \"Grafik akan tampil di sini\";\n}\nconsole.log(render());\nterlihat = true;\nconsole.log(render());\nconsole.log(render());",
+  "missions": [
+   {
+    "t": "Kapan dimuat",
+    "brief": "Grafik harus mulai dimuat begitu terlihat. Lengkapi syaratnya.",
+    "code": "const terlihat = true;\nconsole.log({A} ? \"Memuat grafik...\" : \"placeholder\");",
+    "blanks": {
+     "A": [
+      "terlihat",
+      "!terlihat"
+     ]
+    },
+    "goal": {
+     "out": "Memuat grafik..."
+    },
+    "hint": "on viewport artinya saat terlihat.",
+    "why": "@defer (on viewport) memicu pemuatan ketika bagian itu masuk layar."
+   },
+   {
+    "t": "Ukuran unduhan awal",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const halaman = 120;\nconst grafik = 300;\nconst ditunda = true;\nconsole.log(ditunda ? halaman : halaman + grafik, \"KB\");",
+    "choices": [
+     "120 KB",
+     "420 KB",
+     "300 KB"
+    ],
+    "hint": "Kode grafik tidak ikut di unduhan pertama.",
+    "why": "Dengan @defer, unduhan awal lebih kecil sehingga halaman lebih cepat tampil."
+   }
+  ],
+  "lang": "js"
+ },
+ "angular-4-3": {
+  "intro": "Proyek Angular besar dibagi per fitur: inti untuk service global, bersama untuk komponen yang dipakai ulang, dan fitur untuk setiap halaman. Di sini struktur folder dibaca untuk menghitung isi tiap fitur.",
+  "parts": [
+   [
+    "inti/",
+    "Service global seperti auth dan guard."
+   ],
+   [
+    "bersama/",
+    "Komponen yang dipakai di banyak tempat."
+   ],
+   [
+    "fitur/",
+    "Satu folder per fitur, masing-masing punya rute sendiri."
+   ]
+  ],
+  "main": "const berkas = [\n  \"inti/auth.service.ts\",\n  \"inti/auth.guard.ts\",\n  \"fitur/produk/daftar-produk.ts\",\n  \"fitur/produk/produk.service.ts\",\n  \"fitur/laporan/laporan.ts\",\n];\nconst perFitur = {};\nfor (const b of berkas) {\n  const bagian = b.split(\"/\");\n  if (bagian[0] !== \"fitur\") continue;\n  perFitur[bagian[1]] = (perFitur[bagian[1]] || 0) + 1;\n}\nconsole.log(perFitur);",
+  "missions": [
+   {
+    "t": "Berkas service",
+    "brief": "Hitung berkas service saja. Lengkapi syaratnya agar hasilnya 2.",
+    "code": "const berkas = [\"inti/auth.service.ts\", \"inti/auth.guard.ts\", \"fitur/produk/produk.service.ts\"];\nconsole.log(berkas.filter((b) => b.{A}(\".service.ts\")).length);",
+    "blanks": {
+     "A": [
+      "endsWith",
+      "startsWith"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Akhiran nama berkas menandai jenisnya.",
+    "why": "Konvensi nama .service.ts dan .guard.ts membuat isi proyek mudah dicari."
+   },
+   {
+    "t": "Folder fitur",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const b = \"fitur/laporan/laporan.ts\";\nconsole.log(b.split(\"/\")[1]);",
+    "choices": [
+     "laporan",
+     "fitur",
+     "laporan.ts"
+    ],
+    "hint": "Indeks 1 adalah bagian kedua.",
+    "why": "Bagian kedua jalur berkas adalah nama fiturnya."
+   }
+  ],
+  "lang": "js"
+ }
+}

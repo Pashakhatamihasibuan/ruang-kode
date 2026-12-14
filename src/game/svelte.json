@@ -1,0 +1,597 @@
+{
+ "_kind": "js",
+ "svelte-1-1": {
+  "intro": "SvelteKit memetakan berkas di folder src/routes menjadi alamat halaman. +page.svelte di routes menjadi halaman /, dan di routes/produk menjadi /produk. Di sini aturan itu ditiru dengan kode.",
+  "parts": [
+   [
+    "npx sv create",
+    "Membuat proyek SvelteKit baru."
+   ],
+   [
+    "npm run dev",
+    "Menjalankan server pengembangan di localhost:5173."
+   ],
+   [
+    "src/routes/+page.svelte",
+    "Berkas halaman; foldernya menentukan alamat."
+   ]
+  ],
+  "main": "const berkas = [\"src/routes/+page.svelte\", \"src/routes/produk/+page.svelte\", \"src/lib/Tombol.svelte\"];\nfor (const b of berkas) {\n  if (!b.startsWith(\"src/routes/\")) {\n    console.log(b, \"-> komponen, bukan halaman\");\n    continue;\n  }\n  const folder = b.slice(\"src/routes\".length, -\"+page.svelte\".length);\n  console.log(b, \"->\", folder);\n}",
+  "missions": [
+   {
+    "t": "Alamat halaman",
+    "brief": "Berkas src/routes/keranjang/+page.svelte harus menjadi alamat /keranjang/. Lengkapi potongannya.",
+    "code": "const b = \"src/routes/keranjang/+page.svelte\";\nconsole.log(b.slice(\"src/routes\".length, {A}));",
+    "blanks": {
+     "A": [
+      "-\"+page.svelte\".length",
+      "\"+page.svelte\".length"
+     ]
+    },
+    "goal": {
+     "out": "/keranjang/"
+    },
+    "hint": "Angka negatif memotong dari belakang.",
+    "why": "Nama folder di antara routes dan +page.svelte menjadi alamat halaman."
+   },
+   {
+    "t": "Komponen di lib",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const b = \"src/lib/Kartu.svelte\";\nconsole.log(b.startsWith(\"src/routes/\") ? \"halaman\" : \"komponen\");",
+    "choices": [
+     "komponen",
+     "halaman",
+     "Kartu"
+    ],
+    "hint": "Folder lib bukan routes.",
+    "why": "Berkas di src/lib dipakai ulang oleh halaman, tetapi tidak punya alamat sendiri."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-1-2": {
+  "intro": "$state membuat variabel yang reaktif: begitu nilainya berubah, bagian tampilan yang memakainya ikut diperbarui. Di sini setiap perubahan jumlah memicu render ulang yang dicetak ke konsol.",
+  "parts": [
+   [
+    "let jumlah = $state(0)",
+    "Variabel reaktif dengan nilai awal 0."
+   ],
+   [
+    "jumlah += 1",
+    "Cukup ubah variabelnya; tampilan ikut berubah."
+   ],
+   [
+    "disabled={jumlah === 0}",
+    "Atribut bisa diisi ekspresi."
+   ]
+  ],
+  "main": "const harga = 18000;\nlet jumlah = 0;\nfunction render() {\n  console.log(jumlah + \" gelas = Rp\" + jumlah * harga, jumlah === 0 ? \"[Kosongkan nonaktif]\" : \"\");\n}\nfunction tambah() {\n  jumlah += 1;\n  render();\n}\nrender();\ntambah();\ntambah();\njumlah = 0;\nrender();",
+  "missions": [
+   {
+    "t": "Total harga",
+    "brief": "Tiga gelas dipesan. Lengkapi agar tampil 3 gelas = Rp54000.",
+    "code": "const harga = 18000;\nlet jumlah = 3;\nconsole.log(jumlah + \" gelas = Rp\" + {A});",
+    "blanks": {
+     "A": [
+      "jumlah * harga",
+      "jumlah + harga",
+      "harga"
+     ]
+    },
+    "goal": {
+     "out": "3 gelas = Rp54000"
+    },
+    "hint": "Kalikan jumlah dengan harga.",
+    "why": "Ekspresi di dalam {...} pada template Svelte dihitung ulang setiap jumlah berubah."
+   },
+   {
+    "t": "Tombol nonaktif",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let jumlah = 0;\nconsole.log(jumlah === 0 ? \"nonaktif\" : \"aktif\");",
+    "choices": [
+     "nonaktif",
+     "aktif",
+     "0"
+    ],
+    "hint": "Jumlah masih 0.",
+    "why": "disabled={jumlah === 0} mematikan tombol Kosongkan saat belum ada pesanan."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-1-3": {
+  "intro": "$derived menghitung nilai dari state lain, misalnya hasil pencarian dari kata kunci. {#each} mengulang daftar, {:else} tampil saat daftar kosong, dan {#if} menampilkan bagian tertentu.",
+  "parts": [
+   [
+    "$derived(...)",
+    "Nilai turunan yang selalu sesuai state."
+   ],
+   [
+    "{#each hasil as p (p.id)}",
+    "Mengulang setiap produk; (p.id) adalah kunci."
+   ],
+   [
+    "{:else}",
+    "Tampil jika daftar kosong."
+   ],
+   [
+    "{#if p.stok === 0}",
+    "Menampilkan label Habis."
+   ]
+  ],
+  "main": "const produk = [\n  { id: 1, nama: \"Kopi Gayo\", stok: 4 },\n  { id: 2, nama: \"Teh Melati\", stok: 0 },\n  { id: 3, nama: \"Gula Aren\", stok: 12 },\n];\nfunction tampil(kata) {\n  const hasil = produk.filter((p) => p.nama.toLowerCase().includes(kata.toLowerCase()));\n  console.log(hasil.length + \" produk ditemukan\");\n  if (hasil.length === 0) console.log(\"  Tidak ada produk yang cocok.\");\n  for (const p of hasil) console.log(\"  \" + p.nama + (p.stok === 0 ? \" Habis\" : \"\"));\n}\ntampil(\"\");\ntampil(\"te\");\ntampil(\"susu\");",
+  "missions": [
+   {
+    "t": "Stok tersedia",
+    "brief": "Tampilkan hanya produk yang masih ada stoknya. Lengkapi syaratnya agar hasilnya 2.",
+    "code": "const produk = [{ stok: 4 }, { stok: 0 }, { stok: 12 }];\nconst ada = produk.filter((p) => {A});\nconsole.log(ada.length);",
+    "blanks": {
+     "A": [
+      "p.stok > 0",
+      "p.stok === 0"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Stok lebih dari nol.",
+    "why": "Logika di $derived memakai JavaScript biasa seperti filter."
+   },
+   {
+    "t": "{:else}",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const hasil = [];\nif (hasil.length === 0) console.log(\"Tidak ada produk yang cocok.\");\nfor (const p of hasil) console.log(p);",
+    "choices": [
+     "Tidak ada produk yang cocok.",
+     "0 produk",
+     "undefined"
+    ],
+    "hint": "Daftar kosong.",
+    "why": "Blok {:else} di dalam {#each} muncul saat tidak ada yang diulang."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-2-1": {
+  "intro": "Props membawa data dari induk ke komponen anak. Anak memberi kabar ke induk dengan memanggil fungsi callback yang dikirim lewat props, misalnya onbeli. Komponen ditiru sebagai fungsi yang menerima objek props.",
+  "parts": [
+   [
+    "let { produk, onbeli } = $props()",
+    "Menerima props dari induk."
+   ],
+   [
+    "ukuran = 'sedang'",
+    "Nilai bawaan jika induk tidak mengirim."
+   ],
+   [
+    "onclick={() => onbeli(produk)}",
+    "Memanggil callback milik induk."
+   ]
+  ],
+  "main": "function KartuProduk({ produk, onbeli, ukuran = \"sedang\" }) {\n  console.log(\"<article class=\" + ukuran + \">\" + produk.nama + \"</article>\");\n  return { klikBeli: () => onbeli(produk) };\n}\nconst keranjang = [];\nconst kartu = KartuProduk({ produk: { id: 1, nama: \"Kopi Gayo\" }, onbeli: (p) => keranjang.push(p) });\nkartu.klikBeli();\nkartu.klikBeli();\nconsole.log(\"Keranjang: \" + keranjang.length + \" item\");",
+  "missions": [
+   {
+    "t": "Nilai bawaan",
+    "brief": "Induk tidak mengirim ukuran. Lengkapi agar kelasnya besar.",
+    "code": "function Kartu({ judul, ukuran = {A} }) {\n  return ukuran;\n}\nconsole.log(Kartu({ judul: \"Kopi\" }));",
+    "blanks": {
+     "A": [
+      "\"besar\"",
+      "undefined"
+     ]
+    },
+    "goal": {
+     "out": "besar"
+    },
+    "hint": "Nilai setelah tanda = dipakai jika props tidak dikirim.",
+    "why": "Nilai bawaan di $props membuat komponen tetap jalan walau induk tidak mengirim semua props."
+   },
+   {
+    "t": "Callback",
+    "brief": "Apa yang tampil di layar?",
+    "code": "let total = 0;\nconst onbeli = (harga) => { total += harga; };\nonbeli(85000);\nonbeli(30000);\nconsole.log(total);",
+    "choices": [
+     "115000",
+     "85000",
+     "0"
+    ],
+    "hint": "Callback dipanggil dua kali.",
+    "why": "Anak memanggil onbeli, tetapi data total tetap milik induk."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-2-2": {
+  "intro": "Snippet adalah potongan tampilan yang dikirim ke komponen seperti props. {@render children()} menaruh isi di antara tag komponen, dan snippet opsional seperti aksi hanya dirender jika ada. Di sini snippet ditiru sebagai fungsi yang mengembalikan HTML.",
+  "parts": [
+   [
+    "children",
+    "Isi di antara <Kartu> dan </Kartu>."
+   ],
+   [
+    "{#snippet aksi()}",
+    "Potongan bernama yang dikirim ke komponen."
+   ],
+   [
+    "{@render aksi()}",
+    "Menampilkan snippet di tempat itu."
+   ]
+  ],
+  "main": "function Kartu({ judul, children, aksi }) {\n  let html = \"<h2>\" + judul + \"</h2>\" + children();\n  if (aksi) html += \"<footer>\" + aksi() + \"</footer>\";\n  return html;\n}\nconsole.log(Kartu({ judul: \"Promo\", children: () => \"<p>Diskon 30%</p>\", aksi: () => \"<a>Lihat promo</a>\" }));\nconsole.log(Kartu({ judul: \"Info\", children: () => \"<p>Buka 08.00</p>\" }));",
+  "missions": [
+   {
+    "t": "Render snippet",
+    "brief": "Lengkapi agar isi kartu ikut tampil.",
+    "code": "function Kartu({ children }) {\n  return \"<section>\" + {A} + \"</section>\";\n}\nconsole.log(Kartu({ children: () => \"<p>Halo</p>\" }));",
+    "blanks": {
+     "A": [
+      "children()",
+      "children"
+     ]
+    },
+    "goal": {
+     "out": "<section><p>Halo</p></section>"
+    },
+    "hint": "Snippet adalah fungsi, jadi panggil dulu.",
+    "why": "{@render children()} memanggil snippet; tanpa tanda kurung yang tampil adalah fungsinya, bukan isinya."
+   },
+   {
+    "t": "Snippet opsional",
+    "brief": "Apa yang tampil di layar?",
+    "code": "function Kartu({ aksi }) {\n  return aksi ? \"ada footer\" : \"tanpa footer\";\n}\nconsole.log(Kartu({}));",
+    "choices": [
+     "tanpa footer",
+     "ada footer",
+     "undefined"
+    ],
+    "hint": "aksi tidak dikirim.",
+    "why": "{#if aksi} mencegah galat saat snippet opsional tidak diberikan."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-2-3": {
+  "intro": "State di berkas .svelte.js bisa dipakai bersama oleh banyak komponen. $effect menjalankan kode setiap kali state yang dibacanya berubah, misalnya menyimpan keranjang dan mengganti judul tab. Di sini $effect ditiru dengan memanggil efek setelah setiap perubahan.",
+  "parts": [
+   [
+    "export const keranjang = $state({ item: [] })",
+    "State bersama untuk semua komponen."
+   ],
+   [
+    "keranjang.item.push(produk)",
+    "Svelte 5 mendeteksi perubahan isi array."
+   ],
+   [
+    "$effect(() => ...)",
+    "Berjalan ulang setiap state yang dibacanya berubah."
+   ]
+  ],
+  "main": "const keranjang = { item: [] };\nconst efek = () => console.log(\"judul tab: (\" + keranjang.item.length + \") Toko Svelte\");\nfunction tambah(produk) {\n  keranjang.item.push(produk);\n  efek();\n}\nconst total = () => keranjang.item.reduce((s, p) => s + p.harga, 0);\nefek();\ntambah({ nama: \"Kopi\", harga: 85000 });\ntambah({ nama: \"Teh\", harga: 30000 });\nconsole.log(\"total:\", total());",
+  "missions": [
+   {
+    "t": "Simpan sebagai teks",
+    "brief": "localStorage hanya menyimpan teks. Lengkapi agar keranjang tersimpan sebagai JSON.",
+    "code": "const item = [{ nama: \"Kopi\" }];\nconst teks = {A}(item);\nconsole.log(typeof teks);",
+    "blanks": {
+     "A": [
+      "JSON.stringify",
+      "Array.from"
+     ]
+    },
+    "goal": {
+     "out": "string"
+    },
+    "hint": "Ubah array menjadi teks JSON.",
+    "why": "$effect di contoh menyimpan keranjang dengan JSON.stringify agar bisa dibaca lagi dengan JSON.parse."
+   },
+   {
+    "t": "Total bersama",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const keranjang = { item: [] };\nkeranjang.item.push({ harga: 20000 });\nkeranjang.item.push({ harga: 5000 });\nconsole.log(keranjang.item.reduce((s, p) => s + p.harga, 0));",
+    "choices": [
+     "25000",
+     "2",
+     "20000"
+    ],
+    "hint": "Jumlahkan semua harga.",
+    "why": "Semua komponen yang memanggil total() melihat isi keranjang yang sama."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-3-1": {
+  "intro": "+layout.svelte membungkus semua halaman di bawah foldernya. Header dan footer ditulis sekali, lalu isi halaman masuk lewat {@render children()}. Di sini layout ditiru sebagai fungsi yang membungkus halaman.",
+  "parts": [
+   [
+    "+layout.svelte",
+    "Bingkai bersama: header, menu, footer."
+   ],
+   [
+    "{@render children()}",
+    "Tempat isi halaman yang sedang dibuka."
+   ],
+   [
+    "routes/produk/+page.svelte",
+    "Halaman /produk ikut terbungkus layout."
+   ]
+  ],
+  "main": "const halaman = {\n  \"/\": () => \"<h1>Beranda</h1>\",\n  \"/produk\": () => \"<h1>Produk</h1>\",\n};\nfunction Layout(children) {\n  return \"<header>menu</header><main>\" + children() + \"</main><footer>© 2026</footer>\";\n}\nfor (const alamat of [\"/\", \"/produk\"]) {\n  console.log(alamat, Layout(halaman[alamat]));\n}",
+  "missions": [
+   {
+    "t": "Isi halaman",
+    "brief": "Lengkapi layout agar isi halaman muncul di dalam main.",
+    "code": "function Layout(children) {\n  return \"<main>\" + {A} + \"</main>\";\n}\nconsole.log(Layout(() => \"Keranjang\"));",
+    "blanks": {
+     "A": [
+      "children()",
+      "\"children\""
+     ]
+    },
+    "goal": {
+     "out": "<main>Keranjang</main>"
+    },
+    "hint": "children adalah fungsi.",
+    "why": "Layout tidak tahu halaman mana yang dibuka; ia hanya merender children di tempatnya."
+   },
+   {
+    "t": "Header sekali tulis",
+    "brief": "Ada 3 halaman yang memakai layout yang sama. Apa yang tampil di layar?",
+    "code": "let headerDitulis = 0;\nconst layout = \"<header>menu</header>\";\nheaderDitulis++;\nconst halaman = [\"/\", \"/produk\", \"/keranjang\"];\nconsole.log(halaman.length, headerDitulis);",
+    "choices": [
+     "3 1",
+     "3 3",
+     "1 3"
+    ],
+    "hint": "Header hanya ditulis di layout.",
+    "why": "Satu layout cukup untuk semua halaman di bawah folder routes."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-3-2": {
+  "intro": "Fungsi load di +page.server.js berjalan di server sebelum halaman dirender. Ia membaca params dari alamat, mengambil data, dan mengembalikan objek yang diterima halaman sebagai data. Jika data tidak ada, error(404) menghentikannya.",
+  "parts": [
+   [
+    "load({ params })",
+    "params.id berasal dari folder [id] di alamat."
+   ],
+   [
+    "error(404, ...)",
+    "Menampilkan halaman galat 404."
+   ],
+   [
+    "let { data } = $props()",
+    "Halaman menerima hasil load."
+   ]
+  ],
+  "main": "const db = { 1: { nama: \"Kopi Gayo\", harga: 85000 }, 2: { nama: \"Teh Melati\", harga: 30000 } };\nfunction load({ params }) {\n  const produk = db[Number(params.id)];\n  if (!produk) return { status: 404, pesan: \"Produk tidak ditemukan\" };\n  return { produk };\n}\nfor (const id of [\"1\", \"9\"]) {\n  const data = load({ params: { id } });\n  console.log(\"/produk/\" + id, \"->\", data.produk ? data.produk.nama + \" | Toko Svelte\" : data.status + \" \" + data.pesan);\n}",
+  "missions": [
+   {
+    "t": "Ubah params ke angka",
+    "brief": "params.id selalu berupa teks. Lengkapi agar perbandingan dengan id angka berhasil.",
+    "code": "const params = { id: \"2\" };\nconsole.log({A}(params.id) === 2);",
+    "blanks": {
+     "A": [
+      "Number",
+      "String"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Teks \"2\" dan angka 2 berbeda.",
+    "why": "Bagian alamat selalu teks, jadi ubah dulu dengan Number sebelum mencari di database."
+   },
+   {
+    "t": "Produk tidak ada",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const db = { 1: \"Kopi\" };\nconst produk = db[7];\nconsole.log(produk ? produk : 404);",
+    "choices": [
+     "404",
+     "Kopi",
+     "undefined"
+    ],
+    "hint": "Kunci 7 tidak ada.",
+    "why": "load memanggil error(404) agar pengunjung melihat halaman tidak ditemukan."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-3-3": {
+  "intro": "Form action menerima kiriman form di server. Isian diperiksa; jika salah, fail(400, ...) mengembalikan pesan dan nilai isian ke form. Jika benar, action mengembalikan tanda sukses.",
+  "parts": [
+   [
+    "export const actions = { default }",
+    "Fungsi yang menerima POST dari form."
+   ],
+   [
+    "f.get('email')",
+    "Membaca isian bernama email."
+   ],
+   [
+    "fail(400, {...})",
+    "Mengirim galat dan isian lama kembali ke form."
+   ]
+  ],
+  "main": "function fail(status, data) {\n  return { status, ...data };\n}\nfunction kirim(form) {\n  const email = String(form.email ?? \"\").trim();\n  if (!email.includes(\"@\")) return fail(400, { email, pesan: \"Format email salah\" });\n  return { sukses: true };\n}\nconsole.log(kirim({ email: \" rina.mail.com \" }));\nconsole.log(kirim({ email: \"rina@mail.com\" }));\nconsole.log(kirim({}));",
+  "missions": [
+   {
+    "t": "Spasi di tepi",
+    "brief": "Isian \" ani@mail.com \" harus disimpan tanpa spasi. Lengkapi.",
+    "code": "const email = \" ani@mail.com \".{A}();\nconsole.log(email.length);",
+    "blanks": {
+     "A": [
+      "trim",
+      "toLowerCase"
+     ]
+    },
+    "goal": {
+     "out": "12"
+    },
+    "hint": "Buang spasi di awal dan akhir.",
+    "why": "Membersihkan isian sebelum diperiksa mencegah data kotor masuk database."
+   },
+   {
+    "t": "Isian kosong",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const form = {};\nconsole.log(JSON.stringify(String(form.email ?? \"\")));",
+    "choices": [
+     "\"\"",
+     "\"undefined\"",
+     "null"
+    ],
+    "hint": "?? memberi nilai pengganti jika undefined.",
+    "why": "Tanpa ?? \"\", String(undefined) menjadi teks \"undefined\" yang lolos ke pemeriksaan."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-4-1": {
+  "intro": "Tes komponen merender komponen, meniru klik pengguna, lalu memeriksa teks di layar. Di sini komponen Pesanan dan expect ditiru agar terlihat tes lulus atau gagal.",
+  "parts": [
+   [
+    "render(Pesanan)",
+    "Menampilkan komponen untuk diuji."
+   ],
+   [
+    "userEvent.click(tombol)",
+    "Meniru klik pengguna."
+   ],
+   [
+    "expect(...).toBeTruthy()",
+    "Tes gagal jika teks tidak ditemukan."
+   ]
+  ],
+  "main": "function Pesanan() {\n  let jumlah = 0;\n  return { klik: () => { jumlah += 1; }, teks: () => jumlah + \" gelas = Rp\" + jumlah * 18000 };\n}\nconst expect = (x) => ({ toBe: (y) => console.log(x === y ? \"lulus\" : \"GAGAL: \" + x) });\nconst layar = Pesanan();\nlayar.klik();\nlayar.klik();\nexpect(layar.teks()).toBe(\"2 gelas = Rp36000\");",
+  "missions": [
+   {
+    "t": "Jumlah klik",
+    "brief": "Berapa kali tombol harus diklik agar tes lulus?",
+    "code": "let jumlah = 0;\nfor (let i = 0; i < {A}; i++) jumlah += 1;\nconsole.log(jumlah * 18000 === 54000 ? \"lulus\" : \"GAGAL\");",
+    "blanks": {
+     "A": [
+      "3",
+      "2",
+      "54000"
+     ]
+    },
+    "goal": {
+     "out": "lulus"
+    },
+    "hint": "54.000 ÷ 18.000.",
+    "why": "Tes meniru langkah pengguna sungguhan, lalu memeriksa hasil yang terlihat."
+   },
+   {
+    "t": "Teks persis",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const teks = \"2 gelas = Rp36000\";\nconsole.log(teks === \"2 gelas = Rp36.000\" ? \"lulus\" : \"GAGAL\");",
+    "choices": [
+     "GAGAL",
+     "lulus",
+     "2 gelas"
+    ],
+    "hint": "Perhatikan titik pada angka.",
+    "why": "getByText mencari teks yang sama persis, jadi format angka harus cocok."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-4-2": {
+  "intro": "Adapter menyesuaikan hasil build dengan tempat deploy. Halaman dengan prerender = true dijadikan HTML statis saat build, sedangkan halaman lain dirender di server saat dibuka.",
+  "parts": [
+   [
+    "adapter-auto",
+    "Memilih adapter sesuai platform deploy."
+   ],
+   [
+    "export const prerender = true",
+    "Halaman dibuat menjadi HTML saat build."
+   ],
+   [
+    "npm run build",
+    "Membuat versi produksi."
+   ]
+  ],
+  "main": "const halaman = [\n  { alamat: \"/\", prerender: true },\n  { alamat: \"/tentang\", prerender: true },\n  { alamat: \"/keranjang\", prerender: false },\n];\nfor (const h of halaman) {\n  console.log(h.alamat, h.prerender ? \"-> HTML statis saat build\" : \"-> dirender di server saat dibuka\");\n}\nconsole.log(\"statis:\", halaman.filter((h) => h.prerender).length);",
+  "missions": [
+   {
+    "t": "Halaman pribadi",
+    "brief": "Keranjang berbeda untuk setiap pengunjung. Pilih pengaturan yang tepat.",
+    "code": "const keranjang = { prerender: {A} };\nconsole.log(keranjang.prerender ? \"statis\" : \"server\");",
+    "blanks": {
+     "A": [
+      "false",
+      "true"
+     ]
+    },
+    "goal": {
+     "out": "server"
+    },
+    "hint": "HTML statis sama untuk semua orang.",
+    "why": "Halaman yang isinya berbeda per pengguna tidak cocok di-prerender."
+   },
+   {
+    "t": "Hitung halaman statis",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const p = [true, false, true, true];\nconsole.log(p.filter((x) => x).length);",
+    "choices": [
+     "3",
+     "4",
+     "1"
+    ],
+    "hint": "Hitung yang true.",
+    "why": "Semakin banyak halaman statis, semakin ringan kerja server."
+   }
+  ],
+  "lang": "js"
+ },
+ "svelte-4-3": {
+  "intro": "Proyek SvelteKit rapi memisahkan komponen di lib/components, state bersama di berkas .svelte.js, kode khusus server di lib/server, dan halaman di routes. Di sini daftar berkas dikelompokkan menurut perannya.",
+  "parts": [
+   [
+    "src/lib/components",
+    "Komponen yang dipakai ulang."
+   ],
+   [
+    "src/lib/server",
+    "Hanya boleh diimpor kode server."
+   ],
+   [
+    "src/routes",
+    "Halaman dan endpoint."
+   ]
+  ],
+  "main": "const berkas = [\"lib/components/KartuProduk.svelte\", \"lib/keranjang.svelte.js\", \"lib/server/db.js\", \"routes/+page.svelte\", \"routes/produk/+page.server.js\"];\nconst peran = (b) => (b.startsWith(\"lib/server\") || b.includes(\".server.\") ? \"server\" : b.startsWith(\"routes\") ? \"halaman\" : \"bersama\");\nconst kelompok = {};\nfor (const b of berkas) (kelompok[peran(b)] ??= []).push(b);\nconsole.log(kelompok);",
+  "missions": [
+   {
+    "t": "Kode khusus server",
+    "brief": "Berkas berakhiran .server.js hanya berjalan di server. Lengkapi pemeriksaannya.",
+    "code": "const b = \"routes/produk/+page.server.js\";\nconsole.log(b.{A}(\".server.\"));",
+    "blanks": {
+     "A": [
+      "includes",
+      "startsWith"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Penanda ada di tengah nama.",
+    "why": "SvelteKit menolak mengimpor kode .server ke browser, sehingga rahasia database aman."
+   },
+   {
+    "t": "Jumlah halaman",
+    "brief": "Apa yang tampil di layar?",
+    "code": "const berkas = [\"routes/+page.svelte\", \"lib/Tombol.svelte\", \"routes/keranjang/+page.svelte\"];\nconsole.log(berkas.filter((b) => b.endsWith(\"+page.svelte\")).length);",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Hitung berkas +page.svelte.",
+    "why": "Setiap +page.svelte di routes menjadi satu halaman."
+   }
+  ],
+  "lang": "js"
+ }
+}

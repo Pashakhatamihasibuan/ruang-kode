@@ -1,0 +1,443 @@
+{
+ "_kind": "kotlin",
+ "kmp-1-1": {
+  "intro": "Kotlin Multiplatform menulis logika sekali di modul shared, lalu dipakai Android, iOS, dan desktop. Tampilan bisa tetap native atau ikut dibagi dengan Compose Multiplatform. Di sini satu fungsi bersama dipanggil oleh tiga platform.",
+  "parts": [
+   [
+    "commonMain",
+    "Kode bersama untuk semua platform."
+   ],
+   [
+    "androidMain / iosMain",
+    "Kode khusus platform."
+   ],
+   [
+    "Compose Multiplatform",
+    "Tampilan bersama (opsional)."
+   ]
+  ],
+  "main": "fun hitungTotal(harga: List<Int>, diskonPersen: Int): Int {\n    val kotor = harga.sum()\n    return kotor - kotor * diskonPersen / 100\n}\n\nfun main() {\n    val keranjang = listOf(85000, 30000)\n    for (platform in listOf(\"Android\", \"iOS\", \"Desktop\")) {\n        println(\"$platform: total ${hitungTotal(keranjang, 10)}\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Logika bersama",
+    "brief": "Diskon 20% dari 100000 harus 80000 di semua platform.",
+    "code": "fun total(kotor: Int, persen: Int) = kotor - kotor * persen / {A}\n\nfun main() {\n    println(total(100000, 20))\n}",
+    "blanks": {
+     "A": [
+      "100",
+      "10"
+     ]
+    },
+    "goal": {
+     "out": "80000"
+    },
+    "hint": "Persen dibagi seratus.",
+    "why": "Karena logika ditulis sekali, bug diperbaiki sekali untuk semua platform."
+   },
+   {
+    "t": "Jumlah penulisan",
+    "brief": "Berapa kali logika total ditulis untuk 3 platform dengan KMP?",
+    "code": "fun main() {\n    val platform = 3\n    val ditulis = 1\n    println(\"$ditulis untuk $platform platform\")\n}",
+    "choices": [
+     "1 untuk 3 platform",
+     "3 untuk 3 platform",
+     "1 untuk 1 platform"
+    ],
+    "hint": "Satu modul shared.",
+    "why": "Inilah penghematan utama KMP: satu logika, banyak platform."
+   }
+  ]
+ },
+ "kmp-1-2": {
+  "intro": "expect mendeklarasikan fungsi di commonMain tanpa isi, dan setiap platform menulis actual-nya sendiri. Kode bersama memanggil fungsi itu tanpa tahu sedang berjalan di mana. Di sini actual ditiru dengan fungsi yang dipilih per platform.",
+  "parts": [
+   [
+    "expect fun namaPlatform(): String",
+    "Janji di kode bersama."
+   ],
+   [
+    "actual fun namaPlatform()",
+    "Isi khusus Android, iOS, atau desktop."
+   ],
+   [
+    "class Sapaan",
+    "Kode bersama yang memakai expect."
+   ]
+  ],
+  "main": "val actual = mapOf(\n    \"android\" to { \"Android 34\" },\n    \"ios\" to { \"iOS 18.2\" },\n)\n\nclass Sapaan(private val namaPlatform: () -> String) {\n    fun sapa() = \"Halo dari ${namaPlatform()}!\"\n}\n\nfun main() {\n    for ((target, fungsi) in actual) {\n        println(\"$target -> \" + Sapaan(fungsi).sapa())\n    }\n}",
+  "missions": [
+   {
+    "t": "Isi actual",
+    "brief": "Lengkapi actual untuk desktop agar tampil Halo dari Desktop!",
+    "code": "fun namaPlatform(): String = {A}\n\nfun main() {\n    println(\"Halo dari ${namaPlatform()}!\")\n}",
+    "blanks": {
+     "A": [
+      "\"Desktop\"",
+      "namaPlatform()"
+     ]
+    },
+    "goal": {
+     "out": "Halo dari Desktop!"
+    },
+    "hint": "actual harus mengembalikan nilai.",
+    "why": "Setiap target wajib punya actual; jika tidak, proyek tidak bisa dikompilasi."
+   },
+   {
+    "t": "Kode bersama",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val platform = \"iOS\"\n    println(\"Halo dari $platform!\".length > 0)\n}",
+    "choices": [
+     "true",
+     "false",
+     "iOS"
+    ],
+    "hint": "Teks tidak kosong.",
+    "why": "Kode bersama tidak peduli platformnya; ia hanya memanggil expect."
+   }
+  ]
+ },
+ "kmp-2-1": {
+  "intro": "Ktor adalah klien HTTP yang berjalan di semua platform, dan kotlinx.serialization mengubah JSON menjadi data class. ignoreUnknownKeys membuat kolom baru dari server tidak merusak aplikasi. Di sini JSON diurai secara sederhana.",
+  "parts": [
+   [
+    "@Serializable data class Produk",
+    "Bentuk data dari API."
+   ],
+   [
+    "client.get(url).body()",
+    "Mengambil dan mengurai JSON."
+   ],
+   [
+    "ignoreUnknownKeys = true",
+    "Kolom asing diabaikan."
+   ]
+  ],
+  "main": "data class Produk(val id: Int, val nama: String, val harga: Int)\n\nfun urai(baris: Map<String, String>) = Produk(baris.getValue(\"id\").toInt(), baris.getValue(\"nama\"), baris.getValue(\"harga\").toInt())\n\nfun main() {\n    val dariServer = listOf(\n        mapOf(\"id\" to \"1\", \"nama\" to \"Kopi Gayo\", \"harga\" to \"85000\", \"promo\" to \"ya\"),\n        mapOf(\"id\" to \"2\", \"nama\" to \"Teh Melati\", \"harga\" to \"30000\"),\n    )\n    val produk = dariServer.map { urai(it) }\n    produk.forEach { println(it) }\n    println(\"total: ${produk.sumOf { it.harga }}\")\n}",
+  "missions": [
+   {
+    "t": "Teks ke angka",
+    "brief": "Nilai JSON \"85000\" harus menjadi Int agar bisa dijumlahkan.",
+    "code": "fun main() {\n    val harga = \"85000\".{A}()\n    println(harga + 15000)\n}",
+    "blanks": {
+     "A": [
+      "toInt",
+      "toString"
+     ]
+    },
+    "goal": {
+     "out": "100000"
+    },
+    "hint": "Ubah ke angka.",
+    "why": "Serialization memeriksa tipe; angka yang dikirim sebagai teks harus diubah dulu."
+   },
+   {
+    "t": "Kolom asing",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val baris = mapOf(\"nama\" to \"Kopi\", \"promo\" to \"ya\")\n    val dipakai = baris.filterKeys { it == \"nama\" }\n    println(dipakai.size)\n}",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "Hanya kolom yang dikenal.",
+    "why": "ignoreUnknownKeys membuat aplikasi lama tetap jalan saat server menambah kolom."
+   }
+  ]
+ },
+ "kmp-2-2": {
+  "intro": "Compose Multiplatform memakai @Composable dan state yang sama dengan Android, lalu dirender di iOS dan desktop. Di sini satu fungsi tampilan menghasilkan layar yang sama untuk tiga target.",
+  "parts": [
+   [
+    "@Composable fun App()",
+    "Satu titik masuk tampilan."
+   ],
+   [
+    "var tampil by remember { mutableStateOf(false) }",
+    "State seperti di Android."
+   ],
+   [
+    "AnimatedVisibility(tampil)",
+    "Muncul dengan animasi."
+   ]
+  ],
+  "main": "fun App(tampil: Boolean): String {\n    val isi = if (tampil) \" + gambar\" else \"\"\n    return \"[Tombol Klik saya$isi]\"\n}\n\nfun main() {\n    var tampil = false\n    println(\"awal: \" + App(tampil))\n    tampil = !tampil\n    for (target in listOf(\"Android\", \"iOS\", \"Desktop\")) {\n        println(\"$target: \" + App(tampil))\n    }\n}",
+  "missions": [
+   {
+    "t": "Bolak-balik",
+    "brief": "Klik tombol membalik state tampil dari true menjadi false.",
+    "code": "fun main() {\n    var tampil = true\n    tampil = {A}\n    println(tampil)\n}",
+    "blanks": {
+     "A": [
+      "!tampil",
+      "true"
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Operator ! membalik Boolean.",
+    "why": "onClick = { tampil = !tampil } membuat tombol bekerja sebagai sakelar."
+   },
+   {
+    "t": "Tampilan sama",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun App() = \"[Halo]\"\n\nfun main() {\n    println(App() == App())\n}",
+    "choices": [
+     "true",
+     "false",
+     "[Halo]"
+    ],
+    "hint": "Fungsi yang sama.",
+    "why": "Tampilan bersama menghasilkan UI yang sama di setiap platform."
+   }
+  ]
+ },
+ "kmp-3-1": {
+  "intro": "KMP wizard membuat proyek dengan modul composeApp, shared, dan iosApp. Gradle task berbeda untuk setiap target: installDebug untuk Android, run untuk desktop, dan Xcode untuk iOS. Di sini task dipilih dari target.",
+  "parts": [
+   [
+    "composeApp",
+    "Aplikasi dengan tampilan bersama."
+   ],
+   [
+    "shared",
+    "Logika bersama."
+   ],
+   [
+    "iosApp",
+    "Proyek Xcode."
+   ],
+   [
+    "./gradlew :shared:allTests",
+    "Menjalankan tes kode bersama."
+   ]
+  ],
+  "main": "fun main() {\n    val perintah = mapOf(\n        \"android\" to \"./gradlew :composeApp:installDebug\",\n        \"desktop\" to \"./gradlew :composeApp:run\",\n        \"ios\" to \"buka iosApp/iosApp.xcodeproj di Xcode\",\n    )\n    for (target in listOf(\"android\", \"desktop\", \"ios\", \"web\")) {\n        println(\"$target: ${perintah[target] ?: \"belum disiapkan\"}\")\n    }\n}",
+  "missions": [
+   {
+    "t": "Tes kode bersama",
+    "brief": "Bentuk task Gradle untuk menjalankan semua tes modul shared.",
+    "code": "fun main() {\n    val modul = \"shared\"\n    println({A})\n}",
+    "blanks": {
+     "A": [
+      "\"./gradlew :$modul:allTests\"",
+      "\"./gradlew allTests:$modul\""
+     ]
+    },
+    "goal": {
+     "out": "./gradlew :shared:allTests"
+    },
+    "hint": "Format :modul:task.",
+    "why": "Gradle menulis task sebagai :nama-modul:nama-task."
+   },
+   {
+    "t": "Target tidak ada",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val perintah = mapOf(\"android\" to \"installDebug\")\n    println(perintah[\"web\"] ?: \"belum disiapkan\")\n}",
+    "choices": [
+     "belum disiapkan",
+     "null",
+     "installDebug"
+    ],
+    "hint": "Kunci web tidak ada.",
+    "why": "Target hanya tersedia jika dipilih di wizard."
+   }
+  ]
+ },
+ "kmp-3-2": {
+  "intro": "Koin mendaftarkan cara membuat objek dalam module, lalu get() mengisi dependensi secara otomatis. single membuat satu objek untuk seluruh aplikasi. Di sini Koin ditiru dengan map berisi fungsi pembuat.",
+  "parts": [
+   [
+    "module { single { ... } }",
+    "Mendaftarkan objek tunggal."
+   ],
+   [
+    "get()",
+    "Mengambil dependensi yang sudah didaftarkan."
+   ],
+   [
+    "viewModel { KursViewModel(get()) }",
+    "ViewModel dengan repository."
+   ],
+   [
+    "koinViewModel()",
+    "Dipakai di layar Compose."
+   ]
+  ],
+  "main": "class KursApi\nclass KursRepository(val api: KursApi)\n\nclass Koin {\n    private val pembuat = mutableMapOf<String, () -> Any>()\n    private val tunggal = mutableMapOf<String, Any>()\n    fun single(nama: String, f: () -> Any) { pembuat[nama] = f }\n    fun get(nama: String): Any = tunggal.getOrPut(nama) { pembuat.getValue(nama)() }\n}\n\nfun main() {\n    val koin = Koin()\n    koin.single(\"api\") { KursApi() }\n    koin.single(\"repo\") { KursRepository(koin.get(\"api\") as KursApi) }\n    val r1 = koin.get(\"repo\") as KursRepository\n    val r2 = koin.get(\"repo\") as KursRepository\n    println(\"repo sama: ${r1 === r2}, api sama: ${r1.api === r2.api}\")\n}",
+  "missions": [
+   {
+    "t": "Ambil dari wadah",
+    "brief": "Repository butuh KursApi. Ambil dari wadah, jangan buat sendiri.",
+    "code": "class Api\n\nval wadah = mapOf(\"api\" to Api())\nfun get(n: String) = wadah.getValue(n)\n\nfun main() {\n    val a = {A}\n    println(a === wadah[\"api\"])\n}",
+    "blanks": {
+     "A": [
+      "get(\"api\")",
+      "Api()"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "get() mengambil objek terdaftar.",
+    "why": "Dengan get(), semua class memakai objek yang sama dan mudah diganti saat tes."
+   },
+   {
+    "t": "single",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val tunggal = mutableMapOf<String, Any>()\n    var dibuat = 0\n    repeat(3) { tunggal.getOrPut(\"api\") { dibuat++; Any() } }\n    println(dibuat)\n}",
+    "choices": [
+     "1",
+     "3",
+     "0"
+    ],
+    "hint": "getOrPut hanya membuat jika belum ada.",
+    "why": "single membuat objek sekali, lalu memakainya ulang."
+   }
+  ]
+ },
+ "kmp-3-3": {
+  "intro": "SQLDelight menulis kueri SQL di berkas .sq, lalu membuat fungsi Kotlin yang aman tipe untuk semua platform. INSERT OR REPLACE memperbarui baris jika kuncinya sudah ada. Di sini tabel kurs ditiru dengan map.",
+  "parts": [
+   [
+    "CREATE TABLE kurs (kode TEXT PRIMARY KEY, ...)",
+    "Tabel di kode bersama."
+   ],
+   [
+    "semua: SELECT * FROM kurs ORDER BY kode;",
+    "Kueri bernama menjadi fungsi semua()."
+   ],
+   [
+    "INSERT OR REPLACE",
+    "Tambah baru atau perbarui yang sudah ada."
+   ]
+  ],
+  "main": "fun main() {\n    val kurs = sortedMapOf<String, Double>()\n    fun simpan(kode: String, nilai: Double) { kurs[kode] = nilai }\n    simpan(\"USD\", 15800.0)\n    simpan(\"EUR\", 17200.0)\n    simpan(\"USD\", 15850.0)\n    for ((kode, nilai) in kurs) {\n        println(\"$kode = Rp$nilai\")\n    }\n    println(\"jumlah baris: ${kurs.size}\")\n}",
+  "missions": [
+   {
+    "t": "Ganti nilai lama",
+    "brief": "Kurs USD diperbarui. Jumlah baris harus tetap 1.",
+    "code": "fun main() {\n    val kurs = mutableMapOf(\"USD\" to 15800.0)\n    kurs[{A}] = 15850.0\n    println(kurs.size)\n}",
+    "blanks": {
+     "A": [
+      "\"USD\"",
+      "\"usd\""
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Kunci utama harus sama persis.",
+    "why": "INSERT OR REPLACE dengan kunci yang sama memperbarui baris, bukan menambah."
+   },
+   {
+    "t": "Urutan kode",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    val kurs = sortedMapOf(\"USD\" to 1, \"EUR\" to 2, \"JPY\" to 3)\n    println(kurs.keys.first())\n}",
+    "choices": [
+     "EUR",
+     "USD",
+     "JPY"
+    ],
+    "hint": "Diurutkan menurut abjad.",
+    "why": "ORDER BY kode menampilkan mata uang berurutan."
+   }
+  ]
+ },
+ "kmp-3-4": {
+  "intro": "Kode Kotlin di shared bisa dipanggil dari Swift: class menjadi class Swift, dan fungsi suspend menjadi async. Di iOS, hasil ditampilkan setelah ditunggu dengan await. Di sini urutan pemanggilan dari sisi Swift ditiru.",
+  "parts": [
+   [
+    "class Sapaan { fun halo(nama) }",
+    "Dipanggil dari Swift: Sapaan().halo(nama:)."
+   ],
+   [
+    "suspend fun ambilKurs()",
+    "Menjadi async di Swift (dengan SKIE)."
+   ],
+   [
+    "@State var kurs = \"Memuat...\"",
+    "Tampilan SwiftUI menunggu hasil."
+   ]
+  ],
+  "main": "class Sapaan {\n    fun halo(nama: String) = \"Halo, $nama!\"\n    fun ambilKurs(): Double = 15800.0\n}\n\nfun main() {\n    var tampilan = \"Memuat...\"\n    println(\"SwiftUI: $tampilan\")\n    val s = Sapaan()\n    println(\"SwiftUI: \" + s.halo(\"Rina\"))\n    tampilan = \"USD = Rp${s.ambilKurs()}\"\n    println(\"SwiftUI setelah await: $tampilan\")\n}",
+  "missions": [
+   {
+    "t": "Panggil dari Swift",
+    "brief": "Lengkapi pemanggilan method halo.",
+    "code": "class Sapaan {\n    fun halo(nama: String) = \"Halo, $nama!\"\n}\n\nfun main() {\n    println({A})\n}",
+    "blanks": {
+     "A": [
+      "Sapaan().halo(\"Budi\")",
+      "Sapaan.halo(\"Budi\")"
+     ]
+    },
+    "goal": {
+     "out": "Halo, Budi!"
+    },
+    "hint": "Buat objeknya dulu.",
+    "why": "halo adalah method objek, jadi butuh instance Sapaan()."
+   },
+   {
+    "t": "Sebelum await",
+    "brief": "Apa yang tampil sebelum kurs tiba?",
+    "code": "fun main() {\n    var kurs = \"Memuat...\"\n    println(kurs)\n    kurs = \"15800\"\n}",
+    "choices": [
+     "Memuat...",
+     "15800",
+     "null"
+    ],
+    "hint": "Dicetak sebelum diubah.",
+    "why": "Tampilan iOS menunjukkan status memuat sampai fungsi suspend selesai."
+   }
+  ]
+ },
+ "kmp-3-5": {
+  "intro": "Proyek kurs menggabungkan repository, database lokal, dan ViewModel bersama. Data dari cache tampil dulu, lalu diperbarui dari API; jika gagal, pesan ditampilkan tanpa menghapus data lama. Di sini alur segarkan ditiru.",
+  "parts": [
+   [
+    "repo.semua.stateIn(...)",
+    "Daftar kurs dari database."
+   ],
+   [
+    "segarkan()",
+    "Ambil API, simpan ke database."
+   ],
+   [
+    "pesan",
+    "Galat ditampilkan tanpa menghapus data."
+   ]
+  ],
+  "main": "class KursViewModel(private val api: () -> Map<String, Double>) {\n    var daftar = mapOf(\"USD\" to 15700.0)\n    var pesan: String? = null\n    fun segarkan() {\n        try {\n            daftar = api()\n            pesan = null\n        } catch (e: Exception) {\n            pesan = \"Gagal memperbarui: ${e.message}\"\n        }\n    }\n}\n\nfun main() {\n    var online = false\n    val vm = KursViewModel {\n        if (!online) throw Exception(\"offline\")\n        mapOf(\"USD\" to 15850.0, \"EUR\" to 17200.0)\n    }\n    vm.segarkan()\n    println(\"${vm.daftar} | ${vm.pesan}\")\n    online = true\n    vm.segarkan()\n    println(\"${vm.daftar} | ${vm.pesan}\")\n}",
+  "missions": [
+   {
+    "t": "Konversi",
+    "brief": "Ubah 100 USD ke rupiah dengan kurs 15850.",
+    "code": "fun main() {\n    val kurs = 15850.0\n    val usd = 100\n    println((usd {A} kurs).toLong())\n}",
+    "blanks": {
+     "A": [
+      "*",
+      "/"
+     ]
+    },
+    "goal": {
+     "out": "1585000"
+    },
+    "hint": "Jumlah dikali kurs.",
+    "why": "Kurs adalah harga satu unit mata uang asing dalam rupiah."
+   },
+   {
+    "t": "Data lama tetap ada",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "fun main() {\n    var daftar = mapOf(\"USD\" to 15700.0)\n    try {\n        throw Exception(\"offline\")\n    } catch (e: Exception) {\n    }\n    println(daftar.size)\n}",
+    "choices": [
+     "1",
+     "0",
+     "2"
+    ],
+    "hint": "daftar tidak diubah saat gagal.",
+    "why": "Pengguna tetap melihat kurs terakhir walau sedang offline."
+   }
+  ]
+ }
+}
