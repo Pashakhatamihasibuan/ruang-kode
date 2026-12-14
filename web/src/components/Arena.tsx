@@ -60,7 +60,8 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [busy, setBusy] = useState(false);
   const [edMsg, setEdMsg] = useState<string | null>(null);
   const [synLn, setSynLn] = useState<number | null>(null);
-  const canTrace = lang === "py";
+  const canTrace = lang === "py" || js;
+  const apiRef = useRef<unknown>(game.api);
   const tutSteps: TutStep[] = [
     { t: "Apa yang ada di ruangan ini", body: <>{js
                 ? <p>Di dunia ini, robot koki <b>Jeka</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>console.log</code> muncul di <b>Konsol</b>.{stations.loop ? <> Kode asinkron punya <b>dapur event loop</b>: call stack, Web API, antrean macrotask, dan antrean microtask.</> : null}</p>
@@ -150,18 +151,20 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
 
   const load_ = useCallback((r: Run, c: string, lbl: string, autoplay: boolean) => {
     if (autoplay) enter3d();
+    if (lbl === "Contoh utama") apiRef.current = game.api;
     setRun(r); setCode(c); setBase(c); setDraft(c); setEdMsg(null); setLabel(lbl); setI(-1); setPlaying(autoplay);
-  }, [enter3d]);
+  }, [enter3d, game.api]);
 
   /** Jalankan isi editor: rekam ulang di browser (Python), lalu robot 3D mengikuti kode pelajar. */
   async function runDraft() {
     if (busy) return;
     if (draft === code && run) { setTab("langkah"); setI(-1); setPlaying(true); enter3d(); return; }
     if (!canTrace) { setEdMsg("Kode bahasa ini direkam saat situs dibangun, jadi editanmu belum bisa diputar di 3D. Yang diputar tetap kode aslinya."); return; }
-    setBusy(true); setSynLn(null); setEdMsg("Menyiapkan Python…");
+    setBusy(true); setSynLn(null); setEdMsg(js ? "Menyiapkan mesin JavaScript…" : "Menyiapkan Python…");
     try {
-      const { tracePy } = await import("@/game/pytrace");
-      const r = await tracePy(draft, (st) => setEdMsg(st));
+      const r = js
+        ? await (await import("@/game/jstrace")).traceJs(draft, game.lang === "ts" ? "ts" : "js", apiRef.current, (st) => setEdMsg(st))
+        : await (await import("@/game/pytrace")).tracePy(draft, (st) => setEdMsg(st));
       setLiveSt(stationsFor(draft, slang));
       enter3d();
       setRun(r); setCode(draft); setLabel("Kodemu"); setI(-1); setPlaying(true);
@@ -219,6 +222,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   }
 
   function openMission(k: number) {
+    apiRef.current = game.missions[k]?.api ?? game.api;
     setMi(k); setPick({}); setChoice(null); setResult(null);
     const m = game.missions[k];
     setTab("misi");

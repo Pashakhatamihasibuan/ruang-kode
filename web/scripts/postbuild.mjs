@@ -60,3 +60,28 @@ for (const f of await readdir(ROOT)) if (/^google[\w]+\.html$/.test(f)) await cp
   await writeFile(f, (await readFile(f, "utf8")).replace("__BUILD__", Date.now().toString(36)));
   console.log("sw.js: versi build dipasang");
 }
+
+// Kompiler TypeScript + berkas lib untuk menjalankan ulang kode JS/TS siswa di /lab/js (dimuat hanya saat diklik)
+{
+  const lib = path.resolve("node_modules", "typescript", "lib");
+  const dst = path.join(OUT, "lab", "ts");
+  try {
+    await stat(lib);
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(dst, { recursive: true });
+    await cp(path.join(lib, "typescript.js"), path.join(dst, "typescript.js"));
+    const need = new Set();
+    const walk = async (name) => {
+      if (need.has(name)) return;
+      need.add(name);
+      const t = await readFile(path.join(lib, name), "utf8");
+      for (const m of t.matchAll(/\/\/\/\s*<reference lib="([^"]+)"/g)) await walk(`lib.${m[1].toLowerCase()}.d.ts`);
+    };
+    for (const n of ["lib.es2024.d.ts", "lib.dom.d.ts"]) await walk(n);
+    // satu skrip berisi semua berkas lib (dimuat dengan <script>, jadi tidak butuh CORS dari iframe sandbox)
+    const all = {};
+    for (const n of need) all[n] = await readFile(path.join(lib, n), "utf8");
+    await writeFile(path.join(dst, "libs.js"), `self.RK_TSLIB=${JSON.stringify(all)};`);
+    console.log(`TypeScript untuk lab: ${need.size} berkas lib`);
+  } catch (e) { console.warn("lewati TypeScript lab:", e.message); }
+}

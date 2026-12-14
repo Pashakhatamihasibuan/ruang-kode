@@ -89,6 +89,8 @@ def build_all(src, byid):
     res = trace(jobs)
     for lid, s, b, mcode, main_i, ms in plan:
         g = {"intro": s.get("intro") or "", "parts": s.get("parts") or [], "lang": "ts" if (s.get("lang") or b.get("lang")) == "ts" else "js"}
+        if s.get("api"):
+            g["api"] = s["api"]  # rute fetch tiruan, dipakai saat pelajar menjalankan ulang kodenya di browser
         if main_i is not None:
             main = res[main_i]
             if main["err"] and not s.get("main_err"):
@@ -107,6 +109,8 @@ def build_all(src, byid):
                     raise SystemExit(f"game {lid} misi {i + 1}: pilihan kembar")
                 out.append({"type": "tebak", "t": m["t"], "brief": m["brief"], "code": m["code"], "choices": m["choices"],
                             "a": m["choices"].index(ans), "run": r, "hint": m.get("hint", ""), "why": m.get("why", "")})
+                if m.get("api"):
+                    out[-1]["api"] = m["api"]
                 continue
             runs, n_ok = {}, 0
             for key, j in ref:
@@ -121,6 +125,8 @@ def build_all(src, byid):
             names = sorted(m["blanks"])
             out.append({"type": "isi", "t": m["t"], "brief": m["brief"], "code": m["code"], "blanks": [[n, m["blanks"][n]] for n in names],
                         "goal": m.get("goal") or {}, "runs": runs, "hint": m.get("hint", ""), "why": m.get("why", "")})
+            if m.get("api"):
+                out[-1]["api"] = m["api"]
         g["missions"] = out
         b["game"] = g
     return len(plan)
