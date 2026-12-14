@@ -183,6 +183,7 @@ def raw_dart(text, d, inp, nlines):
     env = {**os.environ, "RK_MAX": str(MAX), "RK_USER_LINES": str(nlines),
            "RK_DART": os.environ.get("RK_DART") or shutil.which("dart") or "/tmp/tc/dart-sdk/bin/dart"}
     for _ in range(3):
+        (Path(d) / "out.txt").unlink(missing_ok=True)  # keluaran program ditambahkan ke berkas ini; kosongkan tiap percobaan
         p = subprocess.run(["node", str(NAT / "dtrace.mjs"), str(d)], env=env, capture_output=True, text=True, timeout=120)
         rf = Path(d) / "res.json"
         if not rf.exists():
@@ -192,7 +193,9 @@ def raw_dart(text, d, inp, nlines):
         # Tandanya: keluaran langkah terakhir tertinggal lebih dari satu baris dari keluaran akhir. Ulangi.
         st = raw.get("steps") or []
         last = (st[-1].get("o") or "") if st else ""
-        if raw.get("cut") or raw.get("err") or not st or last.count("\n") >= (raw.get("out") or "").count("\n") - 1:
+        # Terpotong padahal langkahnya belum mencapai batas juga tanda VM service macet di bawah beban.
+        macet = raw.get("cut") and len(st) < MAX
+        if not macet and (raw.get("cut") or raw.get("err") or not st or last.count("\n") >= (raw.get("out") or "").count("\n") - 1):
             break
         rf.unlink()
     return raw

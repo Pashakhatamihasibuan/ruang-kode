@@ -1,0 +1,900 @@
+{
+ "_kind": "native",
+ "_lang": "dart",
+ "slm-1-1": {
+  "intro": "Desain mobile ditulis dalam dp (density-independent pixel), bukan piksel layar. Ponsel yang lebih tajam punya lebih banyak piksel per dp, jadi ukuran 360 dp bisa menjadi 1080 piksel. Jarak di desain yang baik biasanya kelipatan 8. Studio ini menghitung keduanya.",
+  "parts": [
+   [
+    "dp",
+    "Satuan ukuran yang sama di semua ponsel."
+   ],
+   [
+    "px = dp x kepadatan",
+    "Piksel nyata di layar."
+   ],
+   [
+    "mdpi 1x, xhdpi 2x, xxhdpi 3x",
+    "Kelas kepadatan layar."
+   ],
+   [
+    "Grid 8 dp",
+    "Jarak 8, 16, 24, 32."
+   ]
+  ],
+  "main": "void main() {\n  const lebarDp = 360;\n  final kepadatan = {'mdpi': 1, 'xhdpi': 2, 'xxhdpi': 3};\n  for (final e in kepadatan.entries) {\n    print('${e.key}: $lebarDp dp = ${lebarDp * e.value} px');\n  }\n  final jarak = [8, 16, 24, 12, 20];\n  final kelipatan8 = jarak.where((j) => j % 8 == 0).toList();\n  print('Kelipatan 8: $kelipatan8');\n}\n",
+  "missions": [
+   {
+    "t": "dp ke px",
+    "brief": "Tombol setinggi 48 dp di layar xxhdpi (3x). Berapa pikselnya?",
+    "code": "void main() {\n  const dp = 48, kepadatan = 3;\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "dp * kepadatan",
+      "dp ~/ kepadatan",
+      "dp + kepadatan"
+     ]
+    },
+    "goal": {
+     "out": "144"
+    },
+    "hint": "Setiap dp berisi 3 piksel.",
+    "why": "px = dp x kepadatan, jadi 48 x 3 = 144 piksel."
+   },
+   {
+    "t": "Grid 8",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final jarak = [4, 8, 16, 18];\n  print(jarak.where((j) => j % 8 == 0).length);\n}",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Cari yang habis dibagi 8.",
+    "why": "Hanya 8 dan 16 yang kelipatan 8."
+   }
+  ]
+ },
+ "slm-1-2": {
+  "intro": "Ikon diekspor sebagai SVG agar tetap tajam di semua ukuran, sedangkan foto diekspor PNG atau WebP dalam beberapa versi: 1x, 2.0x, dan 3.0x. Flutter memilih folder yang sesuai dengan rasio piksel ponsel. Studio ini menghitung ukuran setiap versi gambar.",
+  "parts": [
+   [
+    "assets/icons/ic_cart.svg",
+    "Ikon vektor, satu file cukup."
+   ],
+   [
+    "images/2.0x/, images/3.0x/",
+    "Versi gambar untuk layar tajam."
+   ],
+   [
+    "flutter: assets: - assets/images/",
+    "Mendaftarkan folder aset."
+   ],
+   [
+    "Nama ic_ dan img_",
+    "Konvensi penamaan aset."
+   ]
+  ],
+  "main": "String folder(int rasio) {\n  if (rasio == 1) {\n    return 'images/img_hero.png';\n  }\n  return 'images/$rasio.0x/img_hero.png';\n}\n\nvoid main() {\n  const lebar1x = 120, tinggi1x = 80;\n  for (final r in [1, 2, 3]) {\n    print('${folder(r)} -> ${lebar1x * r} x ${tinggi1x * r} px');\n  }\n  final aset = ['ic_cart.svg', 'img_hero.png', 'ic_home.svg'];\n  print('Ikon vektor: ${aset.where((a) => a.endsWith('.svg')).toList()}');\n}\n",
+  "missions": [
+   {
+    "t": "Folder 3x",
+    "brief": "Lengkapi agar jalur untuk rasio 3 benar.",
+    "code": "void main() {\n  const rasio = 3;\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "'images/$rasio.0x/img_hero.png'",
+      "'images/img_hero.png'",
+      "'images/${rasio}x/img_hero.png'"
+     ]
+    },
+    "goal": {
+     "out": "images/3.0x/img_hero.png"
+    },
+    "hint": "Nama folder memakai .0x.",
+    "why": "Flutter mencari folder bernama 2.0x dan 3.0x. Nama 3x tidak dikenali."
+   },
+   {
+    "t": "Ukuran 2x",
+    "brief": "Gambar 1x berukuran 100 x 60. Apa yang tampil?",
+    "code": "void main() {\n  const l = 100, t = 60;\n  print('${l * 2} x ${t * 2}');\n}",
+    "choices": [
+     "200 x 120",
+     "100 x 60",
+     "300 x 180"
+    ],
+    "hint": "Versi 2x dua kali lebih besar di setiap sisi.",
+    "why": "Versi 2.0x memakai dua kali lebar dan dua kali tinggi."
+   }
+  ]
+ },
+ "slm-1-3": {
+  "intro": "Token desain dari Figma (warna, ukuran huruf, tinggi baris) dipindah ke ThemeData. Di Flutter, tinggi baris ditulis sebagai rasio: height = tinggi baris / ukuran huruf. Studio ini mengubah setiap token tipografi menjadi nilai height.",
+  "parts": [
+   [
+    "ColorScheme.fromSeed(seedColor: ...)",
+    "Warna dari satu benih."
+   ],
+   [
+    "TextStyle(fontSize: 24, height: 32 / 24)",
+    "Tinggi baris 32 dp."
+   ],
+   [
+    "Theme.of(context).textTheme.headlineSmall",
+    "Memakai token di widget."
+   ],
+   [
+    "colorScheme.primaryContainer",
+    "Memakai warna dari tema."
+   ]
+  ],
+  "main": "void main() {\n  final token = {\n    'headlineSmall': [24, 32],\n    'bodyLarge': [16, 24],\n    'labelLarge': [14, 20],\n  };\n  for (final e in token.entries) {\n    final ukuran = e.value[0], baris = e.value[1];\n    print('${e.key}: fontSize $ukuran, height ${(baris / ukuran).toStringAsFixed(2)}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Rasio tinggi baris",
+    "brief": "Token bodyMedium: ukuran 14, tinggi baris 21. Hitung nilai height.",
+    "code": "void main() {\n  const ukuran = 14, baris = 21;\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "baris / ukuran",
+      "ukuran / baris",
+      "baris - ukuran"
+     ]
+    },
+    "goal": {
+     "out": "1.5"
+    },
+    "hint": "Tinggi baris dibagi ukuran huruf.",
+    "why": "height adalah kelipatan ukuran huruf: 21 / 14 = 1,5."
+   },
+   {
+    "t": "Dari height ke dp",
+    "brief": "fontSize 16 dengan height 1.5. Berapa tinggi barisnya (dp)?",
+    "code": "void main() {\n  const ukuran = 16, height = 1.5;\n  print((ukuran * height).toInt());\n}",
+    "choices": [
+     "24",
+     "16",
+     "1"
+    ],
+    "hint": "Kalikan kembali.",
+    "why": "16 x 1,5 = 24 dp, sama dengan token tinggi baris di desain."
+   }
+  ]
+ },
+ "slm-2-1": {
+  "intro": "Auto layout di Figma sama dengan Row dan Column di Flutter: arah vertikal menjadi Column, jarak antaranak menjadi spacing, dan padding tetap padding. Studio ini menghitung tinggi kartu dari isi Column, persis seperti Figma menghitungnya.",
+  "parts": [
+   [
+    "Auto layout vertikal",
+    "Column."
+   ],
+   [
+    "Auto layout horizontal",
+    "Row."
+   ],
+   [
+    "Gap 12",
+    "spacing: 12 atau SizedBox."
+   ],
+   [
+    "Fill container / Hug contents",
+    "Expanded / ukuran mengikuti isi."
+   ]
+  ],
+  "main": "void main() {\n  const padding = 16, gap = 12;\n  final anak = {'Gambar': 160, 'Judul': 24, 'Harga': 20};\n  var tinggi = padding * 2;\n  for (final e in anak.entries) {\n    tinggi += e.value;\n    print('${e.key} ${e.value} dp');\n  }\n  tinggi += gap * (anak.length - 1);\n  print('Tinggi kartu (hug contents): $tinggi dp');\n}\n",
+  "missions": [
+   {
+    "t": "Jumlah gap",
+    "brief": "Column berisi 4 anak dengan gap 8. Berapa total jaraknya?",
+    "code": "void main() {\n  const anak = 4, gap = 8;\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "gap * (anak - 1)",
+      "gap * anak",
+      "gap"
+     ]
+    },
+    "goal": {
+     "out": "24"
+    },
+    "hint": "Jarak hanya ada di antara dua anak.",
+    "why": "4 anak punya 3 celah, jadi 3 x 8 = 24 dp."
+   },
+   {
+    "t": "Arah layout",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const arah = 'horizontal';\n  print(arah == 'vertikal' ? 'Column' : 'Row');\n}",
+    "choices": [
+     "Row",
+     "Column",
+     "Stack"
+    ],
+    "hint": "Horizontal berarti ke samping.",
+    "why": "Auto layout horizontal menyusun anak ke samping, sama dengan Row."
+   }
+  ]
+ },
+ "slm-2-2": {
+  "intro": "Layar login yang rapi punya kolom email dengan keyboard email, kolom sandi yang bisa disembunyikan, dan tombol ikon mata dengan tooltip. Studio ini meniru tombol mata: setiap ketukan membalik state _sembunyi, lalu teks, ikon, dan tooltip ikut berubah.",
+  "parts": [
+   [
+    "obscureText: _sembunyi",
+    "Sandi tampil sebagai titik."
+   ],
+   [
+    "setState(() => _sembunyi = !_sembunyi)",
+    "Ketukan membalik state."
+   ],
+   [
+    "tooltip: ...",
+    "Label untuk pembaca layar."
+   ],
+   [
+    "autofillHints",
+    "Isian otomatis dari pengelola sandi."
+   ]
+  ],
+  "main": "void main() {\n  const sandi = 'kopi88';\n  var sembunyi = true;\n  for (var tap = 0; tap < 3; tap++) {\n    final tampil = sembunyi ? '*' * sandi.length : sandi;\n    final tooltip = sembunyi ? 'Tampilkan sandi' : 'Sembunyikan sandi';\n    print('$tampil  ($tooltip)');\n    sembunyi = !sembunyi;\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Membalik state",
+    "brief": "Setelah satu ketukan, sandi harus terlihat.",
+    "code": "void main() {\n  var sembunyi = true;\n  sembunyi = {A};\n  print(sembunyi ? '******' : 'kopi88');\n}",
+    "blanks": {
+     "A": [
+      "!sembunyi",
+      "sembunyi",
+      "true"
+     ]
+    },
+    "goal": {
+     "out": "kopi88"
+    },
+    "hint": "Balik nilainya.",
+    "why": "!sembunyi mengubah true menjadi false sehingga sandi ditampilkan."
+   },
+   {
+    "t": "Tooltip",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const sembunyi = false;\n  print(sembunyi ? 'Tampilkan sandi' : 'Sembunyikan sandi');\n}",
+    "choices": [
+     "Sembunyikan sandi",
+     "Tampilkan sandi",
+     "false"
+    ],
+    "hint": "Sandi sedang terlihat.",
+    "why": "Saat sandi terlihat, tombol menawarkan untuk menyembunyikannya."
+   }
+  ]
+ },
+ "slm-3-1": {
+  "intro": "GridView dengan maxCrossAxisExtent membuat jumlah kolom menyesuaikan lebar layar: setiap kartu paling lebar 200 dp, dan jumlah kolomnya dibulatkan ke atas. Studio ini memakai rumus yang sama dengan Flutter untuk menghitung kolom dan lebar kartu di beberapa layar.",
+  "parts": [
+   [
+    "maxCrossAxisExtent: 200",
+    "Lebar kartu paling besar."
+   ],
+   [
+    "crossAxisSpacing: 12",
+    "Jarak antarkolom."
+   ],
+   [
+    "mainAxisExtent: 260",
+    "Tinggi kartu tetap."
+   ],
+   [
+    "Card + AspectRatio(1)",
+    "Gambar persegi di atas."
+   ]
+  ],
+  "main": "void main() {\n  const padding = 16, jarak = 12, maks = 200;\n  for (final layar in [360, 600, 840]) {\n    final pakai = layar - padding * 2;\n    final kolom = (pakai / (maks + jarak)).ceil();\n    final lebar = (pakai - jarak * (kolom - 1)) / kolom;\n    print('$layar dp: $kolom kolom, kartu ${lebar.toStringAsFixed(0)} dp');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Jumlah kolom",
+    "brief": "Ruang 568 dp, kartu maksimal 200 dp ditambah jarak 12. Jumlah kolom harus 3.",
+    "code": "void main() {\n  final kolom = (568 / 212).{A}();\n  print(kolom);\n}",
+    "blanks": {
+     "A": [
+      "ceil",
+      "floor"
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Dibulatkan ke atas agar kartu tidak melebihi 200 dp.",
+    "why": "568 / 212 = 2,68. Dengan floor hanya 2 kolom dan setiap kartu menjadi 278 dp, lebih dari batas 200."
+   },
+   {
+    "t": "Lebar kartu",
+    "brief": "Ruang 328 dp, 2 kolom, jarak 12. Apa yang tampil?",
+    "code": "void main() {\n  print((328 - 12) ~/ 2);\n}",
+    "choices": [
+     "158",
+     "164",
+     "152"
+    ],
+    "hint": "Kurangi jarak dulu, baru bagi.",
+    "why": "(328 - 12) / 2 = 158 dp untuk setiap kartu."
+   }
+  ]
+ },
+ "slm-3-3": {
+  "intro": "NavigationBar di bawah menampilkan 3 sampai 5 tujuan. selectedIndex menentukan tujuan yang aktif (ikon terisi), dan onDestinationSelected mengubahnya lewat setState. Studio ini menandai tujuan aktif dengan kurung siku setiap kali pengguna mengetuk.",
+  "parts": [
+   [
+    "selectedIndex: indeks",
+    "Tujuan yang aktif."
+   ],
+   [
+    "onDestinationSelected: (i) => setState(...)",
+    "Ketukan mengganti tujuan."
+   ],
+   [
+    "icon / selectedIcon",
+    "Ikon garis / ikon terisi."
+   ],
+   [
+    "Badge(label: Text('2'))",
+    "Angka kecil di ikon."
+   ]
+  ],
+  "main": "void main() {\n  final tujuan = ['Beranda', 'Menu', 'Pesanan', 'Profil'];\n  var indeks = 0;\n  void tampil() {\n    print([for (var i = 0; i < tujuan.length; i++) i == indeks ? '[${tujuan[i]}]' : tujuan[i]].join(' '));\n  }\n  tampil();\n  for (final tap in [2, 3]) {\n    indeks = tap;\n    tampil();\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Tujuan yang dipilih",
+    "brief": "Pengguna mengetuk Menu. Tampilkan nama tujuan aktif.",
+    "code": "void main() {\n  final tujuan = ['Beranda', 'Menu', 'Pesanan'];\n  final indeks = {A};\n  print(tujuan[indeks]);\n}",
+    "blanks": {
+     "A": [
+      "1",
+      "2",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "Menu"
+    },
+    "hint": "Indeks dimulai dari 0.",
+    "why": "Menu ada di posisi kedua, yaitu indeks 1."
+   },
+   {
+    "t": "Jumlah tujuan",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final tujuan = ['Beranda', 'Menu', 'Pesanan', 'Profil'];\n  print(tujuan.length >= 3 && tujuan.length <= 5);\n}",
+    "choices": [
+     "true",
+     "false",
+     "4"
+    ],
+    "hint": "Pedoman NavigationBar: 3 sampai 5 tujuan.",
+    "why": "Ada 4 tujuan, masih di dalam batas 3 sampai 5."
+   }
+  ]
+ },
+ "slm-4-1": {
+  "intro": "Satu desain harus tetap enak dipakai di ponsel, tablet, dan layar lebar. LayoutBuilder memberi lebar yang tersedia, lalu jumlah kolom dipilih dari titik pisah: 2 kolom di ponsel, 3 mulai 600 dp, dan 4 mulai 840 dp.",
+  "parts": [
+   [
+    "LayoutBuilder(builder: (context, c) ...)",
+    "Membaca lebar tersedia."
+   ],
+   [
+    "c.maxWidth >= 840 ? 4 : ...",
+    "Titik pisah."
+   ],
+   [
+    "GridView.count(crossAxisCount: kolom)",
+    "Grid dengan jumlah kolom tetap."
+   ],
+   [
+    "NavigationRail di layar lebar",
+    "Navigasi pindah ke samping."
+   ]
+  ],
+  "main": "int kolomUntuk(double lebar) {\n  return lebar >= 840 ? 4 : lebar >= 600 ? 3 : 2;\n}\n\nvoid main() {\n  final perangkat = {'Ponsel': 360.0, 'Ponsel lipat': 673.0, 'Tablet': 900.0};\n  for (final e in perangkat.entries) {\n    print('${e.key} (${e.value.toInt()} dp): ${kolomUntuk(e.value)} kolom');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Titik pisah",
+    "brief": "Layar tepat 600 dp harus mendapat 3 kolom.",
+    "code": "void main() {\n  const lebar = 600;\n  final kolom = lebar {A} 600 ? 3 : 2;\n  print(kolom);\n}",
+    "blanks": {
+     "A": [
+      ">=",
+      ">"
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Mulai 600 berarti 600 ikut.",
+    "why": "Dengan > lebar 600 belum dihitung sebagai layar sedang."
+   },
+   {
+    "t": "Layar lebar",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const lebar = 1024;\n  print(lebar >= 840 ? 4 : lebar >= 600 ? 3 : 2);\n}",
+    "choices": [
+     "4",
+     "3",
+     "2"
+    ],
+    "hint": "Periksa titik pisah terbesar dulu.",
+    "why": "1024 sudah lebih dari 840, jadi 4 kolom."
+   }
+  ]
+ },
+ "slm-4-2": {
+  "intro": "Golden test menyimpan gambar acuan widget, lalu setiap tes berikutnya membandingkan hasil gambar baru piksel demi piksel. Jika ada piksel berbeda, tes gagal dan kamu tahu tampilan berubah. Studio ini membandingkan dua deret nilai piksel kecil.",
+  "parts": [
+   [
+    "matchesGoldenFile('goldens/...png')",
+    "Membandingkan dengan gambar acuan."
+   ],
+   [
+    "flutter test --update-goldens",
+    "Membuat atau memperbarui acuan."
+   ],
+   [
+    "tester.view.physicalSize",
+    "Ukuran layar tes yang tetap."
+   ],
+   [
+    "devicePixelRatio = 1.0",
+    "Rasio piksel tetap agar hasil sama."
+   ]
+  ],
+  "main": "void main() {\n  final acuan = [255, 255, 128, 0, 0, 64];\n  final baru = [255, 255, 128, 0, 10, 64];\n  var beda = 0;\n  for (var i = 0; i < acuan.length; i++) {\n    if (acuan[i] != baru[i]) {\n      beda++;\n      print('piksel $i: ${acuan[i]} -> ${baru[i]}');\n    }\n  }\n  print(beda == 0 ? 'Golden cocok' : 'Golden gagal: $beda piksel berbeda');\n}\n",
+  "missions": [
+   {
+    "t": "Hitung perbedaan",
+    "brief": "Hitung piksel yang berbeda agar hasilnya 2.",
+    "code": "void main() {\n  final a = [1, 2, 3, 4, 5];\n  final b = [1, 9, 3, 7, 5];\n  var beda = 0;\n  for (var i = 0; i < a.length; i++) {\n    if ({A}) beda++;\n  }\n  print(beda);\n}",
+    "blanks": {
+     "A": [
+      "a[i] != b[i]",
+      "a[i] == b[i]"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Yang dihitung adalah yang tidak sama.",
+    "why": "== menghitung piksel yang sama (3), padahal yang dicari adalah piksel yang berubah."
+   },
+   {
+    "t": "Hasil tes",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const beda = 0;\n  print(beda == 0 ? 'cocok' : 'gagal');\n}",
+    "choices": [
+     "cocok",
+     "gagal",
+     "0"
+    ],
+    "hint": "Tidak ada piksel berbeda.",
+    "why": "Golden test lulus jika semua piksel sama dengan acuan."
+   }
+  ]
+ },
+ "slm-4-3": {
+  "intro": "Proyek kedai kopi menggabungkan semua langkah slicing: kartu produk di grid, harga dalam format Rupiah, dan badge jumlah pesanan di navigasi bawah. Studio ini menghitung isi keranjang dan teks yang tampil di kartu dan badge.",
+  "parts": [
+   [
+    "Kartu produk",
+    "Gambar, nama, harga."
+   ],
+   [
+    "rupiah.format(harga)",
+    "Rp22.000."
+   ],
+   [
+    "Badge(label: Text('$jumlah'))",
+    "Jumlah pesanan."
+   ],
+   [
+    "Tombol tambah",
+    "Mengubah state keranjang."
+   ]
+  ],
+  "main": "String rp(int n) {\n  final s = n.toString();\n  final b = StringBuffer('Rp');\n  for (var i = 0; i < s.length; i++) {\n    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');\n    b.write(s[i]);\n  }\n  return b.toString();\n}\n\nvoid main() {\n  final menu = {'Kopi Susu Aren': 22000, 'Americano': 18000, 'Croissant': 25000};\n  final keranjang = <String>[];\n  for (final e in menu.entries) {\n    print('Kartu: ${e.key} ${rp(e.value)}');\n  }\n  keranjang.add('Kopi Susu Aren');\n  keranjang.add('Croissant');\n  final total = keranjang.fold(0, (s, n) => s + menu[n]!);\n  print('Badge Pesanan: ${keranjang.length}, total ${rp(total)}');\n}\n",
+  "missions": [
+   {
+    "t": "Isi badge",
+    "brief": "Badge menampilkan jumlah barang di keranjang.",
+    "code": "void main() {\n  final keranjang = ['Americano', 'Croissant', 'Americano'];\n  print('Badge: ${{A}}');\n}",
+    "blanks": {
+     "A": [
+      "keranjang.length",
+      "keranjang.toSet().length",
+      "keranjang.first"
+     ]
+    },
+    "goal": {
+     "out": "Badge: 3"
+    },
+    "hint": "Hitung semua barang, termasuk yang sama.",
+    "why": "toSet membuang duplikat sehingga Americano kedua tidak terhitung."
+   },
+   {
+    "t": "Total belanja",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final harga = {'Americano': 18000, 'Croissant': 25000};\n  print(harga['Americano']! * 2 + harga['Croissant']!);\n}",
+    "choices": [
+     "61000",
+     "43000",
+     "36000"
+    ],
+    "hint": "Dua Americano dan satu Croissant.",
+    "why": "18.000 x 2 + 25.000 = 61.000."
+   }
+  ]
+ },
+ "slm-5-1": {
+  "intro": "Sebelum menulis kode, periksa desain layar Masuk: setiap elemen yang bisa diketuk harus setinggi minimal 48 dp agar mudah dijangkau jempol. Studio ini memeriksa daftar elemen dari desain dan menandai yang terlalu kecil.",
+  "parts": [
+   [
+    "Target sentuh 48 dp",
+    "Batas minimum Material."
+   ],
+   [
+    "TextField 56 dp",
+    "Tinggi kolom isian."
+   ],
+   [
+    "FilledButton 48 dp",
+    "Tombol utama."
+   ],
+   [
+    "TextButton 'Lupa kata sandi?'",
+    "Tautan kecil, tetap 48 dp area ketuk."
+   ]
+  ],
+  "main": "void main() {\n  final elemen = {\n    'TextField Email': 56,\n    'TextField Kata sandi': 56,\n    'Lupa kata sandi?': 40,\n    'Tombol Masuk': 48,\n    'Tombol Google': 48,\n  };\n  var masalah = 0;\n  for (final e in elemen.entries) {\n    final ok = e.value >= 48;\n    if (!ok) masalah++;\n    print('${e.key.padRight(22)}${e.value} dp ${ok ? 'OK' : 'terlalu kecil'}');\n  }\n  print('$masalah elemen perlu diperbesar');\n}\n",
+  "missions": [
+   {
+    "t": "Batas minimum",
+    "brief": "Tandai elemen 44 dp sebagai terlalu kecil.",
+    "code": "void main() {\n  const tinggi = 44;\n  print(tinggi {A} 48 ? 'OK' : 'terlalu kecil');\n}",
+    "blanks": {
+     "A": [
+      ">=",
+      "<="
+     ]
+    },
+    "goal": {
+     "out": "terlalu kecil"
+    },
+    "hint": "OK jika minimal 48.",
+    "why": "<= justru menganggap elemen kecil sebagai OK."
+   },
+   {
+    "t": "Elemen yang lolos",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final tinggi = [56, 40, 48, 32];\n  print(tinggi.where((t) => t >= 48).length);\n}",
+    "choices": [
+     "2",
+     "3",
+     "1"
+    ],
+    "hint": "Hitung yang minimal 48.",
+    "why": "Hanya 56 dan 48 yang memenuhi batas sentuh."
+   }
+  ]
+ },
+ "slm-5-2": {
+  "intro": "Spesifikasi layar Masuk memberi tinggi setiap elemen dan jarak di bawahnya. Menjumlahkannya memberi tinggi isi layar, lalu kita bisa tahu apakah layar perlu bisa digulir, terutama saat keyboard terbuka dan memakan sekitar 300 dp.",
+  "parts": [
+   [
+    "Tinggi elemen",
+    "Logo 48, TextField 56, tombol 48."
+   ],
+   [
+    "Jarak bawah",
+    "24, 4, 32, 16, ..."
+   ],
+   [
+    "SafeArea + padding 24",
+    "Ruang di atas dan bawah."
+   ],
+   [
+    "Keyboard terbuka",
+    "Ruang berkurang, perlu SingleChildScrollView."
+   ]
+  ],
+  "main": "void main() {\n  final tinggi = [48, 32, 20, 56, 56, 40, 48, 20, 48, 40];\n  final jarak = [24, 4, 32, 16, 8, 24, 16, 16, 24];\n  final isi = tinggi.fold(0, (a, b) => a + b) + jarak.fold(0, (a, b) => a + b) + 24 * 2;\n  print('Tinggi isi: $isi dp');\n  for (final ruang in [800, 800 - 300]) {\n    print('Ruang $ruang dp: ${isi > ruang ? 'perlu scroll' : 'muat'}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Menjumlahkan jarak",
+    "brief": "Hitung total jarak agar hasilnya 72.",
+    "code": "void main() {\n  final jarak = [24, 16, 32];\n  final total = jarak.fold(0, (a, b) => {A});\n  print(total);\n}",
+    "blanks": {
+     "A": [
+      "a + b",
+      "a * b",
+      "b"
+     ]
+    },
+    "goal": {
+     "out": "72"
+    },
+    "hint": "Tambahkan setiap jarak ke jumlah sementara.",
+    "why": "fold dengan a + b menjumlahkan semua isi: 24 + 16 + 32 = 72."
+   },
+   {
+    "t": "Saat keyboard terbuka",
+    "brief": "Isi layar 620 dp, ruang tersisa 500 dp. Apa yang tampil?",
+    "code": "void main() {\n  const isi = 620, ruang = 500;\n  print(isi > ruang ? 'perlu scroll' : 'muat');\n}",
+    "choices": [
+     "perlu scroll",
+     "muat",
+     "620"
+    ],
+    "hint": "Isi lebih tinggi dari ruang.",
+    "why": "Tanpa scroll, tombol Masuk tertutup keyboard. Karena itu layar dibungkus SingleChildScrollView."
+   }
+  ]
+ },
+ "slm-5-3": {
+  "intro": "Token warna dari desain ditulis sebagai kode hex seperti #8A4B2A, sedangkan Flutter menulisnya Color(0xFF8A4B2A). Dua huruf FF di depan adalah tingkat kejelasan (alpha). Studio ini mengubah angka warna Flutter kembali menjadi kode hex desain untuk dicocokkan.",
+  "parts": [
+   [
+    "Color(0xFF8A4B2A)",
+    "FF = tidak transparan."
+   ],
+   [
+    "primary / surface",
+    "Peran warna di ColorScheme."
+   ],
+   [
+    "inputDecorationTheme",
+    "Gaya semua TextField sekaligus."
+   ],
+   [
+    "filledButtonTheme minimumSize 48",
+    "Gaya semua tombol utama."
+   ]
+  ],
+  "main": "void main() {\n  final token = {'primary': 0xFF8A4B2A, 'surface': 0xFFFBF7F2, 'onPrimary': 0xFFFFFFFF};\n  for (final e in token.entries) {\n    final hex = e.value.toRadixString(16).toUpperCase();\n    print('${e.key.padRight(10)}#${hex.substring(2)}  alpha ${hex.substring(0, 2)}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Buang alpha",
+    "brief": "Tampilkan kode warna desain tanpa dua huruf alpha.",
+    "code": "void main() {\n  final hex = 0xFF6D4C41.toRadixString(16).toUpperCase();\n  print('#${hex.{A}}');\n}",
+    "blanks": {
+     "A": [
+      "substring(2)",
+      "substring(0, 2)",
+      "substring(4)"
+     ]
+    },
+    "goal": {
+     "out": "#6D4C41"
+    },
+    "hint": "Lewati dua huruf pertama.",
+    "why": "substring(0, 2) hanya mengambil FF, dan substring(4) memotong warna terlalu banyak."
+   },
+   {
+    "t": "Arti FF",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  print(0xFF.toString());\n}",
+    "choices": [
+     "255",
+     "100",
+     "FF"
+    ],
+    "hint": "FF heksadesimal sama dengan angka berapa?",
+    "why": "FF = 255, nilai alpha tertinggi, artinya warna tidak transparan sama sekali."
+   }
+  ]
+ },
+ "slm-5-4": {
+  "intro": "Kerangka layar Masuk memakai SafeArea agar tidak tertutup poni ponsel, SingleChildScrollView agar bisa digulir, dan ConstrainedBox dengan lebar maksimal 480 dp agar form tidak terlalu lebar di tablet. Studio ini menghitung lebar form di beberapa layar.",
+  "parts": [
+   [
+    "SafeArea",
+    "Menghindari poni dan bilah sistem."
+   ],
+   [
+    "SingleChildScrollView(padding: 24)",
+    "Bisa digulir saat keyboard terbuka."
+   ],
+   [
+    "ConstrainedBox(maxWidth: 480)",
+    "Form tidak melebar di tablet."
+   ],
+   [
+    "Center",
+    "Form berada di tengah layar lebar."
+   ]
+  ],
+  "main": "void main() {\n  const padding = 24, maks = 480;\n  for (final layar in [360, 800, 1280]) {\n    final ruang = layar - padding * 2;\n    final form = ruang < maks ? ruang : maks;\n    print('Layar $layar dp: form $form dp');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Lebar maksimal",
+    "brief": "Di tablet 800 dp, form tidak boleh lebih dari 480 dp.",
+    "code": "void main() {\n  const ruang = 752, maks = 480;\n  print(ruang < maks ? ruang : {A});\n}",
+    "blanks": {
+     "A": [
+      "maks",
+      "ruang",
+      "800"
+     ]
+    },
+    "goal": {
+     "out": "480"
+    },
+    "hint": "Pakai batas jika ruang lebih besar.",
+    "why": "ConstrainedBox membatasi lebar ke maxWidth saat ruang lebih lebar."
+   },
+   {
+    "t": "Di ponsel",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const layar = 360, padding = 24;\n  print(layar - padding * 2);\n}",
+    "choices": [
+     "312",
+     "336",
+     "360"
+    ],
+    "hint": "Padding ada di kiri dan kanan.",
+    "why": "360 - 24 - 24 = 312 dp, lebih kecil dari 480 sehingga form memakai seluruh ruang ini."
+   }
+  ]
+ },
+ "slm-5-5": {
+  "intro": "Form yang nyaman memindahkan fokus otomatis: tombol Next di keyboard pindah ke kolom berikutnya, dan Done di kolom terakhir langsung mengirim form. Studio ini meniru perjalanan fokus saat pengguna menekan tombol aksi keyboard.",
+  "parts": [
+   [
+    "textInputAction: TextInputAction.next",
+    "Pindah ke kolom berikutnya."
+   ],
+   [
+    "TextInputAction.done",
+    "Kolom terakhir, kirim form."
+   ],
+   [
+    "keyboardType: emailAddress",
+    "Keyboard dengan tombol @."
+   ],
+   [
+    "AutofillGroup",
+    "Mengisi email dan sandi tersimpan."
+   ]
+  ],
+  "main": "void main() {\n  final kolom = ['Email', 'Kata sandi'];\n  final aksi = {'Email': 'next', 'Kata sandi': 'done'};\n  var fokus = 0;\n  while (true) {\n    final nama = kolom[fokus];\n    print('Fokus di $nama, tombol keyboard: ${aksi[nama]}');\n    if (aksi[nama] == 'done') {\n      print('Form dikirim');\n      break;\n    }\n    fokus++;\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Aksi kolom terakhir",
+    "brief": "Kolom sandi adalah yang terakhir. Pilih aksi yang mengirim form.",
+    "code": "void main() {\n  const aksi = {A};\n  print(aksi == 'done' ? 'Form dikirim' : 'Pindah kolom');\n}",
+    "blanks": {
+     "A": [
+      "'done'",
+      "'next'"
+     ]
+    },
+    "goal": {
+     "out": "Form dikirim"
+    },
+    "hint": "Tidak ada kolom berikutnya.",
+    "why": "next di kolom terakhir membuat pengguna harus mengetuk tombol Masuk secara manual."
+   },
+   {
+    "t": "Perjalanan fokus",
+    "brief": "Ada 3 kolom; dua pertama next. Berapa kali tombol keyboard ditekan sampai form terkirim?",
+    "code": "void main() {\n  final aksi = ['next', 'next', 'done'];\n  var tekan = 0;\n  for (final a in aksi) {\n    tekan++;\n    if (a == 'done') break;\n  }\n  print(tekan);\n}",
+    "choices": [
+     "3",
+     "2",
+     "1"
+    ],
+    "hint": "Setiap kolom ditekan sekali.",
+    "why": "Next, next, lalu done: tiga kali tekan."
+   }
+  ]
+ },
+ "slm-5-6": {
+  "intro": "Tombol Masuk punya beberapa state: validasi email lebih dulu, lalu tombol nonaktif dengan spinner saat memuat, lalu snackbar jika gagal. Studio ini memakai RegExp yang sama dengan pelajaran untuk memeriksa email dan mencatat perubahan state.",
+  "parts": [
+   [
+    "RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')",
+    "Pola email sederhana."
+   ],
+   [
+    "setState(() => memuat = true)",
+    "Tombol nonaktif, spinner tampil."
+   ],
+   [
+    "on AuthGagal",
+    "Tampilkan snackbar."
+   ],
+   [
+    "finally: memuat = false",
+    "Tombol aktif kembali."
+   ]
+  ],
+  "main": "final polaEmail = RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');\n\nString? cekEmail(String v) =>\n    polaEmail.hasMatch(v.trim()) ? null : 'Format email belum benar';\n\nvoid masuk(String email, String sandi) {\n  final pesan = cekEmail(email);\n  if (pesan != null) {\n    print('$email: $pesan');\n    return;\n  }\n  var memuat = true;\n  print('$email: memuat = $memuat, tombol nonaktif');\n  try {\n    if (sandi != 'kopi88') {\n      throw Exception('Email atau kata sandi salah');\n    }\n    print('Pindah ke /beranda');\n  } catch (e) {\n    print('Snackbar: Email atau kata sandi salah');\n  } finally {\n    memuat = false;\n    print('memuat = $memuat');\n  }\n}\n\nvoid main() {\n  masuk('rina@contoh', 'kopi88');\n  masuk('rina@contoh.id', 'salah');\n  masuk('rina@contoh.id', 'kopi88');\n}\n",
+  "missions": [
+   {
+    "t": "Email valid",
+    "brief": "Pilih email yang lolos pola.",
+    "code": "void main() {\n  final pola = RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');\n  print(pola.hasMatch({A}));\n}",
+    "blanks": {
+     "A": [
+      "'budi@kopi.id'",
+      "'budi@kopi'",
+      "'budi kopi.id'"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Butuh @ dan titik setelahnya, tanpa spasi.",
+    "why": "budi@kopi tidak punya titik setelah @, dan budi kopi.id tidak punya @."
+   },
+   {
+    "t": "finally",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  var memuat = true;\n  try {\n    throw Exception('gagal');\n  } catch (e) {\n    print('snackbar');\n  } finally {\n    memuat = false;\n  }\n  print(memuat);\n}",
+    "choices": [
+     "snackbar\nfalse",
+     "snackbar\ntrue",
+     "false"
+    ],
+    "hint": "finally selalu dijalankan.",
+    "why": "Apa pun hasilnya, finally mematikan memuat sehingga tombol aktif kembali."
+   }
+  ]
+ },
+ "slm-5-7": {
+  "intro": "QA dengan desain memakai golden test di ukuran layar yang sama dengan desain. Ukuran fisik dibagi devicePixelRatio memberi ukuran dalam dp. Contohnya 1080 x 2400 piksel pada rasio 3 sama dengan desain 360 x 800 dp.",
+  "parts": [
+   [
+    "tester.view.physicalSize = Size(1080, 2400)",
+    "Ukuran layar dalam piksel."
+   ],
+   [
+    "devicePixelRatio = 3",
+    "Kepadatan layar."
+   ],
+   [
+    "matchesGoldenFile('goldens/masuk_360.png')",
+    "Dicocokkan dengan acuan."
+   ],
+   [
+    "flutter test --update-goldens",
+    "Setelah desain disetujui."
+   ]
+  ],
+  "main": "void main() {\n  final perangkat = {\n    'Ponsel A': [1080, 2400, 3],\n    'Ponsel B': [720, 1600, 2],\n    'Tablet': [1600, 2560, 2],\n  };\n  for (final e in perangkat.entries) {\n    final v = e.value;\n    final lebar = v[0] ~/ v[2], tinggi = v[1] ~/ v[2];\n    final cocok = lebar == 360 && tinggi == 800;\n    print('${e.key}: $lebar x $tinggi dp ${cocok ? '(sama dengan desain)' : ''}'.trimRight());\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Piksel ke dp",
+    "brief": "Layar 1440 piksel pada rasio 4. Berapa dp lebarnya?",
+    "code": "void main() {\n  const px = 1440, rasio = 4;\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "px ~/ rasio",
+      "px * rasio",
+      "px - rasio"
+     ]
+    },
+    "goal": {
+     "out": "360"
+    },
+    "hint": "Kebalikan dari dp ke px.",
+    "why": "dp = px / rasio, jadi 1440 / 4 = 360 dp."
+   },
+   {
+    "t": "Ukuran tes",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const lebar = 720 ~/ 2, tinggi = 1600 ~/ 2;\n  print('$lebar x $tinggi');\n}",
+    "choices": [
+     "360 x 800",
+     "720 x 1600",
+     "1440 x 3200"
+    ],
+    "hint": "Bagi dengan rasio 2.",
+    "why": "Layar 720 x 1600 piksel pada rasio 2 sama dengan 360 x 800 dp."
+   }
+  ]
+ }
+}
