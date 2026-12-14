@@ -1,4 +1,5 @@
 import type { Step, Val } from "./types";
+import { isNative, PROF } from "./langs";
 
 const v = (x?: Val) => (x ? x[0] : "?");
 const TIPE: Record<string, string> = { int: "bilangan bulat", float: "pecahan", str: "teks", bool: "boolean", NoneType: "kosong (None)", list: "list", tuple: "tuple", dict: "dict", set: "set", function: "fungsi", type: "kelas", obj: "objek", deque: "deque",
@@ -9,7 +10,10 @@ const TIPE: Record<string, string> = { int: "bilangan bulat", float: "pecahan", 
   number: "angka", string: "teks", boolean: "boolean", undefined: "undefined", null: "null", bigint: "bigint", symbol: "symbol", array: "array", object: "objek", Map: "Map", Set: "Set", Promise: "Promise", Error: "Error", class: "kelas", Date: "Date" };
 const same = (a: Val, b: Val) => a[0] === b[0] && JSON.stringify(a[2] ?? null) === JSON.stringify(b[2] ?? null);
 const show = (x: Val) => (x[1] === "obj" && x[2]?.cls ? `objek ${x[2].cls}(${(x[2].attrs ?? []).map(([k, y]) => `${k}=${y}`).join(", ")})` : x[0]);
-export const tipe = (t: string) => TIPE[t] ?? t;
+const RUBY: Record<string, string> = { Integer: "bilangan bulat (Integer)", Float: "pecahan (Float)", String: "teks (String)", Symbol: "simbol", Array: "array", Hash: "hash", NilClass: "kosong (nil)", TrueClass: "boolean", FalseClass: "boolean", Range: "rentang" };
+const NAT: Record<string, string> = { i32: "bilangan bulat 32-bit", i64: "bilangan bulat 64-bit", u8: "byte", u32: "bilangan bulat tanpa tanda", u64: "bilangan bulat tanpa tanda", usize: "ukuran/indeks (usize)", isize: "bilangan bulat", f32: "pecahan", f64: "pecahan 64-bit", "&str": "teks (&str)",
+  float64: "pecahan 64-bit", int64: "bilangan bulat 64-bit", rune: "karakter (rune)", "std::string": "teks (std::string)", "char[]": "teks (array char)", "const char *": "teks (pointer char)", "char *": "teks (pointer char)", "unsigned int": "bilangan bulat tanpa tanda", "long long": "bilangan bulat 64-bit", enum: "enum" };
+export const tipe = (t: string, lang?: string) => (lang === "ruby" && RUBY[t]) || NAT[t] || TIPE[t] || (/\*$/.test(t) ? `pointer ke ${t.replace(/\s*\*$/, "")}` : t);
 
 /** Kalimat penjelasan satu langkah, dalam bahasa sehari-hari. */
 export function narrate(s: Step, prev: Step | undefined, code: string, lang = "py"): string {
@@ -46,7 +50,7 @@ const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 /** Narasi untuk JavaScript/TypeScript, termasuk event loop. */
 function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): string {
   const java = lang === "java" || lang === "kotlin";
-  const con = lang === "kotlin" ? "println" : java ? "System.out" : "console.log";
+  const con = isNative(lang) ? PROF[lang].print : lang === "kotlin" ? "println" : java ? "System.out" : "console.log";
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
   const scope = s.fn ? s.l ?? {} : s.g;
@@ -68,7 +72,7 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     }
     case "leave":
       if (java && s.fn.startsWith("new ")) return `Konstruktor ${s.fn.slice(4)} selesai. Objek baru siap dipakai, alamatnya disimpan di variabel.`;
-      return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
+      return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" && s.ret[1] !== "NilClass" && s.ret[1] !== "null" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
     case "def": return /^(export\s+)?(abstract\s+)?class\b/.test(line)
       ? `${at}: kelas ${line.replace(/^(export\s+)?(abstract\s+)?class\s+/, "").split(/[\s{<]/)[0]} didefinisikan.`
       : `${at}: deklarasi fungsi ${line.replace(/^(export\s+)?(async\s+)?function\*?\s*/, "").split("(")[0]}() sudah di-hoist, jadi bisa dipanggil sebelum barisnya. Isinya belum dijalankan.`;
@@ -85,6 +89,7 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     case "continue": return `${at}: continue, lompat ke putaran berikutnya.`;
     case "return": return `${at}: return menyiapkan nilai yang dikembalikan.`;
     case "throw": return `${at}: throw melempar ${java ? "exception" : "error"}. Eksekusi melompat ke catch terdekat.`;
+    case "case": return `${at}: ${s.cond ? s.cond + " dicocokkan" : "nilai dicocokkan"} dengan setiap cabang, lalu cabang yang cocok dijalankan.`;
     case "switch": return java ? `${at}: switch mencari case yang cocok dengan nilainya.` : `${at}: switch mencari case yang sama persis (===) dengan nilainya.`;
   }
   const parts: string[] = [];
@@ -98,7 +103,7 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     else if (nMac > 0) parts.push(`${q.mac[q.mac.length - 1]} langsung siap di antrean macrotask`);
     if (nMic > 0) parts.push(`${q.mic[q.mic.length - 1]} masuk antrean microtask`);
   }
-  if (changed.length) parts.push(changed.map((k) => (before[k] ? `${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : `${k} dibuat berisi ${show(scope[k])} (${tipe(scope[k][1])})`)).join(", "));
+  if (changed.length) parts.push(changed.map((k) => (before[k] ? `${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : `${k} dibuat berisi ${show(scope[k])} (${tipe(scope[k][1], lang)})`)).join(", "));
   if (newOut) parts.push(`konsol menampilkan ${JSON.stringify(newOut.replace(/\n$/, ""))}`);
   return parts.length ? `${at}: ${parts.join("; ")}.` : `${at} dijalankan.`;
 }

@@ -353,6 +353,9 @@ def terapkan(root, track, bodies):
     if src.get("_kind") == "kotlin":
         from . import game_kotlin
         return game_kotlin.terapkan(root, track, src, bodies)
+    if src.get("_kind") == "native":
+        from . import game_native
+        return game_native.terapkan(root, track, src, bodies)
     if src.get("_kind") == "git":
         from . import game_git
         return game_git.terapkan(root, track, src, bodies)
