@@ -3,13 +3,13 @@ import type { Step, Val } from "./types";
 
 export interface Board { name: string; vals: number[]; n: number; changed: number[]; ptrs: [string, number][] }
 
-const NUM = new Set(["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize", "isize", "f32", "f64", "Integer", "Float", "unsigned int", "long long", "int", "float", "int64", "int32", "float64", "float32", "Integer", "Long", "Double", "Int", "long", "double", "short", "byte", "Short", "Float"]);
+const NUM = new Set(["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize", "isize", "f32", "f64", "Integer", "Float", "unsigned int", "long long", "int", "float", "int64", "int32", "float64", "float32", "Integer", "Long", "Double", "Int", "long", "double", "short", "byte", "Short", "Float", "numeric", "integer"]);
 const PTR = ["i", "j", "k", "lo", "hi", "mid", "kiri", "kanan", "left", "right", "l", "r", "low", "high", "awal", "akhir", "p", "q", "idx", "pos", "min_i", "maks_i", "pivot_i", "start", "end", "tengah", "mid_i", "cur"];
 
 function nums(v: Val | undefined): number[] | null {
   const x = v?.[2];
   if (!v || !x?.items) return null;
-  const seqT = /\[\]$|^\[\]|^\[\w+; \d+\]$|^(std::)?(vector|array|deque)<|^Vec(Deque)?</.test(v[1]) || v[1] === "Array";
+  const seqT = /\[\]$|^\[\]|^\[\w+; \d+\]$|^(std::)?(vector|array|deque)<|^Vec(Deque)?<|^List<|^(numeric|integer)$/.test(v[1]) || v[1] === "Array";
   if (!seqT && !["list", "deque", "array", "ndarray", "Series", "int[]", "long[]", "double[]", "ArrayList", "LinkedList", "ArrayDeque", "List", "PriorityQueue", "MutableList", "IntArray", "DoubleArray", "LongArray"].includes(v[1]) || x.items.length < 2) return null;
   if (!x.items.every(([, t]) => NUM.has(t))) return null;
   const a = x.items.map(([s]) => (s === "inf" ? Infinity : s === "-inf" ? -Infinity : Number(s)));

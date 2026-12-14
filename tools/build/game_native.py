@@ -29,8 +29,8 @@ CACHE = HERE / ".cache" / "native"
 MAX = 400
 WORKERS = 4
 
-EXT = {"c": "c", "cpp": "cpp", "go": "go", "rust": "rs", "ruby": "rb", "php": "php"}
-BRACE = {"c", "cpp", "go", "rust", "php"}
+EXT = {"c": "c", "cpp": "cpp", "go": "go", "rust": "rs", "ruby": "rb", "php": "php", "r": "R", "csharp": "cs", "dart": "dart"}
+BRACE = {"c", "cpp", "go", "rust", "php", "r", "csharp", "dart"}
 
 # Potongan kode dibungkus pada SATU baris di atasnya agar nomor baris pelajar tidak bergeser.
 WRAP = {
@@ -46,7 +46,13 @@ PRINT = {
     "rust": r"^(println!|print!|dbg!)",
     "ruby": r"^(puts|print|p|pp|printf)\b",
     "php": r"^(echo|print|printf|print_r|var_dump)\b",
+    "r": r"^(print|cat|message|writeLines|str|summary)\s*\(",
+    "csharp": r"^Console\.(Write|WriteLine)\b",
+    "dart": r"^(print|stdout\.write(ln)?)\s*\(",
 }
+
+DART_BOOT = ("\nvoid main() { __a.runZoned(() => __rkMain(), zoneSpecification: __a.ZoneSpecification(print: (s, p, z, line) "
+             "{ __io.File('out.txt').writeAsStringSync('$line\\n', mode: __io.FileMode.append); })); }\n")
 
 
 def _src_hash():
@@ -69,8 +75,13 @@ def program(lang, code):
     elif lang == "rust":
         if re.search(r"^\s*fn\s+main\s*\(", code, re.M):
             return code, 0
-    elif lang == "ruby":
+    elif lang in ("ruby", "r", "csharp"):
         return code, 0
+    elif lang == "dart":
+        # main() diganti namanya di baris yang sama, impor pembungkus ditaruh di awal baris 1: nomor baris tidak bergeser
+        body = code if re.search(r"^\s*(Future<void>|void)?\s*main\s*\(", code, re.M) else "void main() { " + code + "\n}"
+        body = re.sub(r"^(\s*(?:Future<void>\s+|void\s+)?)main(\s*\()", r"\1__rkMain\2", body, count=1, flags=re.M)
+        return "import 'dart:async' as __a; import 'dart:io' as __io; " + body + DART_BOOT, 0
     elif lang == "php":
         return (code, 0) if code.lstrip().startswith("<?php") else ("<?php " + code, 0)
     head, tail = WRAP[lang]
@@ -156,6 +167,53 @@ def raw_ruby(text, d, inp):
     return json.loads((Path(d) / "res.json").read_text())
 
 
+def raw_cs(text, d, inp):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cstrace", NAT / "cstrace.py")
+    cs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cs)
+    e = cs.compile_(d, text)
+    if e:
+        return {"compile": e}
+    return cs.run(d, inp, MAX)
+
+
+def raw_dart(text, d, inp, nlines):
+    (Path(d) / "main.dart").write_text(text)
+    env = {**os.environ, "RK_MAX": str(MAX), "RK_USER_LINES": str(nlines),
+           "RK_DART": os.environ.get("RK_DART") or shutil.which("dart") or "/tmp/tc/dart-sdk/bin/dart"}
+    for _ in range(3):
+        p = subprocess.run(["node", str(NAT / "dtrace.mjs"), str(d)], env=env, capture_output=True, text=True, timeout=120)
+        rf = Path(d) / "res.json"
+        if not rf.exists():
+            raise SystemExit(f"dtrace gagal:\n{p.stderr[-1500:]}\n{text[:300]}")
+        raw = json.loads(rf.read_text())
+        # Kadang VM service berhenti mengirim jeda langkah di tengah jalan (program tetap selesai).
+        # Tandanya: keluaran langkah terakhir tertinggal lebih dari satu baris dari keluaran akhir. Ulangi.
+        st = raw.get("steps") or []
+        last = (st[-1].get("o") or "") if st else ""
+        if raw.get("cut") or raw.get("err") or not st or last.count("\n") >= (raw.get("out") or "").count("\n") - 1:
+            break
+        rf.unlink()
+    return raw
+
+
+def raw_r(text, d, inp):
+    f = Path(d) / "main.R"
+    f.write_text(text)
+    env = {**os.environ, "RK_MAX": str(MAX), "RK_DIR": str(d)}
+    stdin = open(inp) if inp else subprocess.DEVNULL
+    try:
+        p = subprocess.run(["Rscript", "--vanilla", str(NAT / "rtrace.R"), str(f)], cwd=d, env=env, stdin=stdin,
+                           capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        return {"steps": [], "out": "", "stderr": "", "cut": True, "err": "timeout"}
+    rf = Path(d) / "res.json"
+    if not rf.exists():
+        raise SystemExit(f"rtrace gagal:\n{p.stderr[-1500:]}\n{text[:300]}")
+    return json.loads(rf.read_text())
+
+
 def raw_php(text, d, inp):
     f = Path(d) / "main.php"
     f.write_text(text)
@@ -182,7 +240,7 @@ def strip_str(s, lang):
     else:
         s = re.sub(r"'([^'\\]|\\.)'", "''", s)
     s = re.sub(r"//.*$", "", s)
-    if lang in ("ruby", "php"):
+    if lang in ("ruby", "php", "r"):
         s = re.sub(r"(^|\s)#.*$", "", s)
     return s
 
@@ -255,12 +313,14 @@ def analyse(lang, lines):
         if re.match(r"^(else\s+)?if\b", h) and not re.match(r"^if\s+let\b", h):
             k = "if"
             cond[i + 1] = head_cond(re.sub(r"^else\s+", "", h), "if")
+            if lang == "r":
+                cond[i + 1] = paren(re.sub(r"^else\s+", "", h)[2:]) or cond[i + 1]
             if lang == "go" and cond[i + 1] and ";" in cond[i + 1]:
                 cond[i + 1] = cond[i + 1].split(";", 1)[1].strip()
         elif re.match(r"^(while)\b", h):
             k = "stmt" if t.startswith("}") else "while"
             cond[i + 1] = head_cond(h, "while")
-        elif lang == "rust" and re.match(r"^loop\s*\{", h):
+        elif lang in ("rust", "r") and re.match(r"^(loop|repeat)\s*\{", h):
             k = "while"
             cond[i + 1] = "true"
         elif re.match(r"^(for|foreach)\b", h):
@@ -273,6 +333,12 @@ def analyse(lang, lines):
                 k = "for"
                 if lang == "rust" or (lang == "cpp" and ":" in p and ";" not in p):
                     first = re.split(r"\s+in\s+|:", p)[0]
+                elif lang == "r":
+                    first = p.split(" in ")[0]
+                elif lang in ("csharp", "dart"):
+                    first = p.split(" in ")[0] if " in " in p else p.split(";")[0].split("=")[0]
+                    if "(" in first:
+                        first = first[first.index("(") + 1:].split(",")[0]
                 elif lang == "php" and " as " in p:
                     first = p.split(" as ", 1)[1].split("=>")[-1]
                 elif lang == "go" and "range" in p:
@@ -292,6 +358,9 @@ def analyse(lang, lines):
             k = "return"
         elif re.match(PRINT[lang], h):
             k = "print"
+        elif lang == "r":
+            if re.match(r"^[\w.$\[\]\"', ()]+?\s*(<<?-|=)(?!\s*function\b)(?!=)", h):
+                k = "assign"
         elif re.match(r"^(let\s+(mut\s+)?\w+|var\s+\w+|[\w:<>,\s*&\[\]]+?\s+\*?\w+(\[\w*\])?\s*=[^=]|\$?[\w.\[\]>-]+\s*([+\-*/%]?=|:=|\+\+|--)(?!=)|\w+(\s*,\s*\w+)*\s*:=)", h):
             k = "assign"
         kind[i + 1] = k
@@ -460,7 +529,15 @@ def finish(lang, code, raw, off):
         if ln is not None:
             ln -= off
         return {"s": [], "o": "", "err": ["CompileError", (f"baris {ln}: " if ln else "") + msg], "cut": False, "fin": {}, "cerr": ln}
-    kind, cond, var, end, inl, inl_body = analyse(lang, lines)
+    alines = lines
+    if lang in ("csharp", "dart"):
+        # gaya Allman: kurung kurawal pembuka di baris sendiri dipindah ke baris kepala untuk analisis blok
+        alines = list(lines)
+        for i in range(len(alines) - 1):
+            if alines[i + 1].strip() == "{" and alines[i].strip() and not alines[i].rstrip().endswith(("{", ";", ",")):
+                alines[i] = alines[i].rstrip() + " {"
+                alines[i + 1] = ""
+    kind, cond, var, end, inl, inl_body = analyse(lang, alines)
     if lang == "php":
         raw["steps"] = derive_calls(raw["steps"], raw.get("rets"), lines)
     if lang == "go":
@@ -516,6 +593,8 @@ def finish(lang, code, raw, off):
                 s["it"] = 0
                 it.pop(key, None)
             continue
+        if inl[L] and s["k"] == "if" and re.search(r"\belse\b", lines[L - 1]):
+            continue  # if ... else ... satu baris: dua cabang sama-sama bisa mengubah keluaran, jadi c tidak bisa ditebak
         if inl[L]:
             n1 = steps[i + 1] if i + 1 < len(steps) else None
             body = inl_body[L] or ""
@@ -609,6 +688,12 @@ def run_one(lang, code, inp=None):
             raw = raw_gdb(lang, text, d, ip)
         elif lang == "ruby":
             raw = raw_ruby(text, d, ip)
+        elif lang == "r":
+            raw = raw_r(text, d, ip)
+        elif lang == "csharp":
+            raw = raw_cs(text, d, ip)
+        elif lang == "dart":
+            raw = raw_dart(text, d, ip, len(code.split("\n")))
         else:
             raw = raw_php(text, d, ip)
         return finish(lang, code, raw, off)

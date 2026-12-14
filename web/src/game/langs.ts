@@ -1,6 +1,6 @@
 /* Profil setiap dunia kode: judul, papan nama, warna mesin, dan kata kunci khas bahasanya. */
-export type Kind = "py" | "js" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php";
-export const NATIVE = ["c", "cpp", "go", "rust", "ruby", "php"] as const;
+export type Kind = "py" | "js" | "dsa" | "data" | "java" | "kotlin" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart";
+export const NATIVE = ["c", "cpp", "go", "rust", "ruby", "php", "r", "csharp", "dart"] as const;
 export type NativeLang = (typeof NATIVE)[number];
 export const isNative = (x: unknown): x is NativeLang => NATIVE.includes(x as NativeLang);
 
@@ -34,6 +34,9 @@ export const PROF: Record<Kind, Prof> = {
   rust: P({ title: "Pandai Besi Rust", sub: "let, Vec, ownership, dan fn", con: "TERMINAL · println!", print: "println!", paren: false, machine: 0xb7410e, gate: 0x5a2d0c, fnWord: "FN", board: "PAPAN VEC", boardEmpty: "Vec atau array angka akan tampil di sini sebagai batang", none: "()" }),
   ruby: P({ title: "Taman Ruby", sub: "Variabel, array, hash, dan method", con: "KONSOL · puts", print: "puts", paren: false, machine: 0xcc342d, gate: 0x8b1e1a, fnWord: "METHOD", board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "nil" }),
   php: P({ title: "Kantor PHP", sub: "Variabel, array, fungsi, dan objek", con: "HALAMAN · echo", print: "echo", machine: 0x777bb4, gate: 0x4f5b93, board: "PAPAN ARRAY", boardEmpty: "Array angka akan tampil di sini sebagai batang", none: "null" }),
+  r: P({ title: "Lab Statistik R", sub: "Vektor, data frame, dan fungsi", con: "KONSOL · print", print: "print", lc: false, machine: 0x276dc3, gate: 0x165caa, board: "PAPAN VEKTOR", boardEmpty: "Vektor angka akan tampil di sini sebagai batang", none: "NULL" }),
+  csharp: P({ title: "Studio C#", sub: "Variabel, List, method, dan kelas", con: "KONSOL · Console.WriteLine", print: "Console.WriteLine", machine: 0x68217a, gate: 0x239120, fnWord: "METHOD", board: "PAPAN LIST", boardEmpty: "Array atau List angka akan tampil di sini sebagai batang", none: "null" }),
+  dart: P({ title: "Hanggar Dart", sub: "Variabel, List, fungsi, dan kelas", con: "KONSOL · print", print: "print", machine: 0x0175c2, gate: 0x02569b, board: "PAPAN LIST", boardEmpty: "List angka akan tampil di sini sebagai batang", none: "null" }),
 };
 
 /** Jalur framework memakai mesin bahasa dasarnya, tetapi ruangannya diberi nama dan warna sendiri. */
@@ -46,6 +49,7 @@ const FLAVOR: Record<string, Partial<Prof> & Pick<Prof, "title" | "sub">> = {
   jquery: { title: "Meja jQuery", sub: "Selector, event, dan elemen", machine: 0x0769ad, gate: 0x7acef4 },
   laravel: { title: "Kantor Laravel", sub: "Rute, controller, dan Eloquent", machine: 0xff2d20, gate: 0x8f1d16 },
   compose: { title: "Studio Compose", sub: "Composable, state, dan rekomposisi", machine: 0x4285f4, gate: 0x34a853 },
+  flutter: { title: "Studio Flutter", sub: "Widget, state, dan build ulang", machine: 0x02569b, gate: 0x13b9fd },
   kmp: { title: "Jembatan Multiplatform", sub: "Kode bersama untuk Android dan iOS", machine: 0x7f52ff, gate: 0xe44857 },
 };
 export function prof(kind: Kind, track?: string): Prof {
