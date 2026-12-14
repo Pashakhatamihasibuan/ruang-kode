@@ -104,6 +104,7 @@ def finish_lesson(lid, s, ctx, res):
         raise SystemExit(f"game {lid}: contoh utama error {main['err']}")
     g = {"kind": "web", "intro": s.get("intro") or "", "parts": s.get("parts") or [], "fw": fw,
          "main": {"html": main_src.get("html") or "", "css": main_src.get("css") or "", **_slim(main)}, "missions": []}
+
     for i, (typ, m, ref) in enumerate(plan):
         base = {"t": m["t"], "brief": m["brief"], "html": m.get("html") or "", "css": m.get("css") or "", "hint": m.get("hint", ""), "why": m.get("why", "")}
         if typ == "tebak":
@@ -167,5 +168,25 @@ def terapkan(root, track, src, bodies, force=False):
         cache_f.parent.mkdir(parents=True, exist_ok=True)
         cache_f.write_text(json.dumps(new_cache, ensure_ascii=False, separators=(",", ":")) + "\n")
     for lid, g in out.items():
-        byid[lid]["game"] = g
+        byid[lid]["game"] = _meta(g, src[lid], byid[lid])
     return len(out)
+
+
+def _meta(g, s, b):
+    """Lebar layar dan skrip halaman, agar kode yang diedit pelajar bisa dirender ulang di browser dengan kondisi yang sama."""
+    g = dict(g)
+    if s.get("vw"):
+        g["vw"] = s["vw"]
+    js = (s.get("main") or {"js": b.get("js")}).get("js")
+    if js:
+        g["main"] = {**g["main"], "js": js}
+    ms = []
+    for gm, m in zip(g["missions"], s.get("missions") or []):
+        gm = dict(gm)
+        if m.get("vw"):
+            gm["vw"] = m["vw"]
+        if m.get("js"):
+            gm["js"] = m["js"]
+        ms.append(gm)
+    g["missions"] = ms
+    return g

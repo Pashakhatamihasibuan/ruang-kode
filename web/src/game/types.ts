@@ -69,11 +69,11 @@ export interface WebEl {
   bd?: number[]; bc?: string; pd?: number[]; mg?: number[]; pos?: string; rd?: number;
 }
 export interface WebRun { els: WebEl[]; W: number; H: number; f?: number; err?: [string, string]; ok?: boolean }
-interface WebBase { t: string; brief: string; html: string; css: string; hint: string; why: string }
+interface WebBase { t: string; brief: string; html: string; css: string; js?: string; vw?: number; hint: string; why: string }
 export interface WebIsi extends WebBase { type: "isi"; blanks: [string, string[]][]; goal: { desc: string }; runs: Record<string, WebRun> }
 export interface WebTebak extends WebBase { type: "tebak"; choices: string[]; a: number; run: WebRun }
 export type WebMission = WebIsi | WebTebak;
-export interface WebGame { kind: "web"; intro: string; parts: [string, string][]; fw: "tw" | "bs" | null; main: WebRun & { html: string; css: string }; missions: WebMission[] }
+export interface WebGame { kind: "web"; vw?: number; intro: string; parts: [string, string][]; fw: "tw" | "bs" | null; main: WebRun & { html: string; css: string; js?: string }; missions: WebMission[] }
 
 /** Nama singkat elemen: tag#id.kelas-pertama */
 export function elName(e: WebEl) {
