@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memuat data dengan load · Svelte · Ruang Kode</title>
+<meta name="description" content="load di +page.server.js mengambil data di server; halaman menerimanya lewat data; svelte:head untuk SEO.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/svelte/memuat-data-dengan-load">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Memuat data dengan load · Svelte · Ruang Kode"><meta property="og:description" content="load di +page.server.js mengambil data di server; halaman menerimanya lewat data; svelte:head untuk SEO.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/svelte/memuat-data-dengan-load"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Memuat data dengan load", "description": "load di +page.server.js mengambil data di server; halaman menerimanya lewat data; svelte:head untuk SEO.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/svelte/memuat-data-dengan-load", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Svelte", "url": "https://ruang-kode-nine.vercel.app/belajar/svelte"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Svelte", "item": "https://ruang-kode-nine.vercel.app/belajar/svelte"}, {"@type": "ListItem", "position": 3, "name": "Memuat data dengan load", "item": "https://ruang-kode-nine.vercel.app/belajar/svelte/memuat-data-dengan-load"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/svelte">Svelte</a> / Modul 3</nav>
+<div class="eyebrow">Svelte · Modul 3 · Konsep &amp; kode</div><h1>Memuat data dengan load</h1><a class="cta" href="/#svelte-3-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> load di +page.server.js mengambil data di server; halaman menerimanya lewat data; svelte:head untuk SEO.</p><p><b>Bayangkan:</b> load seperti pelayan yang menyiapkan meja lengkap sebelum tamu datang, jadi tamu (dan mesin pencari) langsung melihat hidangannya.</p><p><b>Di dunia kerja:</b> Halaman produk dan artikel di situs SvelteKit memuat data di server agar mudah ditemukan Google.</p>
+<p>Data halaman dimuat di fungsi <code>load</code>. Di <code>+page.server.js</code>, load berjalan <b>hanya di server</b>, cocok untuk mengakses database atau API dengan kunci rahasia.</p>
+<p>Nilai yang dikembalikan load diterima halaman lewat <code>let { data } = $props();</code>. Karena data dimuat di server, HTML yang dikirim sudah berisi konten, bagus untuk <b>SEO</b> dan kecepatan tampil pertama.</p>
+<p>Gunakan <code>error(404, '...')</code> dari <code>@sveltejs/kit</code> jika data tidak ditemukan; SvelteKit menampilkan halaman <code>+error.svelte</code>.</p>
+<div class="lbl">JAVASCRIPT</div><pre><code>// src/routes/produk/[id]/+page.server.js
+import { error } from &#x27;@sveltejs/kit&#x27;;
+import { db } from &#x27;$lib/server/db&#x27;;
+
+export async function load({ params }) {
+  const produk = await db.produk.cari(Number(params.id));
+  if (!produk) error(404, &#x27;Produk tidak ditemukan&#x27;);
+  return { produk };
+}
+
+&lt;!-- src/routes/produk/[id]/+page.svelte --&gt;
+&lt;script&gt;
+  let { data } = $props();
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+  &lt;title&gt;{data.produk.nama} | Toko Svelte&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content={data.produk.deskripsi} /&gt;
+&lt;/svelte:head&gt;
+
+&lt;h1&gt;{data.produk.nama}&lt;/h1&gt;
+&lt;p&gt;Rp{data.produk.harga}&lt;/p&gt;</code></pre>
+<h2>Poin penting</h2><ul><li><code>+page.server.js</code> → hanya di server.</li><li><code>let { data } = $props()</code>.</li><li><code>&lt;svelte:head&gt;</code> untuk title dan meta.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Kenapa memuat data di server bagus untuk SEO?</summary><p class="ok">Jawaban: HTML yang dikirim sudah berisi konten</p><p>Mesin pencari langsung membaca isinya.</p></details>
+<a class="cta" href="/#svelte-3-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/svelte/routing-berbasis-folder-dan-layout">Routing berbasis folder dan layout</a></p><p>Berikutnya: <a href="/belajar/svelte/form-actions">Form actions</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

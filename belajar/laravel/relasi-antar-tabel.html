@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relasi antar tabel · Laravel · Ruang Kode</title>
+<meta name="description" content="hasMany, belongsTo, belongsToMany menghubungkan model; with() mencegah N+1 query.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/laravel/relasi-antar-tabel">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Relasi antar tabel · Laravel · Ruang Kode"><meta property="og:description" content="hasMany, belongsTo, belongsToMany menghubungkan model; with() mencegah N+1 query.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/laravel/relasi-antar-tabel"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Relasi antar tabel", "description": "hasMany, belongsTo, belongsToMany menghubungkan model; with() mencegah N+1 query.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel/relasi-antar-tabel", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Laravel", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Laravel", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, {"@type": "ListItem", "position": 3, "name": "Relasi antar tabel", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel/relasi-antar-tabel"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/laravel">Laravel</a> / Modul 2</nav>
+<div class="eyebrow">Laravel · Modul 2 · Konsep &amp; kode</div><h1>Relasi antar tabel</h1><a class="cta" href="/#laravel-2-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> hasMany, belongsTo, belongsToMany menghubungkan model; with() mencegah N+1 query.</p><p><b>Bayangkan:</b> N+1 query seperti belanja ke minimarket 50 kali untuk 50 barang; eager loading seperti membawa satu daftar belanja dan pulang sekali.</p><p><b>Di dunia kerja:</b> Halaman lambat di aplikasi Laravel sering disebabkan N+1 query; memperbaikinya adalah tugas umum developer.</p>
+<p>Eloquent membuat relasi mudah: <code>hasMany</code> (satu kategori punya banyak produk), <code>belongsTo</code> (produk milik satu kategori), <code>belongsToMany</code> (banyak-ke-banyak, misalnya produk dan tag).</p>
+<p>Masalah klasik <b>N+1 query</b>: menampilkan 50 produk beserta kategorinya bisa memicu 51 query. Solusinya <b>eager loading</b>: <code>Produk::with('kategori')-&gt;get()</code> hanya 2 query.</p>
+<p>Laravel bisa memperingatkan N+1 saat pengembangan dengan <code>Model::preventLazyLoading()</code> di AppServiceProvider.</p>
+<div class="lbl">PHP</div><pre><code>&lt;?php
+class Kategori extends Model
+{
+    public function produk(): HasMany
+    {
+        return $this-&gt;hasMany(Produk::class);
+    }
+}
+
+// controller
+public function index()
+{
+    $kategori = Kategori::withCount(&#x27;produk&#x27;)
+        -&gt;with([&#x27;produk&#x27; =&gt; fn ($q) =&gt; $q-&gt;where(&#x27;stok&#x27;, &#x27;&gt;&#x27;, 0)])
+        -&gt;orderBy(&#x27;nama&#x27;)
+        -&gt;get();
+
+    return view(&#x27;kategori.index&#x27;, compact(&#x27;kategori&#x27;));
+}
+
+// AppServiceProvider::boot()
+Model::preventLazyLoading(! app()-&gt;isProduction());</code></pre>
+<h2>Poin penting</h2><ul><li><code>hasMany</code>, <code>belongsTo</code>, <code>belongsToMany</code>.</li><li><code>with()</code> = eager loading.</li><li><code>withCount</code> menghitung relasi.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Cara mencegah N+1 query saat menampilkan produk beserta kategorinya?</summary><p class="ok">Jawaban: Produk::with(&#x27;kategori&#x27;)-&gt;get()</p><p>Eager loading memuat relasi sekaligus.</p></details>
+<a class="cta" href="/#laravel-2-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/laravel/migrasi-dan-model-eloquent">Migrasi dan model Eloquent</a></p><p>Berikutnya: <a href="/belajar/laravel/form-csrf-dan-validasi">Form, CSRF, dan validasi</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

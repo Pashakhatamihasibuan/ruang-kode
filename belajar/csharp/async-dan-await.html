@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>async dan await · C# · Ruang Kode</title>
+<meta name="description" content="async/await menunggu tanpa memblokir; Task.WhenAll menjalankan beberapa pekerjaan bersamaan.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/csharp/async-dan-await">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="async dan await · C# · Ruang Kode"><meta property="og:description" content="async/await menunggu tanpa memblokir; Task.WhenAll menjalankan beberapa pekerjaan bersamaan.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/csharp/async-dan-await"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "async dan await", "description": "async/await menunggu tanpa memblokir; Task.WhenAll menjalankan beberapa pekerjaan bersamaan.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/csharp/async-dan-await", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "C#", "url": "https://ruang-kode-nine.vercel.app/belajar/csharp"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "C#", "item": "https://ruang-kode-nine.vercel.app/belajar/csharp"}, {"@type": "ListItem", "position": 3, "name": "async dan await", "item": "https://ruang-kode-nine.vercel.app/belajar/csharp/async-dan-await"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/csharp">C#</a> / Modul 3</nav>
+<div class="eyebrow">C# · Modul 3 · Konsep &amp; kode</div><h1>async dan await</h1><a class="cta" href="/#csharp-3-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> async/await menunggu tanpa memblokir; Task.WhenAll menjalankan beberapa pekerjaan bersamaan.</p><p><b>Bayangkan:</b> async seperti memesan tiga makanan di food court sekaligus lalu menunggu nomor dipanggil, bukan mengantre di satu kios sampai selesai baru pindah ke kios lain.</p><p><b>Di dunia kerja:</b> Halaman checkout yang menampilkan ongkir beberapa kurir sekaligus memanggil API kurir secara paralel dengan Task.WhenAll.</p>
+<p>Pekerjaan yang menunggu (memanggil API, membaca database) sebaiknya <b>asinkron</b> agar aplikasi tidak macet. Method async mengembalikan <code>Task</code> atau <code>Task&lt;T&gt;</code>, dan <code>await</code> menunggu hasilnya tanpa memblokir.</p>
+<p><code>Task.WhenAll</code> menjalankan beberapa pekerjaan bersamaan, sehingga total waktunya kira-kira sama dengan pekerjaan terlama, bukan jumlah semuanya.</p>
+<p>Di contoh, <code>Task.Delay</code> meniru panggilan ke tiga layanan ongkir. Karena dijalankan bersamaan, ketiganya selesai dalam waktu sekitar satu panggilan.</p>
+<div class="lbl">C#</div><pre><code>using System.Diagnostics;
+
+static async Task&lt;(string Kurir, int Ongkir)&gt; CekOngkir(string kurir, int ms, int harga)
+{
+    await Task.Delay(ms);   // meniru panggilan API
+    return (kurir, harga);
+}
+
+var sw = Stopwatch.StartNew();
+var hasil = await Task.WhenAll(
+    CekOngkir(&quot;JNE&quot;, 300, 18000),
+    CekOngkir(&quot;SiCepat&quot;, 200, 16000),
+    CekOngkir(&quot;AnterAja&quot;, 250, 17000));
+sw.Stop();
+
+foreach (var (kurir, ongkir) in hasil.OrderBy(h =&gt; h.Ongkir))
+    Console.WriteLine($&quot;{kurir}: Rp{ongkir:N0}&quot;);
+Console.WriteLine(sw.ElapsedMilliseconds &lt; 600 ? &quot;Selesai bersamaan (kurang dari 0,6 detik)&quot; : &quot;Berurutan&quot;);</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>SiCepat: Rp16.000
+AnterAja: Rp17.000
+JNE: Rp18.000
+Selesai bersamaan (kurang dari 0,6 detik)</code></pre>
+<h2>Poin penting</h2><ul><li>Method async mengembalikan <code>Task</code>.</li><li><code>await</code> menunggu tanpa memblokir.</li><li><code>Task.WhenAll</code> untuk paralel.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Apa keuntungan Task.WhenAll dibanding await satu per satu?</summary><p class="ok">Jawaban: Pekerjaan berjalan bersamaan sehingga lebih cepat</p><p>Waktu total sekitar pekerjaan terlama.</p></details>
+<a class="cta" href="/#csharp-3-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/csharp/exception-dan-validasi">Exception dan validasi</a></p><p>Berikutnya: <a href="/belajar/csharp/web-api-dengan-asp-net-core">Web API dengan ASP.NET Core</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

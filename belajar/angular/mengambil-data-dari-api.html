@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mengambil data dari API · Angular · Ruang Kode</title>
+<meta name="description" content="provideHttpClient + httpResource mengambil data API secara reaktif dengan status memuat dan error.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/angular/mengambil-data-dari-api">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Mengambil data dari API · Angular · Ruang Kode"><meta property="og:description" content="provideHttpClient + httpResource mengambil data API secara reaktif dengan status memuat dan error.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/angular/mengambil-data-dari-api"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Mengambil data dari API", "description": "provideHttpClient + httpResource mengambil data API secara reaktif dengan status memuat dan error.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/angular/mengambil-data-dari-api", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Angular", "url": "https://ruang-kode-nine.vercel.app/belajar/angular"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Angular", "item": "https://ruang-kode-nine.vercel.app/belajar/angular"}, {"@type": "ListItem", "position": 3, "name": "Mengambil data dari API", "item": "https://ruang-kode-nine.vercel.app/belajar/angular/mengambil-data-dari-api"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/angular">Angular</a> / Modul 3</nav>
+<div class="eyebrow">Angular · Modul 3 · Konsep &amp; kode</div><h1>Mengambil data dari API</h1><a class="cta" href="/#angular-3-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> provideHttpClient + httpResource mengambil data API secara reaktif dengan status memuat dan error.</p><p><b>Bayangkan:</b> httpResource seperti asisten yang otomatis menelepon gudang lagi setiap kali kamu mengganti kata pencarian, lalu melaporkan "sedang dicek", "gagal", atau hasilnya.</p><p><b>Di dunia kerja:</b> Dashboard Angular mengambil data dari REST API backend (Java, .NET, Go, Laravel) dengan pola ini.</p>
+<p>Pasang HTTP client dengan <code>provideHttpClient()</code> di <code>app.config.ts</code> (sejak v22 memakai Fetch API secara bawaan). Untuk mengambil data dengan gaya signals, pakai <b>httpResource</b> yang menyediakan <code>value()</code>, <code>isLoading()</code>, dan <code>error()</code>.</p>
+<p>Jika URL bergantung pada signal (misalnya kata pencarian), httpResource otomatis memuat ulang saat signal berubah.</p>
+<p>Selalu tampilkan tiga keadaan: sedang memuat, error, dan data. Pengguna dengan koneksi lambat sangat terbantu dengan indikator memuat.</p>
+<div class="lbl">TYPESCRIPT</div><pre><code>import { Component, signal } from &#x27;@angular/core&#x27;;
+import { httpResource } from &#x27;@angular/common/http&#x27;;
+
+interface Produk { id: number; nama: string; harga: number }
+
+@Component({
+  selector: &#x27;app-cari-produk&#x27;,
+  template: `
+    &lt;input (input)=&quot;kata.set($any($event.target).value)&quot; placeholder=&quot;Cari produk&quot; /&gt;
+    @if (produk.isLoading()) {
+      &lt;p&gt;Memuat...&lt;/p&gt;
+    } @else if (produk.error()) {
+      &lt;p&gt;Gagal memuat data. Coba lagi.&lt;/p&gt;
+    } @else {
+      @for (p of produk.value() ?? []; track p.id) {
+        &lt;p&gt;{{ p.nama }} - Rp{{ p.harga }}&lt;/p&gt;
+      }
+    }
+  `,
+})
+export class CariProduk {
+  kata = signal(&#x27;&#x27;);
+  produk = httpResource&lt;Produk[]&gt;(() =&gt; `/api/produk?q=${encodeURIComponent(this.kata())}`);
+}</code></pre>
+<h2>Poin penting</h2><ul><li><code>provideHttpClient()</code>.</li><li><code>httpResource()</code>: value, isLoading, error.</li><li>Tampilkan keadaan memuat dan error.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Tiga keadaan yang sebaiknya ditampilkan saat memuat data?</summary><p class="ok">Jawaban: Memuat, error, data</p><p>Pengguna perlu tahu apa yang sedang terjadi.</p></details>
+<a class="cta" href="/#angular-3-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/angular/form-dan-validasi">Form dan validasi</a></p><p>Berikutnya: <a href="/belajar/angular/menguji-komponen">Menguji komponen</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

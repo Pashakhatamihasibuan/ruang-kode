@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Membaca CSV dan merangkum per kelompok · R · Ruang Kode</title>
+<meta name="description" content="read.csv membaca data, aggregate merangkum per kelompok, write.csv menyimpan hasil.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/r/membaca-csv-dan-merangkum-per-kelompok">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Membaca CSV dan merangkum per kelompok · R · Ruang Kode"><meta property="og:description" content="read.csv membaca data, aggregate merangkum per kelompok, write.csv menyimpan hasil.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/r/membaca-csv-dan-merangkum-per-kelompok"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Membaca CSV dan merangkum per kelompok", "description": "read.csv membaca data, aggregate merangkum per kelompok, write.csv menyimpan hasil.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/r/membaca-csv-dan-merangkum-per-kelompok", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "R", "url": "https://ruang-kode-nine.vercel.app/belajar/r"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "R", "item": "https://ruang-kode-nine.vercel.app/belajar/r"}, {"@type": "ListItem", "position": 3, "name": "Membaca CSV dan merangkum per kelompok", "item": "https://ruang-kode-nine.vercel.app/belajar/r/membaca-csv-dan-merangkum-per-kelompok"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/r">R</a> / Modul 2</nav>
+<div class="eyebrow">R · Modul 2 · Konsep &amp; kode</div><h1>Membaca CSV dan merangkum per kelompok</h1><a class="cta" href="/#r-2-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> read.csv membaca data, aggregate merangkum per kelompok, write.csv menyimpan hasil.</p><p><b>Bayangkan:</b> aggregate seperti memilah struk belanja ke dalam amplop per kota lalu menjumlahkan isi setiap amplop.</p><p><b>Di dunia kerja:</b> Laporan omzet per cabang, rekap nilai per kelas, dan rekap kasus per kabupaten dibuat dengan pola yang sama.</p>
+<p>Data nyata biasanya berupa berkas CSV. Baca dengan <code>read.csv("data.csv")</code>, dan simpan hasil dengan <code>write.csv(df, "hasil.csv", row.names = FALSE)</code>. Untuk CSV berpemisah titik koma (format Excel Indonesia), pakai <code>read.csv2</code>.</p>
+<p>Rangkum per kelompok dengan <code>aggregate(omzet ~ kota, data = df, FUN = sum)</code>, atau hitung dengan <code>tapply</code>. Di dunia kerja, banyak analis memakai paket <b>dplyr</b> dari tidyverse dengan gaya <code>df |&gt; group_by(kota) |&gt; summarise(total = sum(omzet))</code>.</p>
+<p>Contoh di bawah membuat CSV kecil lalu membacanya kembali, agar seluruh alurnya terlihat.</p>
+<div class="lbl">R</div><pre><code>csv &lt;- &quot;tanggal,kota,omzet
+2026-12-01,Medan,1200000
+2026-12-01,Bandung,950000
+2026-12-02,Medan,1500000
+2026-12-02,Bandung,1100000
+2026-12-02,Makassar,800000&quot;
+writeLines(csv, &quot;penjualan.csv&quot;)
+
+df &lt;- read.csv(&quot;penjualan.csv&quot;)
+cat(&quot;Baris:&quot;, nrow(df), &quot; Kolom:&quot;, ncol(df), &quot;\n&quot;)
+ringkas &lt;- aggregate(omzet ~ kota, data = df, FUN = sum)
+ringkas &lt;- ringkas[order(-ringkas$omzet), ]
+print(ringkas, row.names = FALSE)
+write.csv(ringkas, &quot;ringkasan_kota.csv&quot;, row.names = FALSE)
+cat(&quot;Tersimpan:&quot;, file.exists(&quot;ringkasan_kota.csv&quot;), &quot;\n&quot;)</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Baris: 5  Kolom: 3 
+     kota   omzet
+    Medan 2700000
+  Bandung 2050000
+ Makassar  800000
+Tersimpan: TRUE </code></pre>
+<h2>Poin penting</h2><ul><li><code>read.csv</code> / <code>read.csv2</code>.</li><li><code>aggregate(y ~ x, data, FUN)</code>.</li><li>dplyr: group_by + summarise.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Fungsi untuk merangkum omzet per kota di R dasar?</summary><p class="ok">Jawaban: aggregate</p><p>aggregate(omzet ~ kota, ...).</p></details>
+<a class="cta" href="/#r-2-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/r/data-frame-tabel-di-r">Data frame: tabel di R</a></p><p>Berikutnya: <a href="/belajar/r/fungsi-dan-keluarga-apply">Fungsi dan keluarga apply</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

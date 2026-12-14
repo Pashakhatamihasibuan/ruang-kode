@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goroutine dan channel · Go · Ruang Kode</title>
+<meta name="description" content="go menjalankan pekerjaan bersamaan; channel mengirim hasil; WaitGroup menunggu semuanya.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/go/goroutine-dan-channel">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Goroutine dan channel · Go · Ruang Kode"><meta property="og:description" content="go menjalankan pekerjaan bersamaan; channel mengirim hasil; WaitGroup menunggu semuanya.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/go/goroutine-dan-channel"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Goroutine dan channel", "description": "go menjalankan pekerjaan bersamaan; channel mengirim hasil; WaitGroup menunggu semuanya.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/go/goroutine-dan-channel", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Go", "url": "https://ruang-kode-nine.vercel.app/belajar/go"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Go", "item": "https://ruang-kode-nine.vercel.app/belajar/go"}, {"@type": "ListItem", "position": 3, "name": "Goroutine dan channel", "item": "https://ruang-kode-nine.vercel.app/belajar/go/goroutine-dan-channel"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/go">Go</a> / Modul 3</nav>
+<div class="eyebrow">Go · Modul 3 · Konsep &amp; kode</div><h1>Goroutine dan channel</h1><a class="cta" href="/#go-3-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> go menjalankan pekerjaan bersamaan; channel mengirim hasil; WaitGroup menunggu semuanya.</p><p><b>Bayangkan:</b> Goroutine seperti beberapa kurir yang berangkat bersamaan ke gudang berbeda; channel seperti kotak hasil di kantor tempat mereka menaruh laporan.</p><p><b>Di dunia kerja:</b> Server Go menangani setiap request HTTP di goroutine sendiri, sehingga ribuan pengguna bisa dilayani bersamaan.</p>
+<p><b>Goroutine</b> adalah pekerjaan ringan yang berjalan bersamaan. Cukup tulis <code>go namaFungsi()</code>. Satu program Go bisa menjalankan puluhan ribu goroutine.</p>
+<p><b>Channel</b> adalah pipa untuk mengirim data antar goroutine: kirim dengan <code>ch &lt;- nilai</code>, terima dengan <code>nilai := &lt;-ch</code>. Prinsip Go: <i>berbagi data dengan berkomunikasi</i>, bukan berebut variabel yang sama.</p>
+<p><code>sync.WaitGroup</code> dipakai untuk menunggu semua goroutine selesai sebelum program lanjut.</p>
+<div class="lbl">GO</div><pre><code>package main
+
+import (
+	&quot;fmt&quot;
+	&quot;sort&quot;
+	&quot;sync&quot;
+	&quot;time&quot;
+)
+
+type Hasil struct {
+	Gudang string
+	Stok   int
+}
+
+func cekStok(gudang string, stok int, ch chan&lt;- Hasil, wg *sync.WaitGroup) {
+	defer wg.Done()
+	time.Sleep(100 * time.Millisecond) // meniru panggilan API gudang
+	ch &lt;- Hasil{gudang, stok}
+}
+
+func main() {
+	mulai := time.Now()
+	gudang := map[string]int{&quot;Jakarta&quot;: 120, &quot;Surabaya&quot;: 45, &quot;Medan&quot;: 80}
+	ch := make(chan Hasil, len(gudang))
+	var wg sync.WaitGroup
+	for g, s := range gudang {
+		wg.Add(1)
+		go cekStok(g, s, ch, &amp;wg)
+	}
+	wg.Wait()
+	close(ch)
+
+	var semua []Hasil
+	total := 0
+	for h := range ch {
+		semua = append(semua, h)
+		total += h.Stok
+	}
+	sort.Slice(semua, func(i, j int) bool { return semua[i].Gudang &lt; semua[j].Gudang })
+	for _, h := range semua {
+		fmt.Printf(&quot;%-8s %d\n&quot;, h.Gudang, h.Stok)
+	}
+	fmt.Println(&quot;Total stok:&quot;, total)
+	fmt.Println(&quot;Bersamaan:&quot;, time.Since(mulai) &lt; 250*time.Millisecond)
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Jakarta  120
+Medan    80
+Surabaya 45
+Total stok: 245
+Bersamaan: true</code></pre>
+<h2>Poin penting</h2><ul><li><code>go f()</code> menjalankan goroutine.</li><li>Channel: <code>ch &lt;- x</code> dan <code>&lt;-ch</code>.</li><li><code>sync.WaitGroup</code> untuk menunggu.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Cara menjalankan fungsi kirim() sebagai goroutine?</summary><p class="ok">Jawaban: go kirim()</p><p>Cukup awali dengan go.</p></details>
+<a class="cta" href="/#go-3-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/go/interface">Interface</a></p><p>Berikutnya: <a href="/belajar/go/error-yang-rapi-dan-defer">Error yang rapi dan defer</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

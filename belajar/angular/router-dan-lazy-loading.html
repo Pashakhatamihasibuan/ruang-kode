@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Router dan lazy loading · Angular · Ruang Kode</title>
+<meta name="description" content="Router memetakan URL ke komponen; lazy loading mempercepat halaman awal; guard melindungi rute.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/angular/router-dan-lazy-loading">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Router dan lazy loading · Angular · Ruang Kode"><meta property="og:description" content="Router memetakan URL ke komponen; lazy loading mempercepat halaman awal; guard melindungi rute.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/angular/router-dan-lazy-loading"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Router dan lazy loading", "description": "Router memetakan URL ke komponen; lazy loading mempercepat halaman awal; guard melindungi rute.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/angular/router-dan-lazy-loading", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Angular", "url": "https://ruang-kode-nine.vercel.app/belajar/angular"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Angular", "item": "https://ruang-kode-nine.vercel.app/belajar/angular"}, {"@type": "ListItem", "position": 3, "name": "Router dan lazy loading", "item": "https://ruang-kode-nine.vercel.app/belajar/angular/router-dan-lazy-loading"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/angular">Angular</a> / Modul 3</nav>
+<div class="eyebrow">Angular · Modul 3 · Konsep &amp; kode</div><h1>Router dan lazy loading</h1><a class="cta" href="/#angular-3-1">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Router memetakan URL ke komponen; lazy loading mempercepat halaman awal; guard melindungi rute.</p><p><b>Bayangkan:</b> Lazy loading seperti restoran yang baru memasak menu saat dipesan, bukan memasak semua menu sejak pagi.</p><p><b>Di dunia kerja:</b> Aplikasi Angular besar membagi fitur (admin, laporan, pengaturan) menjadi bagian lazy agar tetap cepat dibuka.</p>
+<p>Router memetakan URL ke komponen di <code>app.routes.ts</code>. Tampilkan halaman dengan <code>&lt;router-outlet /&gt;</code> dan buat tautan dengan <code>routerLink="/produk"</code>.</p>
+<p><b>Lazy loading</b> (<code>loadComponent: () =&gt; import(...)</code>) membuat kode halaman baru diunduh saat dibuka, sehingga halaman awal lebih cepat dimuat. Ini penting untuk SEO dan pengguna dengan internet lambat.</p>
+<p><b>Guard</b> seperti <code>canActivate</code> mencegah pengguna yang belum login membuka halaman tertentu.</p>
+<div class="lbl">TYPESCRIPT</div><pre><code>// app.routes.ts
+import { Routes } from &#x27;@angular/router&#x27;;
+import { inject } from &#x27;@angular/core&#x27;;
+
+export const routes: Routes = [
+  { path: &#x27;&#x27;, loadComponent: () =&gt; import(&#x27;./beranda/beranda&#x27;).then((m) =&gt; m.Beranda) },
+  { path: &#x27;produk/:id&#x27;, loadComponent: () =&gt; import(&#x27;./produk/detail&#x27;).then((m) =&gt; m.Detail) },
+  {
+    path: &#x27;admin&#x27;,
+    canActivate: [() =&gt; inject(AuthService).sudahMasuk()],
+    loadChildren: () =&gt; import(&#x27;./admin/admin.routes&#x27;).then((m) =&gt; m.ADMIN_ROUTES),
+  },
+  { path: &#x27;**&#x27;, loadComponent: () =&gt; import(&#x27;./tidak-ada/tidak-ada&#x27;).then((m) =&gt; m.TidakAda) },
+];
+
+// detail.ts: membaca :id sebagai input komponen
+export class Detail {
+  id = input.required&lt;string&gt;();   // aktifkan withComponentInputBinding() di provideRouter
+}</code></pre>
+<h2>Poin penting</h2><ul><li><code>loadComponent</code> untuk lazy loading.</li><li><code>routerLink</code> dan <code>router-outlet</code>.</li><li>Guard <code>canActivate</code>.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Keuntungan lazy loading?</summary><p class="ok">Jawaban: Halaman awal lebih cepat karena kode fitur diunduh saat dibutuhkan</p><p>Ukuran unduhan awal lebih kecil.</p></details>
+<a class="cta" href="/#angular-3-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/angular/service-dan-dependency-injection">Service dan dependency injection</a></p><p>Berikutnya: <a href="/belajar/angular/form-dan-validasi">Form dan validasi</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

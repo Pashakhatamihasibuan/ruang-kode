@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menguji aplikasi dengan Pest · Laravel · Ruang Kode</title>
+<meta name="description" content="Pest/PHPUnit menguji aplikasi; RefreshDatabase dan factory membuat tes bersih dan cepat.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/laravel/menguji-aplikasi-dengan-pest">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Menguji aplikasi dengan Pest · Laravel · Ruang Kode"><meta property="og:description" content="Pest/PHPUnit menguji aplikasi; RefreshDatabase dan factory membuat tes bersih dan cepat.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/laravel/menguji-aplikasi-dengan-pest"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Menguji aplikasi dengan Pest", "description": "Pest/PHPUnit menguji aplikasi; RefreshDatabase dan factory membuat tes bersih dan cepat.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel/menguji-aplikasi-dengan-pest", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Laravel", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Laravel", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, {"@type": "ListItem", "position": 3, "name": "Menguji aplikasi dengan Pest", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel/menguji-aplikasi-dengan-pest"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/laravel">Laravel</a> / Modul 4</nav>
+<div class="eyebrow">Laravel · Modul 4 · Konsep &amp; kode</div><h1>Menguji aplikasi dengan Pest</h1><a class="cta" href="/#laravel-4-1">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Pest/PHPUnit menguji aplikasi; RefreshDatabase dan factory membuat tes bersih dan cepat.</p><p><b>Bayangkan:</b> Feature test seperti pembeli misterius yang mencoba semua tombol di toko dan melaporkan mana yang rusak, setiap kali toko direnovasi.</p><p><b>Di dunia kerja:</b> Tim Laravel profesional menjalankan php artisan test di GitHub Actions sebelum merge.</p>
+<p>Laravel memakai <b>Pest</b> (atau PHPUnit) untuk tes. Buat tes dengan <code>php artisan make:test ProdukTest</code>, jalankan dengan <code>php artisan test</code>.</p>
+<p><b>Feature test</b> menguji aplikasi dari luar seperti pengguna: mengirim request, lalu memeriksa status dan isi respons. Trait <code>RefreshDatabase</code> membuat database bersih di setiap tes, dan <b>factory</b> membuat data palsu dengan cepat.</p>
+<p>Tes yang baik menguji juga kasus gagal: pengguna tamu ditolak, input salah ditolak, dan pengguna lain tidak bisa mengubah data.</p>
+<div class="lbl">PHP</div><pre><code>&lt;?php
+// tests/Feature/ProdukTest.php
+use App\Models\{Produk, User};
+
+uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+
+it(&#x27;menampilkan katalog&#x27;, function () {
+    Produk::factory()-&gt;create([&#x27;nama&#x27; =&gt; &#x27;Kopi Gayo&#x27;]);
+
+    $this-&gt;get(&#x27;/produk&#x27;)
+        -&gt;assertOk()
+        -&gt;assertSee(&#x27;Kopi Gayo&#x27;);
+});
+
+it(&#x27;menolak tamu menambah produk&#x27;, function () {
+    $this-&gt;post(&#x27;/produk&#x27;, [&#x27;nama&#x27; =&gt; &#x27;Teh&#x27;])-&gt;assertRedirect(&#x27;/login&#x27;);
+});
+
+it(&#x27;memvalidasi harga&#x27;, function () {
+    $this-&gt;actingAs(User::factory()-&gt;create())
+        -&gt;post(&#x27;/produk&#x27;, [&#x27;nama&#x27; =&gt; &#x27;Teh&#x27;, &#x27;harga&#x27; =&gt; 0])
+        -&gt;assertSessionHasErrors(&#x27;harga&#x27;);
+});</code></pre>
+<h2>Poin penting</h2><ul><li><code>php artisan test</code>.</li><li>RefreshDatabase + factory.</li><li>Uji kasus sukses dan gagal.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Trait yang membuat database bersih di setiap tes?</summary><p class="ok">Jawaban: RefreshDatabase</p><p>RefreshDatabase me-reset database tes.</p></details>
+<a class="cta" href="/#laravel-4-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/laravel/rest-api-dengan-api-resource-dan-sanctum">REST API dengan API Resource dan Sanctum</a></p><p>Berikutnya: <a href="/belajar/laravel/antrean-penjadwalan-dan-cache">Antrean, penjadwalan, dan cache</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

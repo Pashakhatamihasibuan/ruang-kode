@@ -5,7 +5,7 @@ itu memakai compiler/interpreter sungguhan (gcc, g++, dotnet, go, rustc, ruby, p
 pelajaran selalu cocok dengan kodenya. Hasil disimpan di bahasa_cache.json agar generate ulang tidak butuh semua
 compiler terpasang; jika kode berubah dan compiler-nya tidak ada, generate berhenti dengan pesan jelas.
 
-Setiap pelajaran punya lapisan pemula pm = {i: intinya, a: bayangkan (analogi), k: di dunia kerja}.
+Setiap pelajaran punya lapisan pemula pm = [intinya, bayangkan (analogi), di dunia kerja], format sama dengan src/pemula/*.json.
 Analogi juga dipakai sebagai "an" (kotak Sekilas)."""
 import hashlib
 import json
@@ -136,7 +136,7 @@ def L(t, b, code, lang, pm, pts, qs, so=None, nodes=None, tb=None, run=True, out
     d['pts'] = pts
     d['q'] = qs
     i, a, k = pm
-    d['pm'] = {'i': i, 'a': a, 'k': k}
+    d['pm'] = [i, a, k]
     d['an'] = a
     if exs:
         d['exs'] = [{'t': et, 'code': ec, 'out': jalan(lang, ec) if run else None, 'd': ed} for et, ed, ec in exs]
@@ -149,6 +149,6 @@ def W(t, b, html, css, js, task, pm, pts, qs, nodes=None, jq=False, console=True
          'pts': pts, 'q': qs, 'console': console}
     if jq: d['jq'] = True
     i, a, k = pm
-    d['pm'] = {'i': i, 'a': a, 'k': k}
+    d['pm'] = [i, a, k]
     d['an'] = a
     return d

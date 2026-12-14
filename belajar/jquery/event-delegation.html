@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event delegation · jQuery · Ruang Kode</title>
+<meta name="description" content="Pasang event di induk dengan selector anak: $(induk).on(&quot;click&quot;, &quot;.anak&quot;, fn).">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/jquery/event-delegation">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Event delegation · jQuery · Ruang Kode"><meta property="og:description" content="Pasang event di induk dengan selector anak: $(induk).on(&quot;click&quot;, &quot;.anak&quot;, fn).">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/jquery/event-delegation"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Event delegation", "description": "Pasang event di induk dengan selector anak: $(induk).on(\"click\", \".anak\", fn).", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/jquery/event-delegation", "learningResourceType": "Praktik langsung", "isPartOf": {"@type": "Course", "name": "jQuery", "url": "https://ruang-kode-nine.vercel.app/belajar/jquery"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "jQuery", "item": "https://ruang-kode-nine.vercel.app/belajar/jquery"}, {"@type": "ListItem", "position": 3, "name": "Event delegation", "item": "https://ruang-kode-nine.vercel.app/belajar/jquery/event-delegation"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/jquery">jQuery</a> / Modul 3</nav>
+<div class="eyebrow">jQuery · Modul 3 · Praktik langsung</div><h1>Event delegation</h1><a class="cta" href="/#jquery-3-1">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Pasang event di induk dengan selector anak: $(induk).on("click", ".anak", fn).</p><p><b>Bayangkan:</b> Delegasi seperti satpam di gerbang kompleks: cukup satu satpam yang mengurus semua rumah, termasuk rumah yang baru dibangun.</p><p><b>Di dunia kerja:</b> Tabel data admin yang barisnya dimuat dari server memakai event delegation untuk tombol edit dan hapus.</p>
+<p>Elemen yang ditambahkan belakangan (misalnya item baru di daftar) tidak ikut terpasang event jika kita memasang event langsung. Solusinya <b>event delegation</b>: pasang di induk yang sudah ada, lalu sebutkan anak yang dituju: <code>$("#daftar").on("click", ".hapus", fn)</code>.</p>
+<p>Dengan delegasi, satu event di induk melayani ratusan anak, sehingga lebih hemat memori.</p>
+<p>Gunakan <code>.closest("li")</code> untuk naik dari tombol ke baris yang memuatnya.</p>
+<div class="lbl">HTML</div><pre><code>&lt;button id=&quot;tambah&quot;&gt;Tambah produk&lt;/button&gt;
+&lt;ul id=&quot;daftar&quot;&gt;
+  &lt;li&gt;Kopi Gayo &lt;button class=&quot;hapus&quot;&gt;Hapus&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<div class="lbl">CSS</div><pre><code>body { font-family: system-ui, sans-serif; padding: 16px; color: #222; }
+button { padding: 8px 14px; border-radius: 8px; border: 1px solid #999; background: #fff; cursor: pointer; }
+li { margin: 6px 0; }</code></pre>
+<div class="lbl">JAVASCRIPT</div><pre><code>$(function () {
+  let n = 1;
+  $(&quot;#tambah&quot;).on(&quot;click&quot;, function () {
+    n++;
+    $(&quot;#daftar&quot;).append(
+      $(&quot;&lt;li&gt;&quot;).text(&quot;Produk &quot; + n + &quot; &quot;).append($(&quot;&lt;button class=&#x27;hapus&#x27;&gt;&quot;).text(&quot;Hapus&quot;))
+    );
+  });
+
+  // tombol .hapus (termasuk yang baru ditambahkan) menghapus &lt;li&gt; miliknya
+  $(&quot;.hapus&quot;).on(&quot;click&quot;, function () {
+    $(this).closest(&quot;li&quot;).remove();
+  });
+});</code></pre>
+<h2>Tantangan</h2><ol><li>Kode di bawah hanya bisa menghapus produk awal. Ubah menjadi <b>event delegation</b> agar tombol Hapus pada produk yang baru ditambahkan juga berfungsi.</li></ol>
+<h2>Poin penting</h2><ul><li><code>.on("click", ".anak", fn)</code>.</li><li>Bekerja untuk elemen yang ditambahkan belakangan.</li><li><code>.closest()</code> mencari induk terdekat.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Kenapa tombol Hapus pada item baru tidak berfungsi tanpa delegasi?</summary><p class="ok">Jawaban: Event dipasang sebelum tombol itu ada</p><p>Event langsung hanya untuk elemen yang sudah ada.</p></details>
+<a class="cta" href="/#jquery-3-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/jquery/form-dan-validasi">Form dan validasi</a></p><p>Berikutnya: <a href="/belajar/jquery/data-attribute-dan-each">Data attribute dan each</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enumerable: map, select, reduce · Ruby · Ruang Kode</title>
+<meta name="description" content="map mengubah, select menyaring, sum/reduce menggabung, group_by mengelompokkan.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/ruby/enumerable-map-select-reduce">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Enumerable: map, select, reduce · Ruby · Ruang Kode"><meta property="og:description" content="map mengubah, select menyaring, sum/reduce menggabung, group_by mengelompokkan.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/ruby/enumerable-map-select-reduce"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Enumerable: map, select, reduce", "description": "map mengubah, select menyaring, sum/reduce menggabung, group_by mengelompokkan.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/ruby/enumerable-map-select-reduce", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Ruby", "url": "https://ruang-kode-nine.vercel.app/belajar/ruby"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Ruby", "item": "https://ruang-kode-nine.vercel.app/belajar/ruby"}, {"@type": "ListItem", "position": 3, "name": "Enumerable: map, select, reduce", "item": "https://ruang-kode-nine.vercel.app/belajar/ruby/enumerable-map-select-reduce"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/ruby">Ruby</a> / Modul 2</nav>
+<div class="eyebrow">Ruby · Modul 2 · Konsep &amp; kode</div><h1>Enumerable: map, select, reduce</h1><a class="cta" href="/#ruby-2-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> map mengubah, select menyaring, sum/reduce menggabung, group_by mengelompokkan.</p><p><b>Bayangkan:</b> Enumerable seperti alat-alat di dapur: saringan (select), blender (map), dan timbangan (sum). Bahan lewat satu per satu, hasil jadi tinggal diangkat.</p><p><b>Di dunia kerja:</b> Laporan penjualan sederhana di aplikasi Rails sering ditulis dengan group_by dan sum.</p>
+<p>Modul <b>Enumerable</b> memberi array dan hash kemampuan luar biasa: <code>map</code> mengubah setiap elemen, <code>select</code> menyaring, <code>reject</code> membuang, <code>sum</code>/<code>reduce</code> menggabungkan, <code>sort_by</code> mengurutkan, <code>group_by</code> mengelompokkan.</p>
+<p>Method-method ini bisa dirangkai: <code>pesanan.select { ... }.map { ... }.sum</code>. Tulisan singkat <code>map(&amp;:upcase)</code> sama dengan <code>map { |x| x.upcase }</code>.</p>
+<p>Menguasai Enumerable membuat kode Ruby pendek dan jelas. Ini salah satu hal yang sering ditanyakan saat wawancara Ruby.</p>
+<div class="lbl">RUBY</div><pre><code>pesanan = [
+  { kota: &quot;Medan&quot;, total: 250_000 },
+  { kota: &quot;Bandung&quot;, total: 80_000 },
+  { kota: &quot;Medan&quot;, total: 120_000 },
+  { kota: &quot;Surabaya&quot;, total: 310_000 },
+]
+
+besar = pesanan.select { |p| p[:total] &gt;= 100_000 }
+puts &quot;Pesanan besar: #{besar.size}&quot;
+puts &quot;Omzet: Rp#{pesanan.sum { |p| p[:total] }}&quot;
+puts &quot;Kota (unik, kapital): #{pesanan.map { |p| p[:kota] }.uniq.map(&amp;:upcase).join(&quot;, &quot;)}&quot;
+
+pesanan.group_by { |p| p[:kota] }.each do |kota, daftar|
+  puts &quot;#{kota}: Rp#{daftar.sum { |p| p[:total] }}&quot;
+end</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Pesanan besar: 3
+Omzet: Rp760000
+Kota (unik, kapital): MEDAN, BANDUNG, SURABAYA
+Medan: Rp370000
+Bandung: Rp80000
+Surabaya: Rp310000</code></pre>
+<h2>Soal latihan</h2><ol><li><p>Dari [3, 8, 12, 5, 20], ambil yang lebih dari 6 lalu kalikan 10.</p><details><summary>Petunjuk</summary><p>select lalu map.</p></details><details><summary>Lihat jawaban</summary><div class="lbl">RUBY</div><pre><code>hasil = [3, 8, 12, 5, 20].select { |x| x &gt; 6 }.map { |x| x * 10 }
+p hasil</code></pre><div class="lbl">KELUARAN</div><pre><code>[80, 120, 200]</code></pre></details></li></ol>
+<h2>Poin penting</h2><ul><li><code>map</code>, <code>select</code>, <code>reject</code>, <code>sum</code>, <code>group_by</code>.</li><li>Rangkai method.</li><li><code>&amp;:method</code> sebagai singkatan blok.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Method untuk menyaring elemen yang memenuhi syarat?</summary><p class="ok">Jawaban: select</p><p>select mengembalikan elemen yang bloknya true.</p></details>
+<a class="cta" href="/#ruby-2-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/ruby/array-dan-hash">Array dan Hash</a></p><p>Berikutnya: <a href="/belajar/ruby/method-dan-argumen">Method dan argumen</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>
