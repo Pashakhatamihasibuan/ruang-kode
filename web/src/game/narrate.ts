@@ -111,6 +111,6 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
   }
   if (changed.length) parts.push(changed.map((k) => (before[k] ? `${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : `${k} dibuat berisi ${show(scope[k])} (${tipe(scope[k][1], lang)})`)).join(", "));
   if (newOut) parts.push(`konsol menampilkan “${newOut.replace(/\n$/, "").replace(/\n/g, " ↵ ")}”`);
-  if (!parts.length && lang === "pseudo" && /^DECLARE\b/.test(line)) return `${at}: DECLARE mencatat nama dan tipe variabel. Kotak variabel biasa baru terisi saat diberi nilai.`;
+  if (!parts.length && lang === "pseudo" && /^DECLARE\b/i.test(line)) return `${at}: DECLARE mencatat nama dan tipe variabel. Kotak variabel biasa baru terisi saat diberi nilai.`;
   return parts.length ? `${at}: ${parts.join("; ")}.` : `${at} dijalankan.`;
 }

@@ -27,7 +27,7 @@ const NATIVE_ST: Record<string, [RegExp, RegExp, RegExp, RegExp]> = {
   php: [/\b(if|while|switch|match)\s*\(/, /\b(for|foreach|while)\s*\(|\bdo\s*\{/, /\bfunction\b|\bfn\s*\(|\bclass\s+\w/, /\[\s*-?\d/],
   r: [/\b(if|while)\s*\(/, /\b(for|while)\s*\(|\brepeat\s*\{/, /\bfunction\s*\(/, /\bc\(\s*-?\d|\b\d+:\d+/],
   csharp: [/\b(if|while|switch)\s*\(/, /\b(for|foreach|while)\s*\(|\bdo\s*\{/, /^\s*(public\s+|private\s+|static\s+)*[\w<>\[\],]+\s+(?!Main\b)[A-Z]\w*\s*\([^;]*\)\s*(\{|=>)|\b(class|record|struct)\s+\w/m, /\{\s*-?\d[\d\s,.-]*\}|\[\s*-?\d/],
-  pseudo: [/\b(IF|CASE OF|WHILE|UNTIL)\b/, /^\s*(FOR|WHILE|REPEAT|DO)\b/m, /^\s*(FUNCTION|PROCEDURE)\b/m, /←\s*\[\s*-?\d|ARRAY\s*\[[^\]]*\]\s*OF\s+(INTEGER|REAL)/],
+  pseudo: [/\b(IF|CASE OF|WHILE|UNTIL)\b|^\s*(If|While|Loop While)\b/m, /^\s*(FOR|WHILE|REPEAT|DO|For|While|Do)\b/m, /^\s*(FUNCTION|PROCEDURE|Function)\b/m, /←\s*\[\s*-?\d|ARRAY\s*\[[^\]]*\]\s*OF\s+(INTEGER|REAL)|(Integer|Real) Array/],
   dart: [/\b(if|while|switch)\s*\(/, /\b(for|while)\s*\(|\.forEach\(|\bdo\s*\{/, /^\s*(?!if\b|for\b|while\b|switch\b)[\w<>?]+\s+(?!main\b)\w+\s*\([^;]*\)\s*(\{|=>)|\bclass\s+\w/m, /\[\s*-?\d/],
 };
 
