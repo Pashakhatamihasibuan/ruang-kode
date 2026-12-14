@@ -13,7 +13,8 @@ const show = (x: Val) => (x[1] === "obj" && x[2]?.cls ? `objek ${x[2].cls}(${(x[
 const RUBY: Record<string, string> = { Integer: "bilangan bulat (Integer)", Float: "pecahan (Float)", String: "teks (String)", Symbol: "simbol", Array: "array", Hash: "hash", NilClass: "kosong (nil)", TrueClass: "boolean", FalseClass: "boolean", Range: "rentang" };
 const NAT: Record<string, string> = { i32: "bilangan bulat 32-bit", i64: "bilangan bulat 64-bit", u8: "byte", u32: "bilangan bulat tanpa tanda", u64: "bilangan bulat tanpa tanda", usize: "ukuran/indeks (usize)", isize: "bilangan bulat", f32: "pecahan", f64: "pecahan 64-bit", "&str": "teks (&str)",
   float64: "pecahan 64-bit", int64: "bilangan bulat 64-bit", rune: "karakter (rune)", "std::string": "teks (std::string)", "char[]": "teks (array char)", "const char *": "teks (pointer char)", "char *": "teks (pointer char)", "unsigned int": "bilangan bulat tanpa tanda", "long long": "bilangan bulat 64-bit", enum: "enum" };
-export const tipe = (t: string, lang?: string) => (lang === "ruby" && RUBY[t]) || NAT[t] || TIPE[t] || (/\*$/.test(t) ? `pointer ke ${t.replace(/\s*\*$/, "")}` : t);
+const RT: Record<string, string> = { numeric: "angka (numeric)", integer: "bilangan bulat (integer)", character: "teks (character)", logical: "logika (TRUE/FALSE)", list: "list", "data.frame": "data frame (tabel)", factor: "faktor (kategori)", function: "fungsi", NULL: "kosong (NULL)", matrix: "matriks" };
+export const tipe = (t: string, lang?: string) => (lang === "ruby" && RUBY[t]) || (lang === "r" && RT[t]) || NAT[t] || TIPE[t] || (/\*$/.test(t) ? `pointer ke ${t.replace(/\s*\*$/, "")}` : t);
 
 /** Kalimat penjelasan satu langkah, dalam bahasa sehari-hari. */
 export function narrate(s: Step, prev: Step | undefined, code: string, lang = "py"): string {
@@ -50,6 +51,7 @@ const call = (f: string) => (f.includes(" ") ? f : `${f}()`);
 /** Narasi untuk JavaScript/TypeScript, termasuk event loop. */
 function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): string {
   const java = lang === "java" || lang === "kotlin";
+  const T = lang === "r" ? "TRUE" : "true", F = lang === "r" ? "FALSE" : "false";
   const con = isNative(lang) ? PROF[lang].print : lang === "kotlin" ? "println" : java ? "System.out" : "console.log";
   const line = (code.split("\n")[s.ln - 1] ?? "").trim();
   const at = `Baris ${s.ln}`;
@@ -72,17 +74,17 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     }
     case "leave":
       if (java && s.fn.startsWith("new ")) return `Konstruktor ${s.fn.slice(4)} selesai. Objek baru siap dipakai, alamatnya disimpan di variabel.`;
-      return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" && s.ret[1] !== "NilClass" && s.ret[1] !== "null" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
+      return `${call(s.fn)} selesai${s.ret && s.ret[1] !== "undefined" && s.ret[1] !== "NilClass" && s.ret[1] !== "null" && s.ret[1] !== "NULL" ? " dan mengembalikan " + v(s.ret) : ""}, lalu keluar dari call stack.`;
     case "def": return /^(export\s+)?(abstract\s+)?class\b/.test(line)
       ? `${at}: kelas ${line.replace(/^(export\s+)?(abstract\s+)?class\s+/, "").split(/[\s{<]/)[0]} didefinisikan.`
       : `${at}: deklarasi fungsi ${line.replace(/^(export\s+)?(async\s+)?function\*?\s*/, "").split("(")[0]}() sudah di-hoist, jadi bisa dipanggil sebelum barisnya. Isinya belum dijalankan.`;
     case "if":
-      if (s.c == null) return `${at}: kondisi ${s.cond ?? ""} diperiksa${line.startsWith("when") ? ", lalu cabang when yang cocok dijalankan" : " dan perintah di baris yang sama dijalankan bila hasilnya true"}.`;
-      return `${at}: kondisi ${s.cond ?? ""} bernilai ${s.c ? "true, jadi blok if dijalankan" : "false, jadi blok if dilewati"}.`;
-    case "while": return s.c ? `${at}: ${s.cond} masih true, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} sudah false, perulangan berhenti.`;
+      if (s.c == null) return `${at}: kondisi ${s.cond ?? ""} diperiksa${line.startsWith("when") ? ", lalu cabang when yang cocok dijalankan" : ` dan perintah di baris yang sama dijalankan bila hasilnya ${T}`}.`;
+      return `${at}: kondisi ${s.cond ?? ""} bernilai ${s.c ? `${T}, jadi blok if dijalankan` : `${F}, jadi blok if dilewati`}.`;
+    case "while": return s.c ? `${at}: ${s.cond} masih ${T}, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} sudah ${F}, perulangan berhenti.`;
     case "for":
       if (s.var != null) return s.it ? `${at}: putaran ke-${s.it}, ${s.var} = ${v(scope[s.var.replace(/[[\]{}\s]/g, "").split(",")[0]])}.` : `${at}: semua isi ${s.iter} sudah dilewati, perulangan selesai.`;
-      if (s.cond != null) return s.c ? `${at}: ${s.cond} bernilai true, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} bernilai false, perulangan selesai.`;
+      if (s.cond != null) return s.c ? `${at}: ${s.cond} bernilai ${T}, putaran ke-${s.it} dimulai.` : `${at}: ${s.cond} bernilai ${F}, perulangan selesai.`;
       break;
     case "print": return newOut ? `${at}: ${con} menulis ${JSON.stringify(newOut.replace(/\n$/, ""))} ke konsol.` : `${at}: ${con} dijalankan.`;
     case "break": return `${at}: break, keluar dari perulangan sekarang juga.`;
@@ -104,6 +106,6 @@ function narrateJs(s: Step, prev: Step | undefined, code: string, lang = "js"): 
     if (nMic > 0) parts.push(`${q.mic[q.mic.length - 1]} masuk antrean microtask`);
   }
   if (changed.length) parts.push(changed.map((k) => (before[k] ? `${k} berubah dari ${show(before[k])} menjadi ${show(scope[k])}` : `${k} dibuat berisi ${show(scope[k])} (${tipe(scope[k][1], lang)})`)).join(", "));
-  if (newOut) parts.push(`konsol menampilkan ${JSON.stringify(newOut.replace(/\n$/, ""))}`);
+  if (newOut) parts.push(`konsol menampilkan “${newOut.replace(/\n$/, "").replace(/\n/g, " ↵ ")}”`);
   return parts.length ? `${at}: ${parts.join("; ")}.` : `${at} dijalankan.`;
 }

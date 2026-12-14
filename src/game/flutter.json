@@ -1,0 +1,1425 @@
+{
+ "_kind": "native",
+ "_lang": "dart",
+ "flutter-1-1": {
+  "intro": "Di Flutter, seluruh layar adalah pohon widget: MaterialApp membungkus Scaffold, Scaffold membungkus Center, dan seterusnya sampai Text. runApp menerima akar pohon itu lalu menggambarnya. Di studio ini pohonnya ditiru dengan class Dart biasa supaya kamu bisa melihat Kodi menelusuri setiap cabang.",
+  "parts": [
+   [
+    "runApp(...)",
+    "Menggambar pohon widget pertama."
+   ],
+   [
+    "MaterialApp",
+    "Akar aplikasi bergaya Material."
+   ],
+   [
+    "Scaffold",
+    "Kerangka satu halaman."
+   ],
+   [
+    "Center(child: Text(...))",
+    "Widget di dalam widget."
+   ]
+  ],
+  "main": "class W {\n  final String nama;\n  final List<W> anak;\n  const W(this.nama, [this.anak = const []]);\n}\n\nvoid gambar(W w, int tingkat) {\n  print('${'  ' * tingkat}${w.nama}');\n  for (final a in w.anak) {\n    gambar(a, tingkat + 1);\n  }\n}\n\nvoid main() {\n  const app = W('MaterialApp', [\n    W('Scaffold', [\n      W('Center', [W(\"Text('Halo, Flutter!')\")]),\n    ]),\n  ]);\n  print('runApp menggambar pohon widget:');\n  gambar(app, 0);\n}\n",
+  "missions": [
+   {
+    "t": "Anak di dalam induk",
+    "brief": "Text harus berada di dalam Center. Pilih susunan yang benar.",
+    "code": "void main() {\n  final pohon = {A};\n  print(pohon);\n}",
+    "blanks": {
+     "A": [
+      "'Center(Text)'",
+      "'Text(Center)'",
+      "'Center, Text'"
+     ]
+    },
+    "goal": {
+     "out": "Center(Text)"
+    },
+    "hint": "Induk ditulis di luar, anaknya di dalam kurung.",
+    "why": "Di Flutter, widget anak dimasukkan ke parameter child milik induknya."
+   },
+   {
+    "t": "Jumlah widget",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final pohon = ['MaterialApp', 'Scaffold', 'Center', 'Text'];\n  print('${pohon.length} widget, akar ${pohon.first}');\n}",
+    "choices": [
+     "4 widget, akar MaterialApp",
+     "4 widget, akar Text",
+     "3 widget, akar MaterialApp"
+    ],
+    "hint": "Akar adalah widget paling luar.",
+    "why": "MaterialApp membungkus semuanya, jadi dialah akar pohon yang diberikan ke runApp."
+   }
+  ]
+ },
+ "flutter-1-2": {
+  "intro": "Perintah flutter dijalankan di terminal: doctor memeriksa instalasi, create membuat proyek, run menjalankan aplikasi, pub add menambah package, dan build membuat file rilis. Studio ini menelusuri urutan perintah itu dengan Map Dart.",
+  "parts": [
+   [
+    "flutter doctor",
+    "Memeriksa SDK, Android Studio, perangkat."
+   ],
+   [
+    "flutter create toko_kopi",
+    "Membuat proyek baru."
+   ],
+   [
+    "flutter pub add provider",
+    "Menambah package ke pubspec.yaml."
+   ],
+   [
+    "flutter build apk --release",
+    "Membuat file untuk dirilis."
+   ]
+  ],
+  "main": "void main() {\n  final langkah = {\n    'flutter doctor': 'memeriksa instalasi',\n    'flutter create toko_kopi': 'membuat proyek',\n    'flutter run': 'menjalankan aplikasi',\n    'flutter build apk --release': 'membuat file APK',\n  };\n  var no = 1;\n  for (final e in langkah.entries) {\n    print('$no. ${e.key} -> ${e.value}');\n    no++;\n  }\n  final paket = 'provider go_router http'.split(' ');\n  print('pub add menambah ${paket.length} package: ${paket.join(', ')}');\n}\n",
+  "missions": [
+   {
+    "t": "Memecah perintah",
+    "brief": "Pisahkan nama package agar jumlahnya terhitung 3.",
+    "code": "void main() {\n  final paket = 'provider go_router http'.split({A});\n  print(paket.length);\n}",
+    "blanks": {
+     "A": [
+      "' '",
+      "','",
+      "'_'"
+     ]
+    },
+    "goal": {
+     "out": "3"
+    },
+    "hint": "Nama package dipisah spasi.",
+    "why": "Memisah dengan '_' memecah go_router, dan ',' tidak ditemukan sehingga hasilnya 1."
+   },
+   {
+    "t": "Urutan kerja",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final urutan = ['flutter create', 'flutter run', 'flutter build'];\n  print(urutan.indexOf('flutter run') + 1);\n}",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "indexOf dihitung dari 0.",
+    "why": "flutter run ada di indeks 1, ditambah 1 menjadi langkah ke-2: proyek dibuat dulu, baru dijalankan."
+   }
+  ]
+ },
+ "flutter-1-3": {
+  "intro": "StatelessWidget tidak punya data yang berubah. StatefulWidget menyimpan datanya di objek State, dan setState mengubah data lalu meminta build dipanggil ulang. Tanpa setState datanya berubah, tetapi layar tidak diperbarui. Di studio ini State ditiru dengan class biasa yang menghitung berapa kali build dipanggil.",
+  "parts": [
+   [
+    "class _PenghitungState extends State",
+    "Tempat data yang berubah."
+   ],
+   [
+    "setState(() => jumlah++)",
+    "Ubah data dan minta build ulang."
+   ],
+   [
+    "Widget build(...)",
+    "Menggambar ulang dari data terbaru."
+   ],
+   [
+    "jumlah++ tanpa setState",
+    "Data berubah, layar tidak."
+   ]
+  ],
+  "main": "class PenghitungState {\n  int jumlah = 0;\n  int bangun = 0;\n\n  String build() {\n    bangun++;\n    return 'Text(\"$jumlah barang\")';\n  }\n\n  void setState(void Function() ubah) {\n    ubah();\n    print('build ke-${bangun + 1}: ${build()}');\n  }\n}\n\nvoid main() {\n  final s = PenghitungState();\n  print('build ke-1: ${s.build()}');\n  s.setState(() => s.jumlah++);\n  s.setState(() => s.jumlah++);\n  s.jumlah++;\n  print('Data ${s.jumlah}, layar masih 2 barang karena tanpa setState');\n}\n",
+  "missions": [
+   {
+    "t": "Perbarui layar",
+    "brief": "Tombol ditekan sekali. Layar harus menampilkan 1 barang.",
+    "code": "class S {\n  int jumlah = 0;\n  String layar = '0 barang';\n  void setState(void Function() ubah) {\n    ubah();\n    layar = '$jumlah barang';\n  }\n}\n\nvoid main() {\n  final s = S();\n  {A};\n  print(s.layar);\n}",
+    "blanks": {
+     "A": [
+      "s.setState(() => s.jumlah++)",
+      "s.jumlah++"
+     ]
+    },
+    "goal": {
+     "out": "1 barang"
+    },
+    "hint": "Perubahan data harus dibungkus setState.",
+    "why": "s.jumlah++ saja mengubah data, tetapi layar tidak digambar ulang sehingga tetap 0 barang."
+   },
+   {
+    "t": "Berapa kali build",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  var bangun = 1;\n  for (var tap = 0; tap < 3; tap++) {\n    bangun++;\n  }\n  print(bangun);\n}",
+    "choices": [
+     "4",
+     "3",
+     "1"
+    ],
+    "hint": "Build pertama saat layar muncul, lalu satu kali per setState.",
+    "why": "1 build awal ditambah 3 setState menjadi 4 kali build."
+   }
+  ]
+ },
+ "flutter-2-1": {
+  "intro": "Row menyusun anak ke samping, Column ke bawah. Container memberi padding, warna, dan sudut. Expanded mengambil sisa ruang setelah anak berukuran tetap mendapat bagiannya. Studio ini menghitung lebar yang didapat Expanded di layar ponsel 360 piksel.",
+  "parts": [
+   [
+    "Row(children: [...])",
+    "Menyusun ke samping."
+   ],
+   [
+    "Column(children: [...])",
+    "Menyusun ke bawah."
+   ],
+   [
+    "Container(padding: ...)",
+    "Kotak dengan jarak dalam dan dekorasi."
+   ],
+   [
+    "Expanded(child: ...)",
+    "Mengambil sisa ruang."
+   ]
+  ],
+  "main": "void main() {\n  const lebarLayar = 360;\n  const padding = 16;\n  final anakTetap = {'CircleAvatar': 48, 'SizedBox': 12, 'Icon': 24};\n  var terpakai = padding * 2;\n  for (final e in anakTetap.entries) {\n    terpakai += e.value;\n    print('${e.key} memakai ${e.value} px');\n  }\n  final sisa = lebarLayar - terpakai;\n  print('Expanded mendapat sisa $sisa px');\n}\n",
+  "missions": [
+   {
+    "t": "Sisa untuk Expanded",
+    "brief": "Layar 300 px, ikon 40 px, tombol 60 px. Berapa ruang untuk Expanded?",
+    "code": "void main() {\n  const layar = 300;\n  const tetap = [40, 60];\n  final sisa = {A};\n  print(sisa);\n}",
+    "blanks": {
+     "A": [
+      "layar - tetap[0] - tetap[1]",
+      "layar - tetap[0]",
+      "layar"
+     ]
+    },
+    "goal": {
+     "out": "200"
+    },
+    "hint": "Kurangi lebar layar dengan semua anak berukuran tetap.",
+    "why": "Expanded hanya mendapat ruang yang belum dipakai anak lain: 300 - 40 - 60 = 200."
+   },
+   {
+    "t": "Row atau Column",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final anak = ['Ikon', 'Teks', 'Tombol'];\n  print(anak.join(' | '));\n  print(anak.join('\\n'));\n}",
+    "choices": [
+     "Ikon | Teks | Tombol\nIkon\nTeks\nTombol",
+     "Ikon | Teks | Tombol",
+     "Ikon\nTeks\nTombol\nIkon | Teks | Tombol"
+    ],
+    "hint": "Baris pertama meniru Row, berikutnya meniru Column.",
+    "why": "Row menyusun anaknya ke samping dalam satu baris, Column menumpuknya ke bawah."
+   }
+  ]
+ },
+ "flutter-2-2": {
+  "intro": "ListView.builder membuat item hanya saat item itu akan tampil di layar. Daftar 50 produk tidak dibuat sekaligus: itemBuilder dipanggil untuk item yang terlihat saja, lalu dipanggil lagi saat pengguna menggulir. Ini yang membuat daftar panjang tetap ringan.",
+  "parts": [
+   [
+    "ListView.builder(itemCount: ...)",
+    "Jumlah total item."
+   ],
+   [
+    "itemBuilder: (context, i) => ...",
+    "Membuat item ke-i saat dibutuhkan."
+   ],
+   [
+    "ListTile(title: ..., subtitle: ...)",
+    "Baris daftar siap pakai."
+   ],
+   [
+    "Image.network / Image.asset",
+    "Gambar dari internet / dari folder aset."
+   ]
+  ],
+  "main": "void main() {\n  final produk = [for (var i = 1; i <= 50; i++) 'Produk $i'];\n  const tinggiLayar = 300, tinggiItem = 72;\n  final tampak = (tinggiLayar / tinggiItem).ceil();\n  print('itemCount: ${produk.length}');\n  for (var i = 0; i < tampak; i++) {\n    print('itemBuilder($i) -> ListTile(${produk[i]})');\n  }\n  print('Hanya $tampak dari ${produk.length} item yang dibuat');\n}\n",
+  "missions": [
+   {
+    "t": "Item yang terlihat",
+    "brief": "Layar 300 px, tiap item 72 px. Item terakhir terlihat sebagian, tetapi tetap harus dibuat. Hasilnya 5.",
+    "code": "void main() {\n  final tampak = (300 / 72).{A}();\n  print(tampak);\n}",
+    "blanks": {
+     "A": [
+      "ceil",
+      "floor",
+      "round"
+     ]
+    },
+    "goal": {
+     "out": "5"
+    },
+    "hint": "Bulatkan ke atas.",
+    "why": "300 / 72 = 4,17. floor dan round memberi 4, padahal item ke-5 sudah terlihat sebagian."
+   },
+   {
+    "t": "Indeks item",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final produk = ['Kopi', 'Teh', 'Susu'];\n  String itemBuilder(int i) => 'ListTile(${produk[i]})';\n  print(itemBuilder(1));\n}",
+    "choices": [
+     "ListTile(Teh)",
+     "ListTile(Kopi)",
+     "ListTile(Susu)"
+    ],
+    "hint": "Indeks dimulai dari 0.",
+    "why": "itemBuilder(1) mengambil isi kedua daftar, yaitu Teh."
+   }
+  ]
+ },
+ "flutter-2-3": {
+  "intro": "Form mengumpulkan TextFormField. Setiap field punya validator: fungsi yang mengembalikan pesan error jika isinya salah, atau null jika benar. Tombol kirim memanggil validate() yang menjalankan semua validator sekaligus.",
+  "parts": [
+   [
+    "TextFormField(validator: (v) => ...)",
+    "Field dengan aturan."
+   ],
+   [
+    "return 'pesan'",
+    "Isian salah, pesan tampil di bawah field."
+   ],
+   [
+    "return null",
+    "Isian benar."
+   ],
+   [
+    "_form.currentState!.validate()",
+    "Menjalankan semua validator."
+   ]
+  ],
+  "main": "String? validasiHp(String? v) {\n  if (v == null || v.length < 10) {\n    return 'Nomor HP minimal 10 digit';\n  }\n  return null;\n}\n\nvoid main() {\n  for (final isian in ['0812', '081234567890', '']) {\n    final pesan = validasiHp(isian);\n    print(\"'$isian' -> ${pesan ?? 'valid'}\");\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Validator email",
+    "brief": "Email tanpa @ harus ditolak.",
+    "code": "String? validasiEmail(String? v) {\n  if (v == null || {A}) {\n    return 'Email tidak valid';\n  }\n  return null;\n}\n\nvoid main() {\n  print(validasiEmail('rina.gmail.com') ?? 'valid');\n}",
+    "blanks": {
+     "A": [
+      "!v.contains('@')",
+      "v.contains('@')",
+      "v.isEmpty"
+     ]
+    },
+    "goal": {
+     "out": "Email tidak valid"
+    },
+    "hint": "Tolak jika TIDAK mengandung @.",
+    "why": "v.isEmpty hanya menolak isian kosong, dan tanpa tanda ! justru email yang benar yang ditolak."
+   },
+   {
+    "t": "Arti null",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "String? validasi(String? v) => (v == null || v.length < 3) ? 'terlalu pendek' : null;\n\nvoid main() {\n  final pesan = validasi('Rina');\n  print(pesan == null ? 'lolos' : pesan);\n}",
+    "choices": [
+     "lolos",
+     "terlalu pendek",
+     "null"
+    ],
+    "hint": "Rina terdiri dari 4 huruf.",
+    "why": "Validator mengembalikan null untuk isian yang benar, dan null berarti lolos."
+   }
+  ]
+ },
+ "flutter-3-1": {
+  "intro": "go_router memetakan alamat ke halaman. Rute 'produk/:id' menangkap angka setelah produk/ sebagai parameter. push menaruh halaman baru di atas tumpukan, dan pop kembali ke halaman sebelumnya. Di studio ini pencocokan alamat ditiru dengan split.",
+  "parts": [
+   [
+    "GoRoute(path: '/', builder: ...)",
+    "Halaman untuk alamat tertentu."
+   ],
+   [
+    "path: 'produk/:id'",
+    "Parameter di dalam alamat."
+   ],
+   [
+    "state.pathParameters['id']",
+    "Membaca parameter."
+   ],
+   [
+    "context.push('/produk/12') / pop()",
+    "Menumpuk dan kembali."
+   ]
+  ],
+  "main": "String cocokkan(String alamat) {\n  final bagian = alamat.split('/').where((s) => s.isNotEmpty).toList();\n  if (bagian.isEmpty) {\n    return 'BerandaPage';\n  }\n  if (bagian.length == 2 && bagian[0] == 'produk') {\n    return 'DetailPage(id: ${bagian[1]})';\n  }\n  if (bagian.length == 1 && bagian[0] == 'keranjang') {\n    return 'KeranjangPage';\n  }\n  return 'Halaman tidak ditemukan';\n}\n\nvoid main() {\n  final tumpukan = <String>[];\n  for (final a in ['/', '/produk/12', '/keranjang']) {\n    final hal = cocokkan(a);\n    tumpukan.add(hal);\n    print('push $a -> $hal');\n  }\n  tumpukan.removeLast();\n  print('pop, kembali ke ${tumpukan.last}');\n  print('/promo -> ${cocokkan('/promo')}');\n}\n",
+  "missions": [
+   {
+    "t": "Parameter rute",
+    "brief": "Ambil id dari alamat /produk/12.",
+    "code": "void main() {\n  final bagian = '/produk/12'.split('/');\n  print('id = ${{A}}');\n}",
+    "blanks": {
+     "A": [
+      "bagian[2]",
+      "bagian[1]",
+      "bagian[0]"
+     ]
+    },
+    "goal": {
+     "out": "id = 12"
+    },
+    "hint": "Teks sebelum garis miring pertama adalah teks kosong.",
+    "why": "split menghasilkan ['', 'produk', '12'], jadi id ada di indeks 2."
+   },
+   {
+    "t": "Tumpukan halaman",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final tumpukan = ['Beranda'];\n  tumpukan.add('Detail');\n  tumpukan.add('Keranjang');\n  tumpukan.removeLast();\n  print(tumpukan.last);\n}",
+    "choices": [
+     "Detail",
+     "Beranda",
+     "Keranjang"
+    ],
+    "hint": "pop membuang halaman paling atas.",
+    "why": "Setelah Keranjang dibuang, halaman paling atas adalah Detail."
+   }
+  ]
+ },
+ "flutter-3-2": {
+  "intro": "Provider membagikan satu objek data ke banyak widget. ChangeNotifier menyimpan data, dan notifyListeners memberi tahu semua widget yang memakai context.watch agar build ulang. Di studio ini pendengarnya ditiru dengan daftar fungsi.",
+  "parts": [
+   [
+    "class Keranjang extends ChangeNotifier",
+    "Wadah data bersama."
+   ],
+   [
+    "notifyListeners()",
+    "Memberi tahu semua pendengar."
+   ],
+   [
+    "context.watch<Keranjang>()",
+    "Membaca dan ikut build ulang."
+   ],
+   [
+    "context.read<Keranjang>().tambah()",
+    "Memanggil tanpa ikut build ulang."
+   ]
+  ],
+  "main": "class Keranjang {\n  final List<String> _isi = [];\n  final List<void Function()> _pendengar = [];\n  int get jumlah => _isi.length;\n\n  void dengarkan(void Function() f) => _pendengar.add(f);\n\n  void notifyListeners() {\n    for (final f in _pendengar) {\n      f();\n    }\n  }\n\n  void tambah(String produk) {\n    _isi.add(produk);\n    notifyListeners();\n  }\n}\n\nvoid main() {\n  final k = Keranjang();\n  k.dengarkan(() => print('AppBar build ulang: Keranjang (${k.jumlah})'));\n  k.dengarkan(() => print('Ikon build ulang: badge ${k.jumlah}'));\n  k.tambah('Kopi Gayo');\n  k.tambah('Teh Melati');\n}\n",
+  "missions": [
+   {
+    "t": "Beri tahu pendengar",
+    "brief": "Setelah menambah barang, AppBar harus build ulang.",
+    "code": "class Keranjang {\n  final List<String> isi = [];\n  final List<void Function()> pendengar = [];\n  void tambah(String p) {\n    isi.add(p);\n    {A}\n  }\n}\n\nvoid main() {\n  final k = Keranjang();\n  k.pendengar.add(() => print('build: ${k.isi.length}'));\n  k.tambah('Kopi');\n}",
+    "blanks": {
+     "A": [
+      "for (final f in pendengar) f();",
+      "print('ditambah');"
+     ]
+    },
+    "goal": {
+     "out": "build: 1"
+    },
+    "hint": "Panggil setiap fungsi pendengar.",
+    "why": "Tanpa memanggil pendengar (notifyListeners), widget tidak tahu datanya berubah."
+   },
+   {
+    "t": "Jumlah build",
+    "brief": "Ada 2 widget yang mendengarkan. Barang ditambah 3 kali. Apa yang tampil?",
+    "code": "void main() {\n  const pendengar = 2, tambah = 3;\n  print(pendengar * tambah);\n}",
+    "choices": [
+     "6",
+     "5",
+     "3"
+    ],
+    "hint": "Setiap tambah memanggil semua pendengar.",
+    "why": "3 kali notifyListeners x 2 pendengar = 6 kali build ulang."
+   }
+  ]
+ },
+ "flutter-3-3": {
+  "intro": "Riverpod dan BLoC/Cubit sama-sama memisahkan logika dari tampilan. Cubit menyimpan satu state dan mengeluarkan state baru dengan emit, sedangkan Notifier di Riverpod mengubah state lalu widget yang menonton ikut build ulang. Studio ini meniru Cubit saldo sederhana.",
+  "parts": [
+   [
+    "class SaldoCubit extends Cubit<int>",
+    "Logika dengan satu state."
+   ],
+   [
+    "emit(state + n)",
+    "Mengeluarkan state baru."
+   ],
+   [
+    "Notifier<int> + state++",
+    "Gaya Riverpod."
+   ],
+   [
+    "ref.watch / BlocBuilder",
+    "Widget build ulang saat state berubah."
+   ]
+  ],
+  "main": "class SaldoCubit {\n  int state = 0;\n  final riwayat = <int>[];\n\n  void emit(int baru) {\n    state = baru;\n    riwayat.add(baru);\n  }\n\n  void setor(int n) => emit(state + n);\n\n  void tarik(int n) {\n    if (n <= state) {\n      emit(state - n);\n    } else {\n      print('Ditolak: saldo $state');\n    }\n  }\n}\n\nvoid main() {\n  final c = SaldoCubit();\n  c.setor(50000);\n  c.tarik(20000);\n  c.tarik(100000);\n  print('State dikeluarkan: ${c.riwayat}');\n  print('Saldo akhir: ${c.state}');\n}\n",
+  "missions": [
+   {
+    "t": "Emit state baru",
+    "brief": "Setor 30.000 dua kali. Saldo harus 60000.",
+    "code": "class SaldoCubit {\n  int state = 0;\n  void emit(int baru) => state = baru;\n  void setor(int n) => emit({A});\n}\n\nvoid main() {\n  final c = SaldoCubit();\n  c.setor(30000);\n  c.setor(30000);\n  print(c.state);\n}",
+    "blanks": {
+     "A": [
+      "state + n",
+      "n",
+      "state"
+     ]
+    },
+    "goal": {
+     "out": "60000"
+    },
+    "hint": "State baru dihitung dari state lama.",
+    "why": "emit(n) mengganti saldo menjadi 30000, bukan menambahkannya."
+   },
+   {
+    "t": "Riwayat state",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  var state = 0;\n  final riwayat = <int>[];\n  for (final n in [5, 5, -3]) {\n    state += n;\n    riwayat.add(state);\n  }\n  print(riwayat);\n}",
+    "choices": [
+     "[5, 10, 7]",
+     "[5, 5, -3]",
+     "[7]"
+    ],
+    "hint": "Setiap perubahan menyimpan state terbaru.",
+    "why": "State berubah 0 ke 5, ke 10, lalu ke 7, dan setiap state baru dicatat."
+   }
+  ]
+ },
+ "flutter-4-1": {
+  "intro": "Aplikasi mengambil data dari server dengan http atau dio, memeriksa statusCode, lalu mengubah teks JSON menjadi objek dengan jsonDecode dan factory fromJson. Di studio ini jawaban server ditiru dengan teks JSON tetap, jadi alurnya bisa diikuti tanpa internet.",
+  "parts": [
+   [
+    "await http.get(Uri.parse(...))",
+    "Meminta data ke server."
+   ],
+   [
+    "res.statusCode != 200",
+    "Server tidak menjawab dengan benar."
+   ],
+   [
+    "jsonDecode(res.body)",
+    "Teks JSON menjadi List atau Map."
+   ],
+   [
+    "Kota.fromJson(j)",
+    "Map menjadi objek."
+   ]
+  ],
+  "main": "import 'dart:convert';\n\nclass Kota {\n  final String nama;\n  final int suhu;\n  Kota({required this.nama, required this.suhu});\n  factory Kota.fromJson(Map<String, dynamic> j) =>\n      Kota(nama: j['nama'] as String, suhu: j['suhu'] as int);\n}\n\nList<Kota> olahJawaban(int status, String body) {\n  if (status != 200) {\n    throw Exception('Server menjawab $status');\n  }\n  final data = jsonDecode(body) as List;\n  return data.map((e) => Kota.fromJson(e as Map<String, dynamic>)).toList();\n}\n\nvoid main() {\n  const body = '[{\"nama\": \"Medan\", \"suhu\": 31}, {\"nama\": \"Berastagi\", \"suhu\": 19}]';\n  final kota = olahJawaban(200, body);\n  for (final k in kota) {\n    print('${k.nama} ${k.suhu} derajat');\n  }\n  try {\n    olahJawaban(500, '');\n  } catch (e) {\n    print('Tampilkan pesan: $e');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Membaca JSON",
+    "brief": "Ambil nama kota dari teks JSON.",
+    "code": "import 'dart:convert';\n\nvoid main() {\n  final j = jsonDecode('{\"nama\": \"Medan\", \"suhu\": 31}') as Map<String, dynamic>;\n  print(j[{A}]);\n}",
+    "blanks": {
+     "A": [
+      "'nama'",
+      "'suhu'",
+      "nama"
+     ]
+    },
+    "goal": {
+     "out": "Medan"
+    },
+    "hint": "Kunci Map ditulis sebagai teks.",
+    "why": "jsonDecode menghasilkan Map, dan nilainya dibaca dengan kunci 'nama'."
+   },
+   {
+    "t": "Status gagal",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const status = 404;\n  try {\n    if (status != 200) {\n      throw Exception('Server menjawab $status');\n    }\n    print('berhasil');\n  } catch (e) {\n    print(e);\n  }\n}",
+    "choices": [
+     "Exception: Server menjawab 404",
+     "berhasil",
+     "404"
+    ],
+    "hint": "404 bukan 200.",
+    "why": "Exception dilempar sebelum print('berhasil'), lalu catch menulis pesannya diawali Exception:."
+   }
+  ]
+ },
+ "flutter-4-2": {
+  "intro": "shared_preferences menyimpan data kecil seperti pilihan tema di perangkat, sehingga tetap ada setelah aplikasi ditutup. Data besar atau milik banyak pengguna disimpan di Firebase. Studio ini meniru SharedPreferences dengan Map agar terlihat kapan nilai cadangan ?? dipakai.",
+  "parts": [
+   [
+    "await SharedPreferences.getInstance()",
+    "Membuka penyimpanan lokal."
+   ],
+   [
+    "prefs.setBool('tema_gelap', true)",
+    "Menyimpan nilai."
+   ],
+   [
+    "prefs.getBool('tema_gelap') ?? false",
+    "Membaca, atau pakai cadangan."
+   ],
+   [
+    "FirebaseAuth.instance.signIn...",
+    "Login lewat Firebase."
+   ]
+  ],
+  "main": "class Prefs {\n  final _data = <String, Object>{};\n  Future<void> setBool(String kunci, bool nilai) async {\n    _data[kunci] = nilai;\n  }\n  bool? getBool(String kunci) => _data[kunci] as bool?;\n}\n\nfinal prefs = Prefs();\n\nFuture<void> simpanTema(bool gelap) async {\n  await prefs.setBool('tema_gelap', gelap);\n}\n\nbool bacaTema() => prefs.getBool('tema_gelap') ?? false;\n\nFuture<void> main() async {\n  print('Pertama dibuka: gelap = ${bacaTema()}');\n  await simpanTema(true);\n  print('Setelah disimpan: gelap = ${bacaTema()}');\n}\n",
+  "missions": [
+   {
+    "t": "Nilai cadangan",
+    "brief": "Belum ada yang disimpan. Tema awal harus terang (false).",
+    "code": "void main() {\n  final data = <String, bool>{};\n  final gelap = data['tema_gelap'] {A} false;\n  print(gelap);\n}",
+    "blanks": {
+     "A": [
+      "??",
+      "||"
+     ]
+    },
+    "goal": {
+     "out": "false"
+    },
+    "hint": "Pakai cadangan jika hasilnya null.",
+    "why": "data['tema_gelap'] bernilai null, dan || tidak bisa dipakai pada null. ?? memberi nilai cadangan."
+   },
+   {
+    "t": "Setelah disimpan",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final data = <String, Object>{};\n  data['nama'] = 'Rina';\n  data['nama'] = 'Budi';\n  print(data['nama']);\n}",
+    "choices": [
+     "Budi",
+     "Rina",
+     "[Rina, Budi]"
+    ],
+    "hint": "Satu kunci hanya menyimpan satu nilai.",
+    "why": "Menyimpan dengan kunci yang sama menimpa nilai lama."
+   }
+  ]
+ },
+ "flutter-4-3": {
+  "intro": "Widget test memeriksa perilaku layar: pumpWidget menampilkan widget, tap menekan tombol, pump menggambar ulang, dan expect memastikan hasilnya sesuai. Di studio ini expect ditiru dengan fungsi biasa, dan satu tes sengaja salah agar kamu melihat bentuk laporan gagal.",
+  "parts": [
+   [
+    "testWidgets('...', (tester) async { })",
+    "Satu tes widget."
+   ],
+   [
+    "await tester.tap(find.byIcon(Icons.add))",
+    "Menekan tombol."
+   ],
+   [
+    "await tester.pump()",
+    "Menggambar ulang setelah setState."
+   ],
+   [
+    "expect(find.text('1'), findsOneWidget)",
+    "Memastikan hasilnya."
+   ]
+  ],
+  "main": "var lulus = 0, gagal = 0;\n\nvoid expect(Object? hasil, Object? harapan, String nama) {\n  if (hasil == harapan) {\n    lulus++;\n    print('LULUS $nama');\n  } else {\n    gagal++;\n    print('GAGAL $nama: harapan $harapan, hasil $hasil');\n  }\n}\n\nclass Penghitung {\n  int angka = 0;\n  void tap() => angka++;\n}\n\nvoid main() {\n  final p = Penghitung();\n  expect(p.angka, 0, 'awalnya 0');\n  p.tap();\n  expect(p.angka, 1, 'tap pertama jadi 1');\n  p.tap();\n  expect(p.angka, 3, 'tap kedua jadi 3');\n  print('$lulus lulus, $gagal gagal');\n}\n",
+  "missions": [
+   {
+    "t": "Harapan yang benar",
+    "brief": "Perbaiki tes agar semua lulus: setelah dua tap angkanya 2.",
+    "code": "void main() {\n  var angka = 0;\n  angka++;\n  angka++;\n  print(angka == {A} ? 'LULUS' : 'GAGAL');\n}",
+    "blanks": {
+     "A": [
+      "2",
+      "3",
+      "1"
+     ]
+    },
+    "goal": {
+     "out": "LULUS"
+    },
+    "hint": "Hitung jumlah tap.",
+    "why": "Tes harus mencerminkan perilaku yang benar: dua tap menaikkan angka menjadi 2."
+   },
+   {
+    "t": "Laporan tes",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final hasil = [true, true, false, true];\n  final gagal = hasil.where((h) => !h).length;\n  print('${hasil.length - gagal} lulus, $gagal gagal');\n}",
+    "choices": [
+     "3 lulus, 1 gagal",
+     "4 lulus, 0 gagal",
+     "1 lulus, 3 gagal"
+    ],
+    "hint": "Hitung yang false.",
+    "why": "Satu tes bernilai false, jadi 3 lulus dan 1 gagal."
+   }
+  ]
+ },
+ "flutter-5-1": {
+  "intro": "Material 3 membangun seluruh palet warna dari satu warna benih dengan ColorScheme.fromSeed. MaterialApp menerima theme untuk mode terang dan darkTheme untuk mode gelap, lalu themeMode memilih mana yang dipakai. ThemeMode.system mengikuti pengaturan ponsel.",
+  "parts": [
+   [
+    "ColorScheme.fromSeed(seedColor: benih)",
+    "Palet dari satu warna."
+   ],
+   [
+    "theme: / darkTheme:",
+    "Tema terang dan gelap."
+   ],
+   [
+    "themeMode: ThemeMode.system",
+    "Ikuti pengaturan ponsel."
+   ],
+   [
+    "Theme.of(context).colorScheme.primary",
+    "Membaca warna di widget."
+   ]
+  ],
+  "main": "enum ThemeMode { system, light, dark }\n\nString pilihTema(ThemeMode mode, bool ponselGelap) {\n  final gelap = switch (mode) {\n    ThemeMode.system => ponselGelap,\n    ThemeMode.light => false,\n    ThemeMode.dark => true,\n  };\n  return gelap ? 'darkTheme' : 'theme';\n}\n\nvoid main() {\n  for (final ponsel in [false, true]) {\n    final label = ponsel ? 'gelap' : 'terang';\n    print('Ponsel $label, system -> ${pilihTema(ThemeMode.system, ponsel)}');\n  }\n  print('Ponsel gelap, light -> ${pilihTema(ThemeMode.light, true)}');\n}\n",
+  "missions": [
+   {
+    "t": "Selalu gelap",
+    "brief": "Aplikasi harus memakai darkTheme walau ponsel terang.",
+    "code": "enum ThemeMode { system, light, dark }\n\nvoid main() {\n  const mode = ThemeMode.{A};\n  const ponselGelap = false;\n  final gelap = mode == ThemeMode.dark || (mode == ThemeMode.system && ponselGelap);\n  print(gelap ? 'darkTheme' : 'theme');\n}",
+    "blanks": {
+     "A": [
+      "dark",
+      "system",
+      "light"
+     ]
+    },
+    "goal": {
+     "out": "darkTheme"
+    },
+    "hint": "Paksa mode gelap.",
+    "why": "system mengikuti ponsel yang sedang terang, sehingga theme terang yang dipakai."
+   },
+   {
+    "t": "Mengikuti ponsel",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "enum ThemeMode { system, light, dark }\n\nvoid main() {\n  const mode = ThemeMode.system;\n  const ponselGelap = true;\n  final gelap = mode == ThemeMode.dark || (mode == ThemeMode.system && ponselGelap);\n  print(gelap);\n}",
+    "choices": [
+     "true",
+     "false",
+     "system"
+    ],
+    "hint": "system mengikuti pengaturan ponsel.",
+    "why": "Ponsel sedang gelap dan mode system mengikutinya, jadi hasilnya true."
+   }
+  ]
+ },
+ "flutter-5-2": {
+  "intro": "Animasi implisit seperti AnimatedContainer cukup diberi nilai baru lewat setState. Flutter lalu menggambar nilai antara di setiap frame selama durasi yang ditentukan. Studio ini menghitung lebar kartu di setiap 50 ms saat berubah dari 160 ke 220 secara linear.",
+  "parts": [
+   [
+    "AnimatedContainer(duration: ...)",
+    "Berubah halus ke nilai baru."
+   ],
+   [
+    "width: dipilih ? 220 : 160",
+    "Nilai tujuan bergantung state."
+   ],
+   [
+    "curve: Curves.easeOut",
+    "Bentuk percepatan animasi."
+   ],
+   [
+    "Hero(tag: ...)",
+    "Gambar terbang antarhalaman."
+   ]
+  ],
+  "main": "void main() {\n  var dipilih = false;\n  double lebar() => dipilih ? 220.0 : 160.0;\n  final awal = lebar();\n  dipilih = !dipilih;\n  final akhir = lebar();\n  const durasi = 250, frame = 50;\n  for (var t = 0; t <= durasi; t += frame) {\n    final w = awal + (akhir - awal) * t / durasi;\n    print('${t.toString().padLeft(3)} ms: lebar ${w.toStringAsFixed(0)}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Nilai tengah",
+    "brief": "Hitung lebar di tengah animasi (125 ms dari 250 ms), dari 160 ke 220.",
+    "code": "void main() {\n  const awal = 160, akhir = 220;\n  final w = awal + (akhir - awal) * {A};\n  print(w);\n}",
+    "blanks": {
+     "A": [
+      "125 / 250",
+      "250 / 125",
+      "125"
+     ]
+    },
+    "goal": {
+     "out": "190.0"
+    },
+    "hint": "Bagian waktu yang sudah lewat.",
+    "why": "Separuh waktu berarti separuh perubahan: 160 + 60 x 0,5 = 190."
+   },
+   {
+    "t": "Jumlah frame",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  var frame = 0;\n  for (var t = 0; t <= 300; t += 100) {\n    frame++;\n  }\n  print(frame);\n}",
+    "choices": [
+     "4",
+     "3",
+     "300"
+    ],
+    "hint": "t bernilai 0, 100, 200, 300.",
+    "why": "Ada empat nilai t dari 0 sampai 300, termasuk frame awal."
+   }
+  ]
+ },
+ "flutter-5-3": {
+  "intro": "Layout responsif memilih kerangka berdasarkan lebar layar. MediaQuery.sizeOf(context).width memberi lebar layar, dan LayoutBuilder memberi lebar ruang untuk widget itu. Di bawah 600 px dipakai NavigationBar di bawah, selebihnya NavigationRail di samping.",
+  "parts": [
+   [
+    "MediaQuery.sizeOf(context).width",
+    "Lebar layar."
+   ],
+   [
+    "LayoutBuilder(builder: (c, batas) ...)",
+    "Lebar ruang induk."
+   ],
+   [
+    "lebar < 600",
+    "Titik pisah ponsel dan tablet."
+   ],
+   [
+    "NavigationBar / NavigationRail",
+    "Navigasi bawah / samping."
+   ]
+  ],
+  "main": "String kerangka(double lebar) {\n  if (lebar < 600) {\n    return 'NavigationBar di bawah';\n  }\n  return 'NavigationRail di samping';\n}\n\nvoid main() {\n  final layar = {'Ponsel': 360.0, 'Tablet': 800.0, 'Laptop': 1280.0};\n  for (final e in layar.entries) {\n    print('${e.key} ${e.value.toInt()} px -> ${kerangka(e.value)}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Titik pisah",
+    "brief": "Layar 600 px ke atas harus memakai NavigationRail.",
+    "code": "void main() {\n  const lebar = 600.0;\n  print(lebar {A} 600 ? 'NavigationBar' : 'NavigationRail');\n}",
+    "blanks": {
+     "A": [
+      "<",
+      "<=",
+      ">="
+     ]
+    },
+    "goal": {
+     "out": "NavigationRail"
+    },
+    "hint": "NavigationBar hanya untuk yang lebih kecil dari 600.",
+    "why": "Dengan <= atau >=, lebar tepat 600 jatuh ke NavigationBar."
+   },
+   {
+    "t": "Dua kolom",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  for (final w in [400, 900]) {\n    final kolom = w < 600 ? 1 : 2;\n    print('$w: $kolom kolom');\n  }\n}",
+    "choices": [
+     "400: 1 kolom\n900: 2 kolom",
+     "400: 2 kolom\n900: 1 kolom",
+     "400: 1 kolom"
+    ],
+    "hint": "Periksa setiap lebar.",
+    "why": "400 di bawah 600 sehingga 1 kolom, 900 mendapat 2 kolom."
+   }
+  ]
+ },
+ "flutter-6-1": {
+  "intro": "Paket yang sering dipakai bisa dikelompokkan: navigasi (go_router), state (flutter_riverpod), jaringan (dio), tampilan (cached_network_image, google_fonts), penyimpanan (shared_preferences, flutter_secure_storage), dan model data (freezed). Paket dengan --dev hanya dipakai saat mengembangkan.",
+  "parts": [
+   [
+    "flutter pub add go_router dio",
+    "Paket yang ikut ke aplikasi."
+   ],
+   [
+    "flutter pub add --dev build_runner",
+    "Paket untuk pengembangan saja."
+   ],
+   [
+    "flutter_secure_storage",
+    "Menyimpan token dengan aman."
+   ],
+   [
+    "mocktail",
+    "Objek tiruan saat tes."
+   ]
+  ],
+  "main": "void main() {\n  final peta = {\n    'Navigasi': ['go_router'],\n    'State': ['flutter_riverpod'],\n    'Jaringan': ['dio'],\n    'Penyimpanan': ['shared_preferences', 'flutter_secure_storage'],\n  };\n  final dev = ['build_runner', 'freezed', 'flutter_lints', 'mocktail'];\n  var total = 0;\n  for (final e in peta.entries) {\n    print('${e.key.padRight(12)}${e.value.join(', ')}');\n    total += e.value.length;\n  }\n  print('$total paket aplikasi, ${dev.length} paket --dev');\n}\n",
+  "missions": [
+   {
+    "t": "Paket pengembangan",
+    "brief": "mocktail hanya dipakai saat tes. Masukkan ke daftar yang tepat agar aplikasi membawa 2 paket.",
+    "code": "void main() {\n  final aplikasi = ['dio', 'go_router'];\n  final dev = ['build_runner'];\n  {A}.add('mocktail');\n  print(aplikasi.length);\n}",
+    "blanks": {
+     "A": [
+      "dev",
+      "aplikasi"
+     ]
+    },
+    "goal": {
+     "out": "2"
+    },
+    "hint": "Paket tes ditambah dengan --dev.",
+    "why": "Paket tes tidak perlu ikut dikirim ke ponsel pengguna."
+   },
+   {
+    "t": "Menghitung paket",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final peta = {'Jaringan': ['dio'], 'Penyimpanan': ['shared_preferences', 'hive']};\n  print(peta['Penyimpanan']!.length);\n}",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "Hitung isi kelompok Penyimpanan saja.",
+    "why": "Kelompok Penyimpanan berisi dua paket."
+   }
+  ]
+ },
+ "flutter-6-2": {
+  "intro": "freezed membuat kode model data secara otomatis: constructor, copyWith, perbandingan isi, dan fromJson/toJson lewat json_serializable. Di studio ini kode yang biasanya dibuat freezed ditulis manual dalam versi singkat, agar terlihat apa yang dikerjakan copyWith dan toJson.",
+  "parts": [
+   [
+    "@freezed class Produk",
+    "Model data yang kodenya dibuat otomatis."
+   ],
+   [
+    "@Default(0) int stok",
+    "Nilai bawaan."
+   ],
+   [
+    "p.copyWith(stok: 10)",
+    "Salinan dengan sebagian isi diganti."
+   ],
+   [
+    "Produk.fromJson / toJson",
+    "Dari dan ke JSON."
+   ]
+  ],
+  "main": "class Produk {\n  final int id;\n  final String nama;\n  final int harga;\n  final int stok;\n  const Produk({required this.id, required this.nama, required this.harga, this.stok = 0});\n\n  Produk copyWith({int? stok}) => Produk(id: id, nama: nama, harga: harga, stok: stok ?? this.stok);\n\n  factory Produk.fromJson(Map<String, dynamic> j) =>\n      Produk(id: j['id'] as int, nama: j['nama'] as String, harga: j['harga'] as int);\n\n  Map<String, Object> toJson() => {'id': id, 'nama': nama, 'harga': harga, 'stok': stok};\n}\n\nvoid main() {\n  final p = Produk.fromJson({'id': 1, 'nama': 'Kopi Gayo', 'harga': 85000});\n  final p2 = p.copyWith(stok: 10);\n  print(p.toJson());\n  print(p2.toJson());\n  print('stok sama? ${p.stok == p2.stok}');\n}\n",
+  "missions": [
+   {
+    "t": "copyWith",
+    "brief": "Buat salinan dengan stok 5. Nama tetap Teh.",
+    "code": "class Produk {\n  final String nama;\n  final int stok;\n  const Produk(this.nama, {this.stok = 0});\n  Produk copyWith({int? stok}) => Produk(nama, stok: {A});\n}\n\nvoid main() {\n  final p = const Produk('Teh').copyWith(stok: 5);\n  print('${p.nama} ${p.stok}');\n}",
+    "blanks": {
+     "A": [
+      "stok ?? this.stok",
+      "this.stok",
+      "0"
+     ]
+    },
+    "goal": {
+     "out": "Teh 5"
+    },
+    "hint": "Pakai nilai baru jika diberikan, jika tidak pakai yang lama.",
+    "why": "this.stok mengabaikan nilai baru sehingga stok tetap 0."
+   },
+   {
+    "t": "Nilai bawaan",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "class Produk {\n  final String nama;\n  final int stok;\n  const Produk(this.nama, {this.stok = 0});\n}\n\nvoid main() {\n  print(const Produk('Kopi').stok);\n}",
+    "choices": [
+     "0",
+     "null",
+     "Error"
+    ],
+    "hint": "stok tidak diisi saat membuat objek.",
+    "why": "Parameter stok punya nilai bawaan 0, sama seperti @Default(0) di freezed."
+   }
+  ]
+ },
+ "flutter-6-3": {
+  "intro": "Database lokal menyimpan data terstruktur di perangkat. drift memakai tabel seperti SQL dengan id autoIncrement dan pengurutan, sedangkan Hive dan Isar menyimpan objek. Di studio ini tabel Catatan ditiru dengan List berisi Map.",
+  "parts": [
+   [
+    "IntColumn get id => integer().autoIncrement()()",
+    "Id bertambah otomatis."
+   ],
+   [
+    "into(catatan).insert(...)",
+    "Menambah baris."
+   ],
+   [
+    "orderBy([(t) => OrderingTerm.desc(t.dibuat)])",
+    "Urutkan dari yang terbaru."
+   ],
+   [
+    "select(...).watch()",
+    "Stream yang memberi data terbaru."
+   ]
+  ],
+  "main": "final tabel = <Map<String, Object>>[];\nvar idBerikut = 1;\n\nint tambah(String judul, int dibuat) {\n  final id = idBerikut;\n  idBerikut++;\n  tabel.add({'id': id, 'judul': judul, 'dibuat': dibuat});\n  return id;\n}\n\nvoid main() {\n  tambah('Belanja', 900);\n  tambah('Rapat', 1030);\n  tambah('Olahraga', 700);\n  final terbaru = [...tabel]..sort((a, b) => (b['dibuat'] as int).compareTo(a['dibuat'] as int));\n  for (final baris in terbaru) {\n    print('${baris['id']} ${baris['judul']} (${baris['dibuat']})');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Id otomatis",
+    "brief": "Setelah tiga baris ditambah, id berikutnya harus 4.",
+    "code": "void main() {\n  var idBerikut = 1;\n  for (final _ in ['a', 'b', 'c']) {\n    {A};\n  }\n  print(idBerikut);\n}",
+    "blanks": {
+     "A": [
+      "idBerikut++",
+      "idBerikut = 1",
+      "idBerikut--"
+     ]
+    },
+    "goal": {
+     "out": "4"
+    },
+    "hint": "Setiap baris baru menaikkan penghitung.",
+    "why": "autoIncrement menaikkan id satu per satu, jadi setelah 1, 2, 3 id berikutnya 4."
+   },
+   {
+    "t": "Urut terbaru",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final dibuat = [900, 1030, 700];\n  dibuat.sort((a, b) => b.compareTo(a));\n  print(dibuat.first);\n}",
+    "choices": [
+     "1030",
+     "700",
+     "900"
+    ],
+    "hint": "b.compareTo(a) mengurutkan dari yang terbesar.",
+    "why": "Urutan menurun menaruh waktu terbaru (1030) di depan, seperti OrderingTerm.desc."
+   }
+  ]
+ },
+ "flutter-6-4": {
+  "intro": "Fitur perangkat seperti kamera dan lokasi butuh izin. Alurnya: periksa izin, minta jika belum ada, lalu tangani jika pengguna menolak atau menolak permanen. Aplikasi yang baik selalu punya jalan lain, misalnya memilih kota secara manual.",
+  "parts": [
+   [
+    "Geolocator.checkPermission()",
+    "Memeriksa izin saat ini."
+   ],
+   [
+    "requestPermission()",
+    "Menampilkan dialog izin."
+   ],
+   [
+    "LocationPermission.deniedForever",
+    "Hanya bisa diubah di pengaturan."
+   ],
+   [
+    "ImagePicker().pickImage(...)",
+    "Mengambil foto, null jika batal."
+   ]
+  ],
+  "main": "enum Izin { denied, deniedForever, granted }\n\nIzin minta(bool setuju) => setuju ? Izin.granted : Izin.denied;\n\nString? lokasi(Izin awal, bool setuju) {\n  var izin = awal;\n  if (izin == Izin.denied) {\n    izin = minta(setuju);\n  }\n  if (izin == Izin.denied || izin == Izin.deniedForever) {\n    return null;\n  }\n  return '3.59, 98.67';\n}\n\nvoid main() {\n  print('Setuju: ${lokasi(Izin.denied, true) ?? 'pilih kota manual'}');\n  print('Menolak: ${lokasi(Izin.denied, false) ?? 'pilih kota manual'}');\n  print('Permanen: ${lokasi(Izin.deniedForever, true) ?? 'buka pengaturan'}');\n}\n",
+  "missions": [
+   {
+    "t": "Foto dibatalkan",
+    "brief": "Pengguna menutup kamera tanpa memotret. Tampilkan tidak ada foto.",
+    "code": "void main() {\n  String? foto;\n  if (foto {A} null) {\n    print('tidak ada foto');\n    return;\n  }\n  print('foto: $foto');\n}",
+    "blanks": {
+     "A": [
+      "==",
+      "!="
+     ]
+    },
+    "goal": {
+     "out": "tidak ada foto"
+    },
+    "hint": "pickImage mengembalikan null saat dibatalkan.",
+    "why": "Periksa null lebih dulu agar aplikasi tidak memakai foto yang tidak ada."
+   },
+   {
+    "t": "Ditolak permanen",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "enum Izin { denied, deniedForever, granted }\n\nvoid main() {\n  const izin = Izin.deniedForever;\n  final bisaMinta = izin == Izin.denied;\n  print(bisaMinta ? 'tampilkan dialog' : 'arahkan ke pengaturan');\n}",
+    "choices": [
+     "arahkan ke pengaturan",
+     "tampilkan dialog",
+     "granted"
+    ],
+    "hint": "deniedForever tidak bisa diminta lagi lewat dialog.",
+    "why": "Setelah ditolak permanen, sistem tidak menampilkan dialog lagi, jadi pengguna diarahkan ke pengaturan."
+   }
+  ]
+ },
+ "flutter-7-1": {
+  "intro": "Arsitektur berlapis memisahkan service (memanggil API), repository (memilih sumber data), dan UI. Dependency injection berarti repository menerima service dari luar lewat constructor, sehingga mudah diganti saat tes. Di sini repository memakai cache saat API gagal.",
+  "parts": [
+   [
+    "data/services, data/repositories, ui/",
+    "Lapisan proyek."
+   ],
+   [
+    "ProdukRepository(this._api, this._cache)",
+    "Dependensi diberikan dari luar."
+   ],
+   [
+    "try { api } catch { cache }",
+    "Cadangan saat offline."
+   ],
+   [
+    "ViewModel / Notifier",
+    "Menghubungkan repository ke widget."
+   ]
+  ],
+  "main": "class ProdukApi {\n  bool online;\n  ProdukApi(this.online);\n  List<String> ambil() {\n    if (!online) {\n      throw Exception('tidak ada internet');\n    }\n    return ['Kopi Gayo', 'Teh Melati'];\n  }\n}\n\nclass ProdukCache {\n  List<String> data = [];\n}\n\nclass ProdukRepository {\n  ProdukRepository(this._api, this._cache);\n  final ProdukApi _api;\n  final ProdukCache _cache;\n\n  List<String> semua() {\n    try {\n      final d = _api.ambil();\n      _cache.data = d;\n      return d;\n    } catch (e) {\n      print('API gagal, pakai cache');\n      return _cache.data;\n    }\n  }\n}\n\nvoid main() {\n  final api = ProdukApi(true);\n  final repo = ProdukRepository(api, ProdukCache());\n  print(repo.semua());\n  api.online = false;\n  print(repo.semua());\n}\n",
+  "missions": [
+   {
+    "t": "Cadangan offline",
+    "brief": "Saat API gagal, kembalikan data cache.",
+    "code": "List<String> semua(bool online, List<String> cache) {\n  try {\n    if (!online) throw Exception('offline');\n    return ['baru'];\n  } catch (e) {\n    return {A};\n  }\n}\n\nvoid main() {\n  print(semua(false, ['lama']));\n}",
+    "blanks": {
+     "A": [
+      "cache",
+      "[]",
+      "['baru']"
+     ]
+    },
+    "goal": {
+     "out": "[lama]"
+    },
+    "hint": "Pakai data yang terakhir disimpan.",
+    "why": "Mengembalikan list kosong membuat layar kosong, padahal data lama masih ada di cache."
+   },
+   {
+    "t": "Mengganti dependensi",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "class Api {\n  String ambil() => 'server';\n}\n\nclass ApiTiruan extends Api {\n  @override\n  String ambil() => 'tiruan';\n}\n\nclass Repo {\n  final Api api;\n  Repo(this.api);\n}\n\nvoid main() {\n  print(Repo(ApiTiruan()).api.ambil());\n}",
+    "choices": [
+     "tiruan",
+     "server",
+     "Error"
+    ],
+    "hint": "Repo memakai objek yang diberikan dari luar.",
+    "why": "Dependency injection memudahkan tes: Repo bisa diberi Api tiruan tanpa mengubah kodenya."
+   }
+  ]
+ },
+ "flutter-7-2": {
+  "intro": "Aplikasi Todo menggabungkan model Tugas, state berupa list yang selalu diganti dengan list baru, dan penyimpanan JSON. toggle membuat objek baru, bukan mengubah yang lama, sehingga widget tahu ada perubahan.",
+  "parts": [
+   [
+    "Tugas toggle() => Tugas(id, judul, selesai: !selesai)",
+    "Objek baru dengan status terbalik."
+   ],
+   [
+    "state = [...state, baru]",
+    "List baru, bukan diubah langsung."
+   ],
+   [
+    "jsonEncode([...toJson()])",
+    "Disimpan sebagai teks."
+   ],
+   [
+    "Tugas.fromJson(j)",
+    "Dimuat ulang dari teks."
+   ]
+  ],
+  "main": "import 'dart:convert';\n\nclass Tugas {\n  final String id, judul;\n  final bool selesai;\n  const Tugas(this.id, this.judul, {this.selesai = false});\n  Tugas toggle() => Tugas(id, judul, selesai: !selesai);\n  Map<String, Object> toJson() => {'id': id, 'judul': judul, 'selesai': selesai};\n  factory Tugas.fromJson(Map<String, dynamic> j) =>\n      Tugas(j['id'] as String, j['judul'] as String, selesai: j['selesai'] as bool);\n}\n\nvoid main() {\n  var state = <Tugas>[];\n  state = [...state, const Tugas('1', 'Belajar Dart')];\n  state = [...state, const Tugas('2', 'Slicing login')];\n  state = [for (final t in state) t.id == '1' ? t.toggle() : t];\n  for (final t in state) {\n    print('${t.selesai ? '[x]' : '[ ]'} ${t.judul}');\n  }\n  final disimpan = jsonEncode([for (final t in state) t.toJson()]);\n  print(disimpan);\n  final dimuat = [for (final j in jsonDecode(disimpan) as List) Tugas.fromJson(j as Map<String, dynamic>)];\n  print('Dimuat ulang: ${dimuat.length} tugas, ${dimuat.where((t) => t.selesai).length} selesai');\n}\n",
+  "missions": [
+   {
+    "t": "Membalik status",
+    "brief": "toggle harus membalik selesai menjadi true.",
+    "code": "class Tugas {\n  final String judul;\n  final bool selesai;\n  const Tugas(this.judul, {this.selesai = false});\n  Tugas toggle() => Tugas(judul, selesai: {A});\n}\n\nvoid main() {\n  print(const Tugas('Belajar').toggle().selesai);\n}",
+    "blanks": {
+     "A": [
+      "!selesai",
+      "selesai",
+      "false"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Balik nilainya dengan NOT.",
+    "why": "!selesai mengubah false menjadi true dan sebaliknya."
+   },
+   {
+    "t": "Menghitung selesai",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final selesai = [true, false, true];\n  print(selesai.where((s) => s).length);\n}",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "Hitung yang true.",
+    "why": "Dua tugas bernilai true."
+   }
+  ]
+ },
+ "flutter-8-1": {
+  "intro": "Flutter mencocokkan widget lama dan baru untuk memakai ulang Element dan State-nya. Tanpa key, pencocokan dilakukan per posisi. Jika daftar berubah, State (misalnya centang) bisa berpindah ke item yang salah. ValueKey(t.id) membuat pencocokan berdasarkan id.",
+  "parts": [
+   [
+    "Widget",
+    "Deskripsi tampilan, ringan dan sering dibuat ulang."
+   ],
+   [
+    "Element",
+    "Penghubung yang menyimpan State."
+   ],
+   [
+    "RenderObject",
+    "Mengukur dan menggambar."
+   ],
+   [
+    "key: ValueKey(t.id)",
+    "Cocokkan berdasarkan id, bukan posisi."
+   ]
+  ],
+  "main": "void main() {\n  final tugas = ['Belajar Dart', 'Slicing login', 'Rapat'];\n  final centangPosisi = {0: false, 1: true, 2: false};\n  final centangKey = {'Belajar Dart': false, 'Slicing login': true, 'Rapat': false};\n  tugas.removeAt(0);\n  print('Setelah Belajar Dart dihapus:');\n  for (var i = 0; i < tugas.length; i++) {\n    print('${tugas[i].padRight(14)} tanpa key: ${centangPosisi[i]}, dengan key: ${centangKey[tugas[i]]}');\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Cocokkan dengan key",
+    "brief": "Centang harus tetap pada Slicing login setelah daftar berubah.",
+    "code": "void main() {\n  final tugas = ['Slicing login', 'Rapat'];\n  final centangPosisi = {0: false, 1: true};\n  final centangKey = {'Belajar': false, 'Slicing login': true};\n  print({A});\n}",
+    "blanks": {
+     "A": [
+      "centangKey[tugas[0]]",
+      "centangPosisi[0]"
+     ]
+    },
+    "goal": {
+     "out": "true"
+    },
+    "hint": "Pakai id item, bukan posisinya.",
+    "why": "Posisi 0 dulu milik item lain, sehingga centangnya ikut terbawa ke item yang salah."
+   },
+   {
+    "t": "Posisi bergeser",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final daftar = ['A', 'B', 'C'];\n  daftar.removeAt(0);\n  print(daftar[0]);\n}",
+    "choices": [
+     "B",
+     "A",
+     "C"
+    ],
+    "hint": "Item setelah yang dihapus bergeser maju.",
+    "why": "Setelah A dihapus, B pindah ke posisi 0. Inilah sebabnya pencocokan per posisi bisa keliru."
+   }
+  ]
+ },
+ "flutter-8-2": {
+  "intro": "Future memberi satu hasil nanti, Stream memberi banyak hasil berurutan, dan isolate menjalankan hitungan berat di jalur terpisah agar layar tidak tersendat. Di aplikasi nyata hitungan besar dijalankan dengan await Isolate.run. Di studio ini hitungannya dibuat kecil dan dijalankan langsung supaya setiap langkahnya terlihat.",
+  "parts": [
+   [
+    "Future<String> + await",
+    "Satu hasil yang datang nanti."
+   ],
+   [
+    "Stream<int> async* + yield",
+    "Banyak hasil berurutan."
+   ],
+   [
+    "await for",
+    "Menerima isi stream satu per satu."
+   ],
+   [
+    "await Isolate.run(() => ...)",
+    "Hitungan berat di isolate lain."
+   ]
+  ],
+  "main": "Future<String> ambilNama() async {\n  await Future.delayed(const Duration(milliseconds: 100));\n  return 'Rina';\n}\n\nStream<int> hitungMundur(int dari) async* {\n  for (var i = dari; i > 0; i--) {\n    await Future.delayed(const Duration(milliseconds: 50));\n    yield i;\n  }\n}\n\nint jumlahBerat(int n) {\n  var s = 0;\n  for (var i = 1; i <= n; i++) {\n    s += i;\n  }\n  return s;\n}\n\nFuture<void> main() async {\n  print('Mulai');\n  final nama = await ambilNama();\n  print('Halo, $nama');\n  await for (final x in hitungMundur(3)) {\n    print('Hitung $x');\n  }\n  final hasil = jumlahBerat(10);\n  print('Jumlah: $hasil');\n}\n",
+  "missions": [
+   {
+    "t": "Menerima stream",
+    "brief": "Kumpulkan semua isi stream.",
+    "code": "Stream<int> angka() async* {\n  yield 1;\n  yield 2;\n}\n\nFuture<void> main() async {\n  final isi = <int>[];\n  {A} (final x in angka()) {\n    isi.add(x);\n  }\n  print(isi);\n}",
+    "blanks": {
+     "A": [
+      "await for",
+      "for"
+     ]
+    },
+    "goal": {
+     "out": "[1, 2]"
+    },
+    "hint": "Stream diterima dengan versi for yang menunggu.",
+    "why": "for biasa hanya untuk koleksi seperti List. Stream harus ditunggu dengan await for."
+   },
+   {
+    "t": "Hitungan berat",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "int jumlahBerat(int n) {\n  var s = 0;\n  for (var i = 1; i <= n; i++) {\n    s += i;\n  }\n  return s;\n}\n\nvoid main() {\n  print(jumlahBerat(4));\n}",
+    "choices": [
+     "10",
+     "4",
+     "16"
+    ],
+    "hint": "1 + 2 + 3 + 4.",
+    "why": "Fungsi menjumlahkan 1 sampai n, jadi hasilnya 10."
+   }
+  ]
+ },
+ "flutter-8-3": {
+  "intro": "Platform channel menghubungkan Dart dengan kode native (Kotlin di Android, Swift di iOS). Dart memanggil invokeMethod dengan nama method, dan sisi native menjawab jika punya handler untuk nama itu. Studio ini meniru sisi native dengan Map berisi fungsi.",
+  "parts": [
+   [
+    "MethodChannel('id.tokoku/baterai')",
+    "Nama saluran harus sama di dua sisi."
+   ],
+   [
+    "invokeMethod<int>('levelBaterai')",
+    "Memanggil method native."
+   ],
+   [
+    "setMethodCallHandler { call, result -> }",
+    "Penjawab di Kotlin."
+   ],
+   [
+    "n ?? -1",
+    "Cadangan jika native tidak menjawab."
+   ]
+  ],
+  "main": "class MethodChannel {\n  final String nama;\n  final Map<String, int Function()> native;\n  MethodChannel(this.nama, this.native);\n\n  Future<int?> invokeMethod(String method) async {\n    print('Dart -> $nama: $method');\n    final h = native[method];\n    return h == null ? null : h();\n  }\n}\n\nFuture<void> main() async {\n  final ch = MethodChannel('id.tokoku/baterai', {'levelBaterai': () => 87});\n  final n = await ch.invokeMethod('levelBaterai');\n  print('Baterai ${n ?? -1}%');\n  final m = await ch.invokeMethod('suhuBaterai');\n  print('Tidak ada handler, hasil ${m ?? -1}');\n}\n",
+  "missions": [
+   {
+    "t": "Nama method",
+    "brief": "Panggil method yang dijawab native agar tampil 87.",
+    "code": "void main() {\n  final native = {'levelBaterai': 87};\n  print(native[{A}] ?? -1);\n}",
+    "blanks": {
+     "A": [
+      "'levelBaterai'",
+      "'baterai'",
+      "'LevelBaterai'"
+     ]
+    },
+    "goal": {
+     "out": "87"
+    },
+    "hint": "Nama harus sama persis, huruf besar kecilnya juga.",
+    "why": "Nama method yang tidak cocok tidak punya handler, sehingga hasilnya cadangan -1."
+   },
+   {
+    "t": "Tanpa handler",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final native = {'levelBaterai': 87};\n  final n = native['suhu'];\n  print(n ?? -1);\n}",
+    "choices": [
+     "-1",
+     "87",
+     "null"
+    ],
+    "hint": "Kunci suhu tidak ada.",
+    "why": "native['suhu'] bernilai null, jadi ?? memberi -1."
+   }
+  ]
+ },
+ "flutter-9-1": {
+  "intro": "Flutter DevTools menunjukkan widget mana yang build ulang dan berapa lama setiap frame. Kesalahan umum: setState di halaman besar membuat semua widget build ulang setiap detik. Lebih baik hanya bagian kecil yang berubah yang build ulang, misalnya lewat ValueListenableBuilder.",
+  "parts": [
+   [
+    "setState di halaman",
+    "Semua widget di halaman build ulang."
+   ],
+   [
+    "ValueListenableBuilder",
+    "Hanya bagian kecil yang build ulang."
+   ],
+   [
+    "const Widget(...)",
+    "Widget const tidak dibuat ulang."
+   ],
+   [
+    "Image.network(url, cacheWidth: 400)",
+    "Gambar diperkecil saat dimuat."
+   ]
+  ],
+  "main": "void main() {\n  const widgetDiLayar = 40;\n  const detik = 5;\n  var rebuildBuruk = 0, rebuildBaik = 0;\n  for (var d = 1; d <= detik; d++) {\n    rebuildBuruk += widgetDiLayar;\n    rebuildBaik += 1;\n  }\n  print('setState di halaman: $rebuildBuruk build dalam $detik detik');\n  print('ValueListenableBuilder: $rebuildBaik build');\n  const asli = 4000 * 3000 * 4;\n  const kecil = 400 * 300 * 4;\n  print('Memori gambar: ${asli ~/ 1000000} MB -> ${kecil ~/ 1000} KB');\n}\n",
+  "missions": [
+   {
+    "t": "Build seperlunya",
+    "brief": "Hanya teks jam yang perlu build ulang setiap detik. Dalam 10 detik harus 10 build.",
+    "code": "void main() {\n  const widgetDiLayar = 30;\n  var build = 0;\n  for (var d = 1; d <= 10; d++) {\n    build += {A};\n  }\n  print(build);\n}",
+    "blanks": {
+     "A": [
+      "1",
+      "widgetDiLayar"
+     ]
+    },
+    "goal": {
+     "out": "10"
+    },
+    "hint": "Hanya satu widget yang berubah.",
+    "why": "Membangun ulang 30 widget per detik membuang waktu karena 29 di antaranya tidak berubah."
+   },
+   {
+    "t": "Memori gambar",
+    "brief": "Gambar 1000 x 1000 piksel, 4 byte per piksel. Apa yang tampil di konsol?",
+    "code": "void main() {\n  const byte = 1000 * 1000 * 4;\n  print('${byte ~/ 1000000} MB');\n}",
+    "choices": [
+     "4 MB",
+     "1 MB",
+     "40 MB"
+    ],
+    "hint": "1000 x 1000 x 4.",
+    "why": "4.000.000 byte sama dengan 4 MB, jadi gambar besar perlu diperkecil dengan cacheWidth."
+   }
+  ]
+ },
+ "flutter-9-2": {
+  "intro": "Firebase Cloud Messaging mengirim notifikasi push, Analytics mencatat perilaku pengguna, dan Crashlytics mencatat error dari aplikasi yang sudah dirilis. Error yang tidak tertangkap dikirim ke Crashlytics lewat FlutterError.onError. Di sini pencatatnya ditiru dengan class biasa.",
+  "parts": [
+   [
+    "FlutterError.onError = ...",
+    "Menangkap error Flutter."
+   ],
+   [
+    "recordError(e, s, fatal: true)",
+    "Mengirim laporan error."
+   ],
+   [
+    "await fcm.getToken()",
+    "Alamat perangkat untuk push."
+   ],
+   [
+    "onMessage.listen(...)",
+    "Notifikasi saat aplikasi terbuka."
+   ]
+  ],
+  "main": "class Crashlytics {\n  final laporan = <String>[];\n  void recordError(Object e, {bool fatal = false}) {\n    laporan.add('${fatal ? 'FATAL' : 'biasa'}: $e');\n  }\n}\n\nvoid main() {\n  final crash = Crashlytics();\n  void tampilkanBanner(String? judul) => print('Banner: ${judul ?? '(tanpa judul)'}');\n  for (final m in ['Pesanan dikirim', null]) {\n    tampilkanBanner(m);\n  }\n  try {\n    throw StateError('keranjang kosong');\n  } catch (e) {\n    crash.recordError(e, fatal: true);\n  }\n  crash.recordError('gambar gagal dimuat');\n  for (final l in crash.laporan) {\n    print(l);\n  }\n}\n",
+  "missions": [
+   {
+    "t": "Judul kosong",
+    "brief": "Notifikasi tanpa judul harus tetap menampilkan teks Info.",
+    "code": "void main() {\n  String? judul;\n  print('Banner: ${judul {A} 'Info'}');\n}",
+    "blanks": {
+     "A": [
+      "??",
+      "!"
+     ]
+    },
+    "goal": {
+     "out": "Banner: Info"
+    },
+    "hint": "Pakai cadangan saat null.",
+    "why": "Tanda ! memaksa nilai null dipakai sehingga aplikasi error."
+   },
+   {
+    "t": "Laporan fatal",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  final laporan = ['FATAL: a', 'biasa: b', 'FATAL: c'];\n  print(laporan.where((l) => l.startsWith('FATAL')).length);\n}",
+    "choices": [
+     "2",
+     "1",
+     "3"
+    ],
+    "hint": "Hitung yang diawali FATAL.",
+    "why": "Dua laporan diawali FATAL."
+   }
+  ]
+ },
+ "flutter-9-3": {
+  "intro": "CI/CD menjalankan langkah yang sama setiap kali kode dikirim: unduh paket, cek format, analisis, tes, lalu build. Jika satu langkah gagal, pipeline berhenti dan aplikasi tidak dirilis. Flavor membuat beberapa versi aplikasi (dev, prod) dengan alamat server berbeda.",
+  "parts": [
+   [
+    "on: [push, pull_request]",
+    "Kapan pipeline jalan."
+   ],
+   [
+    "flutter analyze / flutter test",
+    "Pemeriksaan sebelum build."
+   ],
+   [
+    "--flavor prod",
+    "Versi aplikasi untuk rilis."
+   ],
+   [
+    "--dart-define-from-file=env/prod.json",
+    "Konfigurasi per flavor."
+   ]
+  ],
+  "main": "void main() {\n  final langkah = {\n    'flutter pub get': true,\n    'dart format': true,\n    'flutter analyze': false,\n    'flutter test': true,\n    'flutter build appbundle --flavor prod': true,\n  };\n  for (final e in langkah.entries) {\n    if (!e.value) {\n      print('GAGAL ${e.key}, pipeline berhenti');\n      break;\n    }\n    print('OK ${e.key}');\n  }\n  final server = {'dev': 'https://dev.tokoku.id', 'prod': 'https://api.tokoku.id'};\n  print('Flavor prod memakai ${server['prod']}');\n}\n",
+  "missions": [
+   {
+    "t": "Berhenti saat gagal",
+    "brief": "Pipeline harus berhenti di langkah yang gagal sehingga hanya 1 langkah OK.",
+    "code": "void main() {\n  final hasil = [true, false, true];\n  var ok = 0;\n  for (final h in hasil) {\n    if (!h) {A};\n    ok++;\n  }\n  print(ok);\n}",
+    "blanks": {
+     "A": [
+      "break",
+      "continue"
+     ]
+    },
+    "goal": {
+     "out": "1"
+    },
+    "hint": "Langkah setelah kegagalan tidak boleh dijalankan.",
+    "why": "continue melompati langkah gagal lalu tetap menjalankan build, padahal tes sudah gagal."
+   },
+   {
+    "t": "Pilih flavor",
+    "brief": "Apa yang tampil di konsol?",
+    "code": "void main() {\n  const flavor = 'dev';\n  final server = {'dev': 'dev.tokoku.id', 'prod': 'api.tokoku.id'};\n  print(server[flavor]);\n}",
+    "choices": [
+     "dev.tokoku.id",
+     "api.tokoku.id",
+     "dev"
+    ],
+    "hint": "Nilai diambil dengan kunci flavor.",
+    "why": "Flavor dev memakai server pengembangan, sehingga data uji tidak tercampur dengan data asli."
+   }
+  ]
+ }
+}

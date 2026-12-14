@@ -4,17 +4,17 @@
    jadi tidak menambah muatan awal halaman. Sebelum siap, kode tampil sebagai teks biasa. */
 import { useEffect, useRef, useState } from "react";
 
-export type EdLang = "python" | "js" | "ts" | "java" | "kotlin" | "sql" | "html" | "css" | "shell" | "c" | "cpp" | "go" | "rust" | "ruby" | "php";
+export type EdLang = "python" | "js" | "ts" | "java" | "kotlin" | "sql" | "html" | "css" | "shell" | "c" | "cpp" | "go" | "rust" | "ruby" | "php" | "r" | "csharp" | "dart";
 
 const FILE: Record<EdLang, [string, string]> = {
   python: ["main.py", "Python"], js: ["main.js", "JavaScript"], ts: ["main.ts", "TypeScript"], java: ["Main.java", "Java"],
   kotlin: ["Main.kt", "Kotlin"], sql: ["query.sql", "SQL"], html: ["index.html", "HTML"], css: ["style.css", "CSS"], shell: ["perintah.sh", "Shell"],
-  c: ["main.c", "C"], cpp: ["main.cpp", "C++"], go: ["main.go", "Go"], rust: ["main.rs", "Rust"], ruby: ["main.rb", "Ruby"], php: ["index.php", "PHP"],
+  c: ["main.c", "C"], cpp: ["main.cpp", "C++"], go: ["main.go", "Go"], rust: ["main.rs", "Rust"], ruby: ["main.rb", "Ruby"], php: ["index.php", "PHP"], r: ["analisis.R", "R"], csharp: ["Program.cs", "C#"], dart: ["main.dart", "Dart"],
 };
 const ICON: Record<EdLang, [string, string]> = {
   python: ["py", "#3572a5"], js: ["JS", "#e8c400"], ts: ["TS", "#3178c6"], java: ["J", "#e76f00"], kotlin: ["K", "#7f52ff"],
   sql: ["DB", "#c76b29"], html: ["<>", "#e44d26"], css: ["#", "#1d6fd8"], shell: ["$", "#4e9a06"],
-  c: ["C", "#5c6bc0"], cpp: ["C++", "#00599c"], go: ["Go", "#00add8"], rust: ["RS", "#b7410e"], ruby: ["RB", "#cc342d"], php: ["PHP", "#777bb4"],
+  c: ["C", "#5c6bc0"], cpp: ["C++", "#00599c"], go: ["Go", "#00add8"], rust: ["RS", "#b7410e"], ruby: ["RB", "#cc342d"], php: ["PHP", "#777bb4"], r: ["R", "#276dc3"], csharp: ["C#", "#68217a"], dart: ["DT", "#0175c2"],
 };
 
 interface Props {
@@ -74,6 +74,14 @@ async function loadLang(lang: EdLang) {
       // mode clike tanpa tag <?php: cukup untuk mewarnai kode PHP murni di game
       const [{ StreamLanguage }, m] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/clike")]);
       return StreamLanguage.define(m.clike({ name: "php", keywords: Object.fromEntries("abstract and array as break case catch class clone const continue declare default do echo else elseif enum extends final finally fn for foreach function global if implements include interface match namespace new or print private protected public readonly require return static switch throw trait try use var while yield".split(" ").map((w) => [w, true])), atoms: { true: true, false: true, null: true, TRUE: true, FALSE: true, NULL: true }, multiLineStrings: true }));
+    }
+    case "r": {
+      const [{ StreamLanguage }, { r }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/r")]);
+      return StreamLanguage.define(r);
+    }
+    case "csharp": case "dart": {
+      const [{ StreamLanguage }, m] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/clike")]);
+      return StreamLanguage.define(lang === "csharp" ? m.csharp : m.dart);
     }
     case "shell": {
       const [{ StreamLanguage }, { shell }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/shell")]);
