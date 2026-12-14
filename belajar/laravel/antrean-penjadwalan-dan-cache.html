@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antrean, penjadwalan, dan cache · Laravel · Ruang Kode</title>
+<meta name="description" content="Antrean memindahkan pekerjaan lama ke belakang; scheduler menjalankan tugas berkala; cache mempercepat halaman.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/laravel/antrean-penjadwalan-dan-cache">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Antrean, penjadwalan, dan cache · Laravel · Ruang Kode"><meta property="og:description" content="Antrean memindahkan pekerjaan lama ke belakang; scheduler menjalankan tugas berkala; cache mempercepat halaman.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/laravel/antrean-penjadwalan-dan-cache"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Antrean, penjadwalan, dan cache", "description": "Antrean memindahkan pekerjaan lama ke belakang; scheduler menjalankan tugas berkala; cache mempercepat halaman.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel/antrean-penjadwalan-dan-cache", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Laravel", "url": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Laravel", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel"}, {"@type": "ListItem", "position": 3, "name": "Antrean, penjadwalan, dan cache", "item": "https://ruang-kode-nine.vercel.app/belajar/laravel/antrean-penjadwalan-dan-cache"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/laravel">Laravel</a> / Modul 4</nav>
+<div class="eyebrow">Laravel · Modul 4 · Konsep &amp; kode</div><h1>Antrean, penjadwalan, dan cache</h1><a class="cta" href="/#laravel-4-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Antrean memindahkan pekerjaan lama ke belakang; scheduler menjalankan tugas berkala; cache mempercepat halaman.</p><p><b>Bayangkan:</b> Antrean seperti nomor antrean di bengkel: pelanggan diberi nomor lalu boleh pulang, mekanik mengerjakan di belakang dan mengabari saat selesai.</p><p><b>Di dunia kerja:</b> Toko online mengirim email invoice, notifikasi WhatsApp, dan laporan harian lewat antrean dan scheduler Laravel.</p>
+<p>Pekerjaan lama (kirim email, buat PDF, proses gambar) sebaiknya masuk <b>antrean</b> agar pengguna tidak menunggu. Buat job dengan <code>php artisan make:job KirimInvoice</code>, kirim dengan <code>KirimInvoice::dispatch($pesanan)</code>, dan jalankan pekerja dengan <code>php artisan queue:work</code>.</p>
+<p><b>Penjadwalan</b> menggantikan banyak cron: tulis di <code>routes/console.php</code>, misalnya <code>Schedule::command('laporan:harian')-&gt;dailyAt('06:00');</code>, lalu server cukup menjalankan <code>php artisan schedule:run</code> setiap menit.</p>
+<p><b>Cache</b> menyimpan hasil yang mahal dihitung: <code>Cache::remember('produk-terlaris', 600, fn () =&gt; ...)</code> menyimpan hasil selama 10 menit.</p>
+<div class="lbl">PHP</div><pre><code>&lt;?php
+// app/Jobs/KirimInvoice.php
+class KirimInvoice implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public Pesanan $pesanan) {}
+
+    public function handle(): void
+    {
+        Mail::to($this-&gt;pesanan-&gt;user)-&gt;send(new InvoiceMail($this-&gt;pesanan));
+    }
+}
+
+// controller checkout
+KirimInvoice::dispatch($pesanan);   // langsung kembali ke pengguna
+
+// routes/console.php
+Schedule::command(&#x27;laporan:harian&#x27;)-&gt;dailyAt(&#x27;06:00&#x27;)-&gt;timezone(&#x27;Asia/Jakarta&#x27;);
+
+// cache
+$terlaris = Cache::remember(&#x27;produk-terlaris&#x27;, 600, fn () =&gt;
+    Produk::orderByDesc(&#x27;terjual&#x27;)-&gt;take(10)-&gt;get()
+);</code></pre>
+<h2>Poin penting</h2><ul><li><code>dispatch()</code> + <code>queue:work</code>.</li><li><code>Schedule::command()</code> di routes/console.php.</li><li><code>Cache::remember()</code>.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Perintah untuk menjalankan pekerja antrean?</summary><p class="ok">Jawaban: php artisan queue:work</p><p>queue:work memproses job.</p></details>
+<a class="cta" href="/#laravel-4-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/laravel/menguji-aplikasi-dengan-pest">Menguji aplikasi dengan Pest</a></p><p>Berikutnya: <a href="/belajar/laravel/deploy-dan-jalur-karier-laravel">Deploy dan jalur karier Laravel</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

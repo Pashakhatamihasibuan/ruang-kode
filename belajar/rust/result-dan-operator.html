@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Result dan operator ? · Rust · Ruang Kode</title>
+<meta name="description" content="Result berisi Ok atau Err; operator ? meneruskan error dengan ringkas.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/rust/result-dan-operator">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Result dan operator ? · Rust · Ruang Kode"><meta property="og:description" content="Result berisi Ok atau Err; operator ? meneruskan error dengan ringkas.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/rust/result-dan-operator"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Result dan operator ?", "description": "Result berisi Ok atau Err; operator ? meneruskan error dengan ringkas.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/rust/result-dan-operator", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Rust", "url": "https://ruang-kode-nine.vercel.app/belajar/rust"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Rust", "item": "https://ruang-kode-nine.vercel.app/belajar/rust"}, {"@type": "ListItem", "position": 3, "name": "Result dan operator ?", "item": "https://ruang-kode-nine.vercel.app/belajar/rust/result-dan-operator"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/rust">Rust</a> / Modul 3</nav>
+<div class="eyebrow">Rust · Modul 3 · Konsep &amp; kode</div><h1>Result dan operator ?</h1><a class="cta" href="/#rust-3-1">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> Result berisi Ok atau Err; operator ? meneruskan error dengan ringkas.</p><p><b>Bayangkan:</b> Operator ? seperti petugas antrean: jika berkasmu lengkap, kamu lanjut ke loket berikutnya; jika ada yang kurang, kamu langsung diarahkan pulang dengan catatan alasannya.</p><p><b>Di dunia kerja:</b> Layanan backend Rust (Axum, Actix) mengubah Err menjadi respons HTTP yang jelas, bukan crash.</p>
+<p>Operasi yang bisa gagal mengembalikan <code>Result&lt;T, E&gt;</code>: <code>Ok(hasil)</code> atau <code>Err(kesalahan)</code>. Ini membuat kemungkinan error terlihat jelas di tanda tangan fungsi.</p>
+<p>Operator <code>?</code> adalah jalan pintas: jika hasilnya Err, fungsi langsung keluar dan mengembalikan error itu; jika Ok, ambil isinya. Kode jadi rapi tanpa banyak if.</p>
+<p>Hindari <code>unwrap()</code> di kode produksi karena akan membuat program panik (crash) saat error. Pakai <code>?</code>, <code>match</code>, atau <code>unwrap_or</code>.</p>
+<div class="lbl">RUST</div><pre><code>use std::num::ParseIntError;
+
+fn total_belanja(daftar: &amp;str) -&gt; Result&lt;u32, ParseIntError&gt; {
+    let mut total = 0;
+    for bagian in daftar.split(&#x27;,&#x27;) {
+        let harga: u32 = bagian.trim().parse()?; // keluar jika bukan angka
+        total += harga;
+    }
+    Ok(total)
+}
+
+fn main() {
+    for input in [&quot;12000, 8000, 5500&quot;, &quot;12000, delapan ribu&quot;] {
+        match total_belanja(input) {
+            Ok(t) =&gt; println!(&quot;Total: Rp{t}&quot;),
+            Err(e) =&gt; println!(&quot;Input &#x27;{input}&#x27; salah: {e}&quot;),
+        }
+    }
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Total: Rp25500
+Input &#x27;12000, delapan ribu&#x27; salah: invalid digit found in string</code></pre>
+<h2>Poin penting</h2><ul><li><code>Result&lt;T, E&gt;</code> = Ok atau Err.</li><li><code>?</code> meneruskan error.</li><li>Hindari <code>unwrap()</code> di produksi.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Apa yang dilakukan &lt;code&gt;?&lt;/code&gt; pada nilai Err?</summary><p class="ok">Jawaban: Mengembalikan error dari fungsi saat itu juga</p><p>? adalah early return untuk Err.</p></details>
+<a class="cta" href="/#rust-3-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/rust/enum-dan-option">Enum dan Option</a></p><p>Berikutnya: <a href="/belajar/rust/vec-hashmap-dan-iterator">Vec, HashMap, dan iterator</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

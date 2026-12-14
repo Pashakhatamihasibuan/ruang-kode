@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memori dinamis: malloc dan free · C · Ruang Kode</title>
+<meta name="description" content="malloc meminjam memori saat program berjalan, free mengembalikannya.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/c/memori-dinamis-malloc-dan-free">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Memori dinamis: malloc dan free · C · Ruang Kode"><meta property="og:description" content="malloc meminjam memori saat program berjalan, free mengembalikannya.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/c/memori-dinamis-malloc-dan-free"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Memori dinamis: malloc dan free", "description": "malloc meminjam memori saat program berjalan, free mengembalikannya.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/c/memori-dinamis-malloc-dan-free", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "C", "url": "https://ruang-kode-nine.vercel.app/belajar/c"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "C", "item": "https://ruang-kode-nine.vercel.app/belajar/c"}, {"@type": "ListItem", "position": 3, "name": "Memori dinamis: malloc dan free", "item": "https://ruang-kode-nine.vercel.app/belajar/c/memori-dinamis-malloc-dan-free"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/c">C</a> / Modul 3</nav>
+<div class="eyebrow">C · Modul 3 · Konsep &amp; kode</div><h1>Memori dinamis: malloc dan free</h1><a class="cta" href="/#c-3-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> malloc meminjam memori saat program berjalan, free mengembalikannya.</p><p><b>Bayangkan:</b> malloc seperti menyewa ruang rapat: kamu memesan sesuai jumlah peserta, dan setelah selesai wajib mengembalikan kuncinya (free) supaya tim lain bisa memakai.</p><p><b>Di dunia kerja:</b> Pada perangkat yang menyala berbulan-bulan (router, mesin ATM), satu memory leak kecil bisa membuat perangkat hang; karena itu tim QA embedded menjalankan Valgrind.</p>
+<p>Kadang ukuran data baru diketahui saat program berjalan, misalnya jumlah transaksi hari ini. <code>malloc</code> meminjam memori dari <b>heap</b> sesuai kebutuhan, dan <code>free</code> mengembalikannya.</p>
+<p>Aturan emas: setiap <code>malloc</code> harus punya pasangan <code>free</code>. Jika lupa, terjadi <b>memory leak</b>: memori terus terpakai sampai program atau perangkat kehabisan. Selalu periksa hasil malloc; jika NULL, memori tidak tersedia.</p>
+<p>Alat seperti <b>Valgrind</b> dan opsi <code>-fsanitize=address</code> di gcc membantu menemukan memory leak dan akses memori yang salah. Biasakan memakainya sejak awal.</p>
+<div class="lbl">C</div><pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int n = 4;
+    int *penjualan = malloc(n * sizeof(int));
+    if (penjualan == NULL) {
+        printf(&quot;Memori tidak cukup\n&quot;);
+        return 1;
+    }
+    for (int i = 0; i &lt; n; i++) penjualan[i] = (i + 1) * 125000;
+
+    long total = 0;
+    for (int i = 0; i &lt; n; i++) total += penjualan[i];
+    printf(&quot;Total %d hari: Rp%ld\n&quot;, n, total);
+
+    free(penjualan);   // kembalikan memori
+    penjualan = NULL;
+    return 0;
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Total 4 hari: Rp1250000</code></pre>
+<h2>Poin penting</h2><ul><li><code>malloc</code> meminjam, <code>free</code> mengembalikan.</li><li>Periksa hasil malloc terhadap NULL.</li><li>Gunakan Valgrind atau AddressSanitizer.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Apa akibat lupa memanggil free?</summary><p class="ok">Jawaban: Memory leak</p><p>Memori tidak pernah dikembalikan.</p></details>
+<a class="cta" href="/#c-3-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/c/pointer-alamat-di-memori">Pointer: alamat di memori</a></p><p>Berikutnya: <a href="/belajar/c/membaca-dan-menulis-file">Membaca dan menulis file</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

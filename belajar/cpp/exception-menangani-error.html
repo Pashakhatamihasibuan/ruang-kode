@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exception: menangani error · C++ · Ruang Kode</title>
+<meta name="description" content="throw melempar error, try/catch menangkapnya, dan RAII tetap membersihkan sumber daya.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/cpp/exception-menangani-error">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Exception: menangani error · C++ · Ruang Kode"><meta property="og:description" content="throw melempar error, try/catch menangkapnya, dan RAII tetap membersihkan sumber daya.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/cpp/exception-menangani-error"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Exception: menangani error", "description": "throw melempar error, try/catch menangkapnya, dan RAII tetap membersihkan sumber daya.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/cpp/exception-menangani-error", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "C++", "url": "https://ruang-kode-nine.vercel.app/belajar/cpp"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "C++", "item": "https://ruang-kode-nine.vercel.app/belajar/cpp"}, {"@type": "ListItem", "position": 3, "name": "Exception: menangani error", "item": "https://ruang-kode-nine.vercel.app/belajar/cpp/exception-menangani-error"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/cpp">C++</a> / Modul 3</nav>
+<div class="eyebrow">C++ · Modul 3 · Konsep &amp; kode</div><h1>Exception: menangani error</h1><a class="cta" href="/#cpp-3-3">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> throw melempar error, try/catch menangkapnya, dan RAII tetap membersihkan sumber daya.</p><p><b>Bayangkan:</b> Exception seperti alarm kebakaran: petugas di lantai mana pun yang mendengar (catch) akan menanganinya, tidak harus orang yang menyalakan alarm.</p><p><b>Di dunia kerja:</b> Aplikasi desktop dan server C++ menangkap exception di lapisan atas agar satu input rusak tidak membuat seluruh aplikasi crash.</p>
+<p>Saat terjadi kondisi yang tidak bisa ditangani di tempat itu, fungsi bisa <b>melempar</b> exception: <code>throw std::invalid_argument("pesan")</code>. Pemanggil <b>menangkapnya</b> dengan <code>try { ... } catch (const std::exception&amp; e) { ... }</code>.</p>
+<p>Berkat RAII, semua objek di dalam blok try tetap dibersihkan dengan benar saat exception terjadi.</p>
+<p>Gunakan exception untuk kesalahan yang memang jarang terjadi (file rusak, input tidak valid). Untuk hasil yang biasa (data tidak ditemukan), lebih baik mengembalikan nilai seperti <code>std::optional</code>.</p>
+<div class="lbl">C++</div><pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+int parse_umur(const std::string&amp; teks) {
+    int umur = std::stoi(teks);   // melempar jika bukan angka
+    if (umur &lt; 0 || umur &gt; 120) throw std::out_of_range(&quot;umur tidak masuk akal: &quot; + teks);
+    return umur;
+}
+
+int main() {
+    for (std::string input : {&quot;21&quot;, &quot;abc&quot;, &quot;150&quot;}) {
+        try {
+            int umur = parse_umur(input);
+            std::cout &lt;&lt; &quot;Umur valid: &quot; &lt;&lt; umur &lt;&lt; &quot;\n&quot;;
+        } catch (const std::invalid_argument&amp;) {
+            std::cout &lt;&lt; &quot;&#x27;&quot; &lt;&lt; input &lt;&lt; &quot;&#x27; bukan angka\n&quot;;
+        } catch (const std::exception&amp; e) {
+            std::cout &lt;&lt; &quot;Ditolak: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+        }
+    }
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Umur valid: 21
+&#x27;abc&#x27; bukan angka
+Ditolak: umur tidak masuk akal: 150</code></pre>
+<h2>Poin penting</h2><ul><li><code>throw</code> melempar, <code>try/catch</code> menangkap.</li><li>Tangkap dengan <code>const std::exception&amp;</code>.</li><li>Exception untuk hal yang jarang terjadi.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Method untuk membaca pesan dari std::exception?</summary><p class="ok">Jawaban: what()</p><p>e.what() mengembalikan pesan.</p></details>
+<a class="cta" href="/#cpp-3-3">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/cpp/pewarisan-dan-polimorfisme">Pewarisan dan polimorfisme</a></p><p>Berikutnya: <a href="/belajar/cpp/membangun-proyek-dengan-cmake">Membangun proyek dengan CMake</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

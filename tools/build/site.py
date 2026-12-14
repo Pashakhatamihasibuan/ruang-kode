@@ -7,11 +7,21 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-GROUPS = [("prog", "Pemrograman"), ("web", "Web & Frontend"), ("data", "Data"), ("des", "Desain"), ("sis", "Sistem Informasi"), ("tool", "Alat kerja")]
+def _groups():
+    """Bidang diambil dari GROUPS di src/js/app.js supaya katalog statis dan web selalu sama."""
+    import re
+    src = (Path(__file__).resolve().parents[2] / "src" / "js" / "app.js").read_text()
+    blok = src[src.index("const GROUPS=["):src.index("const TRACKS=")]
+    return re.findall(r"\['(\w+)','([^']+)'", blok)
+
+
+GROUPS = _groups()
 KIND = {"lab": "Konsep & lab", "topic": "Topik 5 langkah", "c": "Konsep & kode", "s": "Praktik SQL",
         "w": "Praktik langsung", "proj": "Proyek akhir"}
 LANG = {"java": "Java", "python": "Python", "sql": "SQL", "ts": "TypeScript", "js": "JavaScript", "jsx": "JSX",
-        "html": "HTML", "css": "CSS", "bash": "Terminal", "yaml": "YAML", "json": "JSON", "text": "Contoh"}
+        "html": "HTML", "css": "CSS", "bash": "Terminal", "yaml": "YAML", "json": "JSON", "text": "Contoh",
+        "c": "C", "cpp": "C++", "csharp": "C#", "go": "Go", "rust": "Rust", "ruby": "Ruby", "php": "PHP", "r": "R",
+        "blade": "Blade", "svelte": "Svelte"}
 e = html.escape
 
 
@@ -32,7 +42,7 @@ def tracks_meta(app_js, data, keys):
                 b = v["bodies"][i]
                 i += 1
                 ls.append({**l, **b, "id": f"{t['k']}-{mi + 1}-{li + 1}", "title": l.get("_t") or l.get("t") or ""})
-            mods.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "lessons": ls})
+            mods.append({"t": m["t"], "d": m.get("d", ""), "lvl": m.get("lvl", ""), "nodes": m.get("nodes") or [], "lessons": ls})
         t["mods"] = mods
         out.append(t)
     # pelajaran "see" meminjam pelajaran jalur lain

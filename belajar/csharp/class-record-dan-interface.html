@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class, record, dan interface · C# · Ruang Kode</title>
+<meta name="description" content="class untuk objek berperilaku, record untuk data, interface untuk kontrak yang bisa ditukar.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/csharp/class-record-dan-interface">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Class, record, dan interface · C# · Ruang Kode"><meta property="og:description" content="class untuk objek berperilaku, record untuk data, interface untuk kontrak yang bisa ditukar.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/csharp/class-record-dan-interface"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Class, record, dan interface", "description": "class untuk objek berperilaku, record untuk data, interface untuk kontrak yang bisa ditukar.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/csharp/class-record-dan-interface", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "C#", "url": "https://ruang-kode-nine.vercel.app/belajar/csharp"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "C#", "item": "https://ruang-kode-nine.vercel.app/belajar/csharp"}, {"@type": "ListItem", "position": 3, "name": "Class, record, dan interface", "item": "https://ruang-kode-nine.vercel.app/belajar/csharp/class-record-dan-interface"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/csharp">C#</a> / Modul 3</nav>
+<div class="eyebrow">C# · Modul 3 · Konsep &amp; kode</div><h1>Class, record, dan interface</h1><a class="cta" href="/#csharp-3-1">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> class untuk objek berperilaku, record untuk data, interface untuk kontrak yang bisa ditukar.</p><p><b>Bayangkan:</b> Interface seperti colokan listrik standar: charger merek apa pun bisa dipakai asalkan bentuk colokannya sesuai.</p><p><b>Di dunia kerja:</b> Di ASP.NET Core, layanan seperti IEmailSender didaftarkan sekali lalu bisa diganti implementasinya tanpa mengubah kode pemakai.</p>
+<p><b>class</b> adalah cetak biru objek yang punya data (property) dan perilaku (method). <b>record</b> adalah class ringkas untuk data yang tidak berubah, misalnya DTO yang dikirim lewat API; dua record dengan isi sama dianggap sama.</p>
+<p><b>interface</b> adalah kontrak: daftar method yang wajib dimiliki. Class yang memakai interface yang sama bisa saling menggantikan. Ini dasar <b>dependency injection</b> di ASP.NET Core.</p>
+<p>Contoh: interface <code>IPembayaran</code> dengan dua implementasi, transfer bank dan e-wallet.</p>
+<div class="lbl">C#</div><pre><code>IPembayaran[] metode = { new TransferBank(&quot;BCA&quot;), new EWallet(&quot;OVO&quot;, 2500m) };
+var pesanan = new Pesanan(&quot;INV-001&quot;, 150000m);
+foreach (var m in metode)
+    Console.WriteLine($&quot;{pesanan.Kode} via {m.Nama}: Rp{m.TotalBayar(pesanan.Total):N0}&quot;);
+Console.WriteLine(pesanan == new Pesanan(&quot;INV-001&quot;, 150000m));
+
+record Pesanan(string Kode, decimal Total);
+
+interface IPembayaran
+{
+    string Nama { get; }
+    decimal TotalBayar(decimal total);
+}
+
+class TransferBank(string bank) : IPembayaran
+{
+    public string Nama =&gt; $&quot;Transfer {bank}&quot;;
+    public decimal TotalBayar(decimal total) =&gt; total;
+}
+
+class EWallet(string nama, decimal biayaAdmin) : IPembayaran
+{
+    public string Nama =&gt; nama;
+    public decimal TotalBayar(decimal total) =&gt; total + biayaAdmin;
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>INV-001 via Transfer BCA: Rp150.000
+INV-001 via OVO: Rp152.500
+True</code></pre>
+<h2>Poin penting</h2><ul><li>record = data ringkas yang dibandingkan berdasarkan isi.</li><li>interface = kontrak method.</li><li>Primary constructor: <code>class EWallet(string nama)</code>.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Kapan memakai record?</summary><p class="ok">Jawaban: Untuk data yang dibandingkan berdasarkan isinya, seperti DTO</p><p>record memiliki kesetaraan berdasarkan nilai.</p></details>
+<a class="cta" href="/#csharp-3-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/csharp/linq-mengolah-data-dengan-mudah">LINQ: mengolah data dengan mudah</a></p><p>Berikutnya: <a href="/belajar/csharp/exception-dan-validasi">Exception dan validasi</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>

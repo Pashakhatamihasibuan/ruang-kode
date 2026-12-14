@@ -16,7 +16,7 @@ export interface LessonMeta {
   srcId?: string;
   srcName?: string;
 }
-export interface ModuleMeta { t: string; d: string; lvl: string; lessons: LessonMeta[] }
+export interface ModuleMeta { t: string; d: string; lvl: string; nodes?: string[]; lessons: LessonMeta[] }
 export interface Track {
   k: string; g: string; name: string; lang: string; h: string; d: string;
   mark: string; c: string; cd: string; mods: ModuleMeta[];
@@ -36,8 +36,8 @@ export interface Body {
   trc?: { s: [number, string, Record<string, unknown>, string, number?][]; cut?: boolean };
   fin?: { n: string; tree: string; files: [string, string, string][]; run: string; cek: string[] };
   deep?: { ist: [string, string][]; cx: { t: string; b?: string; code: string; lang?: string; out?: string }[] };
-  an?: string; exs?: { t: string; code: string; out?: string | null; d?: string | null }[]; viz?: string; v3?: { k: string; t: string; p: Record<string, unknown> | null }; nodes?: string[]; trs?: [string, string][];
-  html?: string; css?: string; js?: string; react?: boolean; tw?: boolean; bs?: boolean; console?: boolean; vp?: number;
+  an?: string; pm?: [string, string, string]; exs?: { t: string; code: string; out?: string | null; d?: string | null }[]; viz?: string; v3?: { k: string; t: string; p: Record<string, unknown> | null }; nodes?: string[]; trs?: [string, string][];
+  html?: string; css?: string; js?: string; react?: boolean; tw?: boolean; bs?: boolean; jq?: boolean; console?: boolean; vp?: number;
   task?: Task; tasks?: Task[]; ex?: [string, string][]; db?: string; syn?: [string, string];
   brief?: string; stack?: string; feats?: string[]; steps?: string[]; files?: [string, string, string][];
   sql?: { db: string; file: number }; fc?: unknown; run?: boolean; vq?: string; vj?: string;

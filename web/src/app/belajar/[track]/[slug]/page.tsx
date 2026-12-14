@@ -172,10 +172,16 @@ export default async function LessonPage({ params }: P) {
           </header>
 
           <div className="body">
-            {(l.an || (l.nodes && l.nodes.length > 0)) && (
+            {(l.pm || l.an || (l.nodes && l.nodes.length > 0)) && (
               <section className="card analogy" aria-labelledby="an-h">
-                <span className="eyebrow" id="an-h">Sekilas</span>
-                {l.an && <p>{l.an}</p>}
+                <span className="eyebrow" id="an-h">{l.pm ? "Penjelasan sederhana" : "Sekilas"}</span>
+                {l.pm ? (
+                  <dl className="pm">
+                    {(["Intinya", "Bayangkan", "Di dunia kerja"] as const).map((h, i) => l.pm![i] ? (
+                      <div key={h}><dt>{h}</dt><dd>{l.pm![i]}</dd></div>
+                    ) : null)}
+                  </dl>
+                ) : l.an && <p>{l.an}</p>}
                 {l.nodes && l.nodes.length > 0 && (
                   <div className="nodes" aria-label="Topik yang dibahas">{l.nodes.map((n, i) => <span className="chip" key={i} style={{ background: "var(--surface-2)" }}>{n}</span>)}</div>
                 )}
@@ -289,7 +295,7 @@ export default async function LessonPage({ params }: P) {
 
             {l.k === "w" && (
               <Section id="lab" ic="▶" bg="var(--peach)" title="Coba langsung">
-                <WebLab init={{ html: l.html, css: l.css, js: l.js }} react={l.react} tw={l.tw} bs={l.bs} showConsole={l.console} task={l.task} lid={l.id} track={t.k} />
+                <WebLab init={{ html: l.html, css: l.css, js: l.js }} react={l.react} tw={l.tw} bs={l.bs} jq={l.jq} showConsole={l.console} task={l.task} lid={l.id} track={t.k} />
               </Section>
             )}
 

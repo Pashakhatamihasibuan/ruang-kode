@@ -11,8 +11,10 @@ const REACT_CDN = [
 const TW_CDN = "https://cdn.tailwindcss.com/3.4.17";
 const BS = ["https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css", "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"];
 
+const JQ_CDN = "https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js";
+
 type Src = { html?: string; css?: string; js?: string };
-interface Opts { react?: boolean; tw?: boolean; bs?: boolean; test?: string }
+interface Opts { react?: boolean; tw?: boolean; bs?: boolean; jq?: boolean; test?: string }
 
 function previewDoc(o: Opts, c: Src, id: string) {
   const scr = (s?: string) => String(s || "").replace(/<\/script/gi, "<\\/script");
@@ -29,12 +31,12 @@ addEventListener('message',function(e){if(e.data&&e.data.rkTest===ID)parent.post
 ${scr(c.js)}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);<\/script></body></html>`;
   const fw = o.tw ? `<script src="${TW_CDN}"><\/script>` : o.bs ? `<link rel="stylesheet" href="${BS[0]}">` : "";
-  const fwEnd = o.bs ? `<script src="${BS[1]}"><\/script>` : "";
+  const fwEnd = (o.bs ? `<script src="${BS[1]}"><\/script>` : "") + (o.jq ? `<script src="${JQ_CDN}"><\/script>` : "");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fw}${css}</head><body>${c.html || ""}${boot}${fwEnd}${c.js != null ? `<script>${scr(c.js)}<\/script>` : ""}</body></html>`;
 }
 
-export function WebLab({ init, react, tw, bs, showConsole, task, lid, track }: {
-  init: Src; react?: boolean; tw?: boolean; bs?: boolean; showConsole?: boolean; task?: Task; lid: string; track: string;
+export function WebLab({ init, react, tw, bs, jq, showConsole, task, lid, track }: {
+  init: Src; react?: boolean; tw?: boolean; bs?: boolean; jq?: boolean; showConsole?: boolean; task?: Task; lid: string; track: string;
 }) {
   const tabs = (["html", "css", "js"] as const).filter((k) => init[k] != null);
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
@@ -50,9 +52,9 @@ export function WebLab({ init, react, tw, bs, showConsole, task, lid, track }: {
   const run = useCallback(() => {
     runId.current = uid + Date.now();
     setLogs([]);
-    pending.current = previewDoc({ react, tw, bs, test: task?.test }, src, runId.current);
+    pending.current = previewDoc({ react, tw, bs, jq, test: task?.test }, src, runId.current);
     if (frame.current) frame.current.src = "/lab/web?" + Date.now();
-  }, [src, react, tw, bs, task, uid]);
+  }, [src, react, tw, bs, jq, task, uid]);
 
   useEffect(() => {
     const f = (e: MessageEvent) => {
@@ -103,7 +105,7 @@ export function WebLab({ init, react, tw, bs, showConsole, task, lid, track }: {
           <div className="acts">
             <button type="button" className="btn primary" onClick={run}>▶ Jalankan</button>
             <button type="button" className="btn" onClick={() => { setSrc(init); setTimeout(run, 0); }}>Reset</button>
-            <p className="hint">Ctrl+Enter untuk menjalankan. Pratinjau berjalan di sandbox terpisah.{react ? " Memakai React 18." : tw ? " Memakai Tailwind CSS 3.4." : bs ? " Memakai Bootstrap 5.3." : ""}</p>
+            <p className="hint">Ctrl+Enter untuk menjalankan. Pratinjau berjalan di sandbox terpisah.{react ? " Memakai React 18." : tw ? " Memakai Tailwind CSS 3.4." : bs ? " Memakai Bootstrap 5.3." : jq ? " Memakai jQuery 4.1." : ""}</p>
           </div>
         </div>
         <div className="runner">

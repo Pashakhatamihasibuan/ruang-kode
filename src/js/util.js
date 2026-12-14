@@ -13,13 +13,29 @@ const KW = {
   dart:new Set('void var final const late class extends implements with mixin abstract return if else for while do break continue import export part new this super null true false try catch finally throw rethrow switch case default async await yield required static enum typedef get set is as in on assert dynamic int double num bool String List Map Set Future Stream override'.split(' ')),
   kotlin:new Set('fun val var class object interface data sealed enum open abstract override private public internal protected companion return if else when for while do break continue import package this super null true false try catch finally throw is as in by suspend lateinit const typealias init constructor out vararg inline'.split(' ')),
   java:new Set('public private protected static void class int double boolean char long float byte short new return if else for while do break continue import extends implements interface abstract final this super null true false try catch finally throw throws switch case default var package'.split(' ')),
-  python:new Set('def class return if elif else for while in not and or import from as None True False try except finally raise with lambda pass break continue is yield global nonlocal del'.split(' '))
+  python:new Set('def class return if elif else for while in not and or import from as None True False try except finally raise with lambda pass break continue is yield global nonlocal del'.split(' ')),
+  c:new Set('int char float double long short unsigned signed void struct union enum typedef const static extern return if else for while do break continue switch case default sizeof goto NULL include define'.split(' ')),
+  cpp:new Set('int char float double long short unsigned bool void struct class enum const constexpr static return if else for while do break continue switch case default auto namespace using template typename public private protected virtual override new delete this nullptr true false try catch throw include std'.split(' ')),
+  csharp:new Set('using namespace class record struct interface enum public private protected internal static readonly const void int long double decimal bool string var new return if else for foreach in while do break continue switch case default null true false try catch finally throw async await this base override virtual abstract get set init'.split(' ')),
+  go:new Set('package import func var const type struct interface map chan go defer return if else for range switch case default break continue select nil true false'.split(' ')),
+  rust:new Set('fn let mut const static struct enum impl trait pub use mod crate self Self return if else match for in while loop break continue as ref move async await where true false Some None Ok Err'.split(' ')),
+  ruby:new Set('def class module end if elsif else unless case when while until for in do return yield begin rescue ensure raise nil true false self require attr_accessor attr_reader puts'.split(' ')),
+  php:new Set('function class public private protected static return if else elseif foreach as for while do new echo use namespace null true false try catch throw fn match readonly enum'.split(' ')),
+  r:new Set('function if else for while repeat in next break return TRUE FALSE NULL NA library'.split(' '))
 };
 const BUILT = {
   dart:new Set('print Widget BuildContext MaterialApp Scaffold Text Column Row Container setState StatelessWidget StatefulWidget State'.split(' ')),
   kotlin:new Set('println listOf mutableListOf mapOf setOf Int Long Double Boolean String List Map Unit Any Modifier Text Column Row Button remember mutableStateOf'.split(' ')),
   java:new Set('System Math String Scanner Random Arrays ArrayList List Map Set HashMap TreeMap HashSet TreeSet Integer Double Stack Queue LinkedList PriorityQueue Collectors File Exception FileNotFoundException IndexOutOfBoundsException Iterator'.split(' ')),
-  python:new Set('print len range input int float str list dict set sorted sum max min open self math random deque heapq reduce filter map abs ABC abstractmethod'.split(' '))
+  python:new Set('print len range input int float str list dict set sorted sum max min open self math random deque heapq reduce filter map abs ABC abstractmethod'.split(' ')),
+  c:new Set('printf scanf malloc free strlen strcpy FILE fopen fclose'.split(' ')),
+  cpp:new Set('cout cin endl string vector map unordered_map cout make_unique unique_ptr shared_ptr sort'.split(' ')),
+  csharp:new Set('Console Math List Dictionary Task Linq'.split(' ')),
+  go:new Set('fmt len append make println error string int float64 bool'.split(' ')),
+  rust:new Set('println String Vec Option Result Box format vec'.split(' ')),
+  ruby:new Set('p print each map select reduce'.split(' ')),
+  php:new Set('printf print_r var_dump count array strlen PDO'.split(' ')),
+  r:new Set('c print cat paste mean sum length data.frame lm summary'.split(' '))
 };
 const SQLKW=new Set('select from where and or not in is null as distinct group by having order asc desc limit offset fetch first next rows only top join inner left right full outer cross on using union all intersect except with recursive insert into values update set delete create table view index unique primary key foreign references check default constraint alter add drop column rename to truncate begin commit rollback savepoint release transaction grant revoke case when then else end exists between like ilike any some over partition explain query plan cascade if replace returning procedure function language returns declare int integer text varchar char date real numeric decimal boolean serial pivot for nulls'.split(' '));
 const SQLFN=new Set('count sum avg min max coalesce nullif upper lower length substr substring trim round abs cast concat now date strftime extract dateadd datediff datepart row_number rank dense_rank ntile lag lead first_value last_value replace instr ifnull iif julianday'.split(' '));
@@ -82,7 +98,7 @@ function hl(code,lang){
   if(lang==='css'||lang==='scss')return hlCss(code);
   if(lang==='bash'||lang==='shell')return hlBash(code);
   if(lang==='text'||!KW[lang])return esc(code);
-  const re = lang==='java'||lang==='dart'||lang==='kotlin'
+  const re = /^(java|dart|kotlin|c|cpp|csharp|go|rust|php)$/.test(lang)
     ? /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g
     : /(#[^\n]*)|([fF]?"(?:[^"\\\n]|\\.)*"|[fF]?'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
   let out='',m;

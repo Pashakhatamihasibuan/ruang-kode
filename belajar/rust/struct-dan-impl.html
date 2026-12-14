@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Struct dan impl · Rust · Ruang Kode</title>
+<meta name="description" content="struct menyimpan data, impl menambah method; &amp;self membaca, &amp;mut self mengubah.">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/rust/struct-dan-impl">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Struct dan impl · Rust · Ruang Kode"><meta property="og:description" content="struct menyimpan data, impl menambah method; &amp;self membaca, &amp;mut self mengubah.">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/rust/struct-dan-impl"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Struct dan impl", "description": "struct menyimpan data, impl menambah method; &self membaca, &mut self mengubah.", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/rust/struct-dan-impl", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Rust", "url": "https://ruang-kode-nine.vercel.app/belajar/rust"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Rust", "item": "https://ruang-kode-nine.vercel.app/belajar/rust"}, {"@type": "ListItem", "position": 3, "name": "Struct dan impl", "item": "https://ruang-kode-nine.vercel.app/belajar/rust/struct-dan-impl"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/rust">Rust</a> / Modul 2</nav>
+<div class="eyebrow">Rust · Modul 2 · Konsep &amp; kode</div><h1>Struct dan impl</h1><a class="cta" href="/#rust-2-2">Buka versi interaktif</a>
+<h2>Penjelasan sederhana</h2><p><b>Intinya:</b> struct menyimpan data, impl menambah method; &self membaca, &mut self mengubah.</p><p><b>Bayangkan:</b> impl seperti buku panduan yang menempel pada mesin: struct adalah mesinnya, impl berisi tombol-tombol yang boleh ditekan.</p><p><b>Di dunia kerja:</b> Library Rust di crates.io menyediakan tipe melalui struct + impl, misalnya klien HTTP atau koneksi database.</p>
+<p><b>struct</b> mengelompokkan data, dan blok <code>impl</code> menambahkan method. Method menerima <code>&amp;self</code> (membaca), <code>&amp;mut self</code> (mengubah), atau <code>self</code> (mengambil alih).</p>
+<p>Fungsi tanpa self seperti <code>fn baru(...) -&gt; Self</code> disebut <i>associated function</i>, biasa dipakai sebagai konstruktor: <code>Rekening::baru("Ani")</code>.</p>
+<p><code>#[derive(Debug)]</code> membuat struct bisa dicetak dengan <code>{:?}</code> untuk debugging.</p>
+<div class="lbl">RUST</div><pre><code>#[derive(Debug)]
+struct Rekening {
+    pemilik: String,
+    saldo: u64,
+}
+
+impl Rekening {
+    fn baru(pemilik: &amp;str) -&gt; Self {
+        Rekening { pemilik: pemilik.to_string(), saldo: 0 }
+    }
+    fn setor(&amp;mut self, jumlah: u64) {
+        self.saldo += jumlah;
+    }
+    fn tarik(&amp;mut self, jumlah: u64) -&gt; bool {
+        if jumlah &gt; self.saldo { return false; }
+        self.saldo -= jumlah;
+        true
+    }
+}
+
+fn main() {
+    let mut r = Rekening::baru(&quot;Ani&quot;);
+    r.setor(300_000);
+    println!(&quot;Tarik 500 ribu: {}&quot;, r.tarik(500_000));
+    println!(&quot;Tarik 100 ribu: {}&quot;, r.tarik(100_000));
+    println!(&quot;{:?}&quot;, r);
+}</code></pre>
+<div class="lbl">KELUARAN</div><pre><code>Tarik 500 ribu: false
+Tarik 100 ribu: true
+Rekening { pemilik: &quot;Ani&quot;, saldo: 200000 }</code></pre>
+<h2>Poin penting</h2><ul><li><code>impl</code> untuk method.</li><li><code>Self</code> = tipe itu sendiri.</li><li><code>#[derive(Debug)]</code> lalu <code>{:?}</code>.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Receiver untuk method yang mengubah isi struct?</summary><p class="ok">Jawaban: &amp;amp;mut self</p><p>&amp;mut self meminjam untuk diubah.</p></details>
+<a class="cta" href="/#rust-2-2">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/rust/ownership-dan-borrowing">Ownership dan borrowing</a></p><p>Berikutnya: <a href="/belajar/rust/enum-dan-option">Enum dan Option</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>
