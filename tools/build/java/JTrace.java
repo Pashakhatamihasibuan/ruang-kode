@@ -18,7 +18,32 @@ import java.util.*;
 public class JTrace {
     static final int MAX = Integer.getInteger("jtrace.max", 400);
     static final long TIMEOUT_MS = 15000;
-    static final String[] EXCL = {"java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*", "jtr.*"};
+    static final boolean KT = Boolean.getBoolean("jtrace.kt");
+    static final String[] EXCL = KT
+        ? new String[]{"java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*", "jtr.*", "kotlin.*", "kotlinx.*", "org.intellij.*", "org.jetbrains.*"}
+        : new String[]{"java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*", "jtr.*"};
+    /** Kotlin: nama yang dibuat kompiler (lambda, $default, akses properti) tidak ditampilkan sebagai pemanggilan. */
+    static boolean accessor(Method m) {
+        String n = m.name();
+        if (n.matches("component\\d+|copy|copy\\$default|hashCode|equals|toString")) return true;
+        if (n.matches("(get|set|is)[A-Z]\\w*")) {
+            String f = n.startsWith("is") ? n : Character.toLowerCase(n.charAt(3)) + n.substring(4);
+            try { if (m.declaringType().fieldByName(f) != null) return true; } catch (Exception ignored) {}
+        }
+        return false;
+    }
+    static boolean hidden(Method m) {
+        String n = m.name();
+        if (m.isSynthetic() || n.contains("lambda$") || n.contains("$lambda") || n.contains("$")) return true;
+        if (!KT) return false;
+        if (m.declaringType().name().contains("$") && (n.equals("invokeSuspend") || n.equals("invoke") || n.equals("emit") || n.equals("create"))) return true;
+        if (n.matches("component\\d+|copy|hashCode|equals|toString|<clinit>")) return true;
+        if (n.matches("(get|set|is)[A-Z]\\w*")) {
+            String f = n.startsWith("is") ? n : Character.toLowerCase(n.charAt(3)) + n.substring(4);
+            try { if (m.declaringType().fieldByName(f) != null) return true; } catch (Exception ignored) {}
+        }
+        return false;
+    }
 
     public static void main(String[] args) throws Exception {
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
@@ -39,6 +64,12 @@ public class JTrace {
         String mainCls = Files.readString(dir.resolve("main")).trim();
         int off = Integer.parseInt(Files.readString(dir.resolve("off")).trim());
         Path src = dir.resolve("src"), bin = dir.resolve("bin");
+        if (Files.exists(dir.resolve("cerr")))
+            return "{\"s\":[],\"o\":\"\",\"err\":[\"CompileError\"," + q(Files.readString(dir.resolve("cerr")).trim()) + "],\"cut\":false,\"fin\":{}}";
+        if (Files.exists(dir.resolve("pre"))) {
+            List<String> lines0 = Files.readAllLines(src.resolve(Files.readString(dir.resolve("file")).trim()), StandardCharsets.UTF_8);
+            return new Tracer(bin, mainCls, lines0, off).run();
+        }
         Files.createDirectories(bin);
         List<File> files = new ArrayList<>();
         try (var st = Files.list(src)) { st.forEach(p -> files.add(p.toFile())); }
@@ -69,13 +100,13 @@ public class JTrace {
         final StringBuilder outBuf = new StringBuilder();
         InputStream procOut;
         boolean cut = false; String err = null; String fin = "{}";
-        String[] kindOf; String[] condOf; String[] varOf; int[] blockEnd;
+        String[] kindOf; String[] condOf; String[] varOf; int[] blockEnd; boolean[] inl; String[] inlBody;
 
         Tracer(Path bin, String mainCls, List<String> lines, int off) { this.bin = bin; this.mainCls = mainCls; this.lines = lines; this.off = off; analyse(); }
 
         void analyse() {
             int n = lines.size();
-            kindOf = new String[n + 2]; condOf = new String[n + 2]; varOf = new String[n + 2]; blockEnd = new int[n + 2];
+            inl = new boolean[n + 2]; inlBody = new String[n + 2]; kindOf = new String[n + 2]; condOf = new String[n + 2]; varOf = new String[n + 2]; blockEnd = new int[n + 2];
             for (int i = 0; i < n; i++) {
                 String t = lines.get(i).trim();
                 String k = "stmt";
@@ -86,6 +117,7 @@ public class JTrace {
                     k = "for";
                     String p = paren(head);
                     if (p != null) {
+                        if (KT && p.contains(" in ")) p = p.substring(0, p.indexOf(" in ")).replace("(", "").replace(")", "").split(",")[0] + "=";
                         String first = p.contains(":") && !p.contains(";") ? p.substring(0, p.indexOf(':')) : (p.contains(";") ? p.substring(0, p.indexOf(';')) : p);
                         first = first.trim();
                         int eq = first.indexOf('=');
@@ -95,10 +127,20 @@ public class JTrace {
                     }
                 }
                 else if (head.startsWith("return")) k = "return";
-                else if (head.startsWith("System.out.print") || head.startsWith("IO.print")) k = "print";
+                else if (head.startsWith("System.out.print") || head.startsWith("IO.print") || (KT && (head.startsWith("println(") || head.startsWith("print(")))) k = "print";
+                else if (KT && head.matches("^(va[lr])\\s+\\w+.*=[^=].*")) k = "assign";
+                else if (KT && (head.startsWith("when ") || head.startsWith("when("))) { k = "if"; condOf[i + 1] = paren(head); }
                 else if (head.matches("^[\\w<>\\[\\], .?]+\\s+\\w+\\s*=[^=].*") || head.matches("^[\\w.\\[\\]]+\\s*([+\\-*/%]?=|\\+\\+|--).*")) k = "assign";
                 kindOf[i + 1] = k;
                 blockEnd[i + 1] = i + 1;
+                if (k.equals("if") || k.equals("while")) {
+                    // badan pada baris yang sama (if (x) y = 1) atau when: hasil kondisi tidak bisa ditebak dari baris berikutnya
+                    String h2 = stripStr(head);
+                    int a = h2.indexOf('('), d = 0, e = -1;
+                    for (int c = Math.max(a, 0); a >= 0 && c < h2.length(); c++) { char ch = h2.charAt(c); if (ch == '(') d++; else if (ch == ')') { d--; if (d == 0) { e = c; break; } } }
+                    String rest = e >= 0 ? h2.substring(e + 1).trim() : "";
+                    if ((!rest.isEmpty() && !rest.startsWith("{")) || head.startsWith("when")) { inl[i + 1] = true; inlBody[i + 1] = head.startsWith("when") ? null : rest; }
+                }
                 int open = t.lastIndexOf('{');
                 if (open >= 0 && countOpen(t) > 0) {
                     int depth = 0;
@@ -132,7 +174,7 @@ public class JTrace {
             Map<String, Connector.Argument> a = lc.defaultArguments();
             a.get("main").setValue("jtr.Run " + mainCls);
             String jtr = Paths.get(System.getProperty("jtrace.home", ".")).toString();
-            a.get("options").setValue("-cp " + bin + File.pathSeparator + jtr + " -Xshare:auto -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Duser.language=en");
+            a.get("options").setValue("-cp " + bin + File.pathSeparator + jtr + System.getProperty("jtrace.cp", "") + " -Xshare:auto -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss4m -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Duser.language=en");
             vm = lc.launch(a);
             Process p = vm.process();
             procOut = p.getInputStream();
@@ -160,7 +202,8 @@ public class JTrace {
                         if (e instanceof ClassPrepareEvent cpe) {
                             ReferenceType rt = cpe.referenceType();
                             for (Method m : rt.methodsByName("main")) {
-                                List<Location> locs = m.allLineLocations();
+                                List<Location> locs;
+                                try { locs = m.allLineLocations(); } catch (AbsentInformationException x) { continue; }
                                 if (locs.isEmpty()) continue;
                                 BreakpointRequest bp = erm.createBreakpointRequest(locs.get(0));
                                 bp.setSuspendPolicy(EventRequest.SUSPEND_EVENT_THREAD);
@@ -188,10 +231,10 @@ public class JTrace {
                             record(se.thread(), se.location(), null, null);
                         } else if (e instanceof MethodEntryEvent me) {
                             Method m = me.method();
-                            if (!isMainMethod(m) && !m.isSynthetic() && !m.name().startsWith("lambda$")) record(me.thread(), me.location(), "enter", null);
+                            if (!isMainMethod(m) && !hidden(m)) record(me.thread(), me.location(), "enter", null);
                         } else if (e instanceof MethodExitEvent mx) {
                             Method m = mx.method();
-                            if (!isMainMethod(m) && !m.isSynthetic() && !m.name().startsWith("lambda$")) record(mx.thread(), mx.location(), "leave", mx.returnValue());
+                            if (!isMainMethod(m) && !hidden(m)) record(mx.thread(), mx.location(), "leave", mx.returnValue());
                         } else if (e instanceof ExceptionEvent xe) {
                             Location cl = xe.catchLocation();
                             if (mainThread == null || !xe.thread().equals(mainThread)) continue;
@@ -256,7 +299,23 @@ public class JTrace {
         String lastMainG = "{}";
         boolean dead = false;
 
-        boolean isMainMethod(Method m) { return m.name().equals("main") && m.declaringType().name().equals(mainCls); }
+        boolean isMainMethod(Method m) {
+            String c = m.declaringType().name();
+            if (m.name().equals("main") && c.equals(mainCls)) return true;
+            // Kotlin: badan runBlocking { } di main dijalankan oleh kelas continuation MainKt$main$1
+            return KT && c.matches(java.util.regex.Pattern.quote(mainCls) + "\\$main\\$\\d+") && (m.name().equals("invokeSuspend") || m.name().equals("invoke"));
+        }
+        /** Nama yang ditampilkan untuk fungsi yang sedang berjalan. */
+        String fnName(Method m) {
+            if (m.isConstructor()) return "new " + simple(m.declaringType().name());
+            String n = m.name(), c = m.declaringType().name();
+            if (KT && c.contains("$") && (n.equals("invokeSuspend") || n.equals("invoke") || n.equals("emit"))) {
+                String[] p = c.substring(c.lastIndexOf('.') + 1).split("\\$");
+                return p.length == 3 && !p[1].equals("main") ? p[1] : "lambda";
+            }
+            if (n.contains("lambda$") || n.contains("$lambda")) return "lambda";
+            return n;
+        }
 
         Location userLocation(ThreadReference t) {
             try {
@@ -296,6 +355,8 @@ public class JTrace {
             if (excluded(cls)) return;
             int ln = loc.lineNumber();
             if (ln < 0) return;
+            if (ln - off < 1 || ln > lines.size()) return;
+            if (kind == null && KT && !isMainMethod(loc.method()) && accessor(loc.method())) return; // kode inline Kotlin memakai nomor baris palsu di luar berkas
             drain();
             if (step != null) step.disable();
             if (exitReq != null) exitReq.disable();
@@ -306,7 +367,7 @@ public class JTrace {
                 s.ln = ln - off;
                 s.depth = t.frameCount();
                 boolean inMain = isMainMethod(m);
-                String fn = inMain ? "" : (m.isConstructor() ? "new " + simple(m.declaringType().name()) : m.name().startsWith("lambda$") ? "lambda" : m.name());
+                String fn = inMain ? "" : fnName(m);
                 s.fn = fn;
                 // Ambil semua nilai dari bingkai dulu: invokeMethod (toString dsb.) membatalkan StackFrame.
                 List<String> gN = new ArrayList<>(); List<Value> gV = new ArrayList<>();
@@ -314,7 +375,7 @@ public class JTrace {
                 for (ReferenceType rt : vm.classesByName(mainCls)) mainType = rt;
                 if (mainType != null) {
                     for (Field f : mainType.allFields()) {
-                        if (!f.isStatic() || f.isSynthetic()) continue;
+                        if (!f.isStatic() || f.isSynthetic() || f.name().contains("$")) continue;
                         try { gV.add(mainType.getValue(f)); gN.add(f.name()); } catch (Exception ignored) {}
                     }
                 }
@@ -322,7 +383,7 @@ public class JTrace {
                     if (!isMainMethod(f.location().method())) continue;
                     try {
                         for (LocalVariable lv : f.visibleVariables()) {
-                            if (lv.name().equals("args")) continue;
+                            if (lv.name().equals("args") || lv.name().contains("$")) continue;
                             gN.add(lv.name()); gV.add(f.getValue(lv));
                         }
                     } catch (AbsentInformationException ignored) {}
@@ -332,9 +393,9 @@ public class JTrace {
                 if (!inMain) {
                     StackFrame f0 = t.frame(0);
                     ObjectReference self = f0.thisObject();
-                    if (self != null) { lN.add("this"); lV.add(self); }
+                    if (self != null && !(KT && m.declaringType().name().contains("$"))) { lN.add("this"); lV.add(self); }
                     try {
-                        for (LocalVariable lv : f0.visibleVariables()) { lN.add(lv.name()); lV.add(f0.getValue(lv)); }
+                        for (LocalVariable lv : f0.visibleVariables()) { if (lv.name().contains("$")) continue; lN.add(lv.name()); lV.add(f0.getValue(lv)); }
                     } catch (AbsentInformationException ignored) {}
                 }
                 StringBuilder g = new StringBuilder("{");
@@ -354,7 +415,7 @@ public class JTrace {
                     if (kind.equals("enter")) {
                         try { s.ln = m.allLineLocations().get(0).lineNumber() - off; } catch (Exception ignored) {}
                     }
-                    if (ret != null || kind.equals("leave")) s.ret = (m.returnTypeName().equals("void") && !m.isConstructor()) ? null : val(ret, t, 0);
+                    if (ret != null || kind.equals("leave")) s.ret = (m.returnTypeName().equals("void") || m.isConstructor() || ret instanceof VoidValue) ? null : val(ret, t, 0);
                 } else {
                     int sl = ln;
                     s.k = sl < kindOf.length && kindOf[sl] != null ? kindOf[sl] : "stmt";
@@ -386,6 +447,31 @@ public class JTrace {
                 boolean inside = nx != null && nx.ln + off > L && nx.ln + off <= E;
                 if (E == L) inside = false;
                 String key = s.depth + ":" + s.fn + ":" + s.ln;
+                if (L < inl.length && inl[L]) {
+                    // badan di baris yang sama: tebak hasil kondisi dari akibatnya
+                    String body = inlBody[L];
+                    if (!s.k.equals("if") || body == null || body.matches("^(break|continue)\\b.*")) continue;
+                    Step n1 = i + 1 < steps.size() ? steps.get(i + 1) : null;
+                    if (body.matches("^(return|throw)\\b.*")) {
+                        s.c = n1 != null && (("leave".equals(n1.k) && n1.depth == s.depth) || "error".equals(n1.k));
+                    } else if (n1 != null && "enter".equals(n1.k) && n1.depth > s.depth) {
+                        s.c = true;
+                    } else {
+                        java.util.regex.Matcher tm = java.util.regex.Pattern.compile("^(?:this\\.)?(\\w+)\\s*(?:\\[[^\\]]*\\]\\s*)?(?:[+\\-*/%]?=(?!=)|\\+\\+|--|\\.)").matcher(body);
+                        boolean ch;
+                        if (nx == null) ch = false;
+                        else if (!java.util.Objects.equals(nx.o, s.o)) ch = true;
+                        else if (tm.find()) {
+                            String v = tm.group(1);
+                            String a0 = s.fn.isEmpty() ? s.g : s.l, a1 = s.fn.isEmpty() ? nx.g : nx.l;
+                            ch = !java.util.Objects.equals(field(a0, v), field(a1, v));
+                            if (!ch && field(a0, "this") != null) ch = !java.util.Objects.equals(field(a0, "this"), field(a1, "this"));
+                        } else ch = false;
+                        if (nx == null && n1 != null && "error".equals(n1.k)) ch = true;
+                        s.c = ch;
+                    }
+                    continue;
+                }
                 if (s.k.equals("if")) { s.c = inside; }
                 else {
                     if (s.k.equals("while")) s.c = inside;
@@ -393,6 +479,35 @@ public class JTrace {
                     else { s.it = 0; iter.remove(key); }
                 }
             }
+        }
+
+        /** Nilai mentah kunci tingkat atas di objek JSON (tanpa pustaka JSON). */
+        static String field(String js, String key) {
+            if (js == null) return null;
+            String k = "\"" + key + "\":";
+            int d = 0; boolean str = false;
+            for (int i = 0; i < js.length(); i++) {
+                char ch = js.charAt(i);
+                if (str) { if (ch == '\\') i++; else if (ch == '"') str = false; continue; }
+                if (ch == '{' || ch == '[') d++;
+                else if (ch == '}' || ch == ']') d--;
+                else if (ch == '"') {
+                    if (d == 1 && js.startsWith(k, i)) {
+                        int st = i + k.length(), e = st, dd = 0; boolean s2 = false;
+                        for (; e < js.length(); e++) {
+                            char c2 = js.charAt(e);
+                            if (s2) { if (c2 == '\\') e++; else if (c2 == '"') s2 = false; continue; }
+                            if (c2 == '"') s2 = true;
+                            else if (c2 == '{' || c2 == '[') dd++;
+                            else if (c2 == '}' || c2 == ']') { if (dd == 0) break; dd--; }
+                            else if (c2 == ',' && dd == 0) break;
+                        }
+                        return js.substring(st, e);
+                    }
+                    str = true;
+                }
+            }
+            return null;
         }
 
         String json(Step s) {
@@ -489,17 +604,17 @@ public class JTrace {
                     return "[" + q(cut(str, 60)) + "," + q(tn) + extra + "]";
                 }
                 // objek milik pelajar: tampilkan field
-                StringBuilder r = new StringBuilder(sn + "{"), pairs = new StringBuilder("[");
+                StringBuilder r = new StringBuilder(sn + (KT ? "(" : "{")), pairs = new StringBuilder("[");
                 int i = 0;
                 for (Field f : rt.allFields()) {
-                    if (f.isStatic() || f.isSynthetic()) continue;
+                    if (f.isStatic() || f.isSynthetic() || f.name().contains("$")) continue;
                     String one = depth < 1 ? val(o.getValue(f), t, depth + 1) : "[\"…\",\"object\"]";
                     if (i > 0) { r.append(", "); pairs.append(','); }
                     r.append(f.name()).append('=').append(reprOf(one));
                     pairs.append('[').append(q(f.name())).append(',').append(q(reprOf(one))).append(',').append(q(typeOf(one))).append(']');
                     i++;
                 }
-                r.append('}');
+                r.append(KT ? ')' : '}');
                 pairs.append(']');
                 return "[" + q(cut(r.toString(), 60)) + ",\"obj\",{\"cls\":" + q(sn) + ",\"attrs\":" + pairs + "}]";
             }

@@ -13,13 +13,19 @@ export interface Run { s: Step[]; o: string; err: [string, string] | null; cut: 
 export interface MissionIsi { type: "isi"; t: string; brief: string; code: string; blanks: [string, string[]][]; goal: { out?: string; vars?: Record<string, string> }; runs: Record<string, Run>; hint: string; why: string }
 export interface MissionTebak { type: "tebak"; t: string; brief: string; code: string; choices: string[]; a: number; run: Run; hint: string; why: string }
 export type Mission = MissionIsi | MissionTebak;
-export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
+export interface GameData { lang?: "js" | "ts" | "dsa" | "data" | "java" | "kotlin"; lv?: Partial<Record<keyof Stations, boolean>>; intro: string; parts: [string, string][]; main?: Run & { code: string }; missions: Mission[] }
 export interface Stations { gate: boolean; belt: boolean; machine: boolean; loop?: boolean; board?: boolean }
 
 /** Stasiun yang dibutuhkan sebuah kode: gerbang untuk if/while/match, ban untuk perulangan, mesin untuk fungsi. */
 export function stationsFor(code: string, lang = "py"): Stations {
   if (lang === "dsa") return { ...stationsFor(code, "py"), board: /\[\s*-?\d/.test(code) };
   if (lang === "data") return { ...stationsFor(code, "py"), board: /\[\s*-?\d|np\.|pd\./.test(code) };
+  if (lang === "kotlin") return {
+    gate: /\b(if|while)\s*\(|\bwhen\b/.test(code),
+    belt: /\b(for|while)\s*\(|\bdo\s*\{|\brepeat\s*\(|\.forEach\b/.test(code),
+    machine: /^\s*(?:private\s+|inline\s+|suspend\s+)*fun\s+(?!main\b)|\bclass\s+\w/m.test(code),
+    board: /\b(listOf|mutableListOf|arrayOf|intArrayOf|IntArray|arrayListOf)\b/.test(code),
+  };
   if (lang === "java") code = code.replace(/String\[\]\s+args/g, "");
   if (lang === "java") return {
     gate: /\b(if|while|switch)\s*\(/.test(code),

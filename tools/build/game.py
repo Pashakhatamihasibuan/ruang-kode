@@ -350,6 +350,9 @@ def terapkan(root, track, bodies):
     if src.get("_kind") == "java":
         from . import game_java
         return game_java.terapkan(root, track, src, bodies)
+    if src.get("_kind") == "kotlin":
+        from . import game_kotlin
+        return game_kotlin.terapkan(root, track, src, bodies)
     if src.get("_kind") == "git":
         from . import game_git
         return game_git.terapkan(root, track, src, bodies)
@@ -369,11 +372,11 @@ def terapkan(root, track, bodies):
 # Stasiun dunia 3D hanya muncul bila konsepnya sudah diajarkan di jalur itu (atau memang prasyarat jalur).
 # Nama konsep sama dengan tools/cek/aturan/<jalur>.json.
 STASIUN = {
-    "gate": ["if/else", "if/else/switch", "switch", "while", "match-case", "if/when", "if"],
-    "belt": ["for", "while", "do-while", "for-each", "for/while/do", "for...of/for...in", "perulangan"],
-    "machine": ["fungsi (def)", "fungsi (function)", "method buatan sendiri", "arrow function", "class",
+    "gate": ["when", "if/else", "if/else/switch", "switch", "while", "match-case", "if/when", "if"],
+    "belt": ["repeat", "while/do-while", "for", "while", "do-while", "for-each", "for/while/do", "for...of/for...in", "perulangan"],
+    "machine": ["fungsi sendiri", "fungsi (def)", "fungsi (function)", "method buatan sendiri", "arrow function", "class",
                 "kelas buatan sendiri", "fungsi", "fungsi (fun)"],
-    "board": ["list", "array", "ArrayList/List", "List"],
+    "board": ["list dasar", "list", "array", "ArrayList/List", "List"],
     "loop": ["timer (setTimeout/setInterval)", "Promise", "async/await", "async"],
 }
 
