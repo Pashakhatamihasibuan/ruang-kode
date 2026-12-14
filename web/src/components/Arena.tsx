@@ -8,6 +8,7 @@ import { narrate, tipe } from "@/game/narrate";
 import { award, markDone, toast } from "@/lib/progress";
 import type { World } from "@/game/world";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
+import { CodeEditor, type EdLang } from "@/components/CodeEditor";
 
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 
@@ -32,7 +33,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
 
-  const stations: Stations = useMemo(
+  const baseStations: Stations = useMemo(
     () => {
       const s = mergeStations(stationsFor(game.main?.code ?? "", slang), ...game.missions.map((m) => stationsFor(m.code, slang)));
       // stasiun untuk konsep yang belum diajarkan di pelajaran ini tidak ditampilkan
@@ -43,9 +44,21 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
     [game, slang],
   );
 
+  // stasiun tambahan yang dibutuhkan kode hasil editan pelajar
+  const [liveSt, setLiveSt] = useState<Stations | null>(null);
+  const stations: Stations = useMemo(() => (liveSt ? mergeStations(baseStations, liveSt) : baseStations), [baseStations, liveSt]);
+
   // apa yang sedang diputar: contoh utama atau salah satu misi
   const [run, setRun] = useState<Run | null>(game.main ?? null);
   const [code, setCode] = useState(game.main?.code ?? "");
+  // editor: base = kode asli yang sedang dibuka, draft = isi editor
+  const [base, setBase] = useState(game.main?.code ?? "");
+  const [draft, setDraft] = useState(game.main?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [edMsg, setEdMsg] = useState<string | null>(null);
+  const [synLn, setSynLn] = useState<number | null>(null);
+  const canTrace = lang === "py";
+  const edLang: EdLang = game.lang === "ts" ? "ts" : js ? "js" : kt ? "kotlin" : java ? "java" : "python";
   const [label, setLabel] = useState(game.main ? "Contoh utama" : "");
   const [i, setI] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -99,14 +112,16 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
       if (!m.webglOk()) { setFailed(true); return; }
       try {
         w = new m.World(cv.current, theme, kind);
-        w.setStations(stations);
+        w.setStations(baseStations);
         world.current = w;
         w.start();
         setReady(true);
       } catch { setFailed(true); }
     }).catch(() => setFailed(true));
     return () => { alive = false; setReady(false); world.current = null; w?.dispose(); };
-  }, [near, want, use3d, theme, stations, kind]);
+  }, [near, want, use3d, theme, baseStations, kind]);
+
+  useEffect(() => { if (ready) world.current?.setStations(stations); }, [ready, stations]);
 
   useEffect(() => { if (ready) world.current?.show(step, prev); }, [ready, step, prev]);
 
@@ -120,8 +135,27 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
 
   const load_ = useCallback((r: Run, c: string, lbl: string, autoplay: boolean) => {
     if (autoplay) enter3d();
-    setRun(r); setCode(c); setLabel(lbl); setI(-1); setPlaying(autoplay);
+    setRun(r); setCode(c); setBase(c); setDraft(c); setEdMsg(null); setLabel(lbl); setI(-1); setPlaying(autoplay);
   }, [enter3d]);
+
+  /** Jalankan isi editor: rekam ulang di browser (Python), lalu robot 3D mengikuti kode pelajar. */
+  async function runDraft() {
+    if (busy) return;
+    if (draft === code && run) { setTab("langkah"); setI(-1); setPlaying(true); enter3d(); return; }
+    if (!canTrace) { setEdMsg("Kode bahasa ini direkam saat situs dibangun, jadi editanmu belum bisa diputar di 3D. Yang diputar tetap kode aslinya."); return; }
+    setBusy(true); setSynLn(null); setEdMsg("Menyiapkan Python…");
+    try {
+      const { tracePy } = await import("@/game/pytrace");
+      const r = await tracePy(draft, (st) => setEdMsg(st));
+      setLiveSt(stationsFor(draft, slang));
+      enter3d();
+      setRun(r); setCode(draft); setLabel("Kodemu"); setI(-1); setPlaying(true);
+      setEdMsg(r.err ? `Program berhenti dengan ${r.err[0]}: ${r.err[1]}. Putar langkahnya untuk melihat di baris mana.` : r.cut ? "Langkahnya sangat banyak, jadi hanya 400 langkah pertama yang diputar." : "Kodemu sedang diputar di dunia 3D.");
+    } catch (e) {
+      setEdMsg(e instanceof Error ? e.message : "Kode tidak bisa dijalankan.");
+      setSynLn((e as { ln?: number | null })?.ln ?? null);
+    } finally { setBusy(false); }
+  }
 
   const finished = steps.length > 0 && i >= steps.length - 1;
   /* ---------- misi ---------- */
@@ -173,13 +207,11 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
     setMi(k); setPick({}); setChoice(null); setResult(null);
     const m = game.missions[k];
     setTab("misi");
-    if (m.type === "tebak") { setRun(null); setCode(m.code); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false); }
-    else { setRun(null); setCode(m.code); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false); }
+    setRun(null); setCode(m.code); setBase(m.code); setDraft(m.code); setEdMsg(null); setLabel(`Misi ${k + 1}`); setI(-1); setPlaying(false);
   }
 
   /* ---------- tampilan ---------- */
   const narr = step ? narrate(step, prev ?? undefined, code, lang) : run ? "Tekan Putar untuk menjalankan program langkah demi langkah." : "Pilih isian lalu tekan Jalankan.";
-  const lines = code.split("\n");
   const vars2d: [string, Val][] = step ? Object.entries(step.g).filter(([, v]) => v[1] !== "function") : [];
   const tables2d = kind === "data" && step ? Object.entries({ ...step.g, ...(step.l ?? {}) }).filter(([, v]) => v[2]?.df) : [];
   const tableNow = tables2d.find(([k, v]) => JSON.stringify(prev?.g[k] ?? prev?.l?.[k]) !== JSON.stringify(v)) ?? tables2d[tables2d.length - 1];
@@ -348,6 +380,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 : java ? <p className="small">Di <b>pabrik JVM</b> ini, robot <b>Kodi</b> menjalankan programmu baris demi baris, persis seperti yang direkam debugger Java. Setiap variabel menjadi kotak di rak <b>Memori</b>{stations.board ? <>, array angka tampil sebagai batang di <b>papan array</b></> : null}{stations.machine ? <>, method yang dipanggil menyalakan <b>mesin oranye</b></> : null}, dan setiap <code>System.out.println</code> muncul di <b>Konsol</b>. Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>
                 : <p className="small">Di dunia ini, robot <b>Kodi</b> menjalankan programmu baris demi baris. Setiap variabel menjadi kotak di rak <b>Memori</b>, dan setiap <code>print</code> muncul di <b>Layar</b>. Seret untuk memutar 360°, klik kanan atau dua jari untuk menggeser, gulir atau cubit untuk zoom (keyboard: WASD, Q/E, +/−, R).</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
+              <p className="small muted" style={{ marginBottom: 0 }}>{canTrace ? "Ingin mencoba sendiri? Buka tab Langkah, ubah kodenya di editor, lalu tekan Jalankan. Robot akan mengikuti kodemu." : "Kode contoh bisa kamu ubah di tab Langkah untuk bereksperimen."}</p>
               {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}
             </div>
           )}
@@ -388,10 +421,12 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
 
           {tab === "langkah" && (
             <div className="arena-pane" role="tabpanel">
-              <p className="small muted" style={{ marginTop: 0 }}>{label || "Belum ada program"} · baris yang menyala baru saja dijalankan.</p>
-              <ol className="arena-code" aria-label="Kode program">
-                {lines.map((ln, k) => <li key={k} className={step && step.ln === k + 1 ? "on" : ""} aria-current={step && step.ln === k + 1 ? "step" : undefined}><code>{ln || " "}</code></li>)}
-              </ol>
+              <p className="small muted" style={{ marginTop: 0 }}>{label || "Belum ada program"} · baris yang menyala baru saja dijalankan. Ubah kodenya lalu tekan <b>Jalankan</b> (Ctrl+Enter) untuk mencoba sendiri.</p>
+              <CodeEditor value={draft} onChange={(v) => { setDraft(v); setSynLn(null); }} lang={edLang} ariaLabel={`Kode ${label || "program"}`}
+                line={draft === code ? step?.ln ?? null : null} errLine={draft === code && step?.k === "error" ? step.ln : synLn}
+                dirty={draft !== base} busy={busy} onRun={runDraft} onReset={() => { setDraft(base); setEdMsg(null); }}
+                runLabel={draft === code ? "▶ Putar" : "▶ Jalankan"} note={busy ? edMsg ?? undefined : undefined} />
+              {edMsg && !busy && <p className="small" role="status" style={{ margin: "8px 0 0" }}>{edMsg}</p>}
               {!run && game.main && <button type="button" className="btn sm" onClick={() => load_(game.main!, game.main!.code, "Contoh utama", true)}>▶ Putar contoh utama</button>}
             </div>
           )}

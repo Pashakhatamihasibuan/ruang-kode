@@ -47,9 +47,35 @@
     }
     post({ id: id, done: 1, err: err, out: out, figs: figs });
   }
+  /* Game: rekam langkah kode yang diedit pelajar dengan pelacak yang sama seperti saat build. */
+  var tracerReady = false;
+  async function trace(id, code, tracerSrc) {
+    var py;
+    try { post({ id: id, status: "Memuat Python di browser (sekali saja, sekitar 10 MB)…" }); py = await loadPy(); }
+    catch (e) { post({ id: id, done: 1, fail: "Python di browser tidak bisa dimuat: " + e.message + ". Periksa koneksi internet lalu coba lagi." }); return; }
+    var bad = [];
+    await py.loadPackagesFromImports(code, {
+      messageCallback: function (m) { if (/^Loading /.test(m)) post({ id: id, status: "Memuat paket " + m.slice(8) + "…" }); },
+      errorCallback: function (m) { bad.push(m); }
+    });
+    if (bad.length) { post({ id: id, done: 1, fail: "Paket yang dibutuhkan gagal diunduh. Periksa koneksi lalu jalankan lagi." }); return; }
+    try {
+      if (!tracerReady) { py.globals.set("_rk_src", tracerSrc); py.runPython("import types as _t\n_rkg = _t.ModuleType('rkgame')\nexec(compile(_rk_src, 'gametrace.py', 'exec'), _rkg.__dict__)"); tracerReady = true; }
+      post({ id: id, status: "Merekam langkah program…" });
+      py.globals.set("_rk_code", code);
+      var r = py.runPython("import json as _j\ntry:\n    compile(_rk_code, '<game>', 'exec')\n    _rk_r = _j.dumps(_rkg.run(_rk_code))\nexcept SyntaxError as _e:\n    _rk_r = _j.dumps({'syntax': [type(_e).__name__, _e.msg, _e.lineno]})\n_rk_r");
+      var sx = /^\{"syntax"/.test(r) ? JSON.parse(r).syntax : null;
+      if (sx) { post({ id: id, done: 1, fail: "Kode belum bisa dijalankan karena " + sx[0] + " di baris " + sx[2] + ": " + sx[1] + ".", ln: sx[2] }); return; }
+      post({ id: id, done: 1, trace: r });
+    } catch (e) {
+      var raw = String(e.message || e).trim(), m = raw.split("\n"), ln = /File "<game>", line (\d+)/.exec(raw);
+      post({ id: id, done: 1, fail: "Kode belum bisa dijalankan" + (ln ? " (baris " + ln[1] + ")" : "") + ": " + m[m.length - 1] });
+    }
+  }
   addEventListener("message", function (e) {
     if (e.source !== parent) return;
     var d = e.data || {};
+    if (typeof d.trace === "string" && typeof d.tracer === "string" && d.id) { trace(d.id, d.trace, d.tracer); return; }
     if (typeof d.run === "string" && d.id) run(d.id, d.run);
   });
   post({ ready: 1 });
