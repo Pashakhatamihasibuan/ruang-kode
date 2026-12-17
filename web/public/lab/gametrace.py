@@ -334,6 +334,17 @@ def codes(src):
 
 
 def terapkan(root, track, bodies):
+    """Pasang game ke setiap pelajaran. Selain src/game/<jalur>.json, pelajaran konsep di jalur bukan-web
+    (misalnya rumus spreadsheet di jalur Data Analyst) boleh punya game web di src/game/<jalur>.web.json."""
+    n = 0
+    fw = Path(root) / "src" / "game" / f"{track}.web.json"
+    if fw.exists():
+        from . import game_web
+        n = game_web.terapkan(root, f"{track}-web", json.loads(fw.read_text()), bodies)
+    return n + _terapkan_utama(root, track, bodies)
+
+
+def _terapkan_utama(root, track, bodies):
     f = Path(root) / "src" / "game" / f"{track}.json"
     if not f.exists():
         return 0

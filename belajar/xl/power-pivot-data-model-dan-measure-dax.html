@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power Pivot, Data Model, dan measure DAX · Excel · Ruang Kode</title>
+<meta name="description" content="Saat data tersebar di beberapa tabel (transaksi, master produk, master toko, kalender), menggabungkannya dengan XLOOKUP menjadi lambat untuk ratusan ribu…">
+<meta name="author" content="Pasha Khatami Hasibuan">
+<link rel="canonical" href="https://ruang-kode-nine.vercel.app/belajar/xl/power-pivot-data-model-dan-measure-dax">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ruang Kode">
+<meta property="og:title" content="Power Pivot, Data Model, dan measure DAX · Excel · Ruang Kode"><meta property="og:description" content="Saat data tersebar di beberapa tabel (transaksi, master produk, master toko, kalender), menggabungkannya dengan XLOOKUP menjadi lambat untuk ratusan ribu…">
+<meta property="og:url" content="https://ruang-kode-nine.vercel.app/belajar/xl/power-pivot-data-model-dan-measure-dax"><meta property="og:image" content="https://ruang-kode-nine.vercel.app/icons/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/belajar/s.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Power Pivot, Data Model, dan measure DAX", "description": "Saat data tersebar di beberapa tabel (transaksi, master produk, master toko, kalender), menggabungkannya dengan XLOOKUP menjadi lambat untuk ratusan ribu…", "inLanguage": "id", "url": "https://ruang-kode-nine.vercel.app/belajar/xl/power-pivot-data-model-dan-measure-dax", "learningResourceType": "Konsep & kode", "isPartOf": {"@type": "Course", "name": "Excel", "url": "https://ruang-kode-nine.vercel.app/belajar/xl"}, "provider": {"@type": "Organization", "name": "Ruang Kode", "url": "https://ruang-kode-nine.vercel.app/"}, "isAccessibleForFree": true}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Materi", "item": "https://ruang-kode-nine.vercel.app/belajar"}, {"@type": "ListItem", "position": 2, "name": "Excel", "item": "https://ruang-kode-nine.vercel.app/belajar/xl"}, {"@type": "ListItem", "position": 3, "name": "Power Pivot, Data Model, dan measure DAX", "item": "https://ruang-kode-nine.vercel.app/belajar/xl/power-pivot-data-model-dan-measure-dax"}]}]}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><i>RK</i>Ruang Kode</a><a href="/belajar">Semua materi</a></header>
+<main><nav class="crumb" aria-label="Lokasi"><a href="/belajar">Materi</a> / <a href="/belajar/xl">Excel</a> / Modul 10</nav>
+<div class="eyebrow">Excel · Modul 10 · Konsep &amp; kode</div><h1>Power Pivot, Data Model, dan measure DAX</h1><a class="cta" href="/#xl-10-1">Buka versi interaktif</a>
+<p>Saat data tersebar di beberapa tabel (transaksi, master produk, master toko, kalender), menggabungkannya dengan XLOOKUP menjadi lambat untuk ratusan ribu baris. <b>Data Model</b> (Power Pivot) menyimpan tabel-tabel itu secara terkompresi di dalam workbook dan menghubungkannya dengan <b>relasi</b>, seperti database. Satu workbook bisa memuat jutaan baris, melewati batas 1.048.576 baris per sheet.</p>
+<p>Cara memakai: muat tabel lewat Power Query dengan <i>Close &amp; Load To… &gt; Only Create Connection + Add this data to the Data Model</i>, lalu buka <b>Data &gt; Manage Data Model</b> (Power Pivot) → <i>Diagram View</i> → seret kolom kunci (misalnya KodeProduk) dari tabel transaksi ke tabel produk. Pola ini disebut <b>skema bintang</b>: satu tabel fakta (transaksi) di tengah, tabel dimensi (produk, toko, tanggal) di sekelilingnya.</p>
+<p><b>Measure</b> ditulis dengan bahasa <b>DAX</b>, rumus yang menghitung berdasarkan konteks filter pivot. <code>Omzet := SUM(Jual[Omzet])</code>, <code>Margin := DIVIDE([Laba]; [Omzet])</code>, <code>Pelanggan Unik := DISTINCTCOUNT(Jual[IDPelanggan])</code>. Measure bisa dipakai di semua PivotTable dan otomatis benar di setiap kombinasi baris, kolom, dan slicer.</p>
+<p>DAX yang sama dipakai di <b>Power BI</b>. Jadi menguasai Power Pivot adalah jembatan langsung ke Power BI, alat yang sering diminta di lowongan data analyst. Jika suatu saat file Excel terasa terlalu berat, itu tanda modelnya siap dipindahkan ke Power BI.</p>
+<div class="lbl">KODE</div><pre><code>Measure DAX di Power Pivot (Measures &gt; New Measure)
+  Omzet          := SUM(tblJual[Omzet])
+  Laba           := SUM(tblJual[Laba])
+  Margin %       := DIVIDE([Laba]; [Omzet])
+  Transaksi      := COUNTROWS(tblJual)
+  Pelanggan Unik := DISTINCTCOUNT(tblJual[IDPelanggan])
+  Omzet Tahun Lalu := CALCULATE([Omzet]; SAMEPERIODLASTYEAR(tblKalender[Tanggal]))
+  Pertumbuhan YoY  := DIVIDE([Omzet] - [Omzet Tahun Lalu]; [Omzet Tahun Lalu])
+  Omzet Medan    := CALCULATE([Omzet]; tblToko[Kota] = &quot;Medan&quot;)</code></pre>
+<h2>Poin penting</h2><ul><li>Data Model menyimpan banyak tabel berelasi, melewati batas baris sheet.</li><li>Skema bintang: tabel fakta + tabel dimensi.</li><li>Measure DAX (SUM, DIVIDE, DISTINCTCOUNT, CALCULATE) dipakai juga di Power BI.</li></ul>
+<h2>Cek pemahaman</h2><details><summary>Kenapa memakai Data Model alih-alih XLOOKUP untuk 2 juta baris transaksi?</summary><p class="ok">Jawaban: Lebih cepat, terkompresi, dan melewati batas baris sheet</p><p>Data Model memakai mesin kolom terkompresi.</p></details><details><summary>Fungsi DAX untuk pembagian yang aman dari pembagian nol?</summary><p class="ok">Jawaban: DIVIDE</p><p>DIVIDE(a; b) mengembalikan kosong jika b = 0.</p></details>
+<a class="cta" href="/#xl-10-1">Kerjakan latihannya di aplikasi</a><p>Sebelumnya: <a href="/belajar/xl/kesehatan-dan-pendidikan-bor-rumah-sakit-dan-nilai-rapor-berbobot">Kesehatan dan pendidikan: BOR rumah sakit dan nilai rapor berbobot</a></p><p>Berikutnya: <a href="/belajar/xl/otomatisasi-macro-vba-dan-office-scripts">Otomatisasi: Macro, VBA, dan Office Scripts</a></p>
+</main>
+<footer>Ruang Kode · dikembangkan oleh Pasha Khatami Hasibuan · kurikulum mengikuti <a href="https://roadmap.sh">roadmap.sh</a></footer>
+</body>
+</html>
