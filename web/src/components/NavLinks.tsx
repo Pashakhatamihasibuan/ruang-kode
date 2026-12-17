@@ -7,6 +7,7 @@ const ITEMS = [
   { href: "/", t: "Beranda", ic: "home" },
   { href: "/belajar", t: "Materi", ic: "grid" },
   { href: "/saya", t: "Progres saya", short: "Progres", ic: "chart" },
+  { href: "/visualisasi", t: "Visualisasi kode", short: "Visual", ic: "play" },
   { href: "/glosarium", t: "Glosarium", ic: "book" },
 ];
 

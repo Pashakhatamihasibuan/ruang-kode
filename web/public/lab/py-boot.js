@@ -63,13 +63,15 @@
     else await py.loadPackagesFromImports(code, cb);
     if (bad.length) { post({ id: id, done: 1, fail: "Paket yang dibutuhkan gagal diunduh. Periksa koneksi lalu jalankan lagi." }); return; }
     try {
-      var name = mod === "sql" ? "_rkg_sql" : "_rkg";
+      var name = mod === "sql" ? "_rkg_sql" : mod === "viz" ? "_rkv" : "_rkg";
       if (!loaded[name]) { py.globals.set("_rk_src", tracerSrc); py.runPython("import types as _t\n" + name + " = _t.ModuleType('" + name + "')\nexec(compile(_rk_src, 'gametrace.py', 'exec'), " + name + ".__dict__)"); loaded[name] = 1; }
       post({ id: id, status: "Merekam langkah program…" });
       py.globals.set("_rk_code", code);
       py.globals.set("_rk_seed", seed || "");
       var r = mod === "sql"
         ? py.runPython("import json as _j\n_j.dumps(_rkg_sql.run(_rk_seed, _rk_code))")
+        : mod === "viz"
+        ? py.runPython("import json as _j\n_j.dumps(_rkv.run(_rk_code, _rk_seed))")
         : py.runPython("import json as _j\ntry:\n    compile(_rk_code, '<game>', 'exec')\n    _rk_r = _j.dumps(_rkg.run(_rk_code))\nexcept SyntaxError as _e:\n    _rk_r = _j.dumps({'syntax': [type(_e).__name__, _e.msg, _e.lineno]})\n_rk_r");
       var sx = /^\{"syntax"/.test(r) ? JSON.parse(r).syntax : null;
       if (sx) { post({ id: id, done: 1, fail: "Kode belum bisa dijalankan karena " + sx[0] + " di baris " + sx[2] + ": " + sx[1] + ".", ln: sx[2] }); return; }
@@ -82,7 +84,7 @@
   addEventListener("message", function (e) {
     if (e.source !== parent) return;
     var d = e.data || {};
-    if (typeof d.trace === "string" && typeof d.tracer === "string" && d.id) { trace(d.id, d.trace, d.tracer, d.mod === "sql" ? "sql" : "py", typeof d.seed === "string" ? d.seed : ""); return; }
+    if (typeof d.trace === "string" && typeof d.tracer === "string" && d.id) { trace(d.id, d.trace, d.tracer, d.mod === "sql" ? "sql" : d.mod === "viz" ? "viz" : "py", typeof d.seed === "string" ? d.seed : ""); return; }
     if (typeof d.run === "string" && d.id) run(d.id, d.run);
   });
   post({ ready: 1 });
