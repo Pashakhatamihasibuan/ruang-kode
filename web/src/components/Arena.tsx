@@ -505,7 +505,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           )}
         </div>
       </div>
-      {mem && run && <MemViz run={run} code={code} lang={lang} label={label || "Contoh utama"} live={kind === "py" || kind === "dsa" ? "python" : js ? (game.lang === "ts" ? "ts" : "js") : undefined} onClose={() => setMem(false)} />}
+      {mem && run && <MemViz run={run} code={code} lang={lang} label={label || "Contoh utama"} live={kind === "py" || kind === "dsa" ? "python" : js ? (game.lang === "ts" ? "ts" : "js") : game.lang === "java" ? "java" : undefined} onClose={() => setMem(false)} />}
     </div>
   );
 }
