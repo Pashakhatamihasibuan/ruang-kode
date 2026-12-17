@@ -122,9 +122,8 @@ def L(t, b, code=None, *, viz=None, xl=None, xlp=None, xld=None, pts=(), q=(), s
     if tb: l['tb'] = tb
     if v3 is not None: l['v3'] = v3
     if ist or cx:
-        l['deep'] = {}
-        if ist: l['deep']['ist'] = [list(x) for x in ist]
-        if cx: l['deep']['cx'] = [dict(t=a, b=b_, code=c, lang='excel', run=False) for a, b_, c in cx]
+        # web/ (Next.js) membaca deep.ist dan deep.cx sebagai array, jadi keduanya selalu ada
+        l['deep'] = {'ist': [list(x) for x in ist], 'cx': [dict(t=a, b=b_, code=c, lang='excel', run=False) for a, b_, c in cx]}
     return l
 
 
