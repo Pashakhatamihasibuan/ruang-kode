@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 from . import site
-from .contoh import muat, terapkan
+from .contoh import muat, muat_materi, terapkan, terapkan_materi
 from . import game as _game
 
 KIND = site.KIND
@@ -131,6 +131,7 @@ def export(root, app_js, data, keys, deep):
 def _contoh(root, t, bodies):
     """Contoh bertahap dari src/contoh/<jalur>.json (lihat tools/build/contoh.py)."""
     terapkan(muat(root, t["k"]), bodies, f"src/contoh/{t['k']}.json")
+    terapkan_materi(muat_materi(root, t["k"]), bodies, f"src/materi/{t['k']}.json")
 
 
 def _v3(root, t, bodies):

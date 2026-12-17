@@ -22,13 +22,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "web" / "src" / "data"
 ATURAN = Path(__file__).resolve().parent / "aturan"
 sys.path.insert(0, str(ROOT / "tools" / "build"))
-from contoh import muat, terapkan  # noqa: E402
+from contoh import muat, muat_materi, terapkan, terapkan_materi  # noqa: E402
 import game as _game  # noqa: E402
 
 
 def isi(track):
     bodies = copy.deepcopy(json.loads((DATA / "t" / f"{track}.json").read_text()))
     terapkan(muat(ROOT, track), bodies, f"src/contoh/{track}.json")
+    terapkan_materi(muat_materi(ROOT, track), bodies, f"src/materi/{track}.json")
     return bodies
 
 
@@ -71,6 +72,7 @@ def cek(track, cfg, minimal=2):
         codes += [(f"contoh {j + 2}", e.get("code", "")) for j, e in enumerate(b.get("exs") or [])]
         codes += [(f"konsol {j + 1}", e[1]) for j, e in enumerate(b.get("ex") or []) if isinstance(e, list) and len(e) == 2]
         codes += [(f"pendalaman {j + 1}", e.get("code", "")) for j, e in enumerate((b.get("deep") or {}).get("cx") or [])]
+        codes += [(f"cara {j + 1}", e.get("code", "")) for j, e in enumerate(b.get("cara") or [])]
         codes += misi.get(b.get("id"), [])
         for label, code in codes:
             if not code:

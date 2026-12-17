@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { track: tk, slug } = await params;
   const x = get(tk, slug);
   if (!x) return {};
-  const lead = strip((x.l.b ?? []).join(" ") || x.l.brief || x.l.an || x.t.h);
+  const lead = strip((x.l.b ?? []).filter((p) => !p.startsWith("### ")).join(" ") || x.l.brief || x.l.an || x.t.h);
   return {
     title: `${x.l.title} · ${x.t.name}`,
     description: clip(lead),
@@ -233,9 +233,24 @@ export default async function LessonPage({ params }: P) {
             ) : (
               l.b && l.b.length > 0 && (
                 <Section id="materi" ic="✎" bg="var(--lilac)" title="Materi">
-                  <div className="prose">{l.b.map((p, i) => <H key={i} html={p} />)}</div>
+                  <div className="prose">{l.b.map((p, i) => p.startsWith("### ") ? <H key={i} as="h3" className="prose-h" html={p.slice(4)} /> : <H key={i} html={p} />)}</div>
                 </Section>
               )
+            )}
+
+            {l.cara && l.cara.length > 0 && (
+              <Section id="cara" ic="➜" bg="var(--sky)" title="Cara pakai, langkah demi langkah">
+                <p className="muted small">Kode di setiap langkah melanjutkan langkah sebelumnya. Ikuti berurutan, lalu coba sendiri di editor.</p>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22 }}>
+                  {l.cara.map((c, i) => (
+                    <div key={i} className="ex">
+                      <h3 className="ex-h"><span className="ex-n">{i + 1}</span>{c.t}</h3>
+                      {c.d && <H className="small" html={c.d} />}
+                      <Code code={c.code} lang={c.lang ?? lang} />
+                    </div>
+                  ))}
+                </div>
+              </Section>
             )}
 
             {l.trs && (
