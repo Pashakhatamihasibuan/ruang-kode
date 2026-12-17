@@ -281,6 +281,10 @@ function typeName(v) {
   if (c && typeof c === "function" && Function.prototype.toString.call(c).includes("__enter")) return "obj";
   return c?.name || "object";
 }
+/* Nomor identitas objek: dua variabel yang menunjuk objek yang sama mendapat nomor yang sama. */
+const OIDS = new WeakMap();
+let oidN = 0;
+function oid(v) { let n = OIDS.get(v); if (n == null) { n = ++oidN; OIDS.set(v, n); } return n; }
 function val(v) {
   const t = typeName(v);
   if (t === "Error") return [short(`${v.name}: ${v.message}`), "Error"];
@@ -290,15 +294,15 @@ function val(v) {
   try {
     if (t === "array" || t === "Set") {
       const arr = t === "Set" ? [...v] : v;
-      return [r, t, { items: arr.slice(0, 9).map((x) => [short(insp(x), 18), typeName(x)]), n: arr.length }];
+      return [r, t, { items: arr.slice(0, 9).map((x) => [short(insp(x), 18), typeName(x)]), n: arr.length, id: oid(v) }];
     }
     if (t === "object" || t === "Map") {
       const ent = t === "Map" ? [...v.entries()].map(([k, x]) => [insp(k), x]) : Object.entries(v);
-      return [r, t, { pairs: ent.slice(0, 6).map(([k, x]) => [short(String(k), 14), short(insp(x), 18), typeName(x)]), n: ent.length }];
+      return [r, t, { pairs: ent.slice(0, 6).map(([k, x]) => [short(String(k), 14), short(insp(x), 18), typeName(x)]), n: ent.length, id: oid(v) }];
     }
     if (t === "obj") {
       const cls = Object.getPrototypeOf(v).constructor.name;
-      return [`${cls} {…}`, "obj", { cls, attrs: Object.entries(v).slice(0, 5).map(([k, x]) => [k, short(insp(x), 18), typeName(x)]) }];
+      return [`${cls} {…}`, "obj", { cls, attrs: Object.entries(v).slice(0, 5).map(([k, x]) => [k, short(insp(x), 18), typeName(x)]), id: oid(v) }];
     }
   } catch { /* abaikan */ }
   return [r, t];

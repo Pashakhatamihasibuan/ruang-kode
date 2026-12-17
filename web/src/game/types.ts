@@ -1,6 +1,6 @@
 /* Data pelajaran interaktif (dibuat tools/build/game.py dari eksekusi Python sungguhan). */
 export interface DF { cols: string[]; rows: string[][]; idx: string[]; nr: number; nc: number }
-export interface ValX { df?: DF; keys?: string[]; items?: [string, string][]; pairs?: [string, string, string][]; n?: number; cls?: string; attrs?: [string, string, string][] }
+export interface ValX { df?: DF; keys?: string[]; items?: [string, string][]; pairs?: [string, string, string][]; n?: number; cls?: string; attrs?: [string, string, string][]; id?: number }
 export type Val = [string, string] | [string, string, ValX];
 export interface Step {
   ln: number; fn: string; k: string; o: string;

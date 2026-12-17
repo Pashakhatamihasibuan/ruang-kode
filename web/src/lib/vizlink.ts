@@ -3,6 +3,10 @@ export const enc64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder(
 export const dec64 = (s: string) => {
   try { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))); } catch { return null; }
 };
-export function vizHref(code: string, inp?: string) {
-  return "/visualisasi#kode=" + enc64(code) + (inp ? "&input=" + enc64(inp) : "");
+export type VizLang = "python" | "js" | "ts";
+export function vizHash(code: string, inp?: string, lang: VizLang = "python") {
+  return (lang !== "python" ? "bahasa=" + lang + "&" : "") + "kode=" + enc64(code) + (inp ? "&input=" + enc64(inp) : "");
+}
+export function vizHref(code: string, inp?: string, lang: VizLang = "python") {
+  return "/visualisasi#" + vizHash(code, inp, lang);
 }
