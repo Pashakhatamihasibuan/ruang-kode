@@ -16,6 +16,7 @@ Lapisan materi: src/materi/<jalur>.json, juga dikunci dengan id pelajaran, untuk
 {
   "<id>": {
     "b":    ["### Subjudul", "paragraf HTML", ...],   # ganti seluruh Materi; butir yang diawali "### " tampil sebagai subjudul
+    "tambah": ["### Subjudul", "paragraf HTML", ...], # tambahkan di bawah Materi yang sudah ada (materi lama diberi subjudul "Inti materi")
     "cara": [{"t": "Langkah", "d": "penjelasan (HTML)", "code": "...", "lang": "html"}],  # Cara pakai, langkah demi langkah
     "tb":   [{"c": "Judul tabel", "h": ["Kolom", ...], "r": [["isi (HTML)", ...]]}]          # tabel rujukan
   }
@@ -25,7 +26,7 @@ import json
 from pathlib import Path
 
 KUNCI = {"code", "out", "trs", "exs", "cx", "ex"}
-KUNCI_MATERI = {"b", "cara", "tb"}
+KUNCI_MATERI = {"b", "tambah", "cara", "tb"}
 
 
 def muat(root, track):
@@ -57,6 +58,11 @@ def terapkan_materi(data, bodies, nama="materi"):
             raise SystemExit(f"{nama}: {lid}: kunci tidak dikenal {sorted(asing)}")
         if c.get("b"):
             b["b"] = c["b"]
+        if c.get("tambah"):
+            lama = list(b.get("b") or [])
+            if lama and not any(x.startswith("### ") for x in lama):
+                lama = ["### Inti materi"] + lama
+            b["b"] = lama + c["tambah"]
         for x in c.get("cara") or []:
             if not x.get("t") or not x.get("code"):
                 raise SystemExit(f"{nama}: {lid}: setiap langkah cara butuh t dan code")
