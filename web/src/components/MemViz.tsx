@@ -9,7 +9,7 @@ import { vizHref } from "@/lib/vizlink";
 import { TraceView } from "./TraceView";
 
 export default function MemViz({ run, code, lang, label, live, onClose }: {
-  run: Run; code: string; lang: string; label: string; live?: "python" | "js" | "ts"; onClose: () => void;
+  run: Run; code: string; lang: string; label: string; live?: "python" | "js" | "ts" | "java"; onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const trace = useMemo(() => fromGame(run), [run]);
