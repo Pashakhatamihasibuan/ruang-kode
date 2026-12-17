@@ -10,7 +10,10 @@ import { award, markDone, toast } from "@/lib/progress";
 import type { World } from "@/game/world";
 import { SPEEDS, prefer3D, readStars, useTheme, writeStars } from "@/game/shared";
 import { CodeEditor, type EdLang } from "@/components/CodeEditor";
+import dynamic from "next/dynamic";
 import { CAMERA_STEP, Tutorial3D, playStep, type TutStep } from "@/components/Tutorial3D";
+
+const MemViz = dynamic(() => import("@/components/MemViz"), { ssr: false });
 
 type Tab = "ringkas" | "komponen" | "langkah" | "misi";
 
@@ -36,6 +39,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
   const [use3d, setUse3d] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [mem, setMem] = useState(false);
 
   const baseStations: Stations = useMemo(
     () => {
@@ -396,6 +400,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
             <div className="arena-pane" role="tabpanel">
               {game.intro && <p>{game.intro}</p>}
               {game.main && <button type="button" className="btn primary" onClick={() => { load_(game.main!, game.main!.code, "Contoh utama", true); setTab("langkah"); }}>▶ Putar contoh utama</button>}
+              {game.main && game.main.s.length > 0 && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => { if (!run) load_(game.main!, game.main!.code, "Contoh utama", false); setMem(true); }}>🔍 Isi memori langkah demi langkah</button>}
               <p className="small muted" style={{ marginBottom: 0 }}>{canTrace ? "Ingin mencoba sendiri? Buka tab Langkah, ubah kodenya di editor, lalu tekan Jalankan. Robot akan mengikuti kodemu." : "Kode contoh bisa kamu ubah di tab Langkah untuk bereksperimen."}</p>
               {total > 0 && <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => openMission(0)}>Mulai misi →</button>}
             </div>
@@ -444,6 +449,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
                 runLabel={draft === code ? "▶ Putar" : "▶ Jalankan"} note={busy ? edMsg ?? undefined : undefined} />
               {edMsg && !busy && <p className="small" role="status" style={{ margin: "8px 0 0" }}>{edMsg}</p>}
               {!run && game.main && <button type="button" className="btn sm" onClick={() => load_(game.main!, game.main!.code, "Contoh utama", true)}>▶ Putar contoh utama</button>}
+              {(run ?? game.main) && <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => { if (!run) load_(game.main!, game.main!.code, "Contoh utama", false); setMem(true); }}>🔍 Lihat isi memori langkah demi langkah</button>}
             </div>
           )}
 
@@ -499,6 +505,7 @@ export function Arena({ game, lid, track, title, nextHref, nextTitle }: { game: 
           )}
         </div>
       </div>
+      {mem && run && <MemViz run={run} code={code} lang={lang} label={label || "Contoh utama"} live={kind === "py" || kind === "dsa" ? "python" : js ? (game.lang === "ts" ? "ts" : "js") : undefined} onClose={() => setMem(false)} />}
     </div>
   );
 }
