@@ -65,7 +65,8 @@ const TRACKS=[
   {k:'r',g:'data',name:'R',lang:'r',mods:R_MODULES,road:'',mark:'R',h:'Bahasa statistik untuk analisis dan riset data',d:'Memasang R dan RStudio, vektor, data frame, fungsi, impor data, dplyr, visualisasi ggplot2, statistik deskriptif, uji hipotesis, regresi, laporan Quarto, dan karier analis data dan peneliti.'},
   {k:'angular',g:'web',name:'Angular',lang:'ts',mods:ANGULAR_MODULES,road:'',mark:'NG',h:'Framework web lengkap untuk aplikasi skala perusahaan',d:'Angular terbaru: Angular CLI, komponen standalone, template, signal, input dan output, service dan dependency injection, routing, Signal Forms, HttpClient, resource, pengujian, SSR, dan deploy.'},
   {k:'svelte',g:'web',name:'Svelte',lang:'svelte',mods:SVELTE_MODULES,road:'',mark:'SV',h:'Framework web ringan dengan runes',d:'Svelte 5: membuat proyek dengan SvelteKit, komponen, runes ($state, $derived, $effect, $props), event, kondisi dan perulangan, binding, store, routing SvelteKit, load data, form action, pengujian, dan deploy.'},
-  {k:'jquery',g:'web',name:'jQuery',lang:'js',mods:JQUERY_MODULES,road:'',mark:'JQ',h:'Pustaka JavaScript klasik yang masih banyak dipakai',d:'jQuery 4: memasang lewat CDN, selektor, mengubah teks dan kelas, event, animasi, form, AJAX, plugin, merawat kode lama, dan pindah ke JavaScript modern. Latihannya bisa langsung dijalankan di browser.'}];
+  {k:'jquery',g:'web',name:'jQuery',lang:'js',mods:JQUERY_MODULES,road:'',mark:'JQ',h:'Pustaka JavaScript klasik yang masih banyak dipakai',d:'jQuery 4: memasang lewat CDN, selektor, mengubah teks dan kelas, event, animasi, form, AJAX, plugin, merawat kode lama, dan pindah ke JavaScript modern. Latihannya bisa langsung dijalankan di browser.'},
+  {k:'xl',g:'data',name:'Excel',lang:'excel',mods:XL_MODULES,road:'',mark:'XL',h:'Dari pemula sampai analisis data, PivotTable, dashboard, dan portofolio kerja',d:'Excel dari nol: sel, rumus, dan referensi, fungsi dasar sampai XLOOKUP, teks dan tanggal, merapikan data dan Power Query, analisis statistik dan array dinamis, PivotTable, dashboard interaktif, kasus per industri (retail, F&B, keuangan, perbankan, HR, logistik, marketing, manufaktur, kesehatan, pendidikan), Power Pivot dan VBA, serta 6 proyek portofolio. Lab spreadsheet, PivotTable, dan dashboard bisa dicoba langsung di browser.'}];
 const TK=Object.fromEntries(TRACKS.map(t=>[t.k,t]));
 const PATHS=[
   {k:'pseudo',t:'Dasar Logika Pemrograman',d:'Melatih cara berpikir algoritma sebelum masuk ke bahasa pemrograman.',tr:['pseudo','flowg','python','dsa','java','proj']},
@@ -90,7 +91,8 @@ const PATHS=[
   {k:'rubydev',t:'Backend Ruby',d:'Menulis kode backend yang rapi dengan Ruby.',tr:['ruby','sql','git','proj']},
   {k:'ngdev',t:'Frontend Developer (Angular)',d:'Membangun aplikasi web skala perusahaan dengan Angular dan TypeScript.',tr:['html','css','js','ts','angular','git','proj']},
   {k:'svdev',t:'Frontend Developer (Svelte)',d:'Membangun web ringan dan cepat dengan Svelte dan SvelteKit.',tr:['html','css','js','svelte','git','proj']},
-  {k:'rdata',t:'Analis Data dengan R',d:'Mengolah, menguji, dan melaporkan data dengan R.',tr:['sql','r','da','bi','proj']}];
+  {k:'rdata',t:'Analis Data dengan R',d:'Mengolah, menguji, dan melaporkan data dengan R.',tr:['sql','r','da','bi','proj']},
+  {k:'xldata',t:'Analis Data dengan Excel',d:'Mulai dari Excel, lanjut ke SQL dan Power BI, lalu siapkan portofolio untuk melamar kerja.',tr:['xl','sql','da','bi','proj']}];
 const LVL4=['Pemula','Menengah','Lanjutan','Profesional'];
 const KIND={lab:'Konsep & lab',topic:'Topik 5 langkah',c:'Konsep & kode',s:'Praktik SQL',w:'Praktik langsung',proj:'Proyek akhir',mini:'Proyek mini'};
 const MIN={lab:15,topic:12,c:8,s:10,w:12,proj:60};

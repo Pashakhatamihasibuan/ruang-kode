@@ -14,7 +14,7 @@ Bisa juga dibuka langsung dari `index.html` di browser. Tidak perlu instalasi at
 |---|---|
 | Pemrograman | Java, Python, TypeScript |
 | Web & Frontend | Frontend Pemula, HTML, CSS, Frontend, React |
-| Data | SQL, Python Analisis Data, Data Analyst, BI Analyst, Data Engineer |
+| Data | Excel, SQL, Python Analisis Data, Data Analyst, BI Analyst, Data Engineer |
 | Desain | UX Design, Design System |
 | Alat kerja | Git & GitHub |
 
@@ -40,6 +40,7 @@ Lima jalur karier menyusun jalur di atas dalam urutan yang disarankan: Frontend 
 - **Persiapan laptop** (`#persiapan`): langkah memasang VS Code, Python, JDK, Node.js, Git, SQLite, dan Figma untuk Windows, macOS, dan Linux, disaring per jalur, plus cara memasang Ruang Kode sebagai aplikasi.
 - **Kode pemula vs kode rapi**: 74 perbandingan yang bisa dibuka-tutup di pelajaran terkait, misalnya `1_000_000` untuk angka besar, f-string, `enumerate`, `?.` dan `??`, `CASE` di SQL. 52 pasangan yang bisa dijalankan sudah diuji dan menghasilkan keluaran yang sama.
 - **45 visual interaktif**, antara lain box model, flexbox, grid, event loop JavaScript, CSR/SSR/SSG, simulator Git, skema bintang, A/B test, MapReduce, Kafka, model Fogg, siklus Hook, token desain, pemeriksa kontras, dan skala tipografi.
+- **Lab Excel di browser** (jalur Excel): spreadsheet dengan bilah rumus, klik sel untuk menyisipkan referensi, F4, isi ke bawah/kanan, dan misi yang diperiksa otomatis; PivotTable seret-lepas (baris, kolom, nilai, filter, Show Values As, kelompok tanggal, Top N, PivotChart); dan dashboard dengan slicer. Rumus dihitung mesin rumus kecil `src/js/viz-xl.js` (±120 fungsi Excel, array dinamis, format Indonesia) yang diuji `node tools/cek/xl.test.js`. Data latihan .xlsx untuk proyek portofolio ada di `unduh/excel/`.
 - **Proyek portofolio di setiap jalur**: modul terakhir setiap jalur berisi 6 proyek mini dan 4 proyek besar yang sesuai (dengan kode final yang dibuka setelah mencoba sendiri) serta materi menyajikan portofolio. Progresnya sama dengan menu Proyek Portofolio (`tools/gen/portofolio_jalur.py`).
 - **Belajar saya**: kalender aktivitas, target harian, nilai ujian, cadangan dan pemulihan progres.
 - **Ulang**: setiap jawaban kuis atau ujian yang salah masuk daftar ulang sampai dijawab benar.
@@ -71,6 +72,7 @@ Sumber:
 - `src/js/lang-only.js`: versi satu bahasa dari bab dan topik bersama, sehingga jalur Java tidak memuat Python dan jalur Python tidak memuat Java.
 - `src/js/track-*.js`: kurikulum per jalur. `track-pda.js`, `track-da.js`, dan `track-de.js` dihasilkan skrip yang menjalankan setiap contoh Python untuk mengisi keluarannya.
 - `src/js/track-more.js`: 40 pelajaran tambahan untuk 13 jalur baru, dihasilkan `tools/gen/more.py` (keluaran contoh kode diisi dari hasil eksekusi).
+- `src/js/track-excel.js`: jalur Excel (11 modul, dari dasar sampai kasus per industri dan portofolio), dihasilkan `python3 tools/gen/excel.py` dari `tools/gen/xl_m*.py`. Hasil setiap contoh rumus dihitung dengan mesin rumus yang sama dengan lab, dan setiap misi lab diperiksa tidak menghasilkan error.
 - `src/js/bugs.js`, `src/js/traces.js`: latihan perbaikan error dan rekaman eksekusi, dihasilkan `tools/gen/bugs.py` dan `tools/gen/traces.py` (pelacak di `tools/gen/trace/`).
 - `src/js/gl.js`, `practice.js`, `tracer.js`, `setup.js`: glosarium dan istilah di pelajaran, latihan bertahap, pemutar langkah, persiapan laptop.
 - `src/js/tips.js`: perbandingan kode pemula dan kode rapi yang ditempel ke pelajaran.

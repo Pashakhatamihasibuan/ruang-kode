@@ -148,8 +148,8 @@ def _v3(root, t, bodies):
         bodies[slug].pop("v3p", None)
 
 
-LAB_CSS = ["base.css", "lms.css", "v4.css", "tema-jalur.css", "v5.css", "nb.css"]
-LAB_JS = ["util.js", "viz.js", "sqlengine.js", "sqldata.js", "sqldata-bi.js", "viz2.js", "viz3.js", "viz-msi.js", "viz-var.js", "viz-fc.js", "viz3d.js"]
+LAB_CSS = ["base.css", "lms.css", "v4.css", "tema-jalur.css", "v5.css", "nb.css", "xl.css"]
+LAB_JS = ["util.js", "viz.js", "sqlengine.js", "sqldata.js", "sqldata-bi.js", "viz2.js", "viz3.js", "viz-msi.js", "viz-var.js", "viz-fc.js", "viz-xl.js", "viz3d.js"]
 
 
 def _css_subset(css, src):
