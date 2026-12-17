@@ -9,12 +9,18 @@ const STATIC = "rk-static";
 const MISC = "rk-misc-" + VER;
 const KEEP = [PAGES, STATIC, MISC];
 const CORE = ["/", "/belajar", "/saya", "/glosarium", "/offline", "/manifest.webmanifest", "/icons/icon-192.png"];
-const LAB = ["/lab/v3d", "/lab/v3d.js", "/lab/v3d.css", "/lab/lab.css", "/lab/viz-boot.js", "/lab/viz", "/lab/legacy-viz.js", "/lab/legacy.css"];
+const ASSETS = "__STATIC__"; // semua berkas /_next/static, diisi saat build (scripts/postbuild.mjs)
+const LAB = ["/lab/js", "/lab/js-boot.js", "/lab/jstrace-core.js", "/lab/v3d", "/lab/v3d.js", "/lab/v3d.css", "/lab/lab.css", "/lab/viz-boot.js", "/lab/viz", "/lab/legacy-viz.js", "/lab/legacy.css"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(PAGES);
     await Promise.all(CORE.map((u) => fetch(u, { cache: "no-cache" }).then((r) => r.ok && c.put(u, r)).catch(() => {})));
+    // aset build (termasuk bagian yang dimuat belakangan, seperti dunia 3D) disimpan sekali agar semua fitur jalan offline
+    if (Array.isArray(ASSETS)) {
+      const st = await caches.open(STATIC);
+      await Promise.all(ASSETS.map(async (u) => { if (!(await st.match(u))) await fetch(u).then((r) => r.ok && st.put(u, r)).catch(() => {}); }));
+    }
     await self.skipWaiting();
   })());
 });

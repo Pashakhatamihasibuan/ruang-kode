@@ -57,7 +57,10 @@ for (const f of await readdir(ROOT)) if (/^google[\w]+\.html$/.test(f)) await cp
 // versi service worker = waktu build, agar cache aset lama dibuang setelah rilis baru
 {
   const f = path.join(OUT, "sw.js");
-  await writeFile(f, (await readFile(f, "utf8")).replace("__BUILD__", Date.now().toString(36)));
+  const files = [];
+  const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) await walk(p); else files.push("/" + path.relative(OUT, p).split(path.sep).join("/")); } };
+  await walk(path.join(OUT, "_next", "static"));
+  await writeFile(f, (await readFile(f, "utf8")).replace("__BUILD__", Date.now().toString(36)).replace('"__STATIC__"', JSON.stringify(files)));
   console.log("sw.js: versi build dipasang");
 }
 

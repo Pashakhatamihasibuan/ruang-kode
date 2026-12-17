@@ -1,4 +1,5 @@
 "use client";
+import { AutoOfflineSetting } from "./Offline";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { load, resetAll, resetTrack, restore, streak, toast, type Lms } from "@/lib/progress";
@@ -94,6 +95,7 @@ export function MyProgress({ tracks }: { tracks: T[] }) {
           })}
         </div>
       )}
+      <AutoOfflineSetting />
       <div className="card">
         <h2>Data progres</h2>
         <p className="muted">Progres hanya disimpan di browser ini dan tidak pernah dikirim ke server. Simpan cadangan sebelum mengganti perangkat atau menghapus data browser.</p>
