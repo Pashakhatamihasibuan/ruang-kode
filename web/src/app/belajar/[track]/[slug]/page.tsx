@@ -9,6 +9,7 @@ import { Code, Out } from "@/components/Code";
 import { Quiz } from "@/components/Quiz";
 import { Runner } from "@/components/Runner";
 import { Tracer } from "@/components/Tracer";
+import { vizHref } from "@/lib/vizlink";
 import { VizFrame } from "@/components/VizFrame";
 import { Arena } from "@/components/Arena";
 import { SqlArena } from "@/components/SqlArena";
@@ -265,6 +266,7 @@ export default async function LessonPage({ params }: P) {
                   </Runner>
                 ) : <Code code={l.code} lang={lang} />}
                 {l.trc && <div style={{ marginTop: 14 }}><Tracer code={l.code} trace={l.trc.s} cut={l.trc.cut} /></div>}
+                {lang === "python" && l.out != null && <a className="btn" style={{ marginTop: 14 }} href={vizHref(l.code)}>🔍 Lihat isi memori langkah demi langkah</a>}
               </Section>
             )}
 

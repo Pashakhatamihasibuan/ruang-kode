@@ -28,11 +28,11 @@ function ensure() {
 
 function reset() { frame?.remove(); frame = null; ready = null; }
 
-export async function tracePy<R = Run>(code: string, onStatus?: (s: string) => void, opts: { mod?: "py" | "sql"; db?: string } = {}, timeoutMs = 45000): Promise<R> {
+export async function tracePy<R = Run>(code: string, onStatus?: (s: string) => void, opts: { mod?: "py" | "sql" | "viz"; db?: string; inputs?: string } = {}, timeoutMs = 45000): Promise<R> {
   const mod = opts.mod ?? "py";
-  const url = mod === "sql" ? "/lab/gametrace_sql.py" : "/lab/gametrace.py";
+  const url = mod === "sql" ? "/lab/gametrace_sql.py" : mod === "viz" ? "/lab/vizpy.py" : "/lab/gametrace.py";
   if (!srcs.has(url)) { const p = get(url); srcs.set(url, p); p.catch(() => srcs.delete(url)); }
-  let seed = "";
+  let seed = mod === "viz" ? opts.inputs ?? "" : "";
   if (mod === "sql") {
     seeds ??= get("/lab/sqlseeds.json").then((t) => JSON.parse(t) as Record<string, string>);
     seeds.catch(() => { seeds = null; });
