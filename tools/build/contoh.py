@@ -10,11 +10,22 @@ Format (dikunci dengan id pelajaran, misalnya "python-1-3"):
     "ex":  [["Label tombol", "SELECT ..."]]  # opsional: ganti contoh kueri siap-klik di konsol SQL
   }
 }
-Semua contoh hanya boleh memakai konsep yang sudah diajarkan sampai pelajaran itu (dicek tools/cek/urutan.py)."""
+Semua contoh hanya boleh memakai konsep yang sudah diajarkan sampai pelajaran itu (dicek tools/cek/urutan.py).
+
+Lapisan materi: src/materi/<jalur>.json, juga dikunci dengan id pelajaran, untuk materi yang lebih dalam:
+{
+  "<id>": {
+    "b":    ["### Subjudul", "paragraf HTML", ...],   # ganti seluruh Materi; butir yang diawali "### " tampil sebagai subjudul
+    "cara": [{"t": "Langkah", "d": "penjelasan (HTML)", "code": "...", "lang": "html"}],  # Cara pakai, langkah demi langkah
+    "tb":   [{"c": "Judul tabel", "h": ["Kolom", ...], "r": [["isi (HTML)", ...]]}]          # tabel rujukan
+  }
+}
+Kode di "cara" ikut dicek urutan konsepnya oleh tools/cek/urutan.py."""
 import json
 from pathlib import Path
 
 KUNCI = {"code", "out", "trs", "exs", "cx", "ex"}
+KUNCI_MATERI = {"b", "cara", "tb"}
 
 
 def muat(root, track):
@@ -28,6 +39,34 @@ def muat(root, track):
                 raise SystemExit(f"{f.name}: id {lid} sudah ada di berkas contoh lain")
             data[lid] = c
     return data
+
+
+def muat_materi(root, track):
+    f = Path(root) / "src" / "materi" / f"{track}.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def terapkan_materi(data, bodies, nama="materi"):
+    byid = {b["id"]: b for b in bodies.values()}
+    for lid, c in data.items():
+        b = byid.get(lid)
+        if not b:
+            raise SystemExit(f"{nama}: id pelajaran tidak dikenal: {lid}")
+        asing = set(c) - KUNCI_MATERI
+        if asing:
+            raise SystemExit(f"{nama}: {lid}: kunci tidak dikenal {sorted(asing)}")
+        if c.get("b"):
+            b["b"] = c["b"]
+        for x in c.get("cara") or []:
+            if not x.get("t") or not x.get("code"):
+                raise SystemExit(f"{nama}: {lid}: setiap langkah cara butuh t dan code")
+        if c.get("cara"):
+            b["cara"] = [{"t": x["t"], "d": x.get("d"), "code": x["code"], "lang": x.get("lang", b.get("lang"))} for x in c["cara"]]
+        for x in c.get("tb") or []:
+            if not x.get("c") or not x.get("h") or any(len(r) != len(x["h"]) for r in x.get("r", [])):
+                raise SystemExit(f"{nama}: {lid}: tabel butuh c, h, dan baris sepanjang h")
+        if c.get("tb"):
+            b["tb"] = c["tb"]
 
 
 def terapkan(data, bodies, nama="contoh"):
