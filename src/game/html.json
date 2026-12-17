@@ -739,5 +739,379 @@
     "why": "meta description menjadi cuplikan di hasil pencarian. keywords sudah diabaikan mesin pencari."
    }
   ]
+ },
+ "html-1-1": {
+  "intro": "Saat kamu membuka situs, browser mengirim permintaan HTTP (GET) ke server, lalu server membalas dengan kode status dan isi halaman HTML. Browser kemudian menyusun halaman itu. Di ruangan ini permintaan, balasan, dan halaman yang diterima dirender.",
+  "parts": [
+   [
+    "GET /index.html",
+    "Browser meminta halaman."
+   ],
+   [
+    "200 OK",
+    "Server menemukan dan mengirimnya."
+   ],
+   [
+    "Content-Type: text/html",
+    "Jenis isi balasan."
+   ],
+   [
+    "<!DOCTYPE html>",
+    "Awal dokumen yang dikirim."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Kode status",
+    "brief": "Server menemukan halaman dan mengirimkannya. Kode status apa yang dibalas?",
+    "html": "<p class=\"status\">HTTP/1.1 {A}</p>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "200 OK",
+      "404 Not Found",
+      "500 Internal Server Error"
+     ]
+    },
+    "goal": {
+     "test": "q('.status').textContent.includes('200')",
+     "desc": "status berhasil"
+    },
+    "sel": ".status",
+    "hint": "Kode 2xx berarti berhasil.",
+    "why": "404 berarti halaman tidak ada, 500 berarti server bermasalah."
+   },
+   {
+    "t": "Jenis isi",
+    "brief": "Apa jenis isi (Content-Type) yang dikirim server?",
+    "html": "<pre class=\"res\">GET /index.html HTTP/1.1\nHost: tokonusantara.id\n\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8</pre>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "ask": "q('.res').textContent.match(/Content-Type: ([^;\\n]+)/)[1]",
+    "choices": [
+     "text/html",
+     "application/json",
+     "image/png"
+    ],
+    "hint": "Lihat baris Content-Type.",
+    "why": "text/html memberi tahu browser bahwa isinya harus disusun sebagai halaman web.",
+    "sel": ".res"
+   }
+  ],
+  "main": {
+   "html": "<pre class=\"res\">GET /index.html HTTP/1.1\nHost: tokonusantara.id\n\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8</pre>\n<h1>Toko Nusantara</h1>\n<p>Halaman yang diterima browser.</p>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\npre{background:#fff;border-radius:10px;padding:10px;font-size:13px}"
+  }
+ },
+ "html-2-4": {
+  "intro": "HTML punya elemen interaktif tanpa JavaScript: details/summary untuk buka-tutup (name membuat hanya satu yang terbuka), popover untuk info kecil, dan dialog untuk konfirmasi. Di ruangan ini FAQ dan tombol dirender.",
+  "parts": [
+   [
+    "<details open>",
+    "Terbuka sejak awal."
+   ],
+   [
+    "name=\"faq\"",
+    "Satu grup, satu terbuka."
+   ],
+   [
+    "popover",
+    "Info kecil yang muncul di atas halaman."
+   ],
+   [
+    "<dialog>",
+    "Kotak konfirmasi."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Buka sejak awal",
+    "brief": "Pertanyaan pertama harus langsung terbuka.",
+    "html": "<details {A}><summary>Berapa lama pengiriman?</summary><p>2 sampai 4 hari kerja.</p></details>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "open",
+      "closed"
+     ]
+    },
+    "goal": {
+     "test": "q('details').open",
+     "desc": "details terbuka"
+    },
+    "sel": "details",
+    "hint": "Atribut boolean cukup ditulis namanya.",
+    "why": "closed bukan atribut HTML, jadi diabaikan dan details tetap tertutup."
+   },
+   {
+    "t": "Satu grup, satu terbuka",
+    "brief": "Dua details dengan name sama sama-sama diberi open. Berapa yang benar-benar terbuka?",
+    "html": "<details name=\"faq\" open><summary>Pengiriman</summary><p>2-4 hari</p></details><details name=\"faq\" open><summary>COD</summary><p>Bisa</p></details>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "ask": "String(qa('details').filter(d => d.open).length)",
+    "choices": [
+     "1",
+     "2",
+     "0"
+    ],
+    "hint": "name membuat grup eksklusif.",
+    "why": "Browser menutup details kedua karena grup yang sama hanya boleh punya satu yang terbuka.",
+    "sel": "details"
+   }
+  ],
+  "main": {
+   "html": "<h2>Pertanyaan umum</h2>\n<details name=\"faq\" open><summary>Berapa lama pengiriman?</summary><p>2 sampai 4 hari kerja untuk Pulau Jawa.</p></details>\n<details name=\"faq\"><summary>Bisa bayar di tempat (COD)?</summary><p>Bisa untuk pesanan di bawah Rp1.000.000.</p></details>\n<button popovertarget=\"info-ongkir\">Info ongkir</button>\n<p id=\"info-ongkir\" popover>Gratis ongkir untuk belanja di atas Rp150.000.</p>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\ndetails{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;max-width:420px}"
+  }
+ },
+ "html-5-4": {
+  "intro": "Tipe input modern membantu pengguna dan memvalidasi isian: email, date, range dengan step, pattern untuk OTP, inputmode untuk keyboard angka, dan datalist untuk saran. Di ruangan ini formulir pesanan dirender.",
+  "parts": [
+   [
+    "type=\"email\"",
+    "Validasi format email."
+   ],
+   [
+    "pattern=\"[0-9]{6}\"",
+    "OTP enam angka."
+   ],
+   [
+    "type=\"range\" step",
+    "Nilai melompat per step."
+   ],
+   [
+    "<datalist>",
+    "Saran isian."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "OTP yang valid",
+    "brief": "Kode OTP harus tepat 6 angka.",
+    "html": "<input id=\"otp\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" value=\"{A}\">",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "123456",
+      "12345",
+      "12a456"
+     ]
+    },
+    "goal": {
+     "test": "q('#otp').checkValidity()",
+     "desc": "OTP lolos pattern"
+    },
+    "sel": "#otp",
+    "hint": "Enam digit, semuanya angka.",
+    "why": "pattern harus cocok dengan seluruh isi, jadi 5 digit atau ada huruf dianggap salah."
+   },
+   {
+    "t": "Step range",
+    "brief": "Range dari 50.000 dengan step 50.000 diberi value 520000. Nilai yang dipakai browser?",
+    "html": "<input type=\"range\" min=\"50000\" max=\"2000000\" step=\"50000\" value=\"520000\">",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "ask": "q('input').value",
+    "choices": [
+     "500000",
+     "520000",
+     "550000"
+    ],
+    "hint": "Nilai dibulatkan ke step terdekat.",
+    "why": "Range hanya menerima kelipatan step dari min, jadi 520.000 dibulatkan ke 500.000.",
+    "sel": "input"
+   }
+  ],
+  "main": {
+   "html": "<form>\n  <label for=\"email\">Email</label><input id=\"email\" type=\"email\" required>\n  <label for=\"kirim\">Tanggal kirim</label><input id=\"kirim\" type=\"date\" min=\"2026-11-01\">\n  <label for=\"budget\">Budget maksimal</label><input id=\"budget\" type=\"range\" min=\"50000\" max=\"2000000\" step=\"50000\" value=\"500000\">\n  <label for=\"kota\">Kota</label><input id=\"kota\" list=\"daftar-kota\">\n  <datalist id=\"daftar-kota\"><option value=\"Medan\"><option value=\"Bandung\"><option value=\"Makassar\"></datalist>\n</form>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\nform{display:grid;gap:6px;max-width:320px}"
+  }
+ },
+ "html-8-3": {
+  "intro": "HTML ikut menentukan performa dan keamanan: width dan height memesan ruang gambar, fetchpriority=\"high\" untuk gambar utama, loading=\"lazy\" untuk gambar di bawah, preload untuk font, dan Content-Security-Policy untuk membatasi sumber script. Di ruangan ini kerangka halaman promo dirender.",
+  "parts": [
+   [
+    "fetchpriority=\"high\"",
+    "Banner utama dimuat lebih dulu."
+   ],
+   [
+    "loading=\"lazy\"",
+    "Gambar bawah dimuat saat mendekat."
+   ],
+   [
+    "width + height",
+    "Mencegah tata letak melompat."
+   ],
+   [
+    "CSP 'self'",
+    "Script hanya dari situs sendiri."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Gambar di bawah",
+    "brief": "Gambar footer tidak perlu dimuat di awal.",
+    "html": "<img class=\"footer\" loading=\"{A}\" width=\"600\" height=\"200\" alt=\"\">",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "lazy",
+      "eager"
+     ]
+    },
+    "goal": {
+     "test": "q('.footer').loading === 'lazy'",
+     "desc": "footer dimuat belakangan"
+    },
+    "sel": ".footer",
+    "hint": "Tunda yang belum terlihat.",
+    "why": "Gambar di bawah layar tidak perlu bersaing dengan banner utama saat halaman pertama dibuka."
+   },
+   {
+    "t": "Font lebih awal",
+    "brief": "Font utama harus mulai diunduh sejak awal, sebelum CSS selesai dibaca.",
+    "html": "<link rel=\"{A}\" href=\"/font/inter.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><p>Toko</p>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "preload",
+      "prefetch",
+      "icon"
+     ]
+    },
+    "goal": {
+     "test": "q('link').rel === 'preload'",
+     "desc": "rel preload"
+    },
+    "sel": "p",
+    "hint": "Untuk sumber yang pasti dipakai di halaman ini.",
+    "why": "prefetch untuk halaman berikutnya dengan prioritas rendah, icon untuk favicon. preload memberi prioritas tinggi sekarang."
+   }
+  ],
+  "main": {
+   "html": "<header><b>Toko Nusantara</b></header>\n<div class=\"banner\">Promo kopi Oktober (gambar utama, fetchpriority=high)</div>\n<p>Isi halaman…</p>\n<div class=\"footer\">Gambar footer (loading=lazy)</div>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\n.banner{aspect-ratio:3 / 1;background:#D8C3A5;border-radius:12px;display:grid;place-items:center;max-width:600px}\n.footer{aspect-ratio:3 / 1;background:#E7E2DA;border-radius:12px;max-width:300px;display:grid;place-items:center;font-size:13px}"
+  }
+ },
+ "html-8-4": {
+  "intro": "Open Graph (og:title, og:image, …) menentukan tampilan tautan saat dibagikan di WhatsApp atau media sosial, dan data terstruktur JSON-LD (schema.org) membantu mesin pencari menampilkan harga dan stok. Di ruangan ini pratinjau tautan produk dirender.",
+  "parts": [
+   [
+    "og:title",
+    "Judul di pratinjau tautan."
+   ],
+   [
+    "og:image",
+    "Gambar 1200 × 630."
+   ],
+   [
+    "application/ld+json",
+    "Data terstruktur."
+   ],
+   [
+    "\"@type\": \"Product\"",
+    "Jenis data: produk."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Baca JSON-LD",
+    "brief": "Berapa harga yang tercatat di data terstruktur?",
+    "html": "<title>Kopi Gayo 250 g · Toko Nusantara</title><meta property=\"og:title\" content=\"Kopi Gayo 250 g\"><script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"Kopi Gayo 250 g\", \"offers\": {\"@type\": \"Offer\", \"price\": 85000, \"priceCurrency\": \"IDR\"}}</script><p>Kopi Gayo</p>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "ask": "String(JSON.parse(q('script[type=\"application/ld+json\"]').textContent).offers.price)",
+    "choices": [
+     "85000",
+     "85.000",
+     "IDR"
+    ],
+    "hint": "Lihat offers.price.",
+    "why": "Angka di JSON-LD ditulis tanpa titik pemisah, dan mata uangnya terpisah di priceCurrency."
+   },
+   {
+    "t": "Judul pratinjau",
+    "brief": "Tambahkan judul untuk pratinjau tautan Open Graph.",
+    "html": "<meta property=\"{A}\" content=\"Kopi Gayo 250 g\"><p>Kopi Gayo</p>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "og:title",
+      "title",
+      "og-title"
+     ]
+    },
+    "goal": {
+     "test": "q('meta[property=\"og:title\"]') !== null",
+     "desc": "properti og:title"
+    },
+    "sel": "p",
+    "hint": "Awalan og: lalu nama properti.",
+    "why": "WhatsApp dan media sosial mencari properti persis og:title."
+   }
+  ],
+  "main": {
+   "html": "<div class=\"pratinjau\"><div class=\"gbr\">1200 × 630</div><b>Kopi Gayo 250 g</b><p>Arabika Gayo sangrai medium. Rp85.000</p><small>toko.contoh.id</small></div>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\n.pratinjau{background:#fff;border-radius:12px;max-width:320px;overflow:hidden;padding-bottom:10px}\n.pratinjau>*:not(.gbr){margin:6px 12px}\n.gbr{aspect-ratio:1200 / 630;background:#8A4B2A;color:#fff;display:grid;place-items:center}"
+  }
+ },
+ "html-9-1": {
+  "intro": "Proyek: halaman profil satu halaman untuk melamar kerja atau magang. Fokus pada struktur yang benar: satu h1, section dengan h2, daftar proyek, dan kontak. Di ruangan ini kerangka halaman profil dirender.",
+  "parts": [
+   [
+    "<h1>",
+    "Namamu, satu saja."
+   ],
+   [
+    "<section> + <h2>",
+    "Tentang, proyek, kontak."
+   ],
+   [
+    "<ul>",
+    "Daftar proyek."
+   ],
+   [
+    "<a href=\"mailto:\">",
+    "Kontak yang bisa diklik."
+   ]
+  ],
+  "missions": [
+   {
+    "t": "Satu judul utama",
+    "brief": "Nama di bagian atas adalah judul utama halaman.",
+    "html": "<{A}>Sari Wulandari</{A}><section><h2>Tentang</h2></section><section><h2>Proyek</h2></section>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "blanks": {
+     "A": [
+      "h1",
+      "h2",
+      "p"
+     ]
+    },
+    "goal": {
+     "test": "n('h1') === 1",
+     "desc": "tepat satu h1"
+    },
+    "sel": "h1",
+    "hint": "Judul utama memakai h1.",
+    "why": "Satu h1 memberi tahu mesin pencari dan pembaca layar topik utama halaman."
+   },
+   {
+    "t": "Hitung bagian",
+    "brief": "Berapa section di halaman profil ini?",
+    "html": "<h1>Sari</h1><section><h2>Tentang</h2></section><section><h2>Proyek</h2></section><section><h2>Kontak</h2></section>",
+    "css": "body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px}",
+    "ask": "String(n('section'))",
+    "choices": [
+     "3",
+     "4",
+     "1"
+    ],
+    "hint": "h1 tidak di dalam section.",
+    "why": "Tiga bagian dengan h2 masing-masing membuat struktur mudah dipindai perekrut.",
+    "sel": "section"
+   }
+  ],
+  "main": {
+   "html": "<header><h1>Sari Wulandari</h1><p>Front-end developer pemula · Medan</p></header>\n<section><h2>Tentang</h2><p>Suka membuat halaman yang cepat dan mudah dipakai.</p></section>\n<section><h2>Proyek</h2><ul><li>Landing page Toko Nusantara</li><li>Kalkulator patungan</li></ul></section>\n<section><h2>Kontak</h2><a href=\"mailto:sari@contoh.id\">sari@contoh.id</a></section>",
+   "css": "body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#F6F7F5;color:#1C1B19}\nh1,h2,h3,p{margin:0 0 8px}\nsection{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;max-width:420px}"
+  }
  }
 }
