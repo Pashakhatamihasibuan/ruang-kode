@@ -1,0 +1,795 @@
+{
+ "svelte-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Svelte adalah <b>compiler</b>. Saat <code>npm run dev</code> atau <code>npm run build</code> berjalan, Vite memanggil compiler Svelte untuk mengubah setiap berkas <code>.svelte</code> menjadi JavaScript biasa yang langsung memperbarui bagian DOM yang berubah. Tidak ada *virtual DOM* yang dibandingkan setiap kali; compiler sudah tahu sejak awal elemen mana yang bergantung pada data mana. Karena itu ukuran kode yang dikirim ke browser kecil.",
+   "<b>SvelteKit</b> adalah framework aplikasi di atas Svelte: routing berbasis folder, render di server (SSR), pemuatan data, form, dan build untuk berbagai tempat deploy. Versi terbaru adalah SvelteKit 3 dengan Svelte 5 dan Vite 8; konfigurasinya kini ditulis di <code>vite.config.js</code> sebagai opsi plugin <code>sveltekit()</code>.",
+   "### Praktik terbaik di industri",
+   "Buat proyek dengan perintah resmi <code>npx sv create</code>, yang juga bisa menambahkan TypeScript, ESLint, Prettier, Vitest, dan Playwright. Pastikan Node.js minimal 22.17 sesuai syarat SvelteKit 3. Gunakan ekstensi Svelte untuk VS Code agar mendapat pewarnaan dan pemeriksaan galat. Jalankan <code>npm run check</code> sebelum commit untuk memeriksa tipe dan kesalahan di template.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai Node versi lama sehingga instalasi gagal; cek dengan <code>node -v</code>. Mengikuti tutorial lama yang memakai <code>svelte.config.js</code>, <code>$lib</code>, atau <code>export let</code>; di SvelteKit 3 konfigurasi pindah ke <code>vite.config.js</code>, <code>$lib</code> diganti alias <code>#lib</code> di <code>package.json</code>, dan props memakai <code>$props()</code>. Pesan galat compiler menunjuk berkas dan baris; baca di terminal dan juga di *overlay* merah yang muncul di browser.",
+   "### Catatan mentor",
+   "Svelte berulang kali menjadi framework yang paling dikagumi di survei developer, dan dipakai di media, agensi, dan startup untuk situs yang cepat. Pertanyaan wawancara pembuka: <b>\"Apa beda Svelte dengan React?\"</b> Jawab: Svelte bekerja saat build sebagai compiler tanpa virtual DOM, sedangkan React membawa runtime yang membandingkan pohon komponen di browser."
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek SvelteKit",
+    "d": null,
+    "code": "npx sv create toko-svelte\n# pilih: SvelteKit minimal, JavaScript dengan JSDoc atau TypeScript\ncd toko-svelte\nnpm install\nnpm run dev -- --open      # buka http://localhost:5173",
+    "lang": "bash"
+   },
+   {
+    "t": "Struktur proyek yang perlu dikenal",
+    "d": null,
+    "code": "toko-svelte/\n├── package.json        # skrip npm dan alias \"#lib\"\n├── vite.config.js      # konfigurasi Vite dan SvelteKit (adapter, compiler)\n├── static/             # berkas yang disajikan apa adanya (favicon, gambar)\n└── src/\n    ├── app.html        # kerangka HTML\n    ├── lib/            # komponen dan kode bersama, diimpor dengan \"#lib/...\"\n    └── routes/\n        └── +page.svelte    # halaman /",
+    "lang": "bash"
+   },
+   {
+    "t": "Komponen pertama",
+    "d": "Ganti isi src/routes/+page.svelte. Simpan berkas dan browser langsung diperbarui tanpa refresh.",
+    "code": "<script>\n  let toko = 'Toko Nusantara';\n</script>\n\n<h1>Selamat datang di {toko}</h1>\n<p>Halaman ini dibuat dengan Svelte 5.</p>\n\n<style>\n  h1 {\n    color: darkgreen;\n  }\n</style>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah proyek SvelteKit",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>npx sv create &lt;nama&gt;</code>",
+      "membuat proyek baru"
+     ],
+     [
+      "<code>npm run dev</code>",
+      "server pengembangan dengan pembaruan instan"
+     ],
+     [
+      "<code>npm run build</code>",
+      "build produksi"
+     ],
+     [
+      "<code>npm run preview</code>",
+      "mencoba hasil build"
+     ],
+     [
+      "<code>npm run check</code>",
+      "memeriksa tipe dan template"
+     ],
+     [
+      "<code>npx sv add &lt;fitur&gt;</code>",
+      "menambah Vitest, Playwright, Tailwind, dan lainnya"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$state</code> adalah <b>rune</b>, penanda khusus yang dikenali compiler. <code>let jumlah = $state(0);</code> membuat variabel yang dipantau: setiap kali nilainya diubah, Svelte memperbarui hanya bagian template yang membacanya. Untuk objek dan array, <code>$state</code> membungkusnya dalam *proxy* sehingga perubahan mendalam seperti <code>keranjang.push(item)</code> atau <code>produk.stok -= 1</code> juga terdeteksi.",
+   "Event ditulis sebagai atribut biasa: <code>onclick={tambah}</code>. Gaya di <code>&lt;style&gt;</code> otomatis diberi kelas unik oleh compiler sehingga hanya berlaku untuk komponen itu (*scoped CSS*).",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>$state</code> hanya untuk nilai yang memengaruhi tampilan; variabel biasa cukup untuk konstanta. Pecah halaman menjadi komponen kecil dengan nama PascalCase (<code>TombolJumlah.svelte</code>). Jaga logika di <code>&lt;script&gt;</code> dan biarkan template tetap sederhana. Untuk tombol, selalu pakai elemen <code>&lt;button&gt;</code> agar bisa diakses keyboard dan pembaca layar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>let jumlah = 0;</code> tanpa <code>$state</code> sehingga tampilan tidak berubah saat diklik. Menulis <code>onclick={tambah()}</code> (dengan kurung) membuat fungsi dipanggil saat render, bukan saat diklik; tulis <code>onclick={tambah}</code> atau <code>onclick={() =&gt; tambah(5)}</code>. Memakai sintaks Svelte 4 seperti <code>on:click</code> masih jalan di mode lama tetapi tidak di mode runes. <code>$inspect(nilai)</code> mencetak nilai ke Console setiap kali berubah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu rune di Svelte 5?\"</b> dan <b>\"Bagaimana Svelte tahu bagian mana yang harus diperbarui?\"</b> Jawab dengan peran compiler dan pelacakan dependensi dari <code>$state</code>."
+  ],
+  "cara": [
+   {
+    "t": "Komponen penghitung jumlah",
+    "d": "Simpan sebagai src/lib/TombolJumlah.svelte.",
+    "code": "<script>\n  let jumlah = $state(1);\n\n  function tambah() {\n    jumlah += 1;\n  }\n\n  function kurang() {\n    if (jumlah > 1) jumlah -= 1;\n  }\n</script>\n\n<div class=\"jumlah\">\n  <button onclick={kurang} aria-label=\"Kurangi\">−</button>\n  <span>{jumlah}</span>\n  <button onclick={tambah} aria-label=\"Tambah\">+</button>\n</div>\n\n<style>\n  .jumlah {\n    display: inline-flex;\n    gap: 0.5rem;\n    align-items: center;\n  }\n</style>",
+    "lang": "svelte"
+   },
+   {
+    "t": "State berupa array dan objek",
+    "d": "Simpan sebagai src/routes/+page.svelte. push langsung terdeteksi karena $state memakai proxy.",
+    "code": "<script>\n  import TombolJumlah from '#lib/TombolJumlah.svelte';\n\n  let keranjang = $state([]);\n  let produk = $state({ nama: 'Kopi Gayo', stok: 3 });\n\n  function beli() {\n    if (produk.stok === 0) return;\n    produk.stok -= 1;\n    keranjang.push(produk.nama);\n  }\n</script>\n\n<h1>{produk.nama}</h1>\n<p>Stok: {produk.stok}</p>\n<TombolJumlah />\n<button onclick={beli} disabled={produk.stok === 0}>Beli</button>\n<p>Keranjang: {keranjang.length} item</p>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Melihat perubahan dengan $inspect",
+    "d": "Tambahkan di dalam <script> saat debugging, lalu hapus sebelum commit.",
+    "code": "<script>\n  let jumlah = $state(1);\n  $inspect(jumlah);          // mencetak nilai ke Console setiap kali berubah\n</script>\n\n<button onclick={() => (jumlah += 5)}>Tambah 5</button>\n<p>{jumlah}</p>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian berkas .svelte",
+    "h": [
+     "Bagian",
+     "Isi"
+    ],
+    "r": [
+     [
+      "<code>&lt;script&gt;</code>",
+      "logika: import, state, fungsi"
+     ],
+     [
+      "markup",
+      "HTML dengan <code>{ekspresi}</code>"
+     ],
+     [
+      "<code>&lt;style&gt;</code>",
+      "CSS yang hanya berlaku di komponen itu"
+     ],
+     [
+      "<code>$state(nilai)</code>",
+      "state yang memperbarui tampilan"
+     ],
+     [
+      "<code>onclick={fungsi}</code>",
+      "event; tanpa kurung pemanggilan"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$derived(ekspresi)</code> membuat nilai turunan. Svelte mencatat state apa saja yang dibaca ekspresi itu, lalu menandai nilainya *kedaluwarsa* ketika salah satunya berubah; perhitungan ulang baru dilakukan saat nilainya dibaca. Untuk perhitungan beberapa baris, pakai <code>$derived.by(() =&gt; { ... })</code>.",
+   "<code>{#each daftar as item (item.id)}</code> menggambar satu blok per elemen. Bagian <code>(item.id)</code> adalah <b>key</b>: Svelte memakainya untuk mengenali elemen yang sama ketika daftar diurutkan ulang atau dihapus sebagian, sehingga hanya elemen yang berubah yang disentuh. <code>bind:value</code> menghubungkan input dua arah dengan state.",
+   "### Praktik terbaik di industri",
+   "Turunkan nilai dengan <code>$derived</code> alih-alih menyalinnya ke <code>$state</code> lalu memperbaruinya manual; satu sumber kebenaran mencegah data tidak sinkron. Selalu beri key pada <code>{#each}</code> untuk daftar yang bisa berubah. Sediakan <code>{:else}</code> di <code>{#each}</code> untuk keadaan kosong. Untuk filter dan pengurutan, buat <code>$derived</code> yang mengembalikan array baru.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah nilai <code>$derived</code> secara langsung; nilai turunan seharusnya hanya dibaca. Lupa key sehingga input di dalam daftar tertukar isinya setelah item dihapus. Memakai <code>{#if}</code> tanpa <code>{/if}</code> menghasilkan galat compiler yang menunjuk baris pembuka. Filter yang tidak memperbarui tampilan biasanya karena memakai variabel biasa, bukan <code>$state</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda $state dan $derived?\"</b> dan <b>\"Kenapa daftar butuh key?\"</b> Pertanyaan tentang key juga muncul di wawancara React dan Vue, jadi pemahamannya terpakai di mana-mana."
+  ],
+  "cara": [
+   {
+    "t": "Halaman katalog dengan filter",
+    "d": "Simpan sebagai src/routes/+page.svelte.",
+    "code": "<script>\n  let produk = $state([\n    { id: 1, nama: 'Kopi Gayo', harga: 85000, stok: 12 },\n    { id: 2, nama: 'Teh Melati', harga: 30000, stok: 0 },\n    { id: 3, nama: 'Cokelat', harga: 45000, stok: 7 }\n  ]);\n  let cari = $state('');\n  let hanyaTersedia = $state(false);\n\n  let tampil = $derived(\n    produk.filter(\n      (p) =>\n        p.nama.toLowerCase().includes(cari.toLowerCase()) && (!hanyaTersedia || p.stok > 0)\n    )\n  );\n  let nilaiStok = $derived.by(() => {\n    let total = 0;\n    for (const p of tampil) total += p.harga * p.stok;\n    return total;\n  });\n</script>\n\n<input bind:value={cari} placeholder=\"Cari produk\" />\n<label><input type=\"checkbox\" bind:checked={hanyaTersedia} /> Hanya yang tersedia</label>\n\n<ul>\n  {#each tampil as p (p.id)}\n    <li>\n      {p.nama} - Rp{p.harga.toLocaleString('id-ID')}\n      {#if p.stok === 0}\n        <strong>habis</strong>\n      {:else if p.stok < 10}\n        <em>sisa {p.stok}</em>\n      {/if}\n    </li>\n  {:else}\n    <li>Tidak ada produk yang cocok.</li>\n  {/each}\n</ul>\n<p>Nilai stok yang tampil: Rp{nilaiStok.toLocaleString('id-ID')}</p>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Turunkan, jangan salin",
+    "d": "Versi kiri menyimpan total di $state dan mudah lupa diperbarui; versi kanan selalu benar.",
+    "code": "<script>\n  let harga = $state(85000);\n  let jumlah = $state(2);\n\n  // ✗ hindari: total disalin lalu harus diperbarui manual di setiap tempat\n  // let total = $state(harga * jumlah);\n\n  // ✓ benar: dihitung ulang otomatis\n  let total = $derived(harga * jumlah);\n</script>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Menghapus item dari daftar ber-key",
+    "d": "Tambahkan tombol hapus di dalam <li> pada contoh pertama.",
+    "code": "<script>\n  function hapus(id) {\n    const i = produk.findIndex((p) => p.id === id);\n    if (i !== -1) produk.splice(i, 1);\n  }\n</script>\n\n<!-- di dalam {#each tampil as p (p.id)} -->\n<button onclick={() => hapus(p.id)}>Hapus</button>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Blok logika di template",
+    "h": [
+     "Blok",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "kondisi",
+      "<code>{#if a} ... {:else if b} ... {:else} ... {/if}</code>"
+     ],
+     [
+      "perulangan ber-key",
+      "<code>{#each daftar as item (item.id)} ... {/each}</code>"
+     ],
+     [
+      "daftar kosong",
+      "<code>{#each daftar as x} ... {:else} kosong {/each}</code>"
+     ],
+     [
+      "indeks",
+      "<code>{#each daftar as item, i (item.id)}</code>"
+     ],
+     [
+      "ikatan dua arah",
+      "<code>bind:value={teks}</code>, <code>bind:checked={ok}</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>let { produk, onbeli } = $props();</code> membaca props yang dikirim induk. Props bersifat <b>reaktif</b>: jika induk mengubah nilainya, anak ikut diperbarui. Data mengalir satu arah dari induk ke anak. Untuk memberi tahu induk, anak memanggil fungsi yang dikirim sebagai prop (*callback*), biasanya dinamai dengan awalan <code>on</code>, seperti <code>onbeli</code>. Ini menggantikan <code>createEventDispatcher</code> di Svelte 4.",
+   "<code>$bindable()</code> menandai prop yang boleh diikat dua arah dengan <code>bind:</code> oleh induk; tanpa itu, mengubah prop dari anak hanya mengubah salinan lokal dan memicu peringatan.",
+   "### Praktik terbaik di industri",
+   "Biarkan induk memegang data dan anak hanya menampilkan serta melapor lewat callback; pola ini membuat alur data mudah dilacak. Beri nilai bawaan untuk props opsional (<code>let { ukuran = 'sedang' } = $props();</code>). Dokumentasikan bentuk props dengan JSDoc atau TypeScript agar editor membantu. Gunakan <code>...lainnya</code> untuk meneruskan atribut seperti <code>class</code> atau <code>aria-*</code> ke elemen dalam.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah prop objek dari anak (<code>produk.stok -= 1</code>) sehingga data induk berubah diam-diam dan sulit dilacak; panggil callback dan biarkan induk yang mengubah. Lupa mengirim callback sehingga muncul *onbeli is not a function*; beri nilai bawaan <code>onbeli = () =&gt; {}</code> jika opsional. Salah eja nama prop membuat nilainya <code>undefined</code> tanpa error; periksa dengan <code>$inspect</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana komponen anak berkomunikasi dengan induk?\"</b> dan <b>\"Apa itu one-way data flow?\"</b> Jawaban yang sama berlaku di React (props dan callback) dan Vue (props dan emit)."
+  ],
+  "cara": [
+   {
+    "t": "Komponen kartu yang menerima props",
+    "d": "Simpan sebagai src/lib/KartuProduk.svelte.",
+    "code": "<script>\n  /** @type {{ produk: { id: number, nama: string, harga: number, stok: number }, onbeli?: (id: number) => void, ukuran?: string }} */\n  let { produk, onbeli = () => {}, ukuran = 'sedang' } = $props();\n</script>\n\n<article class={ukuran}>\n  <h2>{produk.nama}</h2>\n  <p>Rp{produk.harga.toLocaleString('id-ID')} · stok {produk.stok}</p>\n  <button onclick={() => onbeli(produk.id)} disabled={produk.stok === 0}>\n    {produk.stok === 0 ? 'Habis' : 'Beli'}\n  </button>\n</article>\n\n<style>\n  article { border: 1px solid #ccc; padding: 0.5rem; }\n  .kecil h2 { font-size: 1rem; }\n</style>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Induk memegang data dan menerima callback",
+    "d": "Simpan sebagai src/routes/+page.svelte.",
+    "code": "<script>\n  import KartuProduk from '#lib/KartuProduk.svelte';\n\n  let produk = $state([\n    { id: 1, nama: 'Kopi Gayo', harga: 85000, stok: 2 },\n    { id: 2, nama: 'Teh Melati', harga: 30000, stok: 0 }\n  ]);\n  let terjual = $state(0);\n\n  function beli(id) {\n    const p = produk.find((x) => x.id === id);\n    if (p && p.stok > 0) {\n      p.stok -= 1;\n      terjual += 1;\n    }\n  }\n</script>\n\n{#each produk as p (p.id)}\n  <KartuProduk produk={p} onbeli={beli} />\n{/each}\n<KartuProduk produk={produk[0]} ukuran=\"kecil\" />\n<p id=\"terjual\">Terjual: {terjual}</p>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Prop dua arah dengan $bindable",
+    "d": "Komponen input jumlah yang nilainya bisa diikat induk dengan bind:nilai.",
+    "code": "<!-- src/lib/InputJumlah.svelte -->\n<script>\n  let { nilai = $bindable(1), maks = 10 } = $props();\n</script>\n\n<input type=\"number\" min=\"1\" max={maks} bind:value={nilai} />\n\n<!-- di komponen induk -->\n<!-- <InputJumlah bind:nilai={jumlah} maks={5} /> -->",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara komponen berbagi data",
+    "h": [
+     "Arah",
+     "Cara",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "induk ke anak",
+      "props",
+      "<code>&lt;Kartu produk={p} /&gt;</code>"
+     ],
+     [
+      "anak ke induk",
+      "callback prop",
+      "<code>&lt;Kartu onbeli={beli} /&gt;</code>"
+     ],
+     [
+      "dua arah",
+      "<code>$bindable</code> + <code>bind:</code>",
+      "<code>&lt;InputJumlah bind:nilai={jumlah} /&gt;</code>"
+     ],
+     [
+      "banyak komponen jauh",
+      "state bersama di <code>.svelte.js</code>",
+      "materi $effect dan state bersama"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Snippet adalah potongan markup bernama yang bisa dipanggil berulang: <code>{#snippet baris(item)} ... {/snippet}</code> lalu <code>{@render baris(x)}</code>. Snippet bisa dikirim ke komponen lain sebagai prop, sehingga komponen seperti tabel atau modal bisa menyerahkan sebagian tampilannya kepada pemakai. Isi di antara tag pembuka dan penutup komponen (<code>&lt;Kartu&gt;isi&lt;/Kartu&gt;</code>) otomatis menjadi snippet bernama <code>children</code>. Snippet menggantikan <code>&lt;slot&gt;</code> dari Svelte 4.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>children</code> untuk isi utama komponen pembungkus (kartu, modal, layout), dan snippet bernama untuk bagian lain seperti <code>header</code> atau <code>baris</code>. Periksa snippet opsional sebelum dirender: <code>{#if footer}{@render footer()}{/if}</code>. Buat komponen generik seperti <code>TabelData</code> yang menerima data dan snippet baris, sehingga satu komponen bisa dipakai untuk produk, pesanan, dan pelanggan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>@render</code> sehingga snippet tidak tampil. Memanggil <code>{@render children()}</code> padahal pemakai tidak mengirim isi apa pun menghasilkan galat; beri pemeriksaan <code>{#if children}</code> atau <code>children?.()</code>. Mengira snippet punya state sendiri; snippet hanyalah potongan markup yang membaca variabel di tempat ia didefinisikan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat komponen yang isinya bisa diatur pemakai?\"</b> Jawab dengan <code>children</code> dan snippet; di React padanannya <code>children</code> dan *render props*, di Vue padanannya *slots*."
+  ],
+  "cara": [
+   {
+    "t": "Komponen kartu dengan children dan snippet opsional",
+    "d": "Simpan sebagai src/lib/Kartu.svelte.",
+    "code": "<script>\n  let { judul, children, footer } = $props();\n</script>\n\n<section class=\"kartu\">\n  <h2>{judul}</h2>\n  {@render children?.()}\n  {#if footer}\n    <footer>{@render footer()}</footer>\n  {/if}\n</section>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Komponen tabel yang menerima snippet baris",
+    "d": "Simpan sebagai src/lib/TabelData.svelte.",
+    "code": "<script>\n  let { data, kepala, baris } = $props();\n</script>\n\n<table>\n  <thead><tr>{#each kepala as k}<th>{k}</th>{/each}</tr></thead>\n  <tbody>\n    {#each data as item (item.id)}\n      <tr>{@render baris(item)}</tr>\n    {/each}\n  </tbody>\n</table>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Memakai keduanya di halaman",
+    "d": "Simpan sebagai src/routes/+page.svelte.",
+    "code": "<script>\n  import Kartu from '#lib/Kartu.svelte';\n  import TabelData from '#lib/TabelData.svelte';\n\n  const pesanan = [\n    { id: 12, pembeli: 'Rina', total: 170000 },\n    { id: 13, pembeli: 'Budi', total: 30000 }\n  ];\n</script>\n\n{#snippet barisPesanan(p)}\n  <td>#{p.id}</td>\n  <td>{p.pembeli}</td>\n  <td>Rp{p.total.toLocaleString('id-ID')}</td>\n{/snippet}\n\n<Kartu judul=\"Pesanan hari ini\">\n  <TabelData data={pesanan} kepala={['No', 'Pembeli', 'Total']} baris={barisPesanan} />\n\n  {#snippet footer()}\n    <small>{pesanan.length} pesanan</small>\n  {/snippet}\n</Kartu>\n\n<Kartu judul=\"Tanpa footer\">\n  <p>Kartu ini hanya berisi teks.</p>\n</Kartu>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Svelte 4 dibanding Svelte 5",
+    "h": [
+     "Svelte 4",
+     "Svelte 5"
+    ],
+    "r": [
+     [
+      "<code>&lt;slot /&gt;</code>",
+      "<code>{@render children()}</code>"
+     ],
+     [
+      "<code>&lt;slot name=\"footer\" /&gt;</code>",
+      "<code>{@render footer()}</code>"
+     ],
+     [
+      "<code>&lt;div slot=\"footer\"&gt;</code>",
+      "<code>{#snippet footer()} ... {/snippet}</code>"
+     ],
+     [
+      "<code>let:item</code>",
+      "<code>{#snippet baris(item)}</code>"
+     ],
+     [
+      "<code>export let judul</code>",
+      "<code>let { judul } = $props()</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$effect(() =&gt; { ... })</code> menjalankan fungsi <b>setelah</b> komponen tampil di layar, lalu menjalankannya ulang setiap kali state yang dibaca di dalamnya berubah. Jika fungsi itu mengembalikan fungsi lain, yang dikembalikan dipanggil sebelum efek berikutnya dan saat komponen dihapus, cocok untuk membersihkan timer atau listener. Efek tidak berjalan saat render di server.",
+   "State bisa dibagi antar komponen dengan menaruhnya di berkas berakhiran <code>.svelte.js</code>; rune seperti <code>$state</code> hanya boleh dipakai di berkas <code>.svelte</code> dan <code>.svelte.js</code>. Ekspor objek atau class, bukan variabel <code>let</code> yang diubah ulang, karena import tidak bisa menerima nilai baru dari variabel yang di-*reassign*.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>$effect</code> hanya untuk sinkronisasi dengan dunia luar: <code>localStorage</code>, judul tab, pustaka grafik, WebSocket. Jika tujuannya menghitung nilai dari state lain, pakai <code>$derived</code>. Jangan mengubah state yang juga dibaca efek yang sama karena bisa memicu perulangan. Untuk state bersama, buat class dengan field <code>$state</code> dan method, lalu ekspor satu instance. Di SvelteKit, hindari state global di modul untuk data per pengguna karena di server modul dipakai bersama oleh semua pengunjung; pakai context atau data dari <code>load</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengakses <code>localStorage</code> di luar <code>$effect</code> atau <code>onMount</code> sehingga SSR gagal dengan *localStorage is not defined*. Menulis <code>export let keranjang = $state([])</code> lalu <code>keranjang = []</code> di berkas lain; ekspor objek dan ubah isinya. Efek berjalan terus-menerus karena mengubah state yang ia baca; Svelte akan menghentikannya dengan galat *effect_update_depth_exceeded*. Pakai <code>$inspect.trace()</code> di dalam efek untuk melihat state mana yang memicunya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai $effect dan kapan $derived?\"</b> dan <b>\"Bagaimana berbagi state antar komponen?\"</b> Menjawab bahwa sebagian besar kebutuhan cukup dengan <code>$derived</code> menunjukkan kamu paham filosofi Svelte 5."
+  ],
+  "cara": [
+   {
+    "t": "State bersama di berkas .svelte.js",
+    "d": "Simpan sebagai src/lib/keranjang.svelte.js.",
+    "code": "class Keranjang {\n  isi = $state([]);\n  total = $derived(this.isi.reduce((t, x) => t + x.harga * x.jumlah, 0));\n\n  tambah(produk) {\n    const ada = this.isi.find((x) => x.id === produk.id);\n    if (ada) ada.jumlah += 1;\n    else this.isi.push({ ...produk, jumlah: 1 });\n  }\n\n  kosongkan() {\n    this.isi.length = 0;\n  }\n}\n\nexport const keranjang = new Keranjang();",
+    "lang": "js"
+   },
+   {
+    "t": "Dua komponen membaca state yang sama",
+    "d": "Simpan sebagai src/lib/IkonKeranjang.svelte; komponen ini hanya membaca.",
+    "code": "<script>\n  import { keranjang } from '#lib/keranjang.svelte.js';\n</script>\n\n<span id=\"ikon\">🛒 {keranjang.isi.length} jenis · Rp{keranjang.total.toLocaleString('id-ID')}</span>",
+    "lang": "svelte"
+   },
+   {
+    "t": "$effect untuk localStorage dan judul tab",
+    "d": "Simpan sebagai src/routes/+page.svelte.",
+    "code": "<script>\n  import { keranjang } from '#lib/keranjang.svelte.js';\n  import IkonKeranjang from '#lib/IkonKeranjang.svelte';\n\n  let dimuat = $state(false);\n\n  $effect(() => {\n    const simpanan = localStorage.getItem('keranjang');\n    if (simpanan) keranjang.isi.push(...JSON.parse(simpanan));\n    dimuat = true;\n  });\n\n  $effect(() => {\n    if (!dimuat) return;\n    localStorage.setItem('keranjang', JSON.stringify(keranjang.isi));\n    document.title = `(${keranjang.isi.length}) Toko Nusantara`;\n  });\n</script>\n\n<IkonKeranjang />\n<button onclick={() => keranjang.tambah({ id: 1, nama: 'Kopi Gayo', harga: 85000 })}>Tambah kopi</button>\n<button onclick={() => keranjang.kosongkan()}>Kosongkan</button>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "$derived dibanding $effect",
+    "h": [
+     "Kebutuhan",
+     "Pakai"
+    ],
+    "r": [
+     [
+      "menghitung total dari keranjang",
+      "<code>$derived</code>"
+     ],
+     [
+      "memfilter atau mengurutkan daftar",
+      "<code>$derived</code>"
+     ],
+     [
+      "menyimpan ke localStorage",
+      "<code>$effect</code>"
+     ],
+     [
+      "mengubah judul tab",
+      "<code>$effect</code>"
+     ],
+     [
+      "memasang pustaka grafik atau peta",
+      "<code>$effect</code> dengan fungsi pembersih"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "SvelteKit membaca folder <code>src/routes</code> saat build untuk membuat peta URL. Setiap folder adalah satu segmen URL, dan berkas <code>+page.svelte</code> di dalamnya adalah halaman. Folder bernama <code>[id]</code> adalah <b>parameter</b>: <code>/produk/7</code> dan <code>/produk/kopi</code> sama-sama dilayani <code>src/routes/produk/[id]/+page.svelte</code>, dan nilainya dibaca dari <code>page.params.id</code> lewat modul <code>$app/state</code>. <code>+layout.svelte</code> membungkus semua halaman di folder itu dan di bawahnya, lalu menampilkan halaman di tempat <code>{@render children()}</code>.",
+   "Kunjungan pertama dirender di server (SSR) sehingga cepat tampil dan mudah dibaca mesin pencari. Setelah itu, klik pada <code>&lt;a&gt;</code> ditangani di browser: SvelteKit hanya memuat kode halaman tujuan tanpa memuat ulang seluruh halaman.",
+   "### Praktik terbaik di industri",
+   "Pakai elemen <code>&lt;a href&gt;</code> biasa untuk navigasi; SvelteKit otomatis menanganinya, dan tautan tetap bekerja tanpa JavaScript. Taruh header, navigasi, dan footer di <code>+layout.svelte</code> paling atas. Kelompokkan rute tanpa mengubah URL dengan folder berkurung, misalnya <code>(toko)</code> dan <code>(admin)</code>, agar masing-masing punya layout sendiri. Tandai tautan halaman aktif dengan <code>aria-current=\"page\"</code> agar aksesibel.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menamai berkas <code>page.svelte</code> tanpa tanda <code>+</code> sehingga rute tidak dikenali (hasilnya 404). Lupa <code>{@render children()}</code> di layout sehingga isi halaman tidak muncul. Mengimpor <code>page</code> dari <code>$app/stores</code> (sudah dihapus di SvelteKit 3); pakai <code>$app/state</code> dan baca tanpa awalan <code>$</code>. Halaman 404 bawaan berarti tidak ada folder yang cocok; bandingkan URL dengan struktur <code>src/routes</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu file-based routing?\"</b>, <b>\"Apa fungsi layout?\"</b>, dan <b>\"Apa beda SSR dan navigasi di sisi klien?\"</b> Hal yang sama berlaku di Next.js dan Nuxt, jadi pemahaman ini mudah dipindahkan."
+  ],
+  "cara": [
+   {
+    "t": "Struktur folder dan URL",
+    "d": null,
+    "code": "src/routes/\n├── +layout.svelte            # membungkus semua halaman\n├── +page.svelte              # /\n├── tentang/+page.svelte      # /tentang\n└── produk/\n    ├── +page.svelte          # /produk\n    └── [id]/+page.svelte     # /produk/1, /produk/2, ...",
+    "lang": "bash"
+   },
+   {
+    "t": "Layout dengan navigasi aktif",
+    "d": "Simpan sebagai src/routes/+layout.svelte.",
+    "code": "<script>\n  import { page } from '$app/state';\n  let { children } = $props();\n\n  const menu = [\n    { href: '/', label: 'Beranda' },\n    { href: '/produk', label: 'Produk' },\n    { href: '/tentang', label: 'Tentang' }\n  ];\n</script>\n\n<header>\n  <nav>\n    {#each menu as m}\n      <a href={m.href} aria-current={page.url.pathname === m.href ? 'page' : undefined}>{m.label}</a>\n    {/each}\n  </nav>\n</header>\n\n<main>\n  {@render children()}\n</main>\n\n<footer>© Toko Nusantara</footer>\n\n<style>\n  a[aria-current='page'] { font-weight: bold; }\n</style>",
+    "lang": "svelte"
+   },
+   {
+    "t": "Halaman daftar dan halaman detail dengan parameter",
+    "d": "Simpan sebagai src/routes/produk/+page.svelte dan src/routes/produk/[id]/+page.svelte.",
+    "code": "<!-- src/routes/produk/+page.svelte -->\n<h1>Produk</h1>\n<ul>\n  <li><a href=\"/produk/1\">Kopi Gayo</a></li>\n  <li><a href=\"/produk/2\">Teh Melati</a></li>\n</ul>\n\n<!-- src/routes/produk/[id]/+page.svelte -->\n<script>\n  import { page } from '$app/state';\n</script>\n\n<h1>Detail produk nomor {page.params.id}</h1>\n<a href=\"/produk\">Kembali ke daftar</a>",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Berkas khusus di folder routes",
+    "h": [
+     "Berkas",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>+page.svelte</code>",
+      "tampilan halaman"
+     ],
+     [
+      "<code>+layout.svelte</code>",
+      "pembungkus halaman di folder itu dan turunannya"
+     ],
+     [
+      "<code>+page.js</code> / <code>+page.server.js</code>",
+      "memuat data (materi berikutnya)"
+     ],
+     [
+      "<code>+error.svelte</code>",
+      "tampilan saat terjadi galat"
+     ],
+     [
+      "<code>+server.js</code>",
+      "endpoint API (GET, POST, ...)"
+     ],
+     [
+      "<code>[id]</code>",
+      "parameter URL"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Sebelum halaman dirender, SvelteKit memanggil fungsi <code>load</code> di berkas pendamping. <code>load</code> di <code>+page.server.js</code> <b>hanya berjalan di server</b>: aman untuk membaca database atau memakai kunci API rahasia, karena kodenya tidak pernah dikirim ke browser. <code>load</code> di <code>+page.js</code> berjalan di server saat kunjungan pertama dan di browser saat navigasi berikutnya. Nilai yang dikembalikan diterima halaman lewat <code>let { data } = $props();</code> dan harus bisa diserialisasi (objek, array, angka, string, Date).",
+   "<code>error(404, 'pesan')</code> dari <code>@sveltejs/kit</code> menghentikan load dan menampilkan <code>+error.svelte</code> dengan status yang benar. Di SvelteKit 3, argumen kedua <code>error</code> selalu berupa string.",
+   "### Praktik terbaik di industri",
+   "Ambil data di <code>load</code>, bukan di <code>$effect</code> di dalam komponen, agar data sudah ada saat halaman dirender di server dan tidak ada kedipan *loading*. Pakai <code>+page.server.js</code> untuk apa pun yang menyentuh database atau rahasia. Gunakan <code>fetch</code> yang diberikan ke <code>load</code> (bukan fetch global) agar cookie diteruskan dan request ke rute sendiri tidak melewati jaringan. Kembalikan hanya data yang dibutuhkan halaman, jangan seluruh baris database termasuk kolom sensitif.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengimpor modul server (database, <code>$app/env/private</code>) dari <code>+page.js</code> atau komponen; SvelteKit menolak dengan galat yang jelas agar rahasia tidak bocor. Mengembalikan class atau fungsi dari load server menghasilkan galat serialisasi. Lupa <code>await</code> pada fetch sehingga yang dikembalikan Promise kosong. <code>console.log</code> di <code>+page.server.js</code> muncul di <b>terminal</b>, bukan di Console browser.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda +page.js dan +page.server.js?\"</b> dan <b>\"Kenapa memuat data di server lebih baik untuk SEO dan performa?\"</b> Menjelaskan alur data dari load ke <code>$props</code> dengan jelas adalah tanda kamu siap mengerjakan proyek SvelteKit sungguhan."
+  ],
+  "cara": [
+   {
+    "t": "Data produk di server",
+    "d": "Simpan sebagai src/lib/server/katalog.js. Folder lib/server hanya bisa diimpor oleh kode server.",
+    "code": "const katalog = [\n  { id: '1', nama: 'Kopi Gayo', harga: 85000, stok: 12, modal: 60000 },\n  { id: '2', nama: 'Teh Melati', harga: 30000, stok: 0, modal: 18000 }\n];\n\nexport function semuaProduk() {\n  return katalog.map(({ modal, ...publik }) => publik);   // jangan kirim harga modal\n}\n\nexport function cariProduk(id) {\n  const p = katalog.find((x) => x.id === id);\n  if (!p) return undefined;\n  const { modal, ...publik } = p;\n  return publik;\n}",
+    "lang": "js"
+   },
+   {
+    "t": "load di +page.server.js dengan error 404",
+    "d": "Simpan sebagai src/routes/produk/[id]/+page.server.js.",
+    "code": "import { error } from '@sveltejs/kit';\nimport { cariProduk } from '#lib/server/katalog.js';\n\nexport function load({ params }) {\n  const produk = cariProduk(params.id);\n  if (!produk) {\n    error(404, 'Produk tidak ditemukan');\n  }\n  return { produk };\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Halaman menerima data lewat $props",
+    "d": "Simpan sebagai src/routes/produk/[id]/+page.svelte.",
+    "code": "<script>\n  let { data } = $props();\n</script>\n\n<svelte:head>\n  <title>{data.produk.nama} | Toko Nusantara</title>\n</svelte:head>\n\n<h1>{data.produk.nama}</h1>\n<p>Rp{data.produk.harga.toLocaleString('id-ID')}</p>\n{#if data.produk.stok === 0}\n  <p class=\"habis\">Stok habis</p>\n{/if}",
+    "lang": "svelte"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tempat memuat data",
+    "h": [
+     "Berkas",
+     "Berjalan di",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>+page.server.js</code>",
+      "server saja",
+      "database, kunci API rahasia"
+     ],
+     [
+      "<code>+page.js</code>",
+      "server lalu browser",
+      "API publik"
+     ],
+     [
+      "<code>+layout.server.js</code>",
+      "server, untuk semua halaman di bawahnya",
+      "data pengguna yang login"
+     ],
+     [
+      "<code>$effect</code> di komponen",
+      "browser saja, setelah tampil",
+      "hindari untuk data halaman"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Form actions menangani <code>&lt;form method=\"POST\"&gt;</code> di server. Fungsi di <code>export const actions = { default: async ({ request }) =&gt; { ... } }</code> menerima request, membaca <code>await request.formData()</code>, lalu mengembalikan hasil yang diterima halaman lewat prop <code>form</code>. Untuk input yang salah, <code>fail(400, { ... })</code> mengembalikan status 400 beserta data agar form bisa menampilkan pesan dan nilai lama. Tanpa JavaScript pun form tetap bekerja seperti form HTML biasa.",
+   "<code>use:enhance</code> dari <code>$app/forms</code> meningkatkan form: pengiriman dilakukan di latar belakang tanpa memuat ulang halaman, lalu <code>form</code> dan data halaman diperbarui. SvelteKit selalu memeriksa asal request (perlindungan CSRF) untuk form.",
+   "### Praktik terbaik di industri",
+   "Validasi ulang semua input di action karena data dari browser tidak bisa dipercaya. Kembalikan nilai lama (kecuali kata sandi) bersama pesan error agar pengguna tidak mengetik ulang. Gunakan *named actions* (<code>?/tambah</code>, <code>?/hapus</code>) jika satu halaman punya beberapa form. Setelah berhasil membuat data, <code>redirect(303, '/pesanan/12')</code> mencegah pengiriman ganda saat refresh. Selalu mulai dari form yang jalan tanpa JavaScript, lalu tambah <code>use:enhance</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>method=\"POST\"</code> sehingga form mengirim GET dan action tidak terpanggil. Nama input berbeda dengan yang dibaca <code>formData.get(...)</code> sehingga nilainya <code>null</code>. Mengakses <code>form.error</code> tanpa <code>?.</code> padahal <code>form</code> bernilai <code>null</code> sebelum pengiriman pertama. Form dari domain lain ditolak sebagai CSRF; tambahkan asal tepercaya di <code>csrf.trustedOrigins</code> jika memang diperlukan. Lihat request di tab *Network* untuk memastikan field yang terkirim.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu progressive enhancement?\"</b> dan <b>\"Bagaimana SvelteKit menangani form tanpa API terpisah?\"</b> Form yang tetap bekerja saat JavaScript gagal dimuat adalah ciri aplikasi yang matang dan aksesibel."
+  ],
+  "cara": [
+   {
+    "t": "Action dengan validasi dan fail",
+    "d": "Simpan sebagai src/routes/pesan/+page.server.js.",
+    "code": "import { fail } from '@sveltejs/kit';\n\nlet nomor = 100;\n\nexport const actions = {\n  default: async ({ request }) => {\n    const data = await request.formData();\n    const nama = String(data.get('nama') ?? '').trim();\n    const jumlah = Number(data.get('jumlah'));\n\n    const error = {};\n    if (nama === '') error.nama = 'Nama wajib diisi';\n    if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 10) {\n      error.jumlah = 'Jumlah harus 1 sampai 10';\n    }\n    if (Object.keys(error).length > 0) {\n      return fail(400, { error, nama, jumlah: data.get('jumlah') });\n    }\n\n    nomor += 1;\n    return { sukses: true, pesan: `Pesanan #${nomor} untuk ${nama} (${jumlah} kopi) diterima` };\n  }\n};",
+    "lang": "js"
+   },
+   {
+    "t": "Form yang menampilkan error dan nilai lama",
+    "d": "Simpan sebagai src/routes/pesan/+page.svelte.",
+    "code": "<script>\n  import { enhance } from '$app/forms';\n  let { form } = $props();\n  let mengirim = $state(false);\n</script>\n\n<form\n  method=\"POST\"\n  use:enhance={() => {\n    mengirim = true;\n    return async ({ update }) => {\n      await update();\n      mengirim = false;\n    };\n  }}\n>\n  <label>Nama <input name=\"nama\" value={form?.nama ?? ''} /></label>\n  {#if form?.error?.nama}<small class=\"err\">{form.error.nama}</small>{/if}\n\n  <label>Jumlah <input name=\"jumlah\" type=\"number\" value={form?.jumlah ?? 1} /></label>\n  {#if form?.error?.jumlah}<small class=\"err\">{form.error.jumlah}</small>{/if}\n\n  <button disabled={mengirim}>{mengirim ? 'Mengirim...' : 'Pesan'}</button>\n</form>\n\n{#if form?.sukses}\n  <p class=\"ok\">{form.pesan}</p>\n{/if}",
+    "lang": "svelte"
+   },
+   {
+    "t": "Beberapa form di satu halaman dengan named actions",
+    "d": null,
+    "code": "// +page.server.js\nexport const actions = {\n  tambah: async ({ request }) => { /* ... */ },\n  hapus: async ({ request }) => { /* ... */ }\n};\n\n// +page.svelte\n// <form method=\"POST\" action=\"?/tambah\"> ... </form>\n// <form method=\"POST\" action=\"?/hapus\"> ... </form>",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat form actions",
+    "h": [
+     "Alat",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>export const actions = { default }</code>",
+      "menangani POST ke halaman itu"
+     ],
+     [
+      "<code>await request.formData()</code>",
+      "membaca field form"
+     ],
+     [
+      "<code>fail(400, data)</code>",
+      "mengembalikan error beserta nilai lama"
+     ],
+     [
+      "<code>redirect(303, url)</code>",
+      "pindah halaman setelah berhasil"
+     ],
+     [
+      "<code>let { form } = $props()</code>",
+      "hasil action di halaman"
+     ],
+     [
+      "<code>use:enhance</code>",
+      "kirim tanpa memuat ulang halaman"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek dari <code>npx sv create</code> bisa ditambah <b>Vitest</b> (<code>npx sv add vitest</code>) untuk unit test dan <b>Playwright</b> untuk test end-to-end. Vitest memakai konfigurasi Vite yang sama dengan aplikasimu, sehingga berkas <code>.svelte</code> dan <code>.svelte.js</code> dikompilasi persis seperti saat dev. Test komponen dijalankan di lingkungan mirip browser (jsdom, atau browser sungguhan dengan Vitest Browser Mode), lalu <b>@testing-library/svelte</b> me-*render* komponen dan menyediakan cara mencari elemen seperti pengguna mencarinya: lewat teks, label, dan *role*.",
+   "Logika di <code>.svelte.js</code> (misalnya class keranjang) bisa diuji langsung seperti JavaScript biasa, tanpa me-render apa pun.",
+   "### Praktik terbaik di industri",
+   "Pindahkan logika bisnis ke <code>.svelte.js</code> atau <code>.js</code> agar mudah diuji. Untuk komponen, uji perilaku yang terlihat pengguna (teks tampil, tombol nonaktif), bukan detail internal. Cari elemen dengan <code>getByRole</code> dan <code>getByLabelText</code> karena sekaligus memastikan aksesibilitas. Gunakan Playwright untuk alur penting seperti login dan checkout. Jalankan <code>npm run test</code> dan <code>npm run check</code> di CI pada setiap pull request.",
+   "### Kesalahan umum dan cara men-debug",
+   "State bersama di modul (seperti <code>keranjang</code>) tidak direset antar test, sehingga test kedua melihat sisa test pertama; kosongkan di <code>beforeEach</code>. Mencari elemen dengan selector CSS yang rapuh. Lupa <code>await</code> pada interaksi pengguna dari <code>@testing-library/user-event</code>. Jalankan satu berkas dengan <code>npx vitest run src/lib/keranjang.test.js</code> dan mode pantau dengan <code>npx vitest</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda unit test, component test, dan end-to-end test?\"</b> dan <b>\"Kenapa mencari elemen lewat role lebih baik daripada lewat class?\"</b> Proyek portofolio dengan test yang jalan di CI selalu memberi kesan profesional."
+  ],
+  "cara": [
+   {
+    "t": "Menambah Vitest ke proyek",
+    "d": null,
+    "code": "npx sv add vitest            # pilih unit dan component testing\nnpm install -D @testing-library/svelte @testing-library/user-event\nnpm run test                 # jalankan semua test sekali",
+    "lang": "bash"
+   },
+   {
+    "t": "Menguji logika di .svelte.js",
+    "d": "Simpan sebagai src/lib/keranjang.svelte.test.js, di sebelah keranjang.svelte.js dari materi state bersama.",
+    "code": "import { describe, it, expect, beforeEach } from 'vitest';\nimport { keranjang } from './keranjang.svelte.js';\n\ndescribe('keranjang', () => {\n  beforeEach(() => keranjang.kosongkan());\n\n  it('menambah jumlah jika produk sama', () => {\n    keranjang.tambah({ id: 1, nama: 'Kopi', harga: 85000 });\n    keranjang.tambah({ id: 1, nama: 'Kopi', harga: 85000 });\n    expect(keranjang.isi).toHaveLength(1);\n    expect(keranjang.isi[0].jumlah).toBe(2);\n  });\n\n  it('menghitung total otomatis', () => {\n    keranjang.tambah({ id: 1, nama: 'Kopi', harga: 85000 });\n    keranjang.tambah({ id: 2, nama: 'Teh', harga: 30000 });\n    expect(keranjang.total).toBe(115000);\n  });\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Menguji komponen seperti pengguna",
+    "d": "Simpan sebagai src/lib/KartuProduk.svelte.test.js; menguji komponen dari materi props.",
+    "code": "import { describe, it, expect, vi } from 'vitest';\nimport { render, screen } from '@testing-library/svelte';\nimport userEvent from '@testing-library/user-event';\nimport KartuProduk from './KartuProduk.svelte';\n\ndescribe('KartuProduk', () => {\n  it('memanggil onbeli dengan id produk', async () => {\n    const onbeli = vi.fn();\n    render(KartuProduk, { produk: { id: 7, nama: 'Kopi Gayo', harga: 85000, stok: 3 }, onbeli });\n    await userEvent.click(screen.getByRole('button', { name: 'Beli' }));\n    expect(onbeli).toHaveBeenCalledWith(7);\n  });\n\n  it('menonaktifkan tombol saat stok habis', () => {\n    render(KartuProduk, { produk: { id: 2, nama: 'Teh', harga: 30000, stok: 0 } });\n    expect(screen.getByRole('button', { name: 'Habis' })).toBeDisabled();\n  });\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis test di proyek SvelteKit",
+    "h": [
+     "Jenis",
+     "Alat",
+     "Menguji"
+    ],
+    "r": [
+     [
+      "unit",
+      "Vitest",
+      "fungsi dan class di <code>.js</code> / <code>.svelte.js</code>"
+     ],
+     [
+      "komponen",
+      "Vitest + @testing-library/svelte",
+      "tampilan dan interaksi satu komponen"
+     ],
+     [
+      "end-to-end",
+      "Playwright",
+      "alur lengkap di browser sungguhan"
+     ],
+     [
+      "tipe dan template",
+      "<code>npm run check</code>",
+      "kesalahan tipe dan atribut"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>npm run build</code> menjalankan Vite untuk dua sasaran: kode untuk browser (dipecah per halaman dan diberi nama ber-*hash* agar bisa di-cache selamanya) dan kode untuk server. Lalu <b>adapter</b> mengubah hasil itu ke format tempat deploy: <code>adapter-node</code> membuat server Node.js di folder <code>build/</code>, <code>adapter-static</code> membuat berkas HTML statis untuk semua halaman yang bisa di-*prerender*, sedangkan <code>adapter-vercel</code>, <code>adapter-netlify</code>, dan <code>adapter-cloudflare</code> menyesuaikan dengan platform masing-masing. <code>adapter-auto</code> memilih otomatis saat build berjalan di platform yang dikenalnya.",
+   "Di SvelteKit 3, adapter dipasang sebagai opsi plugin <code>sveltekit({ adapter })</code> di <code>vite.config.js</code>.",
+   "### Praktik terbaik di industri",
+   "Pilih adapter secara eksplisit untuk produksi agar build bisa diulang di mana saja. Coba hasil build dengan <code>npm run preview</code> sebelum deploy. Simpan konfigurasi rahasia di variabel lingkungan dan baca lewat <code>$app/env/private</code>. Untuk halaman yang isinya sama bagi semua orang (beranda, blog), aktifkan prerender dengan <code>export const prerender = true;</code>. Atur <code>paths.origin</code> atau variabel <code>ORIGIN</code> jika aplikasi berjalan di balik reverse proxy agar pemeriksaan CSRF form bekerja.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>adapter-static</code> untuk aplikasi yang punya <code>+page.server.js</code> atau form actions; build gagal karena halaman dinamis tidak bisa dijadikan berkas statis. Lupa mengatur <code>ORIGIN</code> di server Node sehingga form ditolak sebagai CSRF (status 403). Variabel lingkungan tersedia saat dev tetapi tidak di server produksi; periksa pengaturan platform. Baca log build di terminal atau dashboard platform.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa fungsi adapter di SvelteKit?\"</b>, <b>\"Apa beda SSR, SSG (prerender), dan SPA?\"</b>, dan <b>\"Bagaimana mengelola rahasia di aplikasi frontend?\"</b> Menjelaskan pilihan deploy dengan alasan biaya dan kebutuhan menunjukkan kematangan."
+  ],
+  "cara": [
+   {
+    "t": "Memasang adapter-node di vite.config.js",
+    "d": null,
+    "code": "// npm install -D @sveltejs/adapter-node\nimport adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    sveltekit({\n      adapter: adapter()\n    })\n  ]\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Build, coba, dan jalankan di server",
+    "d": null,
+    "code": "npm run build                 # hasil di folder build/\nnpm run preview               # coba di http://localhost:4173\n\n# di server (Node 22.17 ke atas)\nPORT=3000 ORIGIN=https://toko.example.id node build",
+    "lang": "bash"
+   },
+   {
+    "t": "Prerender halaman statis",
+    "d": "Tambahkan di src/routes/tentang/+page.js agar halaman dibuat sekali saat build.",
+    "code": "export const prerender = true;",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Adapter SvelteKit",
+    "h": [
+     "Adapter",
+     "Hasil",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>adapter-auto</code>",
+      "dipilih otomatis",
+      "Vercel, Netlify, Cloudflare tanpa konfigurasi"
+     ],
+     [
+      "<code>adapter-node</code>",
+      "server Node.js",
+      "VPS, Docker"
+     ],
+     [
+      "<code>adapter-static</code>",
+      "berkas HTML statis",
+      "situs tanpa server (GitHub Pages)"
+     ],
+     [
+      "<code>adapter-vercel</code> / <code>adapter-netlify</code> / <code>adapter-cloudflare</code>",
+      "format platform",
+      "fitur khusus platform"
+     ]
+    ]
+   }
+  ]
+ },
+ "svelte-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi SvelteKit sungguhan menggabungkan semua yang sudah dipelajari: komponen dengan <code>$state</code> dan <code>$derived</code>, props dan snippet, routing dan layout, <code>load</code> untuk data, form actions untuk menulis data, test, dan adapter untuk deploy. SvelteKit 3 juga menyediakan <b>remote functions</b> (<code>query</code>, <code>form</code>, <code>command</code> dari <code>$app/server</code>) untuk memanggil fungsi server langsung dari komponen dengan aman; pelajari setelah load dan form actions terasa nyaman.",
+   "### Praktik terbaik di industri",
+   "Untuk proyek portofolio: rencanakan rute dulu, pisahkan kode server di <code>src/lib/server</code>, beri tipe dengan TypeScript atau JSDoc, tulis test untuk logika penting, dan deploy dengan CI. Pakai pustaka komponen dan styling yang umum dipakai tim (Tailwind CSS, shadcn-svelte, Skeleton). Ukur performa dengan Lighthouse dan perbaiki aksesibilitas. Tulis README berisi tujuan, cara menjalankan, dan keputusan teknis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengikuti tutorial Svelte 4 atau SvelteKit 2 tanpa sadar (<code>export let</code>, <code>$:</code>, <code>on:click</code>, <code>$page</code>, <code>$lib</code>, <code>svelte.config.js</code>); periksa tanggal dan versi materi. Menaruh semua logika di satu <code>+page.svelte</code> raksasa. Tidak menangani keadaan kosong, memuat, dan error. Komunitas Svelte aktif di Discord resmi dan GitHub; sertakan contoh minimal saat bertanya.",
+   "### Catatan mentor",
+   "Jalur karier: <b>Frontend Developer</b> dan <b>Full-stack Developer (SvelteKit)</b> di startup, agensi digital, dan media; Svelte juga sering dipilih untuk dashboard internal dan visualisasi data interaktif. Pengetahuan Svelte mudah dipindahkan ke React, Vue, atau Angular karena konsepnya sama: komponen, state, props, routing. Pertanyaan wawancara yang sering: <b>\"Ceritakan proyek SvelteKit-mu dan keputusan teknis yang kamu ambil.\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Ide proyek portofolio bertahap",
+    "d": null,
+    "code": "Tahap 1  Katalog produk: daftar, filter ($derived), detail /produk/[id] dengan load\nTahap 2  Keranjang: state bersama di .svelte.js, simpan ke localStorage ($effect)\nTahap 3  Checkout: form actions dengan validasi, fail, dan redirect\nTahap 4  Admin: layout terpisah di (admin), tambah dan hapus produk dengan named actions\nTahap 5  Kualitas: Vitest untuk keranjang, Playwright untuk alur checkout, CI di GitHub Actions\nTahap 6  Deploy: adapter-node ke VPS atau adapter-auto ke Vercel",
+    "lang": "text"
+   },
+   {
+    "t": "Menambah alat yang umum dipakai tim",
+    "d": null,
+    "code": "npx sv add tailwindcss        # styling\nnpx sv add eslint prettier    # kualitas kode\nnpx sv add playwright         # test end-to-end\nnpm run check && npm run test # sebelum push",
+    "lang": "bash"
+   },
+   {
+    "t": "Checklist migrasi dari materi lama ke Svelte 5 dan SvelteKit 3",
+    "d": null,
+    "code": "Svelte 4 / SvelteKit 2          Svelte 5 / SvelteKit 3\nexport let produk               let { produk } = $props()\nlet n = 0 (reaktif otomatis)    let n = $state(0)\n$: total = a * b                let total = $derived(a * b)\non:click={f}                    onclick={f}\n<slot />                        {@render children()}\nimport { page } from '$app/stores'; $page    import { page } from '$app/state'; page\nimport x from '$lib/x'          import x from '#lib/x.js'\nsvelte.config.js                opsi sveltekit({...}) di vite.config.js\nnpx sv migrate svelte-5 / sveltekit-3       migrasi otomatis",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Konsep Svelte dan padanannya di framework lain",
+    "h": [
+     "Svelte 5",
+     "React",
+     "Vue 3"
+    ],
+    "r": [
+     [
+      "<code>$state</code>",
+      "<code>useState</code>",
+      "<code>ref</code> / <code>reactive</code>"
+     ],
+     [
+      "<code>$derived</code>",
+      "<code>useMemo</code>",
+      "<code>computed</code>"
+     ],
+     [
+      "<code>$effect</code>",
+      "<code>useEffect</code>",
+      "<code>watchEffect</code>"
+     ],
+     [
+      "<code>$props</code>",
+      "props",
+      "<code>defineProps</code>"
+     ],
+     [
+      "snippet / <code>children</code>",
+      "<code>children</code> / render props",
+      "slots"
+     ],
+     [
+      "SvelteKit",
+      "Next.js",
+      "Nuxt"
+     ]
+    ]
+   }
+  ]
+ }
+}
