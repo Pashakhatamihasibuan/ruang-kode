@@ -1,0 +1,842 @@
+{
+ "rust-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>rustc</code> mengubah kode Rust menjadi program asli lewat LLVM, mesin optimasi yang sama dengan yang dipakai Clang untuk C++. Karena itu kecepatannya setara C dan C++. Bedanya, sebelum menghasilkan program, compiler Rust menjalankan pemeriksaan <b>borrow checker</b> yang memastikan tidak ada akses memori yang salah. Pemeriksaan ini terjadi saat kompilasi, sehingga tidak ada biaya saat program berjalan.",
+   "<code>cargo</code> adalah manajer proyek Rust: membuat proyek, mengunduh crate (pustaka), mengompilasi, menjalankan test, dan merapikan kode. <code>Cargo.toml</code> mencatat nama proyek, edisi bahasa (saat ini <b>2024</b>), dan dependensi.",
+   "### Praktik terbaik di industri",
+   "Pasang Rust lewat <code>rustup</code> agar mudah memperbarui versi (<code>rustup update</code>). Jalankan <code>cargo fmt</code> dan <code>cargo clippy</code> sebelum commit; clippy memberi ratusan saran gaya dan perbaikan yang dipakai hampir semua tim Rust. Gunakan <code>cargo check</code> saat menulis kode karena jauh lebih cepat dari <code>cargo build</code>. Build rilis dengan <code>cargo build --release</code> sebelum mengukur kecepatan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa tanda seru di <code>println!</code> (itu <b>makro</b>, bukan fungsi). Lupa titik koma di akhir pernyataan. Mengukur kecepatan dengan build debug, yang bisa 10 sampai 50 kali lebih lambat dari <code>--release</code>. Pesan error Rust sangat membantu: baca bagian <code>help:</code> dan jalankan <code>rustc --explain E0382</code> untuk penjelasan lengkap nomor error.",
+   "### Catatan mentor",
+   "Rust berulang kali terpilih sebagai bahasa paling disukai di survei Stack Overflow dan dipakai di Firefox, Discord, Cloudflare, AWS, Android, Windows, dan kernel Linux. Pertanyaan wawancara pembuka: <b>\"Bagaimana Rust aman memori tanpa garbage collector?\"</b> Jawab: aturan ownership dan borrowing diperiksa saat kompilasi, dan memori dibebaskan otomatis saat pemiliknya keluar scope."
+  ],
+  "cara": [
+   {
+    "t": "Membuat dan menjalankan proyek",
+    "d": null,
+    "code": "cargo new tokoku\ncd tokoku\ncargo run              # kompilasi debug lalu jalankan\ncargo check            # cek galat tanpa membuat program\ncargo build --release  # program cepat di target/release/tokoku",
+    "lang": "bash"
+   },
+   {
+    "t": "Mencetak dengan println! dan placeholder",
+    "d": "Kurung kurawal kosong diganti nilai sesuai urutan; nama variabel juga bisa langsung ditulis di dalamnya.",
+    "code": "fn main() {\n    let toko = \"Toko Nusantara\";\n    let stok = 12;\n    println!(\"Selamat datang di {}\", toko);\n    println!(\"Stok kopi: {stok} bungkus\");\n    println!(\"Harga: Rp{}, rating {:.1}\", 85000, 4.8);\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Alat yang dipakai setiap hari",
+    "d": null,
+    "code": "cargo fmt          # rapikan format\ncargo clippy       # saran perbaikan dan gaya\ncargo test         # jalankan test\ncargo add serde    # tambah dependensi ke Cargo.toml\nrustup update      # perbarui Rust",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah cargo yang paling sering dipakai",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>cargo new &lt;nama&gt;</code>",
+      "membuat proyek baru"
+     ],
+     [
+      "<code>cargo run</code>",
+      "kompilasi lalu jalankan"
+     ],
+     [
+      "<code>cargo check</code>",
+      "cek galat dengan cepat"
+     ],
+     [
+      "<code>cargo build --release</code>",
+      "program teroptimasi"
+     ],
+     [
+      "<code>cargo fmt</code> / <code>cargo clippy</code>",
+      "format dan lint"
+     ],
+     [
+      "<code>cargo add &lt;crate&gt;</code>",
+      "menambah dependensi"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Variabel Rust <b>tidak bisa diubah</b> secara bawaan. Compiler memakai informasi ini untuk optimasi dan untuk mencegah perubahan tak sengaja. <code>let mut</code> membuka izin mengubah. <b>Shadowing</b> (<code>let x = x + 1;</code>) berbeda: ia membuat variabel baru dengan nama yang sama, bahkan boleh dengan tipe berbeda.",
+   "Tipe angka Rust menyebut ukurannya: <code>i32</code>, <code>u64</code>, <code>f64</code>. Dalam build debug, operasi yang melampaui batas (<code>u8</code> bernilai 255 ditambah 1) membuat program berhenti dengan pesan *overflow*; dalam build rilis nilainya berputar ke 0. Teks punya dua bentuk: <code>&amp;str</code> adalah pinjaman ke teks yang sudah ada (misalnya literal), <code>String</code> adalah teks milik sendiri yang bisa bertambah.",
+   "### Praktik terbaik di industri",
+   "Biarkan variabel tetap tidak berubah kecuali benar-benar perlu <code>mut</code>; clippy akan mengingatkan <code>mut</code> yang tidak terpakai. Simpan uang dalam bilangan bulat satuan terkecil (<code>i64</code> rupiah), bukan <code>f64</code>. Pakai konstanta <code>const PPN_PERSEN: i64 = 11;</code> dengan huruf besar. Untuk konversi angka yang bisa gagal, kelak kamu akan memakai <code>try_from</code>; <code>as</code> memotong nilai diam-diam.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"cannot assign twice to immutable variable\"* (E0384): tambahkan <code>mut</code>. *\"mismatched types expected i64, found f64\"*: Rust tidak mengonversi otomatis; tulis <code>harga as f64</code>. Membagi dua bilangan bulat (<code>7 / 2</code>) menghasilkan 3. Tanda <code>_</code> di angka besar seperti <code>1_000_000</code> hanya untuk keterbacaan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda String dan &str?\"</b> dan <b>\"Apa beda mut dan shadowing?\"</b> Jawaban yang jelas untuk yang pertama: <code>String</code> memiliki datanya di heap dan bisa diubah, <code>&amp;str</code> hanya meminjam potongan teks."
+  ],
+  "cara": [
+   {
+    "t": "let, mut, dan shadowing",
+    "d": null,
+    "code": "fn main() {\n    let harga = 85000;\n    let mut stok = 12;\n    stok -= 3;\n    println!(\"Harga {harga}, stok tinggal {stok}\");\n\n    let input = \"42\";\n    let input = input.len();\n    println!(\"Shadowing mengganti tipe: panjang teks {input}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Uang dalam bilangan bulat dan konversi dengan as",
+    "d": null,
+    "code": "const PPN_PERSEN: i64 = 11;\n\nfn main() {\n    let harga: i64 = 85_000;\n    let jumlah: i64 = 3;\n    let subtotal = harga * jumlah;\n    let ppn = subtotal * PPN_PERSEN / 100;\n    println!(\n        \"Subtotal Rp{subtotal}, PPN Rp{ppn}, total Rp{}\",\n        subtotal + ppn\n    );\n\n    let terjual = 18;\n    let stok_awal = 40;\n    let persen = terjual as f64 / stok_awal as f64 * 100.0;\n    println!(\"Terjual {persen:.1}% dari stok\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "String milik sendiri dan &str pinjaman",
+    "d": null,
+    "code": "fn main() {\n    let sapaan: &str = \"Halo\";\n    let mut nama = String::from(\"Rina\");\n    nama.push_str(\" Siregar\");\n\n    println!(\"{sapaan}, {nama}!\");\n    println!(\"Panjang dalam byte: {}\", nama.len());\n    println!(\"Huruf besar: {}\", nama.to_uppercase());\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe dasar Rust",
+    "h": [
+     "Tipe",
+     "Isi",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>i32</code>, <code>i64</code>",
+      "bilangan bulat bertanda",
+      "<code>-5</code>, <code>85_000</code>"
+     ],
+     [
+      "<code>u8</code>, <code>u32</code>, <code>usize</code>",
+      "bilangan bulat tanpa tanda; <code>usize</code> untuk indeks",
+      "<code>255</code>, <code>3</code>"
+     ],
+     [
+      "<code>f64</code>",
+      "desimal",
+      "<code>4.8</code>"
+     ],
+     [
+      "<code>bool</code>",
+      "benar atau salah",
+      "<code>true</code>"
+     ],
+     [
+      "<code>char</code>",
+      "satu karakter Unicode",
+      "<code>'é'</code>"
+     ],
+     [
+      "<code>&amp;str</code> / <code>String</code>",
+      "teks pinjaman / teks milik sendiri",
+      "<code>\"kopi\"</code> / <code>String::from(\"kopi\")</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hampir semua hal di Rust adalah <b>ekspresi</b> yang menghasilkan nilai, termasuk <code>if</code>, <code>match</code>, dan blok <code>{ }</code>. Baris terakhir blok tanpa titik koma menjadi nilai blok itu. Karena itu <code>let status = if n &gt;= 70 { \"lulus\" } else { \"remedial\" };</code> bisa ditulis tanpa variabel sementara.",
+   "<code>match</code> diperiksa compiler agar <b>mencakup semua kemungkinan</b>. Jika ada nilai yang terlewat, kode tidak bisa dikompilasi. <code>loop</code> bisa mengembalikan nilai lewat <code>break nilai;</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>match</code> saat ada lebih dari dua cabang, terutama dengan rentang <code>90..=100</code> atau beberapa nilai <code>1 | 2</code>. Pakai <code>for x in 1..=5</code> daripada <code>while</code> dengan penghitung manual, karena tidak ada risiko lupa menambah penghitung atau keluar batas. Hindari <code>_ =&gt;</code> yang terlalu awal di <code>match</code> karena menutupi kasus yang seharusnya ditangani khusus.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"non-exhaustive patterns\"* (E0004): tambahkan cabang yang hilang atau <code>_</code>. *\"if and else have incompatible types\"*: kedua cabang <code>if</code> ekspresi harus menghasilkan tipe yang sama. <code>0..5</code> tidak termasuk 5; pakai <code>0..=5</code> jika ingin termasuk. Menaruh titik koma di baris terakhir blok membuat nilainya <code>()</code>, sehingga muncul error tipe.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda ekspresi dan pernyataan di Rust?\"</b> dan <b>\"Kenapa match harus exhaustive?\"</b> Jawab yang kedua dengan contoh: menambah satu kemungkinan baru membuat compiler menunjuk semua tempat yang perlu diperbarui."
+  ],
+  "cara": [
+   {
+    "t": "if sebagai ekspresi dan match dengan rentang",
+    "d": null,
+    "code": "fn main() {\n    let nilai_ujian = [92, 78, 65, 40];\n    for n in nilai_ujian {\n        let status = if n >= 70 { \"lulus\" } else { \"remedial\" };\n        let huruf = match n {\n            85..=100 => 'A',\n            70..=84 => 'B',\n            55..=69 => 'C',\n            _ => 'D',\n        };\n        println!(\"{n}: {huruf} ({status})\");\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Tiga jenis perulangan",
+    "d": null,
+    "code": "fn main() {\n    for i in 1..=3 {\n        println!(\"for putaran {i}\");\n    }\n\n    let mut saldo = 100_000;\n    while saldo >= 30_000 {\n        saldo -= 30_000;\n        println!(\"beli teh, sisa {saldo}\");\n    }\n\n    let mut percobaan = 0;\n    let hasil = loop {\n        percobaan += 1;\n        if percobaan * percobaan > 50 {\n            break percobaan;\n        }\n    };\n    println!(\"bilangan pertama yang kuadratnya > 50: {hasil}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "match banyak nilai dan blok sebagai ekspresi",
+    "d": null,
+    "code": "fn main() {\n    for hari in 1..=7 {\n        let jenis = match hari {\n            6 | 7 => \"akhir pekan\",\n            1..=5 => \"hari kerja\",\n            _ => \"tidak valid\",\n        };\n        let ongkir = {\n            let dasar = 9000;\n            if jenis == \"akhir pekan\" {\n                dasar + 3000\n            } else {\n                dasar\n            }\n        };\n        println!(\"hari {hari}: {jenis}, ongkir Rp{ongkir}\");\n    }\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk kontrol alur",
+    "h": [
+     "Bentuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>if</code> ekspresi",
+      "<code>let s = if ok { 1 } else { 0 };</code>"
+     ],
+     [
+      "<code>match</code> rentang",
+      "<code>85..=100 =&gt; 'A'</code>"
+     ],
+     [
+      "<code>match</code> beberapa nilai",
+      "<code>6 | 7 =&gt; \"libur\"</code>"
+     ],
+     [
+      "<code>for</code> rentang",
+      "<code>for i in 0..n { }</code>"
+     ],
+     [
+      "<code>loop</code> dengan nilai",
+      "<code>let x = loop { break 5; };</code>"
+     ],
+     [
+      "<code>while</code>",
+      "<code>while saldo &gt; 0 { }</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tiga aturan ownership: (1) setiap nilai punya satu pemilik, (2) hanya ada satu pemilik pada satu waktu, (3) saat pemilik keluar scope, nilainya dibuang (<code>drop</code>). <code>String</code> menyimpan teksnya di heap; <code>let b = a;</code> <b>memindahkan</b> (*move*) pointer ke heap itu ke <code>b</code>, dan <code>a</code> tidak boleh dipakai lagi. Dengan begitu tidak mungkin terjadi dua kali pembebasan memori.",
+   "Tipe kecil yang seluruhnya ada di stack, seperti <code>i32</code>, <code>f64</code>, <code>bool</code>, dan <code>char</code>, bersifat <code>Copy</code> sehingga disalin, bukan dipindah. Aturan pinjam: boleh <b>banyak</b> referensi baca <code>&amp;T</code> *atau* <b>satu</b> referensi ubah <code>&amp;mut T</code>, tidak keduanya sekaligus. Aturan ini mencegah data race bahkan sebelum program dijalankan.",
+   "### Praktik terbaik di industri",
+   "Parameter fungsi yang hanya membaca teks sebaiknya bertipe <code>&amp;str</code>, bukan <code>String</code> atau <code>&amp;String</code>, sehingga bisa menerima literal maupun <code>String</code>. Pinjam (<code>&amp;</code>) sebagai pilihan pertama; ambil kepemilikan hanya jika fungsi memang perlu menyimpan nilainya. <code>.clone()</code> boleh dipakai saat belajar, tetapi di kode produksi setiap <code>clone</code> pada data besar perlu alasan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>E0382 borrow of moved value</b>: nilai sudah dipindah; pinjam dengan <code>&amp;</code> atau <code>clone()</code>. <b>E0502 cannot borrow as mutable because it is also borrowed as immutable</b>: selesaikan pemakaian referensi baca sebelum membuat referensi ubah. <b>E0499</b> dua <code>&amp;mut</code> sekaligus. Baca panah di pesan error: Rust menunjuk baris tempat nilai dipindah dan baris tempat nilai dipakai lagi.",
+   "### Catatan mentor",
+   "Ownership adalah materi terpenting Rust dan hampir pasti ditanyakan: <b>\"Jelaskan move, copy, dan borrow\"</b> dan <b>\"Kenapa hanya boleh satu &mut?\"</b> Gambarkan memori stack dan heap saat menjelaskan; pewawancara mencari pemahaman, bukan hafalan aturan."
+  ],
+  "cara": [
+   {
+    "t": "Move: kepemilikan berpindah",
+    "d": "Baris yang dikomentari akan gagal dikompilasi dengan E0382 jika dibuka.",
+    "code": "fn main() {\n    let a = String::from(\"Kopi Gayo\");\n    let b = a;\n    // println!(\"{a}\");   // error E0382: nilai sudah dipindah ke b\n    println!(\"b memiliki: {b}\");\n\n    let x = 5;\n    let y = x;\n    println!(\"i32 disalin: x={x}, y={y}\");\n\n    let c = b.clone();\n    println!(\"clone membuat salinan baru: {b} dan {c}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Meminjam dengan & dan &mut",
+    "d": null,
+    "code": "fn panjang(teks: &str) -> usize {\n    teks.len()\n}\n\nfn tambah_catatan(pesanan: &mut String, catatan: &str) {\n    pesanan.push_str(\" (\");\n    pesanan.push_str(catatan);\n    pesanan.push(')');\n}\n\nfn main() {\n    let mut pesanan = String::from(\"Kopi susu\");\n    println!(\"panjang: {}\", panjang(&pesanan));\n    println!(\"literal juga bisa: {}\", panjang(\"teh\"));\n\n    tambah_catatan(&mut pesanan, \"kurang manis\");\n    println!(\"{pesanan}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Fungsi yang mengambil dan mengembalikan kepemilikan",
+    "d": null,
+    "code": "fn buat_label(nama: String, harga: i64) -> String {\n    format!(\"{nama} - Rp{harga}\")\n}\n\nfn cetak(label: &str) {\n    println!(\"Label: {label}\");\n}\n\nfn main() {\n    let nama = String::from(\"Teh Melati\");\n    let label = buat_label(nama, 30000);\n    // nama sudah dipindah ke buat_label dan tidak bisa dipakai lagi\n    cetak(&label);\n    cetak(&label);\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Aturan ownership dan borrowing",
+    "h": [
+     "Bentuk",
+     "Artinya",
+     "Setelahnya"
+    ],
+    "r": [
+     [
+      "<code>let b = a;</code> (String)",
+      "move",
+      "<code>a</code> tidak bisa dipakai"
+     ],
+     [
+      "<code>let y = x;</code> (i32)",
+      "copy",
+      "keduanya bisa dipakai"
+     ],
+     [
+      "<code>&amp;a</code>",
+      "pinjam baca, boleh banyak",
+      "<code>a</code> tetap milik pemilik"
+     ],
+     [
+      "<code>&amp;mut a</code>",
+      "pinjam ubah, hanya satu",
+      "tidak boleh ada pinjaman lain bersamaan"
+     ],
+     [
+      "<code>a.clone()</code>",
+      "salinan baru di heap",
+      "dua pemilik terpisah"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>struct</code> disimpan sebagai satu blok memori berisi field-field-nya; tidak ada header objek tersembunyi seperti di Java. Blok <code>impl</code> menambahkan method. Parameter pertama method menentukan cara ia memakai struct: <code>&amp;self</code> meminjam untuk dibaca, <code>&amp;mut self</code> meminjam untuk diubah, <code>self</code> mengambil alih kepemilikan. Rust otomatis menambah <code>&amp;</code> atau <code>&amp;mut</code> saat kamu menulis <code>rekening.setor(...)</code>.",
+   "<code>#[derive(Debug)]</code> meminta compiler membuat kode pencetak secara otomatis, sehingga struct bisa ditampilkan dengan <code>{:?}</code> atau <code>{:#?}</code> (rapi bertingkat).",
+   "### Praktik terbaik di industri",
+   "Sediakan constructor <code>fn new(...) -&gt; Self</code>. Biarkan field privat (tanpa <code>pub</code>) jika ada aturan yang harus dijaga, misalnya saldo tidak boleh negatif, dan ubah hanya lewat method. Tambahkan <code>#[derive(Debug, Clone, PartialEq)]</code> sesuai kebutuhan. Untuk konstruksi dengan banyak pilihan, komunitas Rust memakai pola *builder*.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"cannot borrow as mutable\"* saat memanggil method <code>&amp;mut self</code> pada variabel tanpa <code>mut</code>; tambahkan <code>let mut</code>. *\"doesn't implement Debug\"*: tambahkan <code>#[derive(Debug)]</code>. Method yang mengambil <code>self</code> membuat struct tidak bisa dipakai lagi setelah dipanggil; jika itu tidak diinginkan, ganti dengan <code>&amp;self</code>. Pakai makro <code>dbg!(&amp;nilai)</code> untuk mencetak nilai beserta berkas dan nomor baris.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda &self, &mut self, dan self?\"</b> Jawab dengan contoh rekening: <code>saldo(&amp;self)</code>, <code>setor(&amp;mut self)</code>, dan <code>tutup(self)</code> yang mengembalikan sisa uang lalu rekening tidak bisa dipakai lagi."
+  ],
+  "cara": [
+   {
+    "t": "Struct, constructor, dan method",
+    "d": null,
+    "code": "#[derive(Debug)]\nstruct Rekening {\n    pemilik: String,\n    saldo: i64,\n}\n\nimpl Rekening {\n    fn new(pemilik: &str) -> Self {\n        Rekening {\n            pemilik: pemilik.to_string(),\n            saldo: 0,\n        }\n    }\n\n    fn setor(&mut self, jumlah: i64) {\n        self.saldo += jumlah;\n    }\n\n    fn tarik(&mut self, jumlah: i64) -> bool {\n        if jumlah > self.saldo {\n            return false;\n        }\n        self.saldo -= jumlah;\n        true\n    }\n\n    fn saldo(&self) -> i64 {\n        self.saldo\n    }\n}\n\nfn main() {\n    let mut r = Rekening::new(\"Rina\");\n    r.setor(1_000_000);\n    println!(\"tarik 250 ribu: {}\", r.tarik(250_000));\n    println!(\"tarik 5 juta: {}\", r.tarik(5_000_000));\n    println!(\"saldo {}: {}\", r.pemilik, r.saldo());\n    println!(\"{r:?}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Method yang mengambil self",
+    "d": "Setelah tutup() dipanggil, rekening sudah dipindah dan tidak bisa dipakai lagi.",
+    "code": "struct Rekening {\n    pemilik: String,\n    saldo: i64,\n}\n\nimpl Rekening {\n    fn tutup(self) -> i64 {\n        println!(\"Rekening {} ditutup\", self.pemilik);\n        self.saldo\n    }\n}\n\nfn main() {\n    let r = Rekening {\n        pemilik: String::from(\"Budi\"),\n        saldo: 750_000,\n    };\n    let sisa = r.tutup();\n    // r.tutup();   // error E0382: r sudah dipindah\n    println!(\"Uang dikembalikan: Rp{sisa}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Debug rapi dan dbg!",
+    "d": "dbg! menulis ke stderr beserta nama berkas dan nomor baris, lalu mengembalikan nilainya.",
+    "code": "#[derive(Debug, Clone, PartialEq)]\nstruct Produk {\n    nama: String,\n    harga: i64,\n    stok: u32,\n}\n\nfn main() {\n    let kopi = Produk {\n        nama: String::from(\"Kopi Gayo\"),\n        harga: 85_000,\n        stok: 12,\n    };\n    let salinan = kopi.clone();\n    println!(\"{kopi:#?}\");\n    println!(\"sama? {}\", kopi == salinan);\n    let diskon = dbg!(kopi.harga * 90 / 100);\n    println!(\"harga diskon {diskon}\");\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk parameter self",
+    "h": [
+     "Bentuk",
+     "Arti",
+     "Contoh method"
+    ],
+    "r": [
+     [
+      "<code>&amp;self</code>",
+      "pinjam untuk membaca",
+      "<code>saldo()</code>"
+     ],
+     [
+      "<code>&amp;mut self</code>",
+      "pinjam untuk mengubah",
+      "<code>setor()</code>"
+     ],
+     [
+      "<code>self</code>",
+      "ambil alih, struct habis dipakai",
+      "<code>tutup()</code>"
+     ],
+     [
+      "tanpa self",
+      "associated function",
+      "<code>Rekening::new()</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Enum Rust disimpan sebagai <b>tag</b> (penanda varian mana yang aktif) ditambah ruang untuk data varian terbesar. Saat <code>match</code>, Rust membaca tag lalu melompat ke cabang yang tepat. <code>Option&lt;T&gt;</code> hanyalah enum biasa dengan dua varian, <code>Some(T)</code> dan <code>None</code>. Untuk referensi dan <code>Box</code>, compiler cukup pintar memakai nilai nol sebagai <code>None</code>, sehingga <code>Option&lt;&amp;T&gt;</code> berukuran sama dengan pointer biasa.",
+   "Karena tidak ada <code>null</code>, satu-satunya cara mendapat nilai dari <code>Option</code> adalah menangani kedua kemungkinannya, dan compiler memastikan itu.",
+   "### Praktik terbaik di industri",
+   "Modelkan keadaan dengan enum, bukan dengan beberapa <code>bool</code> atau string ajaib: <code>enum StatusPesanan { Baru, Dibayar { metode: String }, Dikirim { resi: String } }</code>. Pakai <code>if let Some(x) = ...</code> jika hanya satu kasus yang menarik, dan <code>let Some(x) = ... else { return; };</code> untuk keluar lebih awal. Metode seperti <code>.unwrap_or()</code> membuat kode ringkas tanpa <code>match</code> panjang; nanti di materi iterator kamu akan memakai <code>.map()</code> dengan closure.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil <code>.unwrap()</code> pada <code>None</code> membuat program berhenti (*panic*: called Option::unwrap() on a None value). Untuk kode belajar boleh, tetapi di produksi ganti dengan penanganan yang jelas atau <code>.expect(\"alasan\")</code> agar pesan panic menjelaskan. Lupa menangani varian baru setelah enum ditambah; untungnya compiler akan menunjuk setiap <code>match</code> yang belum lengkap.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Rust menghindari null pointer?\"</b> (Option dan exhaustive match) dan <b>\"Apa itu sum type?\"</b> (tipe yang nilainya salah satu dari beberapa varian, yaitu enum Rust). Kemampuan memodelkan domain dengan enum adalah tanda programmer Rust yang matang."
+  ],
+  "cara": [
+   {
+    "t": "Enum yang membawa data",
+    "d": null,
+    "code": "enum Pembayaran {\n    Tunai,\n    Transfer { bank: String },\n    Ewallet(String),\n}\n\nfn biaya_admin(p: &Pembayaran) -> i64 {\n    match p {\n        Pembayaran::Tunai => 0,\n        Pembayaran::Transfer { bank } if bank == \"BRI\" => 0,\n        Pembayaran::Transfer { .. } => 2_500,\n        Pembayaran::Ewallet(nama) => {\n            println!(\"bayar lewat {nama}\");\n            1_000\n        }\n    }\n}\n\nfn main() {\n    let daftar = [\n        Pembayaran::Tunai,\n        Pembayaran::Transfer {\n            bank: String::from(\"BCA\"),\n        },\n        Pembayaran::Transfer {\n            bank: String::from(\"BRI\"),\n        },\n        Pembayaran::Ewallet(String::from(\"OVO\")),\n    ];\n    for p in &daftar {\n        println!(\"admin Rp{}\", biaya_admin(p));\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Option: nilai yang mungkin kosong",
+    "d": null,
+    "code": "fn cari_harga(nama: &str) -> Option<i64> {\n    match nama {\n        \"kopi\" => Some(85_000),\n        \"teh\" => Some(30_000),\n        _ => None,\n    }\n}\n\nfn main() {\n    for nama in [\"kopi\", \"cokelat\"] {\n        match cari_harga(nama) {\n            Some(h) => println!(\"{nama}: Rp{h}\"),\n            None => println!(\"{nama}: tidak dijual\"),\n        }\n    }\n\n    if let Some(h) = cari_harga(\"teh\") {\n        println!(\"teh tersedia, Rp{h}\");\n    }\n    println!(\"cokelat atau 0: {}\", cari_harga(\"cokelat\").unwrap_or(0));\n    println!(\"harga kopi dalam Option: {:?}\", cari_harga(\"kopi\"));\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "let else untuk keluar lebih awal",
+    "d": null,
+    "code": "fn cari_stok(kode: &str) -> Option<u32> {\n    match kode {\n        \"SKU-1\" => Some(12),\n        _ => None,\n    }\n}\n\nfn proses(kode: &str, minta: u32) {\n    let Some(stok) = cari_stok(kode) else {\n        println!(\"{kode}: produk tidak ditemukan\");\n        return;\n    };\n    if minta > stok {\n        println!(\"{kode}: stok hanya {stok}\");\n        return;\n    }\n    println!(\"{kode}: {minta} unit diproses\");\n}\n\nfn main() {\n    proses(\"SKU-1\", 3);\n    proses(\"SKU-1\", 50);\n    proses(\"SKU-9\", 1);\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara mengambil isi Option",
+    "h": [
+     "Cara",
+     "Jika None",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>match</code>",
+      "cabang <code>None</code> dijalankan",
+      "kedua kasus punya logika sendiri"
+     ],
+     [
+      "<code>if let Some(x)</code>",
+      "dilewati",
+      "hanya kasus ada yang menarik"
+     ],
+     [
+      "<code>let Some(x) = .. else { }</code>",
+      "keluar lebih awal",
+      "validasi di awal fungsi"
+     ],
+     [
+      "<code>.unwrap_or(v)</code>",
+      "pakai nilai cadangan",
+      "ada nilai bawaan yang masuk akal"
+     ],
+     [
+      "<code>.map(f)</code>",
+      "tetap <code>None</code>",
+      "mengubah isi jika ada (closure dibahas di materi iterator)"
+     ],
+     [
+      "<code>.unwrap()</code> / <code>.expect()</code>",
+      "panic",
+      "prototipe dan test saja"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Result&lt;T, E&gt;</code> adalah enum biasa dengan dua varian: <code>Ok(T)</code> dan <code>Err(E)</code>. Tidak ada exception tersembunyi; jika fungsi bisa gagal, tanda tangannya mengatakan itu. Operator <code>?</code> adalah singkatan dari <code>match</code>: jika hasilnya <code>Ok(v)</code>, ambil <code>v</code>; jika <code>Err(e)</code>, langsung <code>return Err(e)</code> dari fungsi saat ini (sambil mengonversi tipe error jika ada aturan konversinya).",
+   "<code>panic!</code> berbeda dengan <code>Err</code>: panic menghentikan thread dan dipakai untuk bug yang tidak seharusnya terjadi, sedangkan <code>Err</code> untuk kegagalan yang wajar seperti input salah atau file tidak ada.",
+   "### Praktik terbaik di industri",
+   "Kembalikan <code>Result</code> dari setiap fungsi yang bisa gagal dan biarkan pemanggil memutuskan. Buat enum error sendiri untuk pustaka agar pemanggil bisa membedakan jenis kegagalan; di aplikasi, tim sering memakai crate <code>anyhow</code> untuk error dengan konteks, dan <code>thiserror</code> untuk membuat enum error di pustaka. <code>main</code> boleh mengembalikan <code>Result&lt;(), E&gt;</code> sehingga <code>?</code> bisa dipakai langsung di dalamnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"the <code>?</code> operator can only be used in a function that returns Result\"*: ubah tipe kembali fungsi itu. *\"mismatched types expected ParseIntError, found String\"*: tipe error harus cocok; ubah dengan <code>.map_err(...)</code>. <code>.unwrap()</code> di kode produksi membuat layanan mati karena satu input buruk; cari semua <code>unwrap</code> dengan <code>grep</code> sebelum rilis dan ganti dengan penanganan yang jelas.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda panic! dan Result?\"</b> dan <b>\"Apa yang dilakukan operator ?\"</b> Pewawancara juga suka bertanya kapan <code>unwrap</code> boleh dipakai: di test, di prototipe, dan saat kamu bisa membuktikan nilainya pasti ada (lebih baik dengan <code>expect</code> yang menjelaskan alasannya)."
+  ],
+  "cara": [
+   {
+    "t": "Result dan match",
+    "d": "parse mengembalikan Result karena teks belum tentu berisi angka.",
+    "code": "fn main() {\n    for teks in [\"85000\", \"85rb\"] {\n        match teks.parse::<i64>() {\n            Ok(harga) => println!(\"{teks} -> harga Rp{harga}\"),\n            Err(e) => println!(\"{teks} -> gagal: {e}\"),\n        }\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Operator ? dan enum error sendiri",
+    "d": "baca_jumlah mengubah error parse menjadi ErrPesanan, lalu pesan meneruskannya dengan ?.",
+    "code": "#[derive(Debug)]\nenum ErrPesanan {\n    BukanAngka(String),\n    JumlahNol,\n    MelebihiStok { minta: i64, stok: i64 },\n}\n\nfn baca_jumlah(teks: &str) -> Result<i64, ErrPesanan> {\n    let n = match teks.trim().parse::<i64>() {\n        Ok(n) => n,\n        Err(_) => return Err(ErrPesanan::BukanAngka(teks.to_string())),\n    };\n    if n <= 0 {\n        return Err(ErrPesanan::JumlahNol);\n    }\n    Ok(n)\n}\n\nfn pesan(teks: &str, stok: i64) -> Result<i64, ErrPesanan> {\n    let minta = baca_jumlah(teks)?;\n    if minta > stok {\n        return Err(ErrPesanan::MelebihiStok { minta, stok });\n    }\n    Ok(minta * 85_000)\n}\n\nfn main() {\n    for teks in [\"3\", \"abc\", \"0\", \"50\"] {\n        match pesan(teks, 12) {\n            Ok(total) => println!(\"{teks}: total Rp{total}\"),\n            Err(ErrPesanan::BukanAngka(t)) => println!(\"{teks}: '{t}' bukan angka\"),\n            Err(ErrPesanan::JumlahNol) => println!(\"{teks}: jumlah harus lebih dari 0\"),\n            Err(ErrPesanan::MelebihiStok { minta, stok }) => {\n                println!(\"{teks}: minta {minta}, stok hanya {stok}\")\n            }\n        }\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "main yang mengembalikan Result",
+    "d": "Masukan contoh: 3. Box<dyn Error> artinya error jenis apa pun; bentuk dyn dibahas di materi trait. Jika input bukan angka, program keluar dengan pesan error dan kode keluar 1.",
+    "code": "use std::io;\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {\n    let mut baris = String::new();\n    io::stdin().read_line(&mut baris)?;\n    let jumlah: i64 = baris.trim().parse()?;\n    println!(\"Total: Rp{}\", jumlah * 85_000);\n    Ok(())\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara menangani Result",
+    "h": [
+     "Cara",
+     "Jika Err",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>match</code>",
+      "cabang <code>Err</code> dijalankan",
+      "setiap jenis error ditangani berbeda"
+     ],
+     [
+      "<code>?</code>",
+      "kembalikan error ke pemanggil",
+      "fungsi yang juga mengembalikan Result"
+     ],
+     [
+      "<code>.map_err(f)</code>",
+      "ubah tipe error",
+      "menyesuaikan error dengan tipe fungsi"
+     ],
+     [
+      "<code>.unwrap_or(v)</code>",
+      "pakai nilai cadangan",
+      "ada nilai bawaan yang masuk akal"
+     ],
+     [
+      "<code>.expect(\"alasan\")</code>",
+      "panic dengan pesan",
+      "test atau kondisi yang pasti benar"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Vec&lt;T&gt;</code> menyimpan elemen berurutan di heap dengan panjang (<code>len</code>) dan kapasitas (<code>capacity</code>). Saat penuh, <code>push</code> memesan blok yang lebih besar (sekitar dua kali) lalu memindahkan isinya. <code>HashMap&lt;K, V&gt;</code> adalah tabel hash; secara bawaan Rust memakai fungsi hash SipHash yang tahan serangan *hash flooding*, sedikit lebih lambat tetapi aman untuk data dari pengguna.",
+   "Iterator di Rust bersifat <b>malas</b> (*lazy*): <code>.filter()</code> dan <code>.map()</code> hanya menyusun rencana, dan baru dikerjakan saat ada yang meminta hasil, misalnya <code>.sum()</code>, <code>.collect()</code>, atau <code>for</code>. Compiler menggabungkan semua langkah menjadi satu perulangan, sehingga kode berantai sama cepatnya dengan <code>for</code> manual (*zero-cost abstraction*).",
+   "### Praktik terbaik di industri",
+   "Siapkan kapasitas dengan <code>Vec::with_capacity(n)</code> jika jumlahnya diketahui. Terima <code>&amp;[T]</code> (slice) di parameter fungsi, bukan <code>&amp;Vec&lt;T&gt;</code>, agar fungsi juga menerima array. Untuk menghitung dan mengelompokkan, pakai <code>entry(k).or_insert(0)</code>. Pilih <code>.iter()</code> (pinjam), <code>.iter_mut()</code> (pinjam ubah), atau <code>.into_iter()</code> (ambil alih) sesuai kebutuhan kepemilikan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Indeks di luar batas (<code>v[10]</code>) menyebabkan panic; pakai <code>v.get(10)</code> yang mengembalikan <code>Option</code>. Lupa memanggil <code>.collect()</code> sehingga iterator tidak pernah berjalan (clippy memberi peringatan *unused iterator*). <code>collect</code> kadang butuh tipe yang jelas: <code>let v: Vec&lt;_&gt; = ...</code> atau <code>.collect::&lt;Vec&lt;_&gt;&gt;()</code>. Mengubah <code>Vec</code> sambil mengiterasinya ditolak borrow checker; kumpulkan perubahan dulu, lalu terapkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda iter, iter_mut, dan into_iter?\"</b>, <b>\"Apa maksud iterator lazy?\"</b>, dan latihan seperti menghitung kata terbanyak di sebuah teks. Menulis solusi dengan rantai iterator yang rapi menunjukkan kamu nyaman dengan gaya Rust."
+  ],
+  "cara": [
+   {
+    "t": "Vec, slice, dan akses aman",
+    "d": null,
+    "code": "fn total(harga: &[i64]) -> i64 {\n    let mut jumlah = 0;\n    for h in harga {\n        jumlah += h;\n    }\n    jumlah\n}\n\nfn main() {\n    let mut keranjang = Vec::with_capacity(4);\n    keranjang.push(85_000);\n    keranjang.push(30_000);\n    keranjang.push(12_000);\n    println!(\n        \"isi {keranjang:?}, len {}, cap {}\",\n        keranjang.len(),\n        keranjang.capacity()\n    );\n    println!(\"total Vec: {}\", total(&keranjang));\n    println!(\"total array: {}\", total(&[5_000, 7_000]));\n\n    match keranjang.get(10) {\n        Some(h) => println!(\"indeks 10: {h}\"),\n        None => println!(\"indeks 10 tidak ada\"),\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Rantai iterator dan closure",
+    "d": null,
+    "code": "struct Produk {\n    nama: String,\n    harga: i64,\n    stok: u32,\n}\n\nfn main() {\n    let mut katalog = vec![\n        Produk {\n            nama: \"Kopi Gayo\".into(),\n            harga: 85_000,\n            stok: 12,\n        },\n        Produk {\n            nama: \"Teh Melati\".into(),\n            harga: 30_000,\n            stok: 0,\n        },\n        Produk {\n            nama: \"Cokelat\".into(),\n            harga: 45_000,\n            stok: 7,\n        },\n    ];\n    katalog.push(Produk {\n        nama: \"Gula Aren\".into(),\n        harga: 25_000,\n        stok: 20,\n    });\n\n    let tersedia: Vec<&str> = katalog\n        .iter()\n        .filter(|p| p.stok > 0)\n        .map(|p| p.nama.as_str())\n        .collect();\n    println!(\"tersedia: {tersedia:?}\");\n\n    let nilai_stok: i64 = katalog.iter().map(|p| p.harga * p.stok as i64).sum();\n    println!(\"nilai stok: Rp{nilai_stok}\");\n\n    let termahal = katalog.iter().max_by_key(|p| p.harga).map(|p| &p.nama);\n    println!(\"termahal: {termahal:?}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "HashMap untuk menghitung dan mengelompokkan",
+    "d": "Kunci diurutkan sebelum dicetak karena urutan HashMap tidak tetap.",
+    "code": "use std::collections::HashMap;\n\nfn main() {\n    let pesanan = [\"kopi\", \"teh\", \"kopi\", \"roti\", \"kopi\", \"teh\"];\n    let mut jumlah: HashMap<&str, u32> = HashMap::new();\n    for p in pesanan {\n        *jumlah.entry(p).or_insert(0) += 1;\n    }\n\n    let mut daftar: Vec<_> = jumlah.iter().collect();\n    daftar.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));\n    for (nama, n) in daftar {\n        println!(\"{nama}: {n}\");\n    }\n\n    if let Some(n) = jumlah.get(\"susu\") {\n        println!(\"susu {n}\");\n    } else {\n        println!(\"susu belum pernah dipesan\");\n    }\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Metode iterator yang paling sering dipakai",
+    "h": [
+     "Metode",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>.filter(|x| ..)</code>",
+      "ambil yang memenuhi syarat"
+     ],
+     [
+      "<code>.map(|x| ..)</code>",
+      "ubah setiap elemen"
+     ],
+     [
+      "<code>.sum()</code> / <code>.count()</code>",
+      "jumlahkan / hitung"
+     ],
+     [
+      "<code>.collect()</code>",
+      "kumpulkan ke Vec, HashMap, String"
+     ],
+     [
+      "<code>.enumerate()</code>",
+      "tambahkan indeks"
+     ],
+     [
+      "<code>.max_by_key(|x| ..)</code>",
+      "elemen dengan nilai terbesar"
+     ],
+     [
+      "<code>.any()</code> / <code>.all()</code>",
+      "ada yang / semua memenuhi syarat"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Trait mendefinisikan perilaku bersama. Saat dipakai dengan <b>generics</b> (<code>fn cetak&lt;T: Ringkas&gt;(x: &amp;T)</code>), compiler membuat salinan fungsi untuk setiap tipe yang dipakai (*monomorphization*), sehingga panggilannya secepat fungsi biasa. Saat dipakai sebagai <b>trait object</b> (<code>&amp;dyn Ringkas</code> atau <code>Box&lt;dyn Ringkas&gt;</code>), Rust menyimpan pointer ke data dan pointer ke tabel method (*vtable*), lalu memilih method saat program berjalan; sedikit lebih lambat, tetapi memungkinkan satu <code>Vec</code> berisi banyak tipe.",
+   "Trait bawaan seperti <code>Display</code> (dicetak dengan <code>{}</code>), <code>Debug</code> (<code>{:?}</code>), <code>Clone</code>, <code>PartialEq</code>, dan <code>From</code> menghubungkan tipe buatanmu dengan ekosistem Rust.",
+   "### Praktik terbaik di industri",
+   "Pakai generics sebagai pilihan pertama karena lebih cepat, dan <code>dyn Trait</code> saat butuh koleksi campuran atau ingin mengurangi ukuran program. Tulis <code>impl Trait</code> di parameter (<code>fn kirim(n: &amp;impl Notifikasi)</code>) untuk kasus sederhana. Implementasikan <code>Display</code> untuk pesan bagi pengguna dan <code>Debug</code> untuk developer. Implementasi <code>From&lt;ErrA&gt; for ErrB</code> membuat operator <code>?</code> mengonversi error secara otomatis.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"the trait bound <code>T: Display</code> is not satisfied\"*: tambahkan syarat <code>T: Display</code> atau implementasikan trait itu untuk tipenya. *\"the size for values of type dyn Trait cannot be known\"*: trait object harus berada di balik pointer (<code>&amp;dyn</code> atau <code>Box&lt;dyn&gt;</code>). Tidak bisa mengimplementasikan trait luar untuk tipe luar (*orphan rule*); bungkus tipenya dengan struct baru (*newtype*).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda generics dan dyn Trait?\"</b> (static dispatch vs dynamic dispatch) dan <b>\"Apa itu orphan rule?\"</b> Mampu menjelaskan biaya dan manfaat masing-masing menunjukkan kamu memahami desain Rust, bukan hanya sintaksnya."
+  ],
+  "cara": [
+   {
+    "t": "Trait, implementasi, dan generics",
+    "d": null,
+    "code": "trait Ringkas {\n    fn ringkas(&self) -> String;\n\n    fn judul(&self) -> String {\n        format!(\"[{}]\", self.ringkas())\n    }\n}\n\nstruct Produk {\n    nama: String,\n    harga: i64,\n}\n\nstruct Pesanan {\n    id: u32,\n    total: i64,\n}\n\nimpl Ringkas for Produk {\n    fn ringkas(&self) -> String {\n        format!(\"{} Rp{}\", self.nama, self.harga)\n    }\n}\n\nimpl Ringkas for Pesanan {\n    fn ringkas(&self) -> String {\n        format!(\"Pesanan #{} total Rp{}\", self.id, self.total)\n    }\n}\n\nfn cetak_semua<T: Ringkas>(daftar: &[T]) {\n    for x in daftar {\n        println!(\"{}\", x.judul());\n    }\n}\n\nfn main() {\n    cetak_semua(&[Produk {\n        nama: \"Kopi\".into(),\n        harga: 85_000,\n    }]);\n    cetak_semua(&[\n        Pesanan {\n            id: 12,\n            total: 170_000,\n        },\n        Pesanan {\n            id: 13,\n            total: 30_000,\n        },\n    ]);\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Trait object: banyak tipe dalam satu Vec",
+    "d": null,
+    "code": "trait Diskon {\n    fn potongan(&self, total: i64) -> i64;\n    fn label(&self) -> String;\n}\n\nstruct Persen(i64);\nstruct Potongan(i64);\n\nimpl Diskon for Persen {\n    fn potongan(&self, total: i64) -> i64 {\n        total * self.0 / 100\n    }\n    fn label(&self) -> String {\n        format!(\"diskon {}%\", self.0)\n    }\n}\n\nimpl Diskon for Potongan {\n    fn potongan(&self, total: i64) -> i64 {\n        self.0.min(total)\n    }\n    fn label(&self) -> String {\n        format!(\"potongan Rp{}\", self.0)\n    }\n}\n\nfn main() {\n    let promo: Vec<Box<dyn Diskon>> = vec![Box::new(Persen(10)), Box::new(Potongan(20_000))];\n    let total = 170_000;\n    for d in &promo {\n        println!(\"{} -> bayar Rp{}\", d.label(), total - d.potongan(total));\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Display dan From untuk tipe sendiri",
+    "d": "Implementasi From membuat operator ? mengubah ParseIntError menjadi ErrToko secara otomatis.",
+    "code": "use std::fmt;\nuse std::num::ParseIntError;\n\nstruct Rupiah(i64);\n\nimpl fmt::Display for Rupiah {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"Rp{}\", self.0)\n    }\n}\n\n#[derive(Debug)]\nenum ErrToko {\n    Angka(ParseIntError),\n}\n\nimpl From<ParseIntError> for ErrToko {\n    fn from(e: ParseIntError) -> Self {\n        ErrToko::Angka(e)\n    }\n}\n\nfn baca_harga(teks: &str) -> Result<Rupiah, ErrToko> {\n    let n: i64 = teks.parse()?;\n    Ok(Rupiah(n))\n}\n\nfn main() {\n    match baca_harga(\"85000\") {\n        Ok(h) => println!(\"harga {h}\"),\n        Err(e) => println!(\"galat {e:?}\"),\n    }\n    match baca_harga(\"mahal\") {\n        Ok(h) => println!(\"harga {h}\"),\n        Err(ErrToko::Angka(e)) => println!(\"galat angka: {e}\"),\n    }\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Generics dan dyn Trait",
+    "h": [
+     "Aspek",
+     "Generics `<T: Trait>`",
+     "`dyn Trait`"
+    ],
+    "r": [
+     [
+      "pemilihan method",
+      "saat kompilasi (static dispatch)",
+      "saat berjalan lewat vtable"
+     ],
+     [
+      "kecepatan",
+      "paling cepat, bisa di-inline",
+      "sedikit lebih lambat"
+     ],
+     [
+      "ukuran program",
+      "bisa membesar (salinan per tipe)",
+      "satu salinan"
+     ],
+     [
+      "koleksi campuran",
+      "tidak bisa",
+      "bisa: <code>Vec&lt;Box&lt;dyn Trait&gt;&gt;</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>cargo test</code> mengompilasi proyek dalam mode test: fungsi bertanda <code>#[test]</code> dikumpulkan, lalu dijalankan <b>paralel</b> di beberapa thread. Modul <code>#[cfg(test)] mod tests</code> hanya dikompilasi saat test, sehingga tidak ikut ke program rilis. Selain itu cargo menjalankan contoh kode di komentar dokumentasi <code>///</code> sebagai *doc test*, dan berkas di folder <code>tests/</code> sebagai *integration test* yang memakai pustakamu dari luar seperti pengguna sungguhan.",
+   "Test dinyatakan gagal jika terjadi panic. <code>assert_eq!</code> dan <code>assert!</code> memicu panic dengan pesan yang menunjukkan nilai kiri dan kanan.",
+   "### Praktik terbaik di industri",
+   "Taruh unit test di berkas yang sama dengan kodenya, di modul <code>tests</code> paling bawah. Beri nama test yang menjelaskan perilaku (<code>diskon_tidak_melebihi_total</code>). Test boleh mengembalikan <code>Result&lt;(), E&gt;</code> agar <code>?</code> bisa dipakai. Uji kasus normal, batas, dan error. Di CI, jalankan <code>cargo fmt --check</code>, <code>cargo clippy -- -D warnings</code>, dan <code>cargo test</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>println!</code> di dalam test tidak terlihat karena output disembunyikan untuk test yang lulus; jalankan <code>cargo test -- --nocapture</code>. Test yang memakai berkas atau port yang sama bisa bertabrakan karena berjalan paralel; pakai nama unik atau <code>-- --test-threads=1</code>. Jalankan satu test dengan <code>cargo test diskon</code>. <code>#[should_panic]</code> memastikan kode panic pada input yang salah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Di mana kamu menaruh unit test dan integration test di proyek Rust?\"</b> dan <b>\"Apa itu doc test?\"</b> Tunjukkan repositori dengan CI yang hijau; itu bukti nyata kebiasaan baik."
+  ],
+  "cara": [
+   {
+    "t": "Fungsi dengan modul test",
+    "d": "Simpan sebagai src/lib.rs, lalu jalankan cargo test.",
+    "code": "/// Menghitung potongan dari persen, dibatasi 0 sampai 100.\n///\n/// ```\n/// assert_eq!(tokoku::diskon(170_000, 10), 17_000);\n/// ```\npub fn diskon(total: i64, persen: i64) -> i64 {\n    let p = persen.clamp(0, 100);\n    total * p / 100\n}\n\npub fn ongkir(berat_kg: u32, kota: &str) -> Result<i64, String> {\n    let dasar = match kota {\n        \"Jakarta\" => 9_000,\n        \"Medan\" => 15_000,\n        _ => return Err(format!(\"kota {kota} tidak dilayani\")),\n    };\n    Ok(dasar * berat_kg.max(1) as i64)\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn diskon_sepuluh_persen() {\n        assert_eq!(diskon(170_000, 10), 17_000);\n    }\n\n    #[test]\n    fn diskon_dibatasi_seratus_persen() {\n        assert_eq!(diskon(170_000, 150), 170_000);\n    }\n\n    #[test]\n    fn ongkir_berat_nol_dihitung_satu_kg() -> Result<(), String> {\n        assert_eq!(ongkir(0, \"Jakarta\")?, 9_000);\n        Ok(())\n    }\n\n    #[test]\n    fn ongkir_kota_tidak_dilayani() {\n        assert!(ongkir(1, \"Ambon\").is_err());\n    }\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Integration test dari luar",
+    "d": "Simpan sebagai tests/belanja.rs; berkas ini memakai pustaka seperti pengguna sungguhan.",
+    "code": "use tokoku::{diskon, ongkir};\n\n#[test]\nfn total_belanja_ke_medan() {\n    let belanja = 170_000;\n    let bayar = belanja - diskon(belanja, 10) + ongkir(2, \"Medan\").unwrap();\n    assert_eq!(bayar, 183_000);\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Perintah test yang dipakai di tim",
+    "d": null,
+    "code": "cargo test                      # semua test, termasuk doc test\ncargo test diskon               # hanya test yang namanya memuat \"diskon\"\ncargo test -- --nocapture       # tampilkan println! di test\ncargo clippy -- -D warnings     # lint, peringatan dianggap gagal\ncargo fmt --check               # gagal jika format belum rapi",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Makro dan atribut test",
+    "h": [
+     "Bentuk",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>#[test]</code>",
+      "menandai fungsi test"
+     ],
+     [
+      "<code>#[cfg(test)]</code>",
+      "hanya dikompilasi saat test"
+     ],
+     [
+      "<code>assert_eq!(a, b)</code> / <code>assert_ne!</code>",
+      "sama / tidak sama"
+     ],
+     [
+      "<code>assert!(kondisi)</code>",
+      "kondisi harus benar"
+     ],
+     [
+      "<code>#[should_panic]</code>",
+      "test lulus jika kode panic"
+     ],
+     [
+      "<code>#[ignore]</code>",
+      "lewati kecuali diminta <code>--ignored</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>std::thread::spawn</code> membuat thread sistem operasi sungguhan. Rust mencegah data race lewat dua trait penanda: <code>Send</code> (nilai boleh dipindah ke thread lain) dan <code>Sync</code> (nilai boleh dipinjam bersama dari beberapa thread). <code>Rc</code> tidak <code>Send</code>, jadi compiler menolak jika kamu mencoba mengirimnya ke thread; <code>Arc</code> (penghitung referensi atomik) aman. <code>Mutex&lt;T&gt;</code> membungkus data sehingga data hanya bisa disentuh lewat kunci, dan kunci otomatis dilepas saat penjaganya (*guard*) keluar scope.",
+   "Channel <code>std::sync::mpsc</code> (*multiple producer, single consumer*) mengirim data antar thread dengan memindahkan kepemilikan, sehingga pengirim tidak bisa lagi mengubah data yang sudah dikirim.",
+   "### Praktik terbaik di industri",
+   "Untuk pekerjaan berat CPU, pakai thread atau crate <code>rayon</code> yang membuat iterator paralel dengan mengganti <code>.iter()</code> menjadi <code>.par_iter()</code>. Untuk I/O seperti server web dan database, ekosistem Rust memakai async dengan runtime <code>tokio</code>. <code>std::thread::scope</code> (sejak Rust 1.63) memungkinkan thread meminjam data lokal tanpa <code>Arc</code>. Tahan kunci <code>Mutex</code> sesingkat mungkin.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"<code>Rc&lt;..&gt;</code> cannot be sent between threads safely\"*: ganti dengan <code>Arc</code>. *\"closure may outlive the current function\"*: tambahkan <code>move</code> agar closure mengambil alih variabel, atau pakai <code>thread::scope</code>. Deadlock terjadi jika dua thread mengunci dua <code>Mutex</code> dengan urutan berbeda; selalu kunci dengan urutan yang sama. <code>lock().unwrap()</code> panic jika thread lain panic saat memegang kunci (*poisoned*).",
+   "### Catatan mentor",
+   "Slogan Rust adalah *fearless concurrency*: kesalahan konkurensi yang di bahasa lain baru ketahuan di produksi, di Rust tertangkap saat kompilasi. Pertanyaan wawancara: <b>\"Apa itu Send dan Sync?\"</b>, <b>\"Apa beda Arc dan Rc?\"</b>, dan <b>\"Kapan memakai thread dan kapan async?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Thread dan join",
+    "d": null,
+    "code": "use std::thread;\n\nfn main() {\n    let gudang: [&'static str; 3] = [\"Medan\", \"Jakarta\", \"Surabaya\"];\n    let mut handle = Vec::new();\n    for (i, &nama) in gudang.iter().enumerate() {\n        handle.push(thread::spawn(move || {\n            let stok = (i as u32 + 1) * 100;\n            (nama.to_string(), stok)\n        }));\n    }\n\n    let mut total = 0;\n    for h in handle {\n        let (nama, stok) = h.join().unwrap();\n        println!(\"{nama}: {stok}\");\n        total += stok;\n    }\n    println!(\"total stok {total}\");\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Arc dan Mutex untuk data bersama",
+    "d": null,
+    "code": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let kas = Arc::new(Mutex::new(0_i64));\n    let mut handle = Vec::new();\n\n    for _ in 0..8 {\n        let kas = Arc::clone(&kas);\n        handle.push(thread::spawn(move || {\n            for _ in 0..1000 {\n                let mut saldo = kas.lock().unwrap();\n                *saldo += 1_000;\n            }\n        }));\n    }\n    for h in handle {\n        h.join().unwrap();\n    }\n    println!(\"saldo akhir: {}\", kas.lock().unwrap());\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Channel mpsc dan thread::scope",
+    "d": null,
+    "code": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (kirim, terima) = mpsc::channel();\n    for pekerja in 1..=3 {\n        let kirim = kirim.clone();\n        thread::spawn(move || {\n            kirim.send(format!(\"pekerja {pekerja} selesai\")).unwrap();\n        });\n    }\n    drop(kirim);\n    let mut pesan: Vec<String> = terima.iter().collect();\n    pesan.sort();\n    println!(\"{pesan:?}\");\n\n    let harga = [85_000, 30_000, 45_000, 12_000];\n    let (kiri, kanan) = harga.split_at(2);\n    let (a, b) = thread::scope(|s| {\n        let a = s.spawn(|| kiri.iter().sum::<i64>());\n        let b = s.spawn(|| kanan.iter().sum::<i64>());\n        (a.join().unwrap(), b.join().unwrap())\n    });\n    println!(\"jumlah dua bagian: {a} + {b} = {}\", a + b);\n}",
+    "lang": "rust"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat konkurensi Rust",
+    "h": [
+     "Alat",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>thread::spawn</code>",
+      "membuat thread baru"
+     ],
+     [
+      "<code>thread::scope</code>",
+      "thread yang boleh meminjam data lokal"
+     ],
+     [
+      "<code>Arc&lt;T&gt;</code>",
+      "berbagi kepemilikan antar thread"
+     ],
+     [
+      "<code>Mutex&lt;T&gt;</code> / <code>RwLock&lt;T&gt;</code>",
+      "mengunci data untuk diubah / banyak pembaca"
+     ],
+     [
+      "<code>mpsc::channel</code>",
+      "mengirim data antar thread"
+     ],
+     [
+      "<code>rayon</code>",
+      "iterator paralel untuk kerja CPU"
+     ],
+     [
+      "<code>tokio</code>",
+      "async untuk I/O dan server"
+     ]
+    ]
+   }
+  ]
+ },
+ "rust-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Crate diunduh dari <b>crates.io</b> dan dicatat di <code>Cargo.toml</code>, sedangkan versi persisnya dikunci di <code>Cargo.lock</code> agar build di laptopmu dan di server sama. Fitur opsional crate diaktifkan dengan *features*, misalnya <code>tokio</code> dengan fitur <code>full</code>. Fungsi <code>async</code> di Rust menghasilkan *future* yang tidak berjalan sendiri; runtime seperti <code>tokio</code> yang menjalankannya, dan satu thread bisa menangani ribuan koneksi yang sedang menunggu jaringan.",
+   "<code>serde</code> mengubah struct menjadi JSON dan sebaliknya lewat <code>#[derive(Serialize, Deserialize)]</code>; kode konversinya dibuat compiler, jadi cepat dan aman tipe.",
+   "### Praktik terbaik di industri",
+   "Pilih crate yang aktif dirawat dan banyak dipakai (lihat jumlah unduhan dan tanggal rilis di crates.io). Commit <code>Cargo.lock</code> untuk aplikasi. Jalankan <code>cargo audit</code> di CI untuk mendeteksi dependensi dengan celah keamanan. Untuk API, kombinasi yang umum di industri adalah <code>axum</code> + <code>tokio</code> + <code>serde</code> + <code>sqlx</code>, dengan log memakai <code>tracing</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>#[tokio::main]</code> sehingga <code>main</code> tidak boleh <code>async</code>. Fitur crate yang belum diaktifkan membuat item seperti <code>tokio::net</code> tidak ditemukan; periksa bagian <code>features</code> di dokumentasi crate. Memanggil fungsi blocking yang lama (membaca file besar, hitungan berat) di dalam async menahan seluruh runtime; pindahkan ke <code>tokio::task::spawn_blocking</code>. Dokumentasi setiap crate ada di docs.rs.",
+   "### Catatan mentor",
+   "Jalur karier Rust: <b>Systems/Backend Engineer</b> (layanan berlatensi rendah, database, proxy), <b>Blockchain Engineer</b>, <b>Embedded Engineer</b>, dan <b>WebAssembly</b>. Portofolio yang kuat: REST API dengan axum + PostgreSQL + test + CI, atau alat CLI dengan <code>clap</code> yang dipublikasikan ke crates.io. Pertanyaan wawancara: <b>\"Bagaimana async di Rust bekerja?\"</b> dan <b>\"Kenapa memilih Rust dibanding Go untuk layanan ini?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Menambah dependensi",
+    "d": null,
+    "code": "cargo new toko-api && cd toko-api\ncargo add axum\ncargo add tokio --features full\ncargo add serde --features derive\ncargo add serde_json",
+    "lang": "bash"
+   },
+   {
+    "t": "REST API kecil dengan axum",
+    "d": "Jalankan cargo run lalu buka http://localhost:3000/produk/1 di browser atau dengan curl.",
+    "code": "use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};\nuse serde::Serialize;\n\n#[derive(Serialize)]\nstruct Produk {\n    id: u32,\n    nama: String,\n    harga: i64,\n}\n\nasync fn ambil_produk(Path(id): Path<u32>) -> Result<Json<Produk>, StatusCode> {\n    match id {\n        1 => Ok(Json(Produk {\n            id,\n            nama: \"Kopi Gayo\".into(),\n            harga: 85_000,\n        })),\n        _ => Err(StatusCode::NOT_FOUND),\n    }\n}\n\n#[tokio::main]\nasync fn main() {\n    let app = Router::new()\n        .route(\"/sehat\", get(|| async { \"ok\" }))\n        .route(\"/produk/{id}\", get(ambil_produk));\n\n    let listener = tokio::net::TcpListener::bind(\"0.0.0.0:3000\").await.unwrap();\n    println!(\"server jalan di http://localhost:3000\");\n    axum::serve(listener, app).await.unwrap();\n}",
+    "lang": "rust"
+   },
+   {
+    "t": "Pipeline CI untuk proyek Rust",
+    "d": "Simpan sebagai .github/workflows/ci.yml.",
+    "code": "name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: dtolnay/rust-toolchain@stable\n        with:\n          components: clippy, rustfmt\n      - run: cargo fmt --check\n      - run: cargo clippy -- -D warnings\n      - run: cargo test",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Crate yang sering dipakai di industri",
+    "h": [
+     "Crate",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>serde</code>, <code>serde_json</code>",
+      "serialisasi JSON dan format lain"
+     ],
+     [
+      "<code>tokio</code>",
+      "runtime async"
+     ],
+     [
+      "<code>axum</code> / <code>actix-web</code>",
+      "web API"
+     ],
+     [
+      "<code>sqlx</code>",
+      "database dengan query yang diperiksa saat kompilasi"
+     ],
+     [
+      "<code>clap</code>",
+      "aplikasi baris perintah"
+     ],
+     [
+      "<code>anyhow</code> / <code>thiserror</code>",
+      "error untuk aplikasi / pustaka"
+     ],
+     [
+      "<code>tracing</code>",
+      "log dan pelacakan terstruktur"
+     ]
+    ]
+   }
+  ]
+ }
+}
