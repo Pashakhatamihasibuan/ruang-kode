@@ -1,0 +1,873 @@
+{
+ "bs-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Bootstrap terdiri dari dua berkas. <b>bootstrap.min.css</b> berisi ribuan kelas siap pakai: *reboot* (penyeragaman gaya bawaan semua browser), grid, utilitas, dan gaya komponen. <b>bootstrap.bundle.min.js</b> berisi plugin JavaScript (collapse, modal, dropdown, tooltip) plus Popper untuk menghitung posisi menu melayang. Plugin itu membaca atribut <code>data-bs-*</code> di HTML, sehingga banyak komponen interaktif bekerja tanpa menulis JavaScript.",
+   "CSS ditaruh di <code>&lt;head&gt;</code> agar halaman langsung tampil rapi. JS ditaruh tepat sebelum <code>&lt;/body&gt;</code> agar HTML sudah siap saat plugin mencari elemen. Tag <code>&lt;meta name=\"viewport\"&gt;</code> wajib ada; tanpanya ponsel menampilkan halaman versi desktop yang diperkecil dan fitur responsif tidak bekerja.",
+   "### Praktik terbaik di industri",
+   "Untuk prototipe dan latihan, CDN jsDelivr paling cepat. Untuk proyek tim, pasang lewat npm agar versinya tercatat di <code>package.json</code>, berkas ikut dibundel oleh Vite atau Webpack, dan bisa dikustomisasi dengan Sass. Kunci versi lengkap (misalnya 5.3.9), jangan memakai <code>@latest</code>, supaya pembaruan besar tidak merusak tampilan tanpa disadari. Salin tag dari halaman resmi getbootstrap.com agar mendapat atribut <code>integrity</code> (cek keamanan berkas CDN) yang benar.",
+   "Saat materi ini ditulis, versi stabil terbaru adalah 5.3.9, sedangkan Bootstrap 6 masih tahap alpha. Pakai versi 5 untuk proyek kerja.",
+   "### Kesalahan umum dan cara men-debug",
+   "Dropdown dan navbar tidak bisa dibuka karena yang dipasang <code>bootstrap.min.js</code> tanpa Popper, atau JS lupa dipasang sama sekali; pakai <code>bootstrap.bundle.min.js</code>. Gaya tidak muncul karena alamat CDN salah ketik: buka tab Network di DevTools dan cari berkas berstatus 404. Tampilan ponsel kecil sekali karena tag viewport tidak ada. Memasang dua versi Bootstrap sekaligus (misalnya 4 dan 5) membuat kelas saling bertabrakan.",
+   "### Catatan mentor",
+   "Bootstrap masih sangat banyak dipakai di dashboard admin, sistem internal, dan proyek Laravel atau Django di Indonesia. Pertanyaan wawancara yang sering muncul: <b>\"Kapan memakai Bootstrap dan kapan Tailwind?\"</b> Jawaban yang seimbang: Bootstrap cepat untuk antarmuka standar dengan komponen siap pakai, Tailwind lebih fleksibel untuk desain khusus."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka halaman dengan CDN",
+    "d": "Simpan sebagai index.html lalu buka di browser.",
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>Toko Nusantara</title>\n  <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css\" />\n</head>\n<body>\n  <div class=\"container\">\n    <h1>Halo, Bootstrap!</h1>\n    <p>Kalau huruf berubah menjadi sans-serif dan tombol di bawah berwarna biru, Bootstrap sudah terpasang.</p>\n    <button type=\"button\" class=\"btn btn-primary\">Tombol Bootstrap</button>\n  </div>\n\n  <script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Memasang lewat npm di proyek Vite",
+    "d": null,
+    "code": "npm create vite@latest toko -- --template vanilla\ncd toko\nnpm install bootstrap@5.3.9\nnpm run dev\n\n// src/main.js\nimport 'bootstrap/dist/css/bootstrap.min.css';\nimport 'bootstrap';            // memuat semua plugin JS (sudah termasuk Popper)",
+    "lang": "bash"
+   },
+   {
+    "t": "Cek apakah CSS dan JS sudah termuat",
+    "d": "Buka DevTools (F12) lalu periksa langkah berikut.",
+    "code": "1. Tab Network → muat ulang halaman (Ctrl+R)\n2. Cari bootstrap.min.css dan bootstrap.bundle.min.js → status harus 200\n   status 404 = alamat salah ketik, (failed) = tidak ada internet atau diblokir\n3. Tab Elements → klik tombol → panel Styles harus menampilkan aturan .btn-primary\n4. Huruf masih Times New Roman? CSS belum termuat.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Berkas Bootstrap",
+    "h": [
+     "Berkas",
+     "Isi",
+     "Letak"
+    ],
+    "r": [
+     [
+      "<code>bootstrap.min.css</code>",
+      "reboot, grid, utilitas, gaya komponen",
+      "<code>&lt;head&gt;</code>"
+     ],
+     [
+      "<code>bootstrap.bundle.min.js</code>",
+      "plugin JS + Popper",
+      "sebelum <code>&lt;/body&gt;</code>"
+     ],
+     [
+      "<code>bootstrap.min.js</code>",
+      "plugin JS tanpa Popper",
+      "jarang dipakai, Popper dipasang sendiri"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Grid Bootstrap dibangun di atas <b>flexbox</b>. <code>.container</code> memberi lebar maksimum dan padding kiri-kanan, <code>.row</code> menjadi wadah flex yang membungkus baris, dan setiap <code>.col-*</code> mendapat lebar persen: <code>col-4</code> = 4/12 = 33,33%. Kelas dengan titik henti seperti <code>col-md-6</code> dibungkus media query <code>min-width: 768px</code>, jadi berlaku mulai lebar itu ke atas (*mobile first*). Tanpa titik henti, kelas berlaku di semua ukuran.",
+   "Gutter (jarak antarkolom) dibuat dari padding kolom dan margin negatif baris. Karena itu isi kolom tetap sejajar dengan tepi container walaupun ada jarak.",
+   "### Praktik terbaik di industri",
+   "Rancang dari layar ponsel dulu: <code>col-12</code> lalu tambahkan <code>col-md-*</code> dan <code>col-lg-*</code> untuk layar lebih besar. Jangan menaruh <code>.row</code> tanpa <code>.container</code> di luarnya, dan isi <code>.row</code> hanya dengan kolom. Untuk kartu produk yang sama lebar, <code>row-cols-*</code> lebih ringkas daripada menulis kelas di setiap kolom. Uji dengan Device Toolbar di DevTools pada lebar 375px, 768px, dan 1280px.",
+   "### Kesalahan umum dan cara men-debug",
+   "Muncul gulir mendatar karena <code>.row</code> ditaruh langsung di <code>&lt;body&gt;</code> tanpa container sehingga margin negatifnya keluar layar. Jumlah kolom lebih dari 12 dalam satu baris sehingga kolom terakhir turun ke bawah; itu perilaku normal (*wrapping*), bukan galat. Teks menempel tepi karena isi ditaruh di <code>.row</code>, bukan di <code>.col</code>. Untuk melihat batas kolom, beri sementara <code>outline: 1px solid red</code> pada <code>.col</code>.",
+   "### Catatan mentor",
+   "Tes kerja frontend junior sering meminta halaman responsif sederhana. Hafalkan lima titik henti dan pola <code>col-12 col-md-6 col-lg-4</code>. Pertanyaan wawancara: <b>\"Apa arti mobile first di Bootstrap?\"</b> Kelas tanpa titik henti berlaku di semua layar, kelas dengan titik henti berlaku mulai ukuran itu ke atas."
+  ],
+  "cara": [
+   {
+    "t": "Tiga kolom yang menyesuaikan layar",
+    "d": "Penuh di ponsel, dua kolom mulai md, tiga kolom mulai lg.",
+    "code": "<div class=\"container\">\n  <div class=\"row g-3\">\n    <div class=\"col-12 col-md-6 col-lg-4\"><div class=\"p-3 border\">Kopi Gayo</div></div>\n    <div class=\"col-12 col-md-6 col-lg-4\"><div class=\"p-3 border\">Teh Melati</div></div>\n    <div class=\"col-12 col-md-6 col-lg-4\"><div class=\"p-3 border\">Madu Hutan</div></div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Kolom otomatis dan kolom tetap",
+    "d": "col tanpa angka membagi sisa ruang sama rata.",
+    "code": "<div class=\"container\">\n  <div class=\"row g-2\">\n    <div class=\"col-3\"><div class=\"p-2 border\">Menu (3/12)</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">Konten (sisa ruang)</div></div>\n  </div>\n  <div class=\"row g-2 mt-2\">\n    <div class=\"col\"><div class=\"p-2 border\">1/3</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">1/3</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">1/3</div></div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "row-cols, offset, dan order",
+    "d": "row-cols-md-4 membuat setiap anak 1/4 mulai md. order-first memindah kolom ke depan di ponsel.",
+    "code": "<div class=\"container\">\n  <div class=\"row row-cols-2 row-cols-md-4 g-3\">\n    <div class=\"col\"><div class=\"p-2 border\">A</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">B</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">C</div></div>\n    <div class=\"col\"><div class=\"p-2 border\">D</div></div>\n  </div>\n\n  <div class=\"row mt-3\">\n    <div class=\"col-md-6 offset-md-3\"><div class=\"p-2 border\">Form di tengah layar</div></div>\n  </div>\n\n  <div class=\"row mt-3\">\n    <div class=\"col-md-8\"><div class=\"p-2 border\">Artikel</div></div>\n    <div class=\"col-md-4 order-first order-md-last\"><div class=\"p-2 border\">Ringkasan (di atas saat ponsel)</div></div>\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Titik henti Bootstrap 5",
+    "h": [
+     "Infiks",
+     "Mulai lebar",
+     "Perangkat umum"
+    ],
+    "r": [
+     [
+      "(tanpa)",
+      "0",
+      "ponsel"
+     ],
+     [
+      "<code>sm</code>",
+      "576px",
+      "ponsel besar mendatar"
+     ],
+     [
+      "<code>md</code>",
+      "768px",
+      "tablet"
+     ],
+     [
+      "<code>lg</code>",
+      "992px",
+      "laptop"
+     ],
+     [
+      "<code>xl</code>",
+      "1200px",
+      "desktop"
+     ],
+     [
+      "<code>xxl</code>",
+      "1400px",
+      "layar lebar"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kelas utilitas adalah kelas CSS kecil yang masing-masing mengatur satu properti, biasanya dengan <code>!important</code> agar selalu menang. <code>mt-3</code> = <code>margin-top: 1rem</code>, <code>px-2</code> = padding kiri dan kanan 0,5rem. Skala jarak 0 sampai 5 berasal dari variabel <code>$spacer</code> (1rem = 16px): 0, 0,25rem, 0,5rem, 1rem, 1,5rem, 3rem. Utilitas tampilan juga punya versi titik henti, misalnya <code>d-none d-md-block</code> (tersembunyi di ponsel, tampil mulai md).",
+   "Warna tema seperti <code>primary</code> dan <code>danger</code> adalah variabel CSS (<code>--bs-primary</code>), sehingga satu perubahan variabel mengubah semua kelas yang memakainya.",
+   "### Praktik terbaik di industri",
+   "Pakai utilitas untuk penyesuaian kecil (jarak, perataan, warna teks) dan tulis kelas CSS sendiri untuk gaya yang dipakai berulang di banyak tempat. Gunakan warna sesuai arti, bukan selera: <code>danger</code> untuk galat dan hapus, <code>success</code> untuk berhasil, <code>warning</code> untuk peringatan. Pastikan kontras teks cukup; <code>text-body-secondary</code> lebih aman daripada abu-abu muda buatan sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menumpuk puluhan utilitas di satu elemen sehingga HTML sulit dibaca; buat kelas sendiri. Gaya kustom tidak berpengaruh karena utilitas memakai <code>!important</code>; hapus utilitasnya atau tingkatkan spesifisitas. Memakai <code>d-flex</code> lalu bingung isinya berjajar ke samping; itu memang sifat flex. Klik elemen di DevTools tab Elements untuk melihat kelas mana yang memberi gaya.",
+   "### Catatan mentor",
+   "Hafalkan pola nama utilitas, bukan setiap kelasnya: <b>properti-sisi-ukuran</b> (<code>m</code>/<code>p</code>, <code>t</code>/<code>b</code>/<code>s</code>/<code>e</code>/<code>x</code>/<code>y</code>, 0-5) dan <b>properti-titikhenti-nilai</b> (<code>d-md-none</code>). Dengan pola ini kamu bisa menebak nama kelas tanpa membuka dokumentasi."
+  ],
+  "cara": [
+   {
+    "t": "Jarak dan perataan",
+    "d": "s = start (kiri), e = end (kanan), x = kiri-kanan, y = atas-bawah.",
+    "code": "<div class=\"container py-4\">\n  <h2 class=\"mb-3\">Promo Minggu Ini</h2>\n  <p class=\"mb-0\">Diskon 10% untuk semua kopi.</p>\n  <p class=\"mt-2 ps-3 border-start border-4 border-warning\">Berlaku sampai Minggu.</p>\n  <p class=\"text-center\">Teks di tengah</p>\n  <p class=\"text-end\">Teks rata kanan</p>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Flex dan tampil-sembunyi per layar",
+    "d": null,
+    "code": "<div class=\"container\">\n  <div class=\"d-flex justify-content-between align-items-center border p-2\">\n    <strong>Toko Nusantara</strong>\n    <span class=\"d-none d-md-inline\">Gratis ongkir untuk belanja di atas Rp200.000</span>\n    <span>Keranjang (2)</span>\n  </div>\n  <div class=\"d-flex flex-column flex-md-row gap-2 mt-3\">\n    <div class=\"p-2 border flex-fill\">Bertumpuk di ponsel</div>\n    <div class=\"p-2 border flex-fill\">Berjajar mulai md</div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Warna dan tipografi",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <h1 class=\"display-5 fw-bold\">Kopi Asli Nusantara</h1>\n  <p class=\"lead\">Dipanggang setiap minggu, dikirim ke seluruh Indonesia.</p>\n  <p class=\"text-success fw-semibold\">Stok tersedia</p>\n  <p class=\"text-danger\">Teh Melati sedang habis</p>\n  <p class=\"bg-warning-subtle text-warning-emphasis p-2\">Pengiriman libur saat tanggal merah.</p>\n  <p class=\"text-body-secondary fs-6\">Harga sudah termasuk PPN.</p>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pola nama utilitas",
+    "h": [
+     "Pola",
+     "Contoh",
+     "Artinya"
+    ],
+    "r": [
+     [
+      "<code>m</code> / <code>p</code> + sisi + ukuran",
+      "<code>mt-3</code>, <code>px-2</code>, <code>my-0</code>",
+      "margin atas 1rem, padding kiri-kanan 0,5rem"
+     ],
+     [
+      "<code>d-</code> + titik henti + nilai",
+      "<code>d-none d-md-block</code>",
+      "sembunyi di ponsel, tampil mulai md"
+     ],
+     [
+      "<code>text-</code> + warna",
+      "<code>text-danger</code>",
+      "teks merah tema"
+     ],
+     [
+      "<code>bg-</code> + warna",
+      "<code>bg-light</code>, <code>bg-warning-subtle</code>",
+      "latar warna tema"
+     ],
+     [
+      "<code>fw-</code> / <code>fs-</code>",
+      "<code>fw-bold</code>, <code>fs-5</code>",
+      "tebal huruf / ukuran huruf"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Komponen Bootstrap disusun dari kelas dasar dan kelas varian. <code>.btn</code> memberi bentuk (padding, sudut, transisi), <code>.btn-primary</code> memberi warna dengan mengisi variabel komponen seperti <code>--bs-btn-bg</code> dan <code>--bs-btn-hover-bg</code>. <code>.card</code> adalah wadah flex kolom dengan border, sehingga <code>.card-body</code> dan <code>.card-footer</code> otomatis tersusun ke bawah. Kelas <code>.btn</code> bisa dipasang di <code>&lt;button&gt;</code>, <code>&lt;a&gt;</code>, maupun <code>&lt;input&gt;</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>&lt;button type=\"button\"&gt;</code> untuk aksi dan <code>&lt;a class=\"btn\"&gt;</code> untuk pindah halaman, karena pembaca layar membedakan keduanya. Satu halaman cukup punya satu tombol utama (<code>btn-primary</code>); aksi lain memakai <code>btn-outline-*</code> atau <code>btn-secondary</code>. Alert berisi pesan penting diberi <code>role=\"alert\"</code>. Untuk kartu produk di grid, tambahkan <code>h-100</code> agar tinggi kartu dalam satu baris sama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tombol di dalam form ikut mengirim form karena <code>type</code> bawaan <code>&lt;button&gt;</code> adalah <code>submit</code>; tulis <code>type=\"button\"</code>. Gambar kartu gepeng karena ukuran aslinya berbeda-beda; samakan rasio atau potong dengan CSS. Badge merah dipakai untuk informasi biasa sehingga pengguna mengira ada galat. Tombol tutup alert tidak berfungsi karena JS Bootstrap belum dipasang.",
+   "### Catatan mentor",
+   "Pertanyaan yang sering muncul saat review kode: **\"Kenapa memakai <code>&lt;a&gt;</code> untuk tombol hapus?\"** Biasakan memilih elemen HTML berdasarkan fungsinya, lalu biarkan kelas Bootstrap yang mengatur tampilannya."
+  ],
+  "cara": [
+   {
+    "t": "Varian dan ukuran tombol",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-primary\">Beli sekarang</button>\n  <button type=\"button\" class=\"btn btn-outline-secondary\">Simpan ke wishlist</button>\n  <button type=\"button\" class=\"btn btn-danger btn-sm\">Hapus</button>\n  <a href=\"/katalog\" class=\"btn btn-link\">Lihat katalog</a>\n  <button type=\"button\" class=\"btn btn-success btn-lg w-100 mt-3\">Bayar Rp170.000</button>\n  <button type=\"button\" class=\"btn btn-primary mt-2\" disabled>\n    <span class=\"spinner-border spinner-border-sm\" aria-hidden=\"true\"></span>\n    Memproses...\n  </button>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Kartu produk di grid",
+    "d": "h-100 menyamakan tinggi kartu, mt-auto mendorong tombol ke bawah.",
+    "code": "<div class=\"container py-3\">\n  <div class=\"row row-cols-1 row-cols-md-3 g-3\">\n    <div class=\"col\">\n      <div class=\"card h-100\">\n        <img src=\"https://picsum.photos/seed/kopi/400/250\" class=\"card-img-top\" alt=\"Kopi Gayo\" />\n        <div class=\"card-body d-flex flex-column\">\n          <h5 class=\"card-title\">Kopi Gayo 250g <span class=\"badge text-bg-danger\">-10%</span></h5>\n          <p class=\"card-text\">Arabika Aceh, aroma rempah.</p>\n          <p class=\"fw-bold\">Rp76.500 <del class=\"text-body-secondary fw-normal\">Rp85.000</del></p>\n          <button type=\"button\" class=\"btn btn-primary mt-auto\">Tambah ke keranjang</button>\n        </div>\n      </div>\n    </div>\n    <div class=\"col\">\n      <div class=\"card h-100\">\n        <div class=\"card-body d-flex flex-column\">\n          <h5 class=\"card-title\">Teh Melati <span class=\"badge text-bg-secondary\">Habis</span></h5>\n          <p class=\"card-text\">Teh hijau dengan melati asli.</p>\n          <button type=\"button\" class=\"btn btn-outline-secondary mt-auto\" disabled>Stok habis</button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Alert yang bisa ditutup",
+    "d": "Butuh bundle JS Bootstrap untuk tombol tutup.",
+    "code": "<div class=\"container py-3\">\n  <div class=\"alert alert-success alert-dismissible fade show\" role=\"alert\">\n    <strong>Berhasil!</strong> Pesanan #1024 sudah dibayar.\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Tutup\"></button>\n  </div>\n  <div class=\"alert alert-warning\" role=\"alert\">Alamat pengiriman belum lengkap.</div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai warna komponen",
+    "h": [
+     "Varian",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>primary</code>",
+      "aksi utama",
+      "Beli, Simpan"
+     ],
+     [
+      "<code>secondary</code> / <code>outline-*</code>",
+      "aksi tambahan",
+      "Batal, Kembali"
+     ],
+     [
+      "<code>success</code>",
+      "berhasil, aman",
+      "Pembayaran diterima"
+     ],
+     [
+      "<code>danger</code>",
+      "berbahaya, galat",
+      "Hapus, Gagal"
+     ],
+     [
+      "<code>warning</code>",
+      "perlu perhatian",
+      "Alamat belum lengkap"
+     ],
+     [
+      "<code>info</code>",
+      "informasi netral",
+      "Promo, tips"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>navbar-expand-lg</code> berarti di bawah 992px menu disembunyikan di dalam <code>.collapse</code>, dan di 992px ke atas menu selalu tampil mendatar. Tombol <code>.navbar-toggler</code> membawa atribut <code>data-bs-toggle=\"collapse\"</code> dan <code>data-bs-target=\"#menu\"</code>. Saat diklik, plugin Collapse mencari elemen dengan id itu, menambahkan kelas <code>.show</code>, dan menganimasikan tingginya. Atribut <code>aria-expanded</code> diperbarui otomatis agar pembaca layar tahu menu sedang terbuka.",
+   "### Praktik terbaik di industri",
+   "Bungkus navbar dengan <code>&lt;nav&gt;</code> dan beri <code>aria-label</code>. Tandai halaman yang sedang dibuka dengan <code>.active</code> dan <code>aria-current=\"page\"</code>. Pilih titik henti sesuai jumlah menu: banyak menu → <code>navbar-expand-lg</code>, sedikit → <code>navbar-expand-md</code>. Untuk navbar yang tetap di atas saat digulir, pakai <code>sticky-top</code>; <code>fixed-top</code> menutupi konten sehingga perlu padding tambahan di <code>&lt;body&gt;</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tombol hamburger tidak membuka apa pun karena <code>data-bs-target</code> dan <code>id</code> tidak sama persis (ingat tanda <code>#</code>), atau bundle JS tidak dipasang. Ikon hamburger tidak terlihat karena warna navbar gelap tanpa <code>data-bs-theme=\"dark\"</code>. Menu terbuka tetapi menimpa konten karena memakai <code>fixed-top</code> tanpa padding. Periksa di tab Elements apakah kelas <code>.show</code> bertambah saat tombol diklik.",
+   "### Catatan mentor",
+   "Navbar adalah komponen pertama yang dicek klien di ponsel. Saat membuat portofolio, selalu uji menu hamburger di lebar 375px. Pertanyaan teknis yang mungkin muncul: <b>\"Bagaimana Bootstrap tahu menu mana yang dibuka?\"</b> Jawab: lewat <code>data-bs-target</code> yang menunjuk id elemen collapse."
+  ],
+  "cara": [
+   {
+    "t": "Navbar dasar yang bisa dilipat",
+    "d": null,
+    "code": "<nav class=\"navbar navbar-expand-lg bg-body-tertiary\" aria-label=\"Menu utama\">\n  <div class=\"container\">\n    <a class=\"navbar-brand fw-bold\" href=\"/\">Toko Nusantara</a>\n    <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#menu\"\n            aria-controls=\"menu\" aria-expanded=\"false\" aria-label=\"Buka menu\">\n      <span class=\"navbar-toggler-icon\"></span>\n    </button>\n    <div class=\"collapse navbar-collapse\" id=\"menu\">\n      <ul class=\"navbar-nav me-auto\">\n        <li class=\"nav-item\"><a class=\"nav-link active\" aria-current=\"page\" href=\"/\">Beranda</a></li>\n        <li class=\"nav-item\"><a class=\"nav-link\" href=\"/kopi\">Kopi</a></li>\n        <li class=\"nav-item\"><a class=\"nav-link\" href=\"/teh\">Teh</a></li>\n      </ul>\n      <a class=\"btn btn-outline-primary\" href=\"/masuk\">Masuk</a>\n    </div>\n  </div>\n</nav>",
+    "lang": "html"
+   },
+   {
+    "t": "Navbar dengan menu rata kanan",
+    "d": "navbar-expand-md melebar lebih awal karena menunya sedikit.",
+    "code": "<nav class=\"navbar navbar-expand-md bg-body-tertiary border-bottom\" aria-label=\"Menu\">\n  <div class=\"container\">\n    <a class=\"navbar-brand\" href=\"/\">Ruang Kopi</a>\n    <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#menuGelap\"\n            aria-controls=\"menuGelap\" aria-expanded=\"false\" aria-label=\"Buka menu\">\n      <span class=\"navbar-toggler-icon\"></span>\n    </button>\n    <div class=\"collapse navbar-collapse justify-content-end\" id=\"menuGelap\">\n      <div class=\"navbar-nav\">\n        <a class=\"nav-link\" href=\"#menu-kopi\">Menu</a>\n        <a class=\"nav-link\" href=\"#lokasi\">Lokasi</a>\n        <a class=\"nav-link\" href=\"#kontak\">Kontak</a>\n      </div>\n    </div>\n  </div>\n</nav>",
+    "lang": "html"
+   },
+   {
+    "t": "Collapse yang sama untuk konten lain",
+    "d": "Plugin Collapse tidak hanya untuk navbar.",
+    "code": "<div class=\"container py-3\">\n  <button class=\"btn btn-link px-0\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#syarat\"\n          aria-expanded=\"false\" aria-controls=\"syarat\">Lihat syarat promo</button>\n  <div class=\"collapse\" id=\"syarat\">\n    <div class=\"border p-3\">Minimal belanja Rp200.000, berlaku untuk wilayah Jawa dan Sumatra.</div>\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian navbar",
+    "h": [
+     "Kelas",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>navbar navbar-expand-lg</code>",
+      "wadah; menu melebar mulai lg"
+     ],
+     [
+      "<code>navbar-brand</code>",
+      "logo atau nama situs"
+     ],
+     [
+      "<code>navbar-toggler</code>",
+      "tombol hamburger, tampil di bawah titik henti"
+     ],
+     [
+      "<code>collapse navbar-collapse</code>",
+      "wadah menu yang dilipat"
+     ],
+     [
+      "<code>navbar-nav</code> / <code>nav-link</code>",
+      "daftar tautan menu"
+     ],
+     [
+      "<code>sticky-top</code>",
+      "menempel di atas saat digulir"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Validasi Bootstrap memanfaatkan validasi bawaan browser (*Constraint Validation API*): atribut <code>required</code>, <code>type=\"email\"</code>, <code>minlength</code>, dan <code>pattern</code> membuat input berstatus <code>:invalid</code> jika tidak terpenuhi. <code>novalidate</code> mematikan balon pesan bawaan browser, lalu saat form dikirim kita menambahkan kelas <code>.was-validated</code>. CSS Bootstrap kemudian memakai selektor <code>.was-validated :invalid</code> untuk memberi border merah dan menampilkan <code>.invalid-feedback</code> yang berada tepat setelah input.",
+   "Kelas <code>.is-invalid</code> dan <code>.is-valid</code> dipakai saat validasi ditentukan oleh kode sendiri atau oleh server, misalnya email sudah terdaftar.",
+   "### Praktik terbaik di industri",
+   "Setiap input punya <code>&lt;label&gt;</code> yang terhubung lewat <code>for</code> dan <code>id</code>, agar bisa diklik dan dibaca pembaca layar. Tulis pesan error yang memberi tahu cara memperbaiki (\"Nomor HP diawali 08, 10-13 digit\"), bukan hanya \"Tidak valid\". Pakai <code>type</code> yang tepat (<code>email</code>, <code>tel</code>, <code>number</code>) agar ponsel menampilkan keyboard yang sesuai. Validasi di browser hanya kenyamanan; server tetap wajib memeriksa ulang.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pesan <code>.invalid-feedback</code> tidak pernah muncul karena tidak bersebelahan langsung dengan input (misalnya terpisah oleh <code>&lt;div&gt;</code> lain). Form tetap terkirim walaupun kosong karena <code>event.preventDefault()</code> lupa dipanggil saat <code>checkValidity()</code> bernilai false. Kotak centang tidak sejajar karena kelas <code>form-check</code> di pembungkus terlupa. Cek status input di Console dengan <code>input.validity</code>.",
+   "### Catatan mentor",
+   "Form pendaftaran dan checkout hampir selalu ada di tes kerja frontend. Tunjukkan bahwa kamu memperhatikan label, pesan error yang jelas, dan keyboard ponsel. Detail kecil seperti ini yang membedakan junior yang rapi."
+  ],
+  "cara": [
+   {
+    "t": "Form dengan label, select, dan checkbox",
+    "d": null,
+    "code": "<form class=\"container py-3\" style=\"max-width: 480px\">\n  <div class=\"mb-3\">\n    <label for=\"nama\" class=\"form-label\">Nama lengkap</label>\n    <input type=\"text\" class=\"form-control\" id=\"nama\" placeholder=\"Rina Siregar\" />\n  </div>\n  <div class=\"mb-3\">\n    <label for=\"kota\" class=\"form-label\">Kota</label>\n    <select class=\"form-select\" id=\"kota\">\n      <option value=\"\">Pilih kota...</option>\n      <option>Medan</option>\n      <option>Jakarta</option>\n      <option>Bandung</option>\n    </select>\n  </div>\n  <div class=\"form-check mb-3\">\n    <input class=\"form-check-input\" type=\"checkbox\" id=\"promo\" />\n    <label class=\"form-check-label\" for=\"promo\">Kirimi saya info promo</label>\n  </div>\n  <button type=\"submit\" class=\"btn btn-primary w-100\">Daftar</button>\n</form>",
+    "lang": "html"
+   },
+   {
+    "t": "Validasi saat dikirim",
+    "d": "required dan pattern dicek browser; kelas was-validated menampilkan pesan.",
+    "code": "<form class=\"container py-3 needs-validation\" style=\"max-width: 480px\" novalidate>\n  <div class=\"mb-3\">\n    <label for=\"email\" class=\"form-label\">Email</label>\n    <input type=\"email\" class=\"form-control\" id=\"email\" required />\n    <div class=\"invalid-feedback\">Masukkan email yang benar, misalnya rina@mail.com.</div>\n  </div>\n  <div class=\"mb-3\">\n    <label for=\"hp\" class=\"form-label\">No HP</label>\n    <input type=\"tel\" class=\"form-control\" id=\"hp\" required pattern=\"08[0-9]{8,11}\" />\n    <div class=\"form-text\">Contoh: 081234567801</div>\n    <div class=\"invalid-feedback\">Nomor HP diawali 08 dan berisi 10-13 digit.</div>\n  </div>\n  <button type=\"submit\" class=\"btn btn-primary\">Kirim</button>\n</form>\n\n<script>\n  document.querySelectorAll('.needs-validation').forEach((form) => {\n    form.addEventListener('submit', (event) => {\n      if (!form.checkValidity()) {\n        event.preventDefault();\n        event.stopPropagation();\n      }\n      form.classList.add('was-validated');\n    });\n  });\n</script>",
+    "lang": "html"
+   },
+   {
+    "t": "Menandai error dari server dan input group",
+    "d": "Misalnya server menjawab email sudah terdaftar.",
+    "code": "<div class=\"container py-3\" style=\"max-width: 480px\">\n  <label for=\"email2\" class=\"form-label\">Email</label>\n  <input type=\"email\" class=\"form-control is-invalid\" id=\"email2\" value=\"rina@mail.com\" />\n  <div class=\"invalid-feedback\">Email ini sudah terdaftar. Masuk atau pakai email lain.</div>\n\n  <label for=\"harga\" class=\"form-label mt-3\">Harga jual</label>\n  <div class=\"input-group\">\n    <span class=\"input-group-text\">Rp</span>\n    <input type=\"number\" class=\"form-control is-valid\" id=\"harga\" value=\"85000\" />\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Atribut validasi HTML yang dibaca Bootstrap",
+    "h": [
+     "Atribut",
+     "Syarat"
+    ],
+    "r": [
+     [
+      "<code>required</code>",
+      "tidak boleh kosong"
+     ],
+     [
+      "<code>type=\"email\"</code>",
+      "format email"
+     ],
+     [
+      "<code>minlength</code> / <code>maxlength</code>",
+      "panjang teks"
+     ],
+     [
+      "<code>min</code> / <code>max</code>",
+      "batas angka atau tanggal"
+     ],
+     [
+      "<code>pattern</code>",
+      "cocok dengan regex"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-2-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat tombol dengan <code>data-bs-toggle=\"modal\"</code> diklik, plugin Modal menambahkan <code>.show</code> dan <code>display: block</code> pada modal, membuat latar gelap (*backdrop*), mengunci gulir halaman, dan memindahkan fokus keyboard ke dalam modal (*focus trap*). Menekan Esc atau tombol <code>data-bs-dismiss=\"modal\"</code> membalik semua itu dan mengembalikan fokus ke tombol pembuka.",
+   "Setiap plugin juga bisa dikendalikan dari JavaScript: <code>bootstrap.Modal.getOrCreateInstance(el)</code> mengambil instance yang ada atau membuat baru, lalu <code>.show()</code>, <code>.hide()</code>, atau <code>.toggle()</code>. Plugin memancarkan event seperti <code>shown.bs.modal</code> dan <code>hidden.bs.modal</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai modal untuk konfirmasi singkat dan form kecil, bukan untuk konten panjang. Beri <code>aria-labelledby</code> yang menunjuk judul modal, dan <code>tabindex=\"-1\"</code> pada elemen modal. Untuk aksi berbahaya (hapus), tombol konfirmasi berwarna <code>danger</code> dan sebutkan apa yang akan dihapus. Gunakan <code>getOrCreateInstance</code> agar tidak membuat instance ganda.",
+   "### Kesalahan umum dan cara men-debug",
+   "Modal muncul di belakang latar gelap karena modal ditaruh di dalam elemen dengan <code>position: fixed</code> atau <code>z-index</code> sendiri; pindahkan modal ke dekat <code>&lt;/body&gt;</code>. Membuat <code>new bootstrap.Modal(el)</code> setiap klik sehingga event terpanggil berkali-kali. Form di dalam modal tidak terkirim karena tombol simpan berada di <code>.modal-footer</code> di luar <code>&lt;form&gt;</code>; hubungkan dengan atribut <code>form=\"idForm\"</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat modal yang ramah keyboard?\"</b> Jawab: fokus pindah ke modal saat dibuka, Esc menutup, fokus kembali ke tombol pembuka, dan judul terhubung lewat <code>aria-labelledby</code>. Bootstrap sudah menangani sebagian besar, asal strukturnya benar."
+  ],
+  "cara": [
+   {
+    "t": "Modal konfirmasi hapus",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-outline-danger\" data-bs-toggle=\"modal\" data-bs-target=\"#hapusModal\">\n    Hapus produk\n  </button>\n</div>\n\n<div class=\"modal fade\" id=\"hapusModal\" tabindex=\"-1\" aria-labelledby=\"judulHapus\" aria-hidden=\"true\">\n  <div class=\"modal-dialog modal-dialog-centered\">\n    <div class=\"modal-content\">\n      <div class=\"modal-header\">\n        <h1 class=\"modal-title fs-5\" id=\"judulHapus\">Hapus Kopi Gayo?</h1>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\" aria-label=\"Tutup\"></button>\n      </div>\n      <div class=\"modal-body\">Produk dan 12 stoknya akan dihapus. Tindakan ini tidak bisa dibatalkan.</div>\n      <div class=\"modal-footer\">\n        <button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Batal</button>\n        <button type=\"button\" class=\"btn btn-danger\">Ya, hapus</button>\n      </div>\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Membuka modal dari JavaScript dan mendengarkan event",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-primary\" id=\"btnPromo\">Lihat promo</button>\n  <p id=\"log\" class=\"mt-2 text-body-secondary\"></p>\n</div>\n\n<div class=\"modal fade\" id=\"promoModal\" tabindex=\"-1\" aria-labelledby=\"judulPromo\" aria-hidden=\"true\">\n  <div class=\"modal-dialog\">\n    <div class=\"modal-content\">\n      <div class=\"modal-header\">\n        <h1 class=\"modal-title fs-5\" id=\"judulPromo\">Promo 12.12</h1>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\" aria-label=\"Tutup\"></button>\n      </div>\n      <div class=\"modal-body\">Diskon 12% untuk semua teh.</div>\n    </div>\n  </div>\n</div>\n\n<script>\n  const el = document.getElementById('promoModal');\n  const modal = bootstrap.Modal.getOrCreateInstance(el);\n  document.getElementById('btnPromo').addEventListener('click', () => modal.show());\n  el.addEventListener('hidden.bs.modal', () => {\n    document.getElementById('log').textContent = 'Modal promo ditutup.';\n  });\n</script>",
+    "lang": "html"
+   },
+   {
+    "t": "Form di dalam modal",
+    "d": "Tombol di footer terhubung ke form lewat atribut form.",
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-success\" data-bs-toggle=\"modal\" data-bs-target=\"#alamatModal\">Tambah alamat</button>\n</div>\n\n<div class=\"modal fade\" id=\"alamatModal\" tabindex=\"-1\" aria-labelledby=\"judulAlamat\" aria-hidden=\"true\">\n  <div class=\"modal-dialog modal-dialog-scrollable\">\n    <div class=\"modal-content\">\n      <div class=\"modal-header\">\n        <h1 class=\"modal-title fs-5\" id=\"judulAlamat\">Alamat baru</h1>\n        <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\" aria-label=\"Tutup\"></button>\n      </div>\n      <div class=\"modal-body\">\n        <form id=\"formAlamat\">\n          <label for=\"jalan\" class=\"form-label\">Jalan</label>\n          <input id=\"jalan\" class=\"form-control\" required />\n        </form>\n      </div>\n      <div class=\"modal-footer\">\n        <button type=\"submit\" form=\"formAlamat\" class=\"btn btn-primary\">Simpan</button>\n      </div>\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method dan event Modal",
+    "h": [
+     "API",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>getOrCreateInstance(el)</code>",
+      "ambil atau buat instance"
+     ],
+     [
+      "<code>.show()</code> / <code>.hide()</code> / <code>.toggle()</code>",
+      "buka / tutup / balik"
+     ],
+     [
+      "<code>show.bs.modal</code>",
+      "tepat sebelum dibuka"
+     ],
+     [
+      "<code>shown.bs.modal</code>",
+      "setelah animasi buka selesai"
+     ],
+     [
+      "<code>hidden.bs.modal</code>",
+      "setelah tertutup penuh"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Bootstrap 5.3 punya dua lapis kustomisasi. Lapis <b>Sass</b> bekerja saat build: variabel seperti <code>$primary</code> dan <code>$border-radius</code> dipakai untuk menghasilkan seluruh CSS, termasuk warna turunan (hover, <code>-subtle</code>, <code>-emphasis</code>). Lapis <b>variabel CSS</b> bekerja saat halaman berjalan: kelas membaca nilai seperti <code>var(--bs-primary)</code> atau <code>var(--bs-btn-bg)</code>, sehingga menimpa variabel di <code>:root</code> atau di satu elemen langsung mengubah tampilan tanpa build ulang.",
+   "Mode gelap memakai atribut <code>data-bs-theme</code>. Bootstrap menyiapkan dua set variabel warna (terang dan gelap), lalu selektor <code>[data-bs-theme=dark]</code> mengganti nilai variabel untuk elemen itu dan semua anaknya.",
+   "### Praktik terbaik di industri",
+   "Untuk merek perusahaan, pakai Sass agar semua warna turunan konsisten; variabel CSS cocok untuk penyesuaian kecil dan tema yang diganti saat berjalan. Simpan pilihan tema pengguna di <code>localStorage</code> dan hormati pengaturan sistem lewat <code>prefers-color-scheme</code>. Selalu cek kontras warna merek di mode terang dan gelap, misalnya dengan Lighthouse atau WebAIM Contrast Checker.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengganti <code>--bs-primary</code> tetapi tombol tetap biru, karena <code>.btn-primary</code> membaca <code>--bs-btn-bg</code> yang nilainya sudah dihitung saat build; timpa variabel komponennya atau pakai Sass. Lupa mengubah <code>--bs-primary-rgb</code> sehingga kelas dengan transparansi (<code>bg-opacity-*</code>) masih memakai warna lama. Di Sass, variabel ditulis setelah <code>@import \"bootstrap\"</code> sehingga tidak berpengaruh; tulis sebelum import. Gambar logo gelap tidak terlihat di mode gelap; sediakan versi terang.",
+   "### Catatan mentor",
+   "Dashboard admin hampir selalu diminta punya mode gelap. Pertanyaan wawancara: <b>\"Apa beda kustomisasi lewat Sass dan lewat variabel CSS?\"</b> Sass dihitung saat build dan menghasilkan CSS baru, variabel CSS bisa diubah saat halaman berjalan."
+  ],
+  "cara": [
+   {
+    "t": "Menimpa variabel CSS global dan komponen",
+    "d": null,
+    "code": "<style>\n  :root {\n    --bs-primary: #b4532a;\n    --bs-primary-rgb: 180, 83, 42;\n    --bs-border-radius: 0.75rem;\n  }\n  .btn-primary {\n    --bs-btn-bg: #b4532a;\n    --bs-btn-border-color: #b4532a;\n    --bs-btn-hover-bg: #8f4121;\n    --bs-btn-hover-border-color: #8f4121;\n  }\n</style>\n\n<div class=\"container py-3\">\n  <p class=\"text-primary fw-bold\">Teks primary ikut warna merek</p>\n  <button type=\"button\" class=\"btn btn-primary\">Tombol warna merek</button>\n  <div class=\"bg-primary bg-opacity-25 p-2 mt-2\">Latar 25% memakai --bs-primary-rgb</div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Kustomisasi menyeluruh dengan Sass",
+    "d": "Di proyek npm + Vite.",
+    "code": "npm install bootstrap@5.3.9 sass\n\n// src/main.scss\n$primary: #b4532a;\n$success: #2e7d32;\n$border-radius: .75rem;\n$font-family-sans-serif: \"Plus Jakarta Sans\", system-ui, sans-serif;\n\n@import \"bootstrap/scss/bootstrap\";   // variabel ditulis SEBELUM baris ini\n\n// src/main.js\nimport './main.scss';\nimport 'bootstrap';",
+    "lang": "scss"
+   },
+   {
+    "t": "Tombol ganti mode gelap",
+    "d": "Pilihan disimpan di localStorage; tanpa pilihan, ikuti pengaturan sistem.",
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-outline-secondary\" id=\"ganti\">Ganti tema</button>\n  <div class=\"card mt-3\"><div class=\"card-body\">Kartu ikut berubah warna.</div></div>\n  <div class=\"p-3 mt-3 border\" data-bs-theme=\"dark\">Bagian ini selalu gelap.</div>\n</div>\n\n<script>\n  const html = document.documentElement;\n  const sistemGelap = matchMedia('(prefers-color-scheme: dark)').matches;\n  html.dataset.bsTheme = localStorage.getItem('tema') ?? (sistemGelap ? 'dark' : 'light');\n\n  document.getElementById('ganti').addEventListener('click', () => {\n    html.dataset.bsTheme = html.dataset.bsTheme === 'dark' ? 'light' : 'dark';\n    localStorage.setItem('tema', html.dataset.bsTheme);\n  });\n</script>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga cara kustomisasi",
+    "h": [
+     "Cara",
+     "Kapan dihitung",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Variabel CSS <code>--bs-*</code>",
+      "saat halaman berjalan",
+      "penyesuaian kecil, tema dinamis"
+     ],
+     [
+      "Variabel komponen <code>--bs-btn-*</code>",
+      "saat halaman berjalan",
+      "satu jenis komponen"
+     ],
+     [
+      "Sass <code>$primary</code> dan lainnya",
+      "saat build",
+      "warna merek menyeluruh, semua turunan konsisten"
+     ],
+     [
+      "<code>data-bs-theme</code>",
+      "saat halaman berjalan",
+      "mode terang dan gelap"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Halaman landing adalah susunan bagian (*section*) yang masing-masing memakai pola yang sudah dipelajari: navbar dengan collapse, hero dengan tipografi <code>display-*</code>, grid kartu dengan <code>row-cols-*</code>, dan footer. Karena setiap bagian berdiri sendiri di dalam <code>.container</code>-nya, bagian bisa diurutkan ulang atau dipakai di halaman lain tanpa merusak tata letak.",
+   "Tautan menu seperti <code>href=\"#kursus\"</code> melompat ke elemen ber-id sama di halaman yang sama. Properti CSS <code>scroll-margin-top</code> mencegah judul bagian tertutup navbar yang menempel.",
+   "### Praktik terbaik di industri",
+   "Gunakan elemen semantik (<code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code>) dan satu <code>&lt;h1&gt;</code> per halaman. Gambar diberi <code>alt</code>, <code>width</code>, <code>height</code>, dan <code>loading=\"lazy\"</code> untuk gambar di bawah layar pertama. Uji di tiga lebar layar dan jalankan Lighthouse; nilai Accessibility dan Performance di atas 90 adalah target yang wajar untuk portofolio.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hero terlalu tinggi di ponsel karena memakai <code>vh</code> besar; batasi dengan padding. Kartu tidak sama tinggi karena lupa <code>h-100</code>. Judul bagian tertutup navbar <code>sticky-top</code> saat melompat lewat menu; tambahkan <code>scroll-margin-top</code>. Gulir mendatar muncul karena gambar lebih lebar dari layar; tambahkan kelas <code>img-fluid</code>.",
+   "### Catatan mentor",
+   "Proyek ini cocok sebagai portofolio pertama. Ganti isinya dengan usaha nyata di sekitarmu (kursus, kedai, jasa), deploy ke GitHub Pages atau Netlify, dan tulis README berisi tangkapan layar ponsel dan desktop."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka halaman dan hero",
+    "d": null,
+    "code": "<style> section { scroll-margin-top: 72px; } </style>\n\n<header>\n  <nav class=\"navbar navbar-expand-md bg-body-tertiary\" aria-label=\"Menu utama\">\n    <div class=\"container\">\n      <a class=\"navbar-brand fw-bold\" href=\"#\">Ruang Kode</a>\n      <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#menuLanding\"\n              aria-controls=\"menuLanding\" aria-expanded=\"false\" aria-label=\"Buka menu\">\n        <span class=\"navbar-toggler-icon\"></span>\n      </button>\n      <div class=\"collapse navbar-collapse justify-content-end\" id=\"menuLanding\">\n        <div class=\"navbar-nav\">\n          <a class=\"nav-link\" href=\"#kursus\">Kursus</a>\n          <a class=\"nav-link\" href=\"#testimoni\">Testimoni</a>\n        </div>\n      </div>\n    </div>\n  </nav>\n</header>\n\n<main>\n  <section class=\"py-5 text-center bg-body-tertiary\">\n    <div class=\"container\">\n      <h1 class=\"display-5 fw-bold\">Belajar coding dari nol sampai kerja</h1>\n      <p class=\"lead col-lg-8 mx-auto\">Kelas online berbahasa Indonesia dengan proyek nyata.</p>\n      <a href=\"#kursus\" class=\"btn btn-primary btn-lg\">Lihat kursus</a>\n    </div>\n  </section>\n</main>",
+    "lang": "html"
+   },
+   {
+    "t": "Grid kartu kursus",
+    "d": "Satu kolom di ponsel, tiga kolom mulai md.",
+    "code": "<section id=\"kursus\" class=\"py-5\">\n  <div class=\"container\">\n    <h2 class=\"mb-4\">Kursus populer</h2>\n    <div class=\"row row-cols-1 row-cols-md-3 g-4\">\n      <div class=\"col\">\n        <div class=\"card h-100\">\n          <img src=\"https://picsum.photos/seed/html/400/220\" class=\"card-img-top\" alt=\"Kelas HTML dan CSS\" loading=\"lazy\" />\n          <div class=\"card-body d-flex flex-column\">\n            <span class=\"badge text-bg-success align-self-start mb-2\">Gratis</span>\n            <h3 class=\"card-title h5\">HTML dan CSS</h3>\n            <p class=\"card-text\">Buat halaman web pertamamu dalam 2 minggu.</p>\n            <a href=\"#\" class=\"btn btn-outline-primary mt-auto\">Mulai belajar</a>\n          </div>\n        </div>\n      </div>\n      <div class=\"col\">\n        <div class=\"card h-100\">\n          <img src=\"https://picsum.photos/seed/js/400/220\" class=\"card-img-top\" alt=\"Kelas JavaScript\" loading=\"lazy\" />\n          <div class=\"card-body d-flex flex-column\">\n            <span class=\"badge text-bg-primary align-self-start mb-2\">Rp149.000</span>\n            <h3 class=\"card-title h5\">JavaScript</h3>\n            <p class=\"card-text\">Logika, DOM, dan proyek kalkulator.</p>\n            <a href=\"#\" class=\"btn btn-outline-primary mt-auto\">Lihat detail</a>\n          </div>\n        </div>\n      </div>\n      <div class=\"col\">\n        <div class=\"card h-100\">\n          <img src=\"https://picsum.photos/seed/py/400/220\" class=\"card-img-top\" alt=\"Kelas Python\" loading=\"lazy\" />\n          <div class=\"card-body d-flex flex-column\">\n            <span class=\"badge text-bg-primary align-self-start mb-2\">Rp199.000</span>\n            <h3 class=\"card-title h5\">Python Data</h3>\n            <p class=\"card-text\">Analisis data dengan pandas.</p>\n            <a href=\"#\" class=\"btn btn-outline-primary mt-auto\">Lihat detail</a>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n</section>",
+    "lang": "html"
+   },
+   {
+    "t": "Testimoni dan footer",
+    "d": null,
+    "code": "<section id=\"testimoni\" class=\"py-5 bg-body-tertiary\">\n  <div class=\"container\">\n    <h2 class=\"mb-4\">Kata alumni</h2>\n    <div class=\"row g-4\">\n      <div class=\"col-md-6\">\n        <blockquote class=\"border-start border-4 border-primary ps-3\">\n          <p>\"Dua bulan belajar, saya diterima magang frontend.\"</p>\n          <footer class=\"text-body-secondary\">Dimas, Medan</footer>\n        </blockquote>\n      </div>\n      <div class=\"col-md-6\">\n        <blockquote class=\"border-start border-4 border-primary ps-3\">\n          <p>\"Materinya runtut dan contohnya dekat dengan pekerjaan.\"</p>\n          <footer class=\"text-body-secondary\">Sari, Bandung</footer>\n        </blockquote>\n      </div>\n    </div>\n  </div>\n</section>\n\n<footer class=\"py-4 border-top\">\n  <div class=\"container d-flex flex-column flex-md-row justify-content-between gap-2\">\n    <span>&copy; 2026 Ruang Kode</span>\n    <a href=\"mailto:halo@contoh.id\" class=\"link-secondary\">halo@contoh.id</a>\n  </div>\n</footer>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Checklist landing page",
+    "h": [
+     "Bagian",
+     "Kelas kunci",
+     "Dicek"
+    ],
+    "r": [
+     [
+      "Navbar",
+      "<code>navbar-expand-md</code>, <code>sticky-top</code>",
+      "hamburger terbuka di 375px"
+     ],
+     [
+      "Hero",
+      "<code>display-5</code>, <code>lead</code>, <code>btn-lg</code>",
+      "satu <code>&lt;h1&gt;</code>, tombol aksi jelas"
+     ],
+     [
+      "Grid kartu",
+      "<code>row-cols-1 row-cols-md-3</code>, <code>h-100</code>",
+      "tinggi kartu sama"
+     ],
+     [
+      "Gambar",
+      "<code>img-fluid</code> atau <code>card-img-top</code>, <code>loading=\"lazy\"</code>",
+      "tidak ada gulir mendatar"
+     ],
+     [
+      "Footer",
+      "<code>d-flex flex-column flex-md-row</code>",
+      "bertumpuk di ponsel"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dropdown, tab, dan accordion bekerja dengan plugin yang sama polanya: tombol membawa <code>data-bs-toggle</code>, plugin menambah atau menghapus kelas <code>.show</code> (dropdown, collapse) atau <code>.active</code> (tab). Dropdown memakai Popper untuk menghitung posisi menu agar tidak keluar layar. Accordion sebenarnya kumpulan Collapse; atribut <code>data-bs-parent</code> membuat collapse lain di dalam induk yang sama ditutup saat satu dibuka.",
+   "Tab menghubungkan tombol dan panel lewat <code>data-bs-target</code> dan <code>id</code>, lalu mengatur <code>aria-selected</code> sehingga pembaca layar tahu tab mana yang aktif.",
+   "### Praktik terbaik di industri",
+   "Dropdown untuk 3-8 aksi yang tidak sering dipakai (Ubah, Duplikat, Hapus); aksi utama tetap ditampilkan sebagai tombol. Tab untuk beberapa tampilan dari data yang sama (Deskripsi, Spesifikasi, Ulasan). Accordion untuk FAQ atau pengaturan panjang. Sertakan atribut ARIA dari contoh resmi dan jangan menghapusnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menu dropdown terpotong karena induknya <code>overflow: hidden</code>; ubah induknya atau pakai <code>data-bs-display=\"static\"</code>. Tab tidak berpindah karena <code>id</code> panel tidak cocok dengan <code>data-bs-target</code>. Semua bagian accordion bisa terbuka bersamaan karena <code>data-bs-parent</code> lupa ditulis atau id induknya salah. Dropdown tidak terbuka karena yang dipasang bukan bundle sehingga Popper tidak ada.",
+   "### Catatan mentor",
+   "Komponen ini paling sering muncul di dashboard admin. Saat review UI, tanyakan: apakah pengguna perlu melihat semua isi sekaligus? Jika ya, jangan sembunyikan di tab atau accordion."
+  ],
+  "cara": [
+   {
+    "t": "Dropdown aksi di baris produk",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <div class=\"d-flex justify-content-between align-items-center border p-2\">\n    <span>Kopi Gayo 250g</span>\n    <div class=\"dropdown\">\n      <button class=\"btn btn-outline-secondary btn-sm dropdown-toggle\" type=\"button\"\n              data-bs-toggle=\"dropdown\" aria-expanded=\"false\">Aksi</button>\n      <ul class=\"dropdown-menu dropdown-menu-end\">\n        <li><a class=\"dropdown-item\" href=\"#\">Ubah</a></li>\n        <li><a class=\"dropdown-item\" href=\"#\">Duplikat</a></li>\n        <li><hr class=\"dropdown-divider\" /></li>\n        <li><a class=\"dropdown-item text-danger\" href=\"#\">Hapus</a></li>\n      </ul>\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Tab detail produk",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <ul class=\"nav nav-tabs\" role=\"tablist\">\n    <li class=\"nav-item\" role=\"presentation\">\n      <button class=\"nav-link active\" id=\"tab-desk\" data-bs-toggle=\"tab\" data-bs-target=\"#desk\"\n              type=\"button\" role=\"tab\" aria-controls=\"desk\" aria-selected=\"true\">Deskripsi</button>\n    </li>\n    <li class=\"nav-item\" role=\"presentation\">\n      <button class=\"nav-link\" id=\"tab-ulas\" data-bs-toggle=\"tab\" data-bs-target=\"#ulas\"\n              type=\"button\" role=\"tab\" aria-controls=\"ulas\" aria-selected=\"false\">Ulasan (24)</button>\n    </li>\n  </ul>\n  <div class=\"tab-content border border-top-0 p-3\">\n    <div class=\"tab-pane fade show active\" id=\"desk\" role=\"tabpanel\" aria-labelledby=\"tab-desk\">\n      Arabika Gayo, sangrai medium, aroma rempah dan cokelat.\n    </div>\n    <div class=\"tab-pane fade\" id=\"ulas\" role=\"tabpanel\" aria-labelledby=\"tab-ulas\">\n      Rata-rata 4,8 dari 5. \"Wangi dan tidak asam.\"\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Accordion FAQ satu bagian terbuka",
+    "d": "data-bs-parent menunjuk id accordion.",
+    "code": "<div class=\"container py-3\">\n  <div class=\"accordion\" id=\"faq\">\n    <div class=\"accordion-item\">\n      <h2 class=\"accordion-header\">\n        <button class=\"accordion-button\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#faq1\"\n                aria-expanded=\"true\" aria-controls=\"faq1\">Berapa lama pengiriman?</button>\n      </h2>\n      <div id=\"faq1\" class=\"accordion-collapse collapse show\" data-bs-parent=\"#faq\">\n        <div class=\"accordion-body\">2-4 hari kerja untuk Jawa dan Sumatra.</div>\n      </div>\n    </div>\n    <div class=\"accordion-item\">\n      <h2 class=\"accordion-header\">\n        <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#faq2\"\n                aria-expanded=\"false\" aria-controls=\"faq2\">Bisa bayar di tempat?</button>\n      </h2>\n      <div id=\"faq2\" class=\"accordion-collapse collapse\" data-bs-parent=\"#faq\">\n        <div class=\"accordion-body\">Bisa, untuk kota besar dengan biaya tambahan Rp5.000.</div>\n      </div>\n    </div>\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih komponen penyembunyi konten",
+    "h": [
+     "Komponen",
+     "Cocok untuk",
+     "Hindari jika"
+    ],
+    "r": [
+     [
+      "Dropdown",
+      "daftar aksi atau pilihan pendek",
+      "aksi utama yang sering dipakai"
+     ],
+     [
+      "Tab",
+      "beberapa tampilan setara dari satu objek",
+      "isi perlu dibandingkan berdampingan"
+     ],
+     [
+      "Accordion",
+      "FAQ, pengaturan panjang",
+      "semua bagian biasanya dibaca"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Offcanvas memakai mekanisme yang mirip modal: backdrop, kunci gulir, dan focus trap, tetapi panelnya meluncur dari tepi (<code>offcanvas-start</code>, <code>-end</code>, <code>-top</code>, <code>-bottom</code>). Varian responsif seperti <code>offcanvas-lg</code> membuat panel tampil biasa di layar lg ke atas dan baru menjadi offcanvas di layar kecil.",
+   "Tooltip, popover, dan toast bersifat <b>opt-in</b>: Bootstrap tidak memindai halaman untuk mengaktifkannya karena butuh perhitungan posisi atau timer. Kita membuat instance sendiri dengan JavaScript. Toast menyembunyikan diri setelah <code>delay</code> (bawaan 5000 ms) kecuali <code>autohide: false</code>.",
+   "### Praktik terbaik di industri",
+   "Offcanvas untuk menu samping dan panel filter di ponsel. Toast untuk umpan balik singkat yang tidak perlu dijawab (\"Produk masuk keranjang\"); pesan penting yang perlu tindakan tetap memakai alert atau modal. Tooltip hanya untuk keterangan tambahan, karena tidak bisa diakses di layar sentuh; jangan taruh informasi penting hanya di tooltip. Taruh wadah toast di pojok dengan <code>toast-container position-fixed</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tooltip tidak muncul karena belum diinisialisasi dengan <code>new bootstrap.Tooltip(el)</code>. Tooltip pada tombol <code>disabled</code> tidak muncul karena elemen nonaktif tidak menerima event mouse; bungkus tombol dengan <code>&lt;span tabindex=\"0\"&gt;</code>. Toast muncul di tengah konten karena wadahnya tidak <code>position-fixed</code>. Membuat instance toast baru setiap klik; pakai <code>getOrCreateInstance</code>.",
+   "### Catatan mentor",
+   "Kebiasaan bagus yang dinilai saat review: setiap aksi pengguna mendapat umpan balik. Klik \"Tambah ke keranjang\" sebaiknya memunculkan toast, bukan diam saja."
+  ],
+  "cara": [
+   {
+    "t": "Offcanvas filter produk",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <button class=\"btn btn-outline-primary\" type=\"button\" data-bs-toggle=\"offcanvas\" data-bs-target=\"#filter\"\n          aria-controls=\"filter\">Filter</button>\n</div>\n\n<div class=\"offcanvas offcanvas-start\" tabindex=\"-1\" id=\"filter\" aria-labelledby=\"judulFilter\">\n  <div class=\"offcanvas-header\">\n    <h5 class=\"offcanvas-title\" id=\"judulFilter\">Filter produk</h5>\n    <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"offcanvas\" aria-label=\"Tutup\"></button>\n  </div>\n  <div class=\"offcanvas-body\">\n    <div class=\"form-check\"><input class=\"form-check-input\" type=\"checkbox\" id=\"fKopi\" /><label class=\"form-check-label\" for=\"fKopi\">Kopi</label></div>\n    <div class=\"form-check\"><input class=\"form-check-input\" type=\"checkbox\" id=\"fTeh\" /><label class=\"form-check-label\" for=\"fTeh\">Teh</label></div>\n    <button type=\"button\" class=\"btn btn-primary w-100 mt-3\" data-bs-dismiss=\"offcanvas\">Terapkan</button>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Toast saat produk masuk keranjang",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <button type=\"button\" class=\"btn btn-primary\" id=\"btnTambah\">Tambah ke keranjang</button>\n</div>\n\n<div class=\"toast-container p-3\" style=\"position: fixed; bottom: 0; right: 0\">\n  <div id=\"toastKeranjang\" class=\"toast\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">\n    <div class=\"toast-header\">\n      <strong class=\"me-auto\">Keranjang</strong>\n      <small>baru saja</small>\n      <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"toast\" aria-label=\"Tutup\"></button>\n    </div>\n    <div class=\"toast-body\">Kopi Gayo 250g ditambahkan.</div>\n  </div>\n</div>\n\n<script>\n  const toast = bootstrap.Toast.getOrCreateInstance(document.getElementById('toastKeranjang'), { delay: 3000 });\n  document.getElementById('btnTambah').addEventListener('click', () => toast.show());\n</script>",
+    "lang": "html"
+   },
+   {
+    "t": "Tooltip dan popover",
+    "d": "Aktifkan semua elemen bertanda sekaligus.",
+    "code": "<div class=\"container py-4\">\n  <button type=\"button\" class=\"btn btn-secondary\" data-bs-toggle=\"tooltip\" data-bs-title=\"Gratis ongkir di atas Rp200.000\">\n    Info ongkir\n  </button>\n  <button type=\"button\" class=\"btn btn-outline-info\" data-bs-toggle=\"popover\"\n          data-bs-title=\"Cara bayar\" data-bs-content=\"Transfer bank, e-wallet, atau bayar di tempat.\">\n    Cara bayar\n  </button>\n</div>\n\n<script>\n  document.querySelectorAll('[data-bs-toggle=\"tooltip\"]').forEach((el) => new bootstrap.Tooltip(el));\n  document.querySelectorAll('[data-bs-toggle=\"popover\"]').forEach((el) => new bootstrap.Popover(el));\n</script>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Komponen opt-in dan otomatis",
+    "h": [
+     "Komponen",
+     "Aktif lewat",
+     "Perlu JS sendiri?"
+    ],
+    "r": [
+     [
+      "Collapse, modal, offcanvas, dropdown, tab",
+      "<code>data-bs-toggle</code>",
+      "tidak"
+     ],
+     [
+      "Tooltip",
+      "<code>new bootstrap.Tooltip(el)</code>",
+      "ya"
+     ],
+     [
+      "Popover",
+      "<code>new bootstrap.Popover(el)</code>",
+      "ya"
+     ],
+     [
+      "Toast",
+      "<code>bootstrap.Toast.getOrCreateInstance(el).show()</code>",
+      "ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>.table</code> memberi padding, garis, dan lebar penuh pada <code>&lt;table&gt;</code> biasa. Varian seperti <code>.table-striped</code> dan <code>.table-hover</code> memakai variabel <code>--bs-table-*</code> untuk warna baris. <code>.table-responsive</code> adalah pembungkus dengan <code>overflow-x: auto</code>: tabel tetap lebar aslinya, tetapi bisa digulir ke samping di dalam pembungkus tanpa membuat seluruh halaman ikut melebar.",
+   "List group dan pagination adalah daftar (<code>&lt;ul&gt;</code>) yang diberi gaya. Pagination hanya tampilan; logika berpindah halaman tetap ditangani server atau JavaScript.",
+   "### Praktik terbaik di industri",
+   "Angka di tabel rata kanan (<code>text-end</code>) dan memakai pemisah ribuan agar mudah dibandingkan. Beri <code>&lt;caption&gt;</code> atau judul yang menjelaskan isi tabel, dan <code>scope=\"col\"</code> pada judul kolom. Untuk data ratusan baris, tampilkan 10-25 baris per halaman dengan pagination, dan tampilkan informasi \"Menampilkan 1-10 dari 128\". Tandai halaman aktif dengan <code>aria-current=\"page\"</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tabel melebar keluar layar di ponsel karena lupa pembungkus <code>.table-responsive</code>. Kelas <code>.table-responsive</code> ditaruh di <code>&lt;table&gt;</code>, padahal harus di <code>&lt;div&gt;</code> pembungkusnya. Status pesanan hanya dibedakan warna sehingga pengguna buta warna kesulitan; tambahkan teks di badge. Tombol pagination \"Sebelumnya\" di halaman 1 masih bisa diklik; beri <code>.disabled</code>.",
+   "### Catatan mentor",
+   "Tabel data adalah inti dashboard admin. Di portofolio, tunjukkan tabel yang bisa dicari, diurutkan, dan dipaginasi; itu kombinasi yang sering diminta di tes kerja."
+  ],
+  "cara": [
+   {
+    "t": "Tabel pesanan responsif",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <div class=\"table-responsive\">\n    <table class=\"table table-striped table-hover align-middle\">\n      <caption>Pesanan terbaru, 18 Desember 2026</caption>\n      <thead class=\"table-light\">\n        <tr>\n          <th scope=\"col\">No</th>\n          <th scope=\"col\">Pelanggan</th>\n          <th scope=\"col\">Kota</th>\n          <th scope=\"col\" class=\"text-end\">Total</th>\n          <th scope=\"col\">Status</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr><td>#1024</td><td>Rina</td><td>Medan</td><td class=\"text-end\">Rp170.000</td><td><span class=\"badge text-bg-success\">Selesai</span></td></tr>\n        <tr><td>#1025</td><td>Bayu</td><td>Jakarta</td><td class=\"text-end\">Rp95.000</td><td><span class=\"badge text-bg-warning\">Dikirim</span></td></tr>\n        <tr><td>#1026</td><td>Sari</td><td>Bandung</td><td class=\"text-end\">Rp44.000</td><td><span class=\"badge text-bg-danger\">Dibatalkan</span></td></tr>\n      </tbody>\n      <tfoot>\n        <tr class=\"fw-bold\"><td colspan=\"3\">Total</td><td class=\"text-end\">Rp309.000</td><td></td></tr>\n      </tfoot>\n    </table>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "List group dengan badge",
+    "d": null,
+    "code": "<div class=\"container py-3\" style=\"max-width: 420px\">\n  <ul class=\"list-group\">\n    <li class=\"list-group-item d-flex justify-content-between align-items-center\">\n      Pesanan baru <span class=\"badge text-bg-primary rounded-pill\">12</span>\n    </li>\n    <li class=\"list-group-item d-flex justify-content-between align-items-center\">\n      Menunggu pembayaran <span class=\"badge text-bg-warning rounded-pill\">4</span>\n    </li>\n    <li class=\"list-group-item list-group-item-action active\" aria-current=\"true\">Pengaturan toko</li>\n    <li class=\"list-group-item disabled\" aria-disabled=\"true\">Laporan pajak (segera)</li>\n  </ul>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Pagination dengan informasi jumlah data",
+    "d": null,
+    "code": "<div class=\"container py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2\">\n  <span class=\"text-body-secondary\">Menampilkan 1-10 dari 128 pesanan</span>\n  <nav aria-label=\"Halaman pesanan\">\n    <ul class=\"pagination mb-0\">\n      <li class=\"page-item disabled\"><a class=\"page-link\">Sebelumnya</a></li>\n      <li class=\"page-item active\" aria-current=\"page\"><a class=\"page-link\" href=\"?hal=1\">1</a></li>\n      <li class=\"page-item\"><a class=\"page-link\" href=\"?hal=2\">2</a></li>\n      <li class=\"page-item\"><a class=\"page-link\" href=\"?hal=3\">3</a></li>\n      <li class=\"page-item\"><a class=\"page-link\" href=\"?hal=2\">Berikutnya</a></li>\n    </ul>\n  </nav>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kelas tabel",
+    "h": [
+     "Kelas",
+     "Efek"
+    ],
+    "r": [
+     [
+      "<code>table</code>",
+      "gaya dasar tabel"
+     ],
+     [
+      "<code>table-striped</code>",
+      "baris belang"
+     ],
+     [
+      "<code>table-hover</code>",
+      "baris disorot saat kursor di atasnya"
+     ],
+     [
+      "<code>table-sm</code>",
+      "padding lebih rapat"
+     ],
+     [
+      "<code>table-bordered</code>",
+      "garis di semua sel"
+     ],
+     [
+      "<code>table-responsive</code> (di div pembungkus)",
+      "gulir mendatar di layar kecil"
+     ]
+    ]
+   }
+  ]
+ },
+ "bs-4-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>.hstack</code> dan <code>.vstack</code> adalah singkatan flexbox: <code>hstack</code> = <code>display: flex; flex-direction: row; align-items: center</code>, <code>vstack</code> = flex kolom. Jarak antaranak diatur dengan <code>gap-*</code>, dan <code>ms-auto</code> pada satu anak memberi margin kiri otomatis sehingga anak itu dan sesudahnya terdorong ke kanan.",
+   "Utilitas posisi mengatur <code>position</code> dan <code>top</code>/<code>bottom</code>/<code>start</code>/<code>end</code> dengan nilai 0, 50, atau 100%. <code>translate-middle</code> menggeser elemen -50% ke kiri dan atas sehingga titik tengahnya tepat di koordinat itu, cocok untuk badge di pojok. <code>.ratio</code> memakai padding persen untuk menjaga rasio, lalu anak langsungnya diposisikan absolut memenuhi kotak.",
+   "### Praktik terbaik di industri",
+   "Pakai stack untuk susunan satu arah yang sederhana (toolbar, daftar tombol) dan grid untuk tata letak dua dimensi. Untuk thumbnail produk dengan ukuran asli berbeda-beda, gabungkan <code>.ratio</code> dengan <code>object-fit-cover</code> agar semua kotak seragam. Badge notifikasi diberi teks tersembunyi (<code>visually-hidden</code>) agar pembaca layar membacakan artinya, bukan hanya angka.",
+   "### Kesalahan umum dan cara men-debug",
+   "Badge posisi absolut terbang ke pojok halaman karena induknya tidak <code>position-relative</code>. Video di dalam <code>.ratio</code> tidak memenuhi kotak karena bukan anak langsung. <code>object-fit-cover</code> memotong bagian penting gambar; atur titik fokus dengan CSS <code>object-position</code>. <code>ms-auto</code> tidak berpengaruh karena induknya bukan flex.",
+   "### Catatan mentor",
+   "Utilitas lanjutan ini yang membuat tampilan terasa \"jadi\": badge di ikon keranjang, thumbnail rapi, dan toolbar sejajar. Gabungkan dengan proyek halaman kursus untuk portofolio yang lebih matang."
+  ],
+  "cara": [
+   {
+    "t": "Toolbar dengan hstack dan ms-auto",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <div class=\"hstack gap-2 border p-2\">\n    <strong>Produk</strong>\n    <span class=\"badge text-bg-secondary\">128</span>\n    <input class=\"form-control form-control-sm ms-auto\" style=\"max-width: 200px\" placeholder=\"Cari...\" />\n    <button type=\"button\" class=\"btn btn-primary btn-sm\">Tambah</button>\n  </div>\n  <div class=\"vstack gap-2 mt-3\" style=\"max-width: 280px\">\n    <button type=\"button\" class=\"btn btn-outline-secondary\">Ekspor CSV</button>\n    <button type=\"button\" class=\"btn btn-outline-secondary\">Cetak</button>\n  </div>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Badge notifikasi di pojok tombol",
+    "d": null,
+    "code": "<div class=\"container py-4\">\n  <button type=\"button\" class=\"btn btn-primary position-relative\">\n    Keranjang\n    <span class=\"position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger\">\n      3 <span class=\"visually-hidden\">item di keranjang</span>\n    </span>\n  </button>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Video dan thumbnail dengan rasio tetap",
+    "d": null,
+    "code": "<div class=\"container py-3\">\n  <div class=\"ratio ratio-16x9 mb-3\" style=\"max-width: 560px\">\n    <iframe src=\"https://www.youtube.com/embed/ID_VIDEO\" title=\"Video profil toko\" allowfullscreen></iframe>\n  </div>\n\n  <div class=\"row row-cols-3 g-2\" style=\"max-width: 360px\">\n    <div class=\"col\"><div class=\"ratio ratio-1x1\"><img src=\"https://picsum.photos/seed/a/600/300\" class=\"object-fit-cover rounded\" alt=\"Kopi\" /></div></div>\n    <div class=\"col\"><div class=\"ratio ratio-1x1\"><img src=\"https://picsum.photos/seed/b/300/600\" class=\"object-fit-cover rounded\" alt=\"Teh\" /></div></div>\n    <div class=\"col\"><div class=\"ratio ratio-1x1\"><img src=\"https://picsum.photos/seed/c/500/500\" class=\"object-fit-cover rounded\" alt=\"Madu\" /></div></div>\n  </div>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Utilitas posisi dan rasio",
+    "h": [
+     "Kelas",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>hstack</code> / <code>vstack</code> + <code>gap-*</code>",
+      "flex baris / kolom dengan jarak"
+     ],
+     [
+      "<code>ms-auto</code>",
+      "dorong elemen ke kanan dalam flex"
+     ],
+     [
+      "<code>position-relative</code> / <code>position-absolute</code>",
+      "induk acuan / elemen yang diposisikan"
+     ],
+     [
+      "<code>top-0 start-100 translate-middle</code>",
+      "titik tengah di pojok kanan atas induk"
+     ],
+     [
+      "<code>ratio ratio-16x9</code> / <code>ratio-1x1</code>",
+      "kotak dengan rasio tetap"
+     ],
+     [
+      "<code>object-fit-cover</code>",
+      "gambar memenuhi kotak tanpa gepeng"
+     ]
+    ]
+   }
+  ]
+ }
+}
