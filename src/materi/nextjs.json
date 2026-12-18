@@ -1,0 +1,838 @@
+{
+ "nextjs-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Next.js adalah <b>framework</b> di atas React. React hanya mengurus tampilan; Next.js menambahkan hal yang dibutuhkan aplikasi nyata: routing berbasis folder, rendering di server, bundler (<b>Turbopack</b>, bawaan sejak Next.js 16), optimasi gambar dan font, serta cara membuat API di proyek yang sama.",
+   "Saat pengguna membuka <code>/</code>, server Next.js menjalankan komponen React untuk halaman itu dan mengirim <b>HTML jadi</b> ke browser. Pengguna langsung melihat isi halaman (baik untuk SEO dan HP lambat). Setelah JavaScript termuat, React \"menghidupkan\" HTML itu supaya tombol bisa diklik; proses ini disebut <b>hydration</b> (pelajaran 2-3).",
+   "Halaman bisa dibuat <b>statis</b> (HTML dibuat sekali saat <code>npm run build</code>, lalu disajikan dari CDN) atau <b>dinamis</b> (dibuat ulang setiap permintaan). Next.js memilih otomatis berdasarkan kode Anda, dan hasilnya terlihat di ringkasan build.",
+   "### Praktik terbaik di industri",
+   "Mulai dengan <code>npx create-next-app@latest</code> dan terima pilihan bawaan: TypeScript, ESLint, Tailwind CSS, App Router, dan alias impor <code>@/*</code>. Pakai <b>App Router</b> (folder <code>app/</code>) untuk proyek baru; Pages Router (folder <code>pages/</code>) hanya untuk merawat proyek lama. Kunci versi Node.js di tim (minimal Node 20) dan jalankan <code>npm run build</code> secara lokal sebelum push, karena build memeriksa tipe dan menemukan error yang tidak muncul saat <code>npm run dev</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur folder <code>pages/</code> dan <code>app/</code> sehingga bingung rute mana yang aktif. Mengira <code>npm run dev</code> sama dengan produksi: mode dev selalu merender ulang dan lebih lambat, jadi ukur performa dengan <code>npm run build &amp;&amp; npm run start</code>. Port 3000 sudah dipakai: Next.js akan menawarkan port lain, perhatikan alamat di terminal. Error tampil sebagai lapisan merah di browser; baca baris pertama dan nama file yang disebut.",
+   "### Catatan mentor",
+   "Next.js adalah framework React yang paling banyak diminta di lowongan frontend dan fullstack. Pertanyaan wawancara: <b>\"Apa beda React dan Next.js?\"</b> (library tampilan lawan framework lengkap dengan routing dan rendering server) dan <b>\"Apa beda SSR, SSG, dan CSR?\"</b> Jawab dengan contoh: halaman blog cocok statis, dasbor pengguna cocok dinamis."
+  ],
+  "cara": [
+   {
+    "t": "Buat proyek baru",
+    "d": null,
+    "code": "npx create-next-app@latest tokoku\n# pilih bawaan: TypeScript, ESLint, Tailwind CSS, App Router, Turbopack\ncd tokoku\nnpm run dev\n# buka http://localhost:3000",
+    "lang": "bash"
+   },
+   {
+    "t": "Struktur proyek yang dihasilkan",
+    "d": null,
+    "code": "tokoku/\n  app/\n    layout.tsx      kerangka HTML untuk semua halaman\n    page.tsx        halaman untuk alamat /\n    globals.css     gaya global (memuat Tailwind)\n  public/           file statis, misalnya /logo.svg\n  next.config.ts    pengaturan Next.js\n  tsconfig.json     pengaturan TypeScript dan alias @/*\n  package.json",
+    "lang": "text"
+   },
+   {
+    "t": "Ubah halaman pertama",
+    "d": "Simpan file, browser langsung diperbarui (Fast Refresh).",
+    "code": "// app/page.tsx\nexport default function Beranda() {\n  const produk = ['Kopi Gayo', 'Teh Melati', 'Cokelat Bali'];\n  return (\n    <main className=\"p-8\">\n      <h1 className=\"text-3xl font-bold\">Tokoku</h1>\n      <p className=\"text-gray-600\">Produk lokal pilihan</p>\n      <ul className=\"mt-4 list-disc pl-6\">\n        {produk.map((nama) => (\n          <li key={nama}>{nama}</li>\n        ))}\n      </ul>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Build seperti di produksi",
+    "d": "Ringkasan build menunjukkan setiap rute statis atau dinamis.",
+    "code": "npm run build\n# Route (app)        Size\n# ┌ ○ /              1.2 kB\n# └ ○ /_not-found\n# ○  (Static)  dibuat sebagai HTML statis\nnpm run start",
+    "lang": "bash"
+   }
+  ]
+ },
+ "nextjs-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "App Router memetakan <b>folder menjadi alamat</b>. <code>app/page.tsx</code> menjadi <code>/</code>, <code>app/produk/page.tsx</code> menjadi <code>/produk</code>, dan <code>app/akun/pengaturan/page.tsx</code> menjadi <code>/akun/pengaturan</code>. Hanya file bernama khusus (<code>page</code>, <code>layout</code>, dan lain-lain) yang menjadi bagian rute; file lain di folder yang sama aman untuk komponen pembantu.",
+   "<code>layout.tsx</code> membungkus semua halaman di foldernya dan subfoldernya lewat prop <code>children</code>. Saat pengguna pindah dari <code>/akun/profil</code> ke <code>/akun/pesanan</code>, layout <code>/akun</code> <b>tidak di-render ulang</b>, sehingga sidebar dan isian form di layout tetap. Root layout di <code>app/layout.tsx</code> wajib ada dan wajib berisi <code>&lt;html&gt;</code> dan <code>&lt;body&gt;</code>.",
+   "Komponen <code>&lt;Link&gt;</code> merender <code>&lt;a&gt;</code> biasa, tetapi saat diklik ia berpindah halaman <b>tanpa memuat ulang seluruh halaman</b> dan memuat terlebih dahulu (*prefetch*) halaman yang tautannya terlihat di layar, sehingga perpindahan terasa instan.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>route group</b> berupa folder dalam kurung, misalnya <code>(toko)</code> dan <code>(admin)</code>, untuk mengelompokkan rute dengan layout berbeda tanpa mengubah alamat. Awali folder pembantu dengan garis bawah, misalnya <code>_components</code>, supaya tidak pernah menjadi rute. Gunakan <code>&lt;Link&gt;</code> untuk tautan di dalam situs dan <code>&lt;a&gt;</code> biasa untuk situs luar. Taruh navigasi yang sama di layout, bukan disalin ke setiap halaman.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat <code>app/produk.tsx</code> dan berharap jadi <code>/produk</code>: yang benar <code>app/produk/page.tsx</code>. Lupa <code>export default</code> di <code>page.tsx</code> sehingga muncul error \"default export is not a React Component\". Menaruh <code>&lt;html&gt;</code> di layout anak, padahal hanya boleh di root layout. Jika alamat menghasilkan 404, periksa nama folder (huruf besar kecil berpengaruh di server Linux) dan pastikan file bernama <code>page.tsx</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa layout tidak di-render ulang saat pindah halaman, dan apa untungnya?\"</b> (state terjaga, lebih sedikit kerja) dan <b>\"Apa itu prefetch pada Link?\"</b> Di proyek tim, sepakati struktur folder sejak awal; memindahkan rute belakangan berarti mengubah banyak tautan."
+  ],
+  "cara": [
+   {
+    "t": "Root layout dengan navigasi",
+    "d": "Layout membungkus semua halaman lewat children.",
+    "code": "// app/layout.tsx\nimport Link from 'next/link';\nimport './globals.css';\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"id\">\n      <body className=\"min-h-screen bg-stone-50\">\n        <nav className=\"flex gap-4 border-b p-4\">\n          <Link href=\"/\">Beranda</Link>\n          <Link href=\"/produk\">Produk</Link>\n          <Link href=\"/akun/profil\">Akun</Link>\n        </nav>\n        {children}\n      </body>\n    </html>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Halaman di folder bersarang",
+    "d": "Setiap folder dengan page.tsx menjadi satu alamat.",
+    "code": "// app/produk/page.tsx  ->  /produk\nexport default function HalamanProduk() {\n  return <h1 className=\"p-4 text-2xl font-bold\">Semua produk</h1>;\n}\n\n// app/akun/profil/page.tsx  ->  /akun/profil\nexport default function Profil() {\n  return <h2 className=\"text-xl\">Profil saya</h2>;\n}\n\n// app/akun/pesanan/page.tsx  ->  /akun/pesanan\nexport default function Pesanan() {\n  return <h2 className=\"text-xl\">Riwayat pesanan</h2>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Layout bersarang untuk /akun",
+    "d": "Sidebar tetap saat berpindah antarhalaman akun.",
+    "code": "// app/akun/layout.tsx\nimport Link from 'next/link';\n\nexport default function LayoutAkun({ children }: { children: React.ReactNode }) {\n  return (\n    <div className=\"grid grid-cols-[200px_1fr] gap-6 p-4\">\n      <aside className=\"flex flex-col gap-2\">\n        <Link href=\"/akun/profil\">Profil</Link>\n        <Link href=\"/akun/pesanan\">Pesanan</Link>\n      </aside>\n      <section>{children}</section>\n    </div>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Route group dan folder pribadi",
+    "d": "Folder (kurung) dan _garisbawah tidak mengubah alamat.",
+    "code": "app/\n  layout.tsx\n  (toko)/\n    page.tsx              -> /\n    produk/page.tsx       -> /produk\n  (admin)/\n    layout.tsx            layout khusus admin\n    dasbor/page.tsx       -> /dasbor\n  _components/\n    KartuProduk.tsx       bukan rute, hanya komponen",
+    "lang": "text"
+   }
+  ]
+ },
+ "nextjs-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Folder dalam kurung siku, misalnya <code>app/produk/[slug]/</code>, adalah <b>segmen dinamis</b>: satu <code>page.tsx</code> melayani <code>/produk/kopi-gayo</code>, <code>/produk/teh-melati</code>, dan seterusnya. Nilai segmen dikirim ke halaman lewat prop <code>params</code>. Sejak Next.js 15, <code>params</code> adalah <b>Promise</b>, jadi halaman dibuat <code>async</code> dan nilainya diambil dengan <code>await params</code>.",
+   "<code>generateStaticParams</code> memberi tahu Next.js daftar slug yang sudah diketahui, sehingga halaman-halaman itu dibuat sebagai HTML statis saat build. Slug lain tetap bisa dibuka dan dirender saat diminta. <code>notFound()</code> menghentikan render dan menampilkan file <code>not-found.tsx</code> dengan status 404.",
+   "<b>Metadata</b> (judul tab, deskripsi, gambar saat dibagikan di WhatsApp) diekspor dari <code>page.tsx</code> atau <code>layout.tsx</code>. Pakai objek <code>metadata</code> untuk nilai tetap dan fungsi <code>generateMetadata</code> jika nilainya bergantung pada data. Next.js menggabungkan metadata dari layout dan halaman, lalu menulisnya ke <code>&lt;head&gt;</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>slug</b> yang mudah dibaca (<code>kopi-gayo</code>) daripada ID angka untuk halaman publik, karena lebih baik untuk SEO. Isi <code>title.template</code> di root layout, misalnya <code>'%s | Tokoku'</code>, supaya setiap halaman cukup menulis namanya. Selalu panggil <code>notFound()</code> jika data tidak ada, bukan merender halaman kosong. Data yang dipakai di <code>generateMetadata</code> dan halaman cukup diambil sekali; Next.js menyatukan <code>fetch</code> yang sama dalam satu permintaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>params.slug</code> tanpa <code>await</code> di Next.js 15 ke atas: nilainya <code>undefined</code> dan muncul peringatan di terminal. Nama folder <code>[slug]</code> harus sama persis dengan nama properti yang dibaca. Lupa <code>notFound()</code> sehingga halaman error 500 karena membaca properti dari <code>null</code>. Periksa hasil metadata dengan klik kanan, View Page Source, lalu cari <code>&lt;title&gt;</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat ribuan halaman produk tetap cepat dan bagus untuk SEO?\"</b> Jawaban: segmen dinamis, <code>generateStaticParams</code> untuk produk populer, dan <code>generateMetadata</code> untuk judul dan gambar. Sebut juga gambar Open Graph agar tautan terlihat menarik saat dibagikan."
+  ],
+  "cara": [
+   {
+    "t": "Metadata tetap dan template judul",
+    "d": "Halaman cukup menulis namanya sendiri.",
+    "code": "// app/layout.tsx\nimport type { Metadata } from 'next';\n\nexport const metadata: Metadata = {\n  title: { default: 'Tokoku', template: '%s | Tokoku' },\n  description: 'Produk lokal pilihan dari seluruh Nusantara',\n};\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"id\">\n      <body>{children}</body>\n    </html>\n  );\n}\n\n// app/produk/page.tsx\nexport const metadata = { title: 'Semua produk' };   // tab: \"Semua produk | Tokoku\"\nexport default function HalamanProduk() {\n  return <h1>Semua produk</h1>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Halaman produk dengan segmen [slug]",
+    "d": "params adalah Promise, jadi di-await.",
+    "code": "// lib/produk.ts\nexport type Produk = { slug: string; nama: string; harga: number; deskripsi: string };\n\nconst DATA: Produk[] = [\n  { slug: 'kopi-gayo', nama: 'Kopi Gayo', harga: 85000, deskripsi: 'Arabika dari Aceh' },\n  { slug: 'teh-melati', nama: 'Teh Melati', harga: 30000, deskripsi: 'Teh wangi dari Jawa' },\n];\n\nexport async function ambilProduk(slug: string) {\n  return DATA.find((p) => p.slug === slug) ?? null;\n}\nexport async function semuaSlug() {\n  return DATA.map((p) => p.slug);\n}\n\n// app/produk/[slug]/page.tsx\nimport { notFound } from 'next/navigation';\nimport { ambilProduk } from '@/lib/produk';\n\nexport default async function DetailProduk({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;\n  const p = await ambilProduk(slug);\n  if (!p) notFound();\n  return (\n    <main className=\"p-4\">\n      <h1 className=\"text-2xl font-bold\">{p.nama}</h1>\n      <p>{p.deskripsi}</p>\n      <p>Rp{p.harga.toLocaleString('id-ID')}</p>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Halaman statis dan metadata dari data",
+    "d": null,
+    "code": "// app/produk/[slug]/page.tsx  (tambahan di atas komponen)\nimport type { Metadata } from 'next';\nimport { ambilProduk, semuaSlug } from '@/lib/produk';\n\nexport async function generateStaticParams() {\n  return (await semuaSlug()).map((slug) => ({ slug }));\n}\n\nexport async function generateMetadata(\n  { params }: { params: Promise<{ slug: string }> },\n): Promise<Metadata> {\n  const p = await ambilProduk((await params).slug);\n  if (!p) return { title: 'Produk tidak ditemukan' };\n  return {\n    title: p.nama,\n    description: p.deskripsi,\n    openGraph: { title: p.nama, description: p.deskripsi },\n  };\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Halaman 404 khusus",
+    "d": "Ditampilkan setiap kali notFound() dipanggil.",
+    "code": "// app/produk/[slug]/not-found.tsx\nimport Link from 'next/link';\n\nexport default function ProdukTidakAda() {\n  return (\n    <main className=\"p-8 text-center\">\n      <h1 className=\"text-2xl font-bold\">Produk tidak ditemukan</h1>\n      <p>Mungkin produk ini sudah tidak dijual.</p>\n      <Link href=\"/produk\" className=\"text-teal-700 underline\">Lihat semua produk</Link>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk segmen rute",
+    "h": [
+     "Folder",
+     "Contoh alamat",
+     "Nilai params"
+    ],
+    "r": [
+     [
+      "<code>[slug]</code>",
+      "<code>/produk/kopi-gayo</code>",
+      "<code>{ slug: 'kopi-gayo' }</code>"
+     ],
+     [
+      "<code>[...slug]</code>",
+      "<code>/docs/a/b</code>",
+      "<code>{ slug: ['a', 'b'] }</code> (wajib ada minimal satu)"
+     ],
+     [
+      "<code>[[...slug]]</code>",
+      "<code>/docs</code> atau <code>/docs/a</code>",
+      "<code>{}</code> atau <code>{ slug: ['a'] }</code>"
+     ]
+    ]
+   },
+   {
+    "c": "File khusus di satu folder rute",
+    "h": [
+     "File",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>page.tsx</code>",
+      "isi halaman, membuat alamat bisa dibuka"
+     ],
+     [
+      "<code>layout.tsx</code>",
+      "pembungkus yang tetap saat pindah halaman"
+     ],
+     [
+      "<code>not-found.tsx</code>",
+      "tampilan saat <code>notFound()</code> dipanggil"
+     ],
+     [
+      "<code>error.tsx</code>",
+      "tampilan saat terjadi error (pelajaran 3-2)"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di App Router, setiap komponen adalah <b>Server Component</b> secara bawaan. Kodenya hanya berjalan di server: boleh <code>async</code>, boleh membaca database atau file, dan <b>kodenya tidak dikirim ke browser</b>, sehingga JavaScript yang diunduh pengguna lebih kecil. Hasilnya dikirim sebagai format khusus (*RSC payload*) yang dipakai React untuk menyusun HTML.",
+   "Komponen yang butuh interaksi (<code>useState</code>, <code>onClick</code>, <code>useEffect</code>, <code>localStorage</code>) harus menjadi <b>Client Component</b> dengan menulis <code>'use client'</code> di baris pertama file. Direktif ini menandai <b>batas</b>: file itu dan semua yang diimpornya ikut dikirim ke browser. Client Component tetap dirender ke HTML di server untuk tampilan awal, lalu di-hydrate di browser.",
+   "Data yang dikirim dari Server Component ke Client Component lewat props harus bisa diubah menjadi teks (*serializable*): string, angka, array, objek biasa. Fungsi biasa dan instance class tidak bisa dikirim.",
+   "### Praktik terbaik di industri",
+   "Biarkan halaman dan layout tetap Server Component; jadikan Client Component <b>sekecil mungkin</b>, misalnya hanya tombol atau form, bukan seluruh halaman. Tulis <code>import 'server-only'</code> di modul yang menyimpan kode rahasia (akses database, kunci API) supaya build gagal jika modul itu tidak sengaja diimpor dari Client Component. Ambil data di server, lalu kirim hanya field yang dibutuhkan ke client.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"You're importing a component that needs useState\" berarti hook dipakai di Server Component: tambahkan <code>'use client'</code> di file komponen itu. <code>'use client'</code> harus di baris paling atas, sebelum import. Menaruh <code>'use client'</code> di <code>page.tsx</code> membuat seluruh halaman dan anaknya masuk ke bundle browser; pindahkan bagian interaktif ke komponen terpisah. <code>console.log</code> di Server Component muncul di <b>terminal</b>, bukan di konsol browser.",
+   "### Catatan mentor",
+   "Ini topik wawancara Next.js paling sering: <b>\"Kapan memakai Server Component dan kapan Client Component?\"</b> Jawaban yang baik menyebut keamanan (rahasia tetap di server), ukuran bundle, dan interaktivitas. Pertanyaan lanjutan: <b>\"Apakah Client Component dirender di server?\"</b> Ya, untuk HTML awal."
+  ],
+  "cara": [
+   {
+    "t": "Modul database yang hanya untuk server",
+    "d": "server-only membuat build gagal jika diimpor dari client.",
+    "code": "// lib/db.ts\nimport 'server-only';\n\ntype Produk = { id: number; slug: string; nama: string; harga: number; stok: number };\n\nconst tabel: Produk[] = [\n  { id: 1, slug: 'kopi-gayo', nama: 'Kopi Gayo', harga: 85000, stok: 12 },\n  { id: 2, slug: 'teh-melati', nama: 'Teh Melati', harga: 30000, stok: 0 },\n];\n\n// tiruan sederhana klien database (di proyek nyata: Prisma atau Drizzle)\nexport const db = {\n  produk: {\n    findMany: async () => tabel,\n    findBySlug: async (slug: string) => tabel.find((p) => p.slug === slug) ?? null,\n  },\n};",
+    "lang": "tsx"
+   },
+   {
+    "t": "Server Component membaca data langsung",
+    "d": "Tidak perlu API terpisah; kode ini tidak dikirim ke browser.",
+    "code": "// app/produk/page.tsx\nimport { db } from '@/lib/db';\n\nexport default async function HalamanProduk() {\n  const daftar = await db.produk.findMany();\n  console.log('dirender di server, jumlah produk:', daftar.length);\n  return (\n    <ul className=\"space-y-2 p-4\">\n      {daftar.map((p) => (\n        <li key={p.id}>\n          {p.nama}: Rp{p.harga.toLocaleString('id-ID')}\n        </li>\n      ))}\n    </ul>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Client Component untuk interaksi",
+    "d": "'use client' di baris pertama.",
+    "code": "// components/TombolKeranjang.tsx\n'use client';\nimport { useState } from 'react';\n\nexport default function TombolKeranjang({ nama, stok }: { nama: string; stok: number }) {\n  const [jumlah, setJumlah] = useState(0);\n  const habis = jumlah >= stok;\n  return (\n    <button\n      onClick={() => setJumlah(jumlah + 1)}\n      disabled={habis}\n      className=\"rounded bg-amber-700 px-3 py-1 text-white disabled:opacity-50\"\n    >\n      {habis ? 'Stok habis' : `Tambah ${nama} (${jumlah})`}\n    </button>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Menggabungkan keduanya",
+    "d": "Server mengambil data, client hanya menerima field yang perlu.",
+    "code": "// app/produk/[slug]/page.tsx\nimport { notFound } from 'next/navigation';\nimport { db } from '@/lib/db';\nimport TombolKeranjang from '@/components/TombolKeranjang';\n\nexport default async function Detail({ params }: { params: Promise<{ slug: string }> }) {\n  const p = await db.produk.findBySlug((await params).slug);\n  if (!p) notFound();\n  return (\n    <main className=\"space-y-3 p-4\">\n      <h1 className=\"text-2xl font-bold\">{p.nama}</h1>\n      <TombolKeranjang nama={p.nama} stok={p.stok} />\n    </main>\n  );\n}",
+    "lang": "tsx"
+   }
+  ]
+ },
+ "nextjs-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Client Component <b>tidak boleh mengimpor</b> Server Component, karena semua yang diimpor dari file <code>'use client'</code> ikut menjadi kode browser. Tetapi Client Component <b>boleh menerima</b> Server Component sebagai <code>children</code> atau prop lain. Server Component itu dirender lebih dulu di server, lalu hasilnya diselipkan ke tempat yang disediakan Client Component.",
+   "Pola ini membuat Anda bisa membungkus seluruh aplikasi dengan *provider* (tema, keranjang, notifikasi) yang memakai Context React, sementara halaman di dalamnya tetap Server Component. Context hanya bisa dibuat di Client Component.",
+   "### Praktik terbaik di industri",
+   "Buat satu file <code>app/providers.tsx</code> berisi semua provider client, lalu pakai di root layout. Dorong <code>'use client'</code> ke <b>daun pohon komponen</b>: kartu produk tetap server, hanya tombol \"Tambah\" di dalamnya yang client. Kirim data yang sudah diolah (string tanggal, angka) ke client, bukan objek <code>Date</code> atau hasil mentah database. Jika library pihak ketiga belum menulis <code>'use client'</code>, bungkus ulang di file client milik Anda sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"Functions cannot be passed directly to Client Components\": Anda mengirim fungsi biasa sebagai prop dari server ke client; pindahkan fungsi itu ke dalam Client Component (atau jadikan Server Action di pelajaran 3-3). Error \"createContext only works in Client Components\": provider Context ditulis di file tanpa <code>'use client'</code>. Jika bundle tiba-tiba besar, cari file <code>'use client'</code> yang mengimpor banyak modul.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana memakai Context di App Router tanpa membuat semua halaman jadi client?\"</b> Jawabannya pola provider + <code>children</code>. Reviewer senior sering memeriksa di mana <code>'use client'</code> diletakkan; letak yang terlalu tinggi adalah temuan code review yang umum."
+  ],
+  "cara": [
+   {
+    "t": "Provider keranjang dengan Context",
+    "d": "Context hanya bisa di Client Component.",
+    "code": "// app/providers.tsx\n'use client';\nimport { createContext, useContext, useState } from 'react';\n\ntype Keranjang = { jumlah: number; tambah: () => void };\nconst KeranjangCtx = createContext<Keranjang | null>(null);\n\nexport function Providers({ children }: { children: React.ReactNode }) {\n  const [jumlah, setJumlah] = useState(0);\n  return (\n    <KeranjangCtx.Provider value={{ jumlah, tambah: () => setJumlah((n) => n + 1) }}>\n      {children}\n    </KeranjangCtx.Provider>\n  );\n}\n\nexport function useKeranjang() {\n  const ctx = useContext(KeranjangCtx);\n  if (!ctx) throw new Error('useKeranjang harus dipakai di dalam <Providers>');\n  return ctx;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Provider di root layout",
+    "d": "children tetap Server Component.",
+    "code": "// app/layout.tsx\nimport { Providers } from './providers';\nimport IkonKeranjang from '@/components/IkonKeranjang';\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"id\">\n      <body>\n        <Providers>\n          <header className=\"flex justify-between p-4\">\n            <span className=\"font-bold\">Tokoku</span>\n            <IkonKeranjang />\n          </header>\n          {children}\n        </Providers>\n      </body>\n    </html>\n  );\n}\n\n// components/IkonKeranjang.tsx\n'use client';\nimport { useKeranjang } from '@/app/providers';\nexport default function IkonKeranjang() {\n  const { jumlah } = useKeranjang();\n  return <span>Keranjang ({jumlah})</span>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Server Component sebagai children dari Client Component",
+    "d": "Panel lipat di client, isinya tetap dirender di server.",
+    "code": "// components/Lipat.tsx\n'use client';\nimport { useState } from 'react';\n\nexport default function Lipat({ judul, children }: { judul: string; children: React.ReactNode }) {\n  const [buka, setBuka] = useState(false);\n  return (\n    <section className=\"rounded border p-3\">\n      <button onClick={() => setBuka(!buka)}>{buka ? '▾' : '▸'} {judul}</button>\n      {buka && <div className=\"mt-2\">{children}</div>}\n    </section>\n  );\n}\n\n// app/produk/[slug]/page.tsx (potongan)\nimport Lipat from '@/components/Lipat';\nimport { db } from '@/lib/db';\n\nexport default async function Detail({ params }: { params: Promise<{ slug: string }> }) {\n  const p = await db.produk.findBySlug((await params).slug);\n  return (\n    <Lipat judul=\"Info stok\">\n      <p>Stok tersisa: {p?.stok ?? 0}</p>   {/* dirender di server */}\n    </Lipat>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Kirim data yang bisa diserialisasi",
+    "d": "Ubah Date menjadi string sebelum dikirim ke client.",
+    "code": "// app/pesanan/page.tsx (Server Component)\nimport KartuPesanan from '@/components/KartuPesanan';\n\nexport default async function Pesanan() {\n  const dibuat = new Date('2026-12-01T09:30:00Z');\n  return (\n    <KartuPesanan\n      nomor=\"INV-001\"\n      tanggal={dibuat.toISOString()}   // string, aman dikirim\n    />\n  );\n}\n\n// components/KartuPesanan.tsx\n'use client';\nexport default function KartuPesanan({ nomor, tanggal }: { nomor: string; tanggal: string }) {\n  return <p>{nomor} dibuat {tanggal.slice(0, 10)}</p>;\n}",
+    "lang": "tsx"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Apa yang boleh dilakukan",
+    "h": [
+     "Aksi",
+     "Boleh?"
+    ],
+    "r": [
+     [
+      "Server Component mengimpor Client Component",
+      "ya"
+     ],
+     [
+      "Client Component mengimpor Server Component",
+      "tidak (ikut jadi client)"
+     ],
+     [
+      "Server Component sebagai <code>children</code> Client Component",
+      "ya"
+     ],
+     [
+      "Kirim string, angka, array, objek biasa ke client",
+      "ya"
+     ],
+     [
+      "Kirim fungsi biasa atau instance class ke client",
+      "tidak"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hydration adalah saat React di browser <b>mencocokkan</b> HTML dari server dengan hasil render-nya sendiri, lalu memasang event handler. React mengharapkan keduanya sama persis. Jika berbeda (misalnya teks jam yang berbeda beberapa detik), React menampilkan *hydration mismatch*: peringatan di konsol dan bagian itu dirender ulang dari nol di browser.",
+   "Penyebab umum: nilai yang berbeda di server dan browser, seperti <code>Date.now()</code>, <code>Math.random()</code>, <code>window.innerWidth</code>, <code>localStorage</code>, format tanggal yang bergantung zona waktu, atau HTML tidak valid seperti <code>&lt;div&gt;</code> di dalam <code>&lt;p&gt;</code>. Ekstensi browser yang mengubah HTML juga bisa memicunya.",
+   "<code>useEffect</code> hanya berjalan <b>di browser setelah hydration</b>. Jadi pola amannya: render nilai netral dulu (sama di server dan browser), lalu isi nilai khusus browser di dalam <code>useEffect</code>.",
+   "### Praktik terbaik di industri",
+   "Baca API browser hanya di <code>useEffect</code> atau event handler. Untuk komponen yang memang hanya bisa jalan di browser (peta, editor teks, grafik berat), muat dengan <code>next/dynamic</code> dan <code>ssr: false</code> dari dalam Client Component. Format tanggal dengan zona waktu tetap, misalnya <code>timeZone: 'Asia/Jakarta'</code>, supaya hasil server dan browser sama. <code>suppressHydrationWarning</code> hanya untuk satu elemen yang memang pasti berbeda, seperti jam, bukan untuk menyembunyikan masalah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pesan \"Text content does not match server-rendered HTML\" atau \"Hydration failed\": buka overlay error di browser, Next.js menunjukkan diff teks server lawan client. Cari <code>Date</code>, <code>Math.random</code>, <code>window</code>, dan <code>localStorage</code> di komponen itu. Coba buka di jendela penyamaran tanpa ekstensi untuk menyingkirkan ekstensi sebagai penyebab. Periksa juga HTML bersarang yang tidak valid.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu hydration dan kenapa terjadi mismatch?\"</b> Sebut contoh konkret (tanggal atau localStorage) dan cara memperbaikinya dengan <code>useEffect</code>. Di proyek nyata, error ini sering muncul setelah menambahkan fitur \"tema gelap\" atau \"terakhir dilihat\"."
+  ],
+  "cara": [
+   {
+    "t": "Membaca localStorage dengan aman",
+    "d": "Server dan browser sama-sama merender 'tamu' dulu.",
+    "code": "// components/Sapaan.tsx\n'use client';\nimport { useEffect, useState } from 'react';\n\nexport default function Sapaan() {\n  const [nama, setNama] = useState<string | null>(null);\n\n  useEffect(() => {\n    setNama(localStorage.getItem('nama'));   // hanya di browser\n  }, []);\n\n  return <p>Halo, {nama ?? 'tamu'}</p>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Tanggal dengan zona waktu tetap",
+    "d": "Hasil format sama di server (UTC) dan browser (WIB).",
+    "code": "// components/TanggalPesanan.tsx\nconst format = new Intl.DateTimeFormat('id-ID', {\n  dateStyle: 'long',\n  timeStyle: 'short',\n  timeZone: 'Asia/Jakarta',\n});\n\nexport default function TanggalPesanan({ iso }: { iso: string }) {\n  return <time dateTime={iso}>{format.format(new Date(iso))}</time>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Komponen khusus browser dengan next/dynamic",
+    "d": "ssr: false hanya boleh di dalam Client Component.",
+    "code": "// components/PetaToko.tsx\n'use client';\nexport default function PetaToko() {\n  return <div className=\"h-64 rounded bg-teal-100\">Peta dimuat, lebar layar {window.innerWidth}px</div>;\n}\n\n// components/BagianPeta.tsx\n'use client';\nimport dynamic from 'next/dynamic';\n\nconst PetaToko = dynamic(() => import('./PetaToko'), {\n  ssr: false,\n  loading: () => <div className=\"h-64 animate-pulse rounded bg-gray-200\" />,\n});\n\nexport default function BagianPeta() {\n  return <PetaToko />;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Jam yang memang selalu berbeda",
+    "d": "suppressHydrationWarning untuk satu elemen saja.",
+    "code": "// components/Jam.tsx\n'use client';\nimport { useEffect, useState } from 'react';\n\nexport default function Jam() {\n  const [sekarang, setSekarang] = useState(() => new Date());\n  useEffect(() => {\n    const id = setInterval(() => setSekarang(new Date()), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <span suppressHydrationWarning>{sekarang.toLocaleTimeString('id-ID')}</span>;\n}",
+    "lang": "tsx"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penyebab mismatch dan perbaikannya",
+    "h": [
+     "Penyebab",
+     "Perbaikan"
+    ],
+    "r": [
+     [
+      "<code>localStorage</code>, <code>window</code>, <code>document</code> saat render",
+      "baca di <code>useEffect</code>"
+     ],
+     [
+      "<code>Date.now()</code>, <code>Math.random()</code> saat render",
+      "buat nilainya di server lalu kirim sebagai prop, atau isi di <code>useEffect</code>"
+     ],
+     [
+      "format tanggal tanpa zona waktu",
+      "tentukan <code>timeZone</code>"
+     ],
+     [
+      "HTML tidak valid (<code>&lt;div&gt;</code> di dalam <code>&lt;p&gt;</code>)",
+      "perbaiki struktur tag"
+     ],
+     [
+      "library yang hanya jalan di browser",
+      "<code>next/dynamic</code> dengan <code>ssr: false</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Server Component boleh <code>async</code>, jadi data cukup diambil dengan <code>await fetch(...)</code> atau <code>await db...</code> langsung di komponen. Pertanyaan pentingnya adalah <b>seberapa segar</b> data itu harus. Next.js punya beberapa lapisan cache: hasil <code>fetch</code> bisa disimpan (*Data Cache*), dan halaman utuh bisa disimpan sebagai HTML statis (*Full Route Cache*).",
+   "Sejak Next.js 15, <code>fetch</code> <b>tidak di-cache secara bawaan</b>. Anda memilih sendiri: <code>next: { revalidate: 60 }</code> berarti hasil disimpan dan diperbarui di latar paling cepat setiap 60 detik (pola *stale-while-revalidate*); <code>cache: 'no-store'</code> berarti selalu ambil baru; <code>next: { tags: ['produk'] }</code> memberi label supaya cache bisa dihapus dengan tepat ketika data berubah (pelajaran 3-3).",
+   "Next.js 16 menambahkan <b>Cache Components</b>: aktifkan <code>cacheComponents: true</code> di <code>next.config.ts</code>, lalu tandai fungsi atau komponen yang boleh disimpan dengan direktif <code>'use cache'</code> dan atur umurnya dengan <code>cacheLife</code>. Cara ini juga berlaku untuk query database, bukan hanya <code>fetch</code>.",
+   "### Praktik terbaik di industri",
+   "Tentukan kesegaran per jenis data: katalog produk boleh 1 jam, harga promo mungkin 1 menit, saldo pengguna harus selalu baru. Jalankan permintaan yang tidak saling bergantung secara <b>paralel</b> dengan <code>Promise.all</code>, bukan berurutan. Taruh fungsi pengambil data di folder <code>lib/</code> agar bisa dipakai ulang dan diuji. Periksa <code>res.ok</code> setiap kali <code>fetch</code> dan lempar error agar ditangkap <code>error.tsx</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Data tidak berubah di produksi padahal sudah diubah di database: halaman dibuat statis saat build; tambahkan <code>revalidate</code> atau jadikan dinamis. Sebaliknya, halaman jadi lambat karena satu <code>fetch</code> memakai <code>no-store</code> sehingga seluruh rute dinamis. Lihat simbol di ringkasan <code>npm run build</code>: <code>○</code> statis, <code>ƒ</code> dinamis. <code>await</code> berurutan untuk data yang tidak saling bergantung membuat waktu tunggu menumpuk (*waterfall*).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan strategi caching di Next.js.\"</b> Jawab dengan tiga contoh data dan pilihan cache masing-masing. Pertanyaan lain: <b>\"Apa itu waterfall dan bagaimana menghindarinya?\"</b> (<code>Promise.all</code>, atau Suspense di pelajaran berikutnya)."
+  ],
+  "cara": [
+   {
+    "t": "fetch dengan revalidasi berkala",
+    "d": "Hasil disimpan dan diperbarui paling cepat tiap 60 detik.",
+    "code": "// lib/api.ts\nexport type Produk = { id: number; nama: string; harga: number };\n\nexport async function ambilKatalog(): Promise<Produk[]> {\n  const res = await fetch('https://api.tokoku.id/produk', {\n    next: { revalidate: 60, tags: ['produk'] },\n  });\n  if (!res.ok) throw new Error(`Gagal memuat produk: ${res.status}`);\n  return res.json();\n}\n\nexport async function ambilPromo(): Promise<{ teks: string }> {\n  const res = await fetch('https://api.tokoku.id/promo', { cache: 'no-store' });   // selalu baru\n  if (!res.ok) throw new Error('Gagal memuat promo');\n  return res.json();\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Ambil data secara paralel",
+    "d": "Dua permintaan berjalan bersamaan, bukan berurutan.",
+    "code": "// app/page.tsx\nimport { ambilKatalog, ambilPromo } from '@/lib/api';\n\nexport default async function Beranda() {\n  const [produk, promo] = await Promise.all([ambilKatalog(), ambilPromo()]);\n  return (\n    <main className=\"space-y-4 p-4\">\n      <p className=\"rounded bg-amber-100 p-2\">{promo.teks}</p>\n      <ul>\n        {produk.map((p) => (\n          <li key={p.id}>{p.nama}: Rp{p.harga.toLocaleString('id-ID')}</li>\n        ))}\n      </ul>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Atur seluruh rute sekaligus",
+    "d": "Konfigurasi segmen berlaku untuk halaman di folder ini.",
+    "code": "// app/blog/page.tsx\nexport const revalidate = 3600;          // buat ulang paling cepat tiap 1 jam\n\nexport default async function Blog() {\n  const res = await fetch('https://api.tokoku.id/artikel');\n  const artikel: { id: number; judul: string }[] = await res.json();\n  return <ul>{artikel.map((a) => <li key={a.id}>{a.judul}</li>)}</ul>;\n}\n\n// app/dasbor/page.tsx\nexport const dynamic = 'force-dynamic';  // selalu dirender per permintaan",
+    "lang": "tsx"
+   },
+   {
+    "t": "Cache Components dengan 'use cache'",
+    "d": "Next.js 16: cache juga untuk query database.",
+    "code": "// next.config.ts\nimport type { NextConfig } from 'next';\nconst nextConfig: NextConfig = { cacheComponents: true };\nexport default nextConfig;\n\n// lib/kategori.ts\nimport { cacheLife, cacheTag } from 'next/cache';\nimport { db } from '@/lib/db';\n\nexport async function produkPerKategori() {\n  'use cache';\n  cacheLife('hours');        // profil bawaan: seconds, minutes, hours, days, weeks, max\n  cacheTag('produk');\n  const semua = await db.produk.findMany();\n  return { tersedia: semua.filter((p) => p.stok > 0), habis: semua.filter((p) => p.stok === 0) };\n}",
+    "lang": "ts"
+   }
+  ]
+ },
+ "nextjs-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tanpa streaming, server harus menunggu <b>semua</b> data selesai sebelum mengirim satu byte HTML. Dengan streaming, server langsung mengirim bagian yang sudah siap, lalu menyusulkan bagian lambat dalam potongan berikutnya pada koneksi yang sama. Pengguna melihat kerangka halaman lebih cepat.",
+   "<code>&lt;Suspense fallback={...}&gt;</code> menandai batas: komponen <code>async</code> di dalamnya boleh lambat, sementara <code>fallback</code> (misalnya skeleton) ditampilkan dulu. File <code>loading.tsx</code> adalah jalan pintas: Next.js otomatis membungkus <code>page.tsx</code> di folder itu dengan Suspense dan memakai isi <code>loading.tsx</code> sebagai fallback, sehingga tampil seketika saat pengguna klik tautan.",
+   "Pasangannya adalah <code>error.tsx</code>: batas error untuk satu folder. Jika komponen di dalamnya melempar error, hanya bagian itu yang diganti tampilan error, sementara layout dan navigasi tetap bisa dipakai. <code>error.tsx</code> wajib Client Component karena punya tombol \"coba lagi\".",
+   "### Praktik terbaik di industri",
+   "Tampilkan data penting (nama dan harga produk) tanpa Suspense, lalu bungkus data sekunder (ulasan, rekomendasi) dengan Suspense masing-masing supaya muncul begitu siap. Buat skeleton dengan <b>ukuran yang sama</b> dengan konten asli supaya tata letak tidak bergeser (*layout shift*). Mulai pengambilan data di komponen yang memakainya, bukan semuanya di halaman, agar setiap batas Suspense bisa selesai sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Suspense tidak bekerja karena data di-<code>await</code> di halaman induk, bukan di komponen anak di dalam batas Suspense. <code>loading.tsx</code> tidak muncul untuk perubahan *search params* di halaman yang sama; untuk itu pakai Suspense dengan <code>key</code> yang berubah. <code>error.tsx</code> tanpa <code>'use client'</code> menghasilkan error build. Untuk melihat streaming, buka tab Network dan perhatikan respons dokumen yang datang bertahap, atau perlambat jaringan dengan throttling.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat halaman yang datanya lambat tetap terasa cepat?\"</b> Jawaban: streaming dengan Suspense, skeleton yang stabil, dan memisahkan data penting dari data sekunder. Sebut juga metrik yang membaik: waktu sampai isi pertama tampil (FCP dan LCP)."
+  ],
+  "cara": [
+   {
+    "t": "loading.tsx untuk satu folder",
+    "d": "Tampil seketika saat berpindah ke /produk.",
+    "code": "// app/produk/loading.tsx\nexport default function Memuat() {\n  return (\n    <ul className=\"space-y-2 p-4\">\n      {[1, 2, 3].map((i) => (\n        <li key={i} className=\"h-6 w-64 animate-pulse rounded bg-gray-200\" />\n      ))}\n    </ul>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Bagian lambat dialirkan belakangan",
+    "d": "Nama produk tampil dulu, ulasan menyusul.",
+    "code": "// app/produk/[slug]/page.tsx\nimport { Suspense } from 'react';\nimport { notFound } from 'next/navigation';\nimport { db } from '@/lib/db';\n\nasync function Ulasan({ slug }: { slug: string }) {\n  await new Promise((r) => setTimeout(r, 2000));      // tiruan API lambat\n  const daftar = [{ id: 1, teks: `Enak sekali (${slug})`, bintang: 5 }];\n  return <ul>{daftar.map((u) => <li key={u.id}>{'★'.repeat(u.bintang)} {u.teks}</li>)}</ul>;\n}\n\nexport default async function Detail({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;\n  const p = await db.produk.findBySlug(slug);          // cepat\n  if (!p) notFound();\n  return (\n    <main className=\"space-y-4 p-4\">\n      <h1 className=\"text-2xl font-bold\">{p.nama}</h1>\n      <Suspense fallback={<div className=\"h-24 animate-pulse rounded bg-gray-200\" />}>\n        <Ulasan slug={slug} />\n      </Suspense>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Beberapa batas Suspense terpisah",
+    "d": "Masing-masing muncul begitu datanya siap.",
+    "code": "// app/dasbor/page.tsx\nimport { Suspense } from 'react';\n\nasync function Penjualan() {\n  await new Promise((r) => setTimeout(r, 800));\n  return <p>Penjualan hari ini: Rp4.250.000</p>;\n}\nasync function StokMenipis() {\n  await new Promise((r) => setTimeout(r, 2500));\n  return <p>3 produk hampir habis</p>;\n}\n\nfunction Kotak() {\n  return <div className=\"h-12 animate-pulse rounded bg-gray-200\" />;\n}\n\nexport default function Dasbor() {\n  return (\n    <main className=\"grid grid-cols-2 gap-4 p-4\">\n      <Suspense fallback={<Kotak />}><Penjualan /></Suspense>\n      <Suspense fallback={<Kotak />}><StokMenipis /></Suspense>\n    </main>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "error.tsx sebagai batas error",
+    "d": "Hanya bagian ini yang diganti; navigasi tetap jalan.",
+    "code": "// app/produk/error.tsx\n'use client';\nimport { useEffect } from 'react';\n\nexport default function ErrorProduk({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {\n  useEffect(() => {\n    console.error('Error di halaman produk:', error);   // kirim ke layanan log di proyek nyata\n  }, [error]);\n\n  return (\n    <div className=\"space-y-2 p-4\">\n      <h2 className=\"font-bold\">Produk gagal dimuat</h2>\n      <button onClick={reset} className=\"rounded bg-teal-700 px-3 py-1 text-white\">Coba lagi</button>\n    </div>\n  );\n}",
+    "lang": "tsx"
+   }
+  ],
+  "tb": [
+   {
+    "c": "loading.tsx lawan Suspense",
+    "h": [
+     "",
+     "loading.tsx",
+     "`<Suspense>`"
+    ],
+    "r": [
+     [
+      "Cakupan",
+      "seluruh <code>page.tsx</code> di folder itu",
+      "satu bagian yang Anda pilih"
+     ],
+     [
+      "Cara pakai",
+      "buat file saja",
+      "bungkus komponen secara manual"
+     ],
+     [
+      "Cocok untuk",
+      "kerangka halaman saat navigasi",
+      "data sekunder yang lambat"
+     ]
+    ]
+   },
+   {
+    "c": "File khusus untuk keadaan halaman",
+    "h": [
+     "File",
+     "Kapan tampil"
+    ],
+    "r": [
+     [
+      "<code>loading.tsx</code>",
+      "saat halaman masih menunggu data"
+     ],
+     [
+      "<code>error.tsx</code>",
+      "saat terjadi error di dalam folder"
+     ],
+     [
+      "<code>not-found.tsx</code>",
+      "saat <code>notFound()</code> dipanggil"
+     ],
+     [
+      "<code>global-error.tsx</code>",
+      "error di root layout (paling jarang dipakai)"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Server Action</b> adalah fungsi <code>async</code> yang ditandai <code>'use server'</code>. Next.js membuatkan endpoint tersembunyi untuknya; saat form dikirim, browser memanggil endpoint itu, fungsi berjalan <b>di server</b>, lalu halaman diperbarui. Form tetap bekerja walaupun JavaScript belum termuat (*progressive enhancement*), karena <code>&lt;form action={...}&gt;</code> dikirim seperti form HTML biasa.",
+   "Karena endpoint itu bisa dipanggil siapa saja yang tahu alamatnya, setiap Server Action harus <b>memvalidasi input</b> dan <b>memeriksa izin</b>, sama seperti API publik. Setelah data berubah, panggil <code>revalidatePath</code> atau <code>updateTag</code> agar cache yang lama dibuang, lalu <code>redirect</code> jika perlu pindah halaman.",
+   "<b>Route Handler</b> (<code>app/api/.../route.ts</code>) adalah cara membuat API HTTP biasa dengan fungsi bernama sesuai metode: <code>GET</code>, <code>POST</code>, dan seterusnya. Pakai untuk pihak luar: webhook pembayaran, aplikasi mobile, atau integrasi lain. Untuk form di aplikasi Anda sendiri, Server Action lebih ringkas.",
+   "### Praktik terbaik di industri",
+   "Validasi dengan <b>Zod</b> di server dan kembalikan pesan error per field, jangan melempar error mentah. Pakai <code>useActionState</code> untuk menampilkan hasil dan <code>useFormStatus</code> untuk menonaktifkan tombol saat terkirim. Simpan Server Action di file terpisah <code>actions.ts</code> dengan <code>'use server'</code> di atas. Untuk webhook, verifikasi tanda tangan atau token rahasia dari penyedia pembayaran sebelum memproses.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil <code>redirect()</code> di dalam <code>try</code> sehingga tertangkap <code>catch</code>: <code>redirect</code> bekerja dengan melempar sinyal khusus, jadi panggil di luar <code>try</code>. Data di halaman tidak berubah setelah action: lupa <code>revalidatePath</code> atau <code>updateTag</code>. Tidak memeriksa sesi pengguna di action sehingga siapa saja bisa menghapus data. <code>console.log</code> di action muncul di terminal server. Untuk Route Handler, uji dengan <code>curl</code> dan periksa status kode.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai Server Action dan kapan Route Handler?\"</b> dan <b>\"Apakah Server Action aman secara bawaan?\"</b> (tidak: tetap wajib validasi dan cek izin). Menjelaskan alur form dari klik tombol sampai data tersimpan dan halaman diperbarui adalah nilai plus."
+  ],
+  "cara": [
+   {
+    "t": "Server Action dengan validasi Zod",
+    "d": "Mengembalikan pesan error, bukan melempar.",
+    "code": "// app/ulasan/actions.ts\n'use server';\nimport { z } from 'zod';\nimport { revalidatePath } from 'next/cache';\nimport { db } from '@/lib/db';\n\nconst Skema = z.object({\n  slug: z.string().min(1),\n  bintang: z.coerce.number().int().min(1).max(5),\n  komentar: z.string().min(5, 'Komentar minimal 5 karakter'),\n});\n\nexport type Hasil = { pesan: string | null; error: string | null };\n\nexport async function kirimUlasan(_sebelumnya: Hasil, form: FormData): Promise<Hasil> {\n  const cek = Skema.safeParse(Object.fromEntries(form));\n  if (!cek.success) return { pesan: null, error: cek.error.issues[0].message };\n\n  await db.ulasan.create(cek.data);\n  revalidatePath(`/produk/${cek.data.slug}`);\n  return { pesan: 'Terima kasih atas ulasannya!', error: null };\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Form dengan useActionState dan useFormStatus",
+    "d": null,
+    "code": "// components/FormUlasan.tsx\n'use client';\nimport { useActionState } from 'react';\nimport { useFormStatus } from 'react-dom';\nimport { kirimUlasan, type Hasil } from '@/app/ulasan/actions';\n\nfunction TombolKirim() {\n  const { pending } = useFormStatus();\n  return (\n    <button disabled={pending} className=\"rounded bg-teal-700 px-3 py-1 text-white disabled:opacity-50\">\n      {pending ? 'Mengirim...' : 'Kirim ulasan'}\n    </button>\n  );\n}\n\nconst awal: Hasil = { pesan: null, error: null };\n\nexport default function FormUlasan({ slug }: { slug: string }) {\n  const [hasil, aksi] = useActionState(kirimUlasan, awal);\n  return (\n    <form action={aksi} className=\"space-y-2\">\n      <input type=\"hidden\" name=\"slug\" value={slug} />\n      <select name=\"bintang\" defaultValue=\"5\">\n        {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} bintang</option>)}\n      </select>\n      <textarea name=\"komentar\" className=\"block w-full border p-2\" />\n      {hasil.error && <p className=\"text-red-700\">{hasil.error}</p>}\n      {hasil.pesan && <p className=\"text-green-700\">{hasil.pesan}</p>}\n      <TombolKirim />\n    </form>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Simpan lalu pindah halaman",
+    "d": "redirect di luar try, updateTag untuk membuang cache bertag.",
+    "code": "// app/admin/produk/actions.ts\n'use server';\nimport { redirect } from 'next/navigation';\nimport { updateTag } from 'next/cache';\nimport { db } from '@/lib/db';\n\nexport async function tambahProduk(form: FormData) {\n  const nama = String(form.get('nama') ?? '').trim();\n  const harga = Number(form.get('harga'));\n  if (!nama || !(harga > 0)) return;\n\n  let slug: string;\n  try {\n    slug = (await db.produk.create({ nama, harga })).slug;\n  } catch (e) {\n    console.error('gagal menyimpan produk', e);\n    return;\n  }\n  updateTag('produk');               // cache bertag 'produk' langsung dibuang\n  redirect(`/produk/${slug}`);       // di luar try\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Route Handler untuk API dan webhook",
+    "d": "Fungsi bernama sesuai metode HTTP.",
+    "code": "// app/api/produk/route.ts\nimport { db } from '@/lib/db';\n\nexport async function GET() {\n  const daftar = await db.produk.findMany();\n  return Response.json(daftar.map((p) => ({ slug: p.slug, nama: p.nama, harga: p.harga })));\n}\n\n// app/api/webhook/pembayaran/route.ts\nimport { TOKEN_WEBHOOK } from '@/lib/rahasia';   // dibahas di pelajaran 4-3\n\nexport async function POST(req: Request) {\n  if (req.headers.get('x-callback-token') !== TOKEN_WEBHOOK) {\n    return Response.json({ error: 'token salah' }, { status: 401 });\n  }\n  const body: { nomor: string; status: string } = await req.json();\n  console.log('pembayaran', body.nomor, body.status);\n  return Response.json({ diterima: true });\n}",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Server Action lawan Route Handler",
+    "h": [
+     "",
+     "Server Action",
+     "Route Handler"
+    ],
+    "r": [
+     [
+      "Dipanggil dari",
+      "form dan komponen di aplikasi sendiri",
+      "siapa saja lewat HTTP (mobile, webhook)"
+     ],
+     [
+      "Bentuk",
+      "fungsi dengan <code>'use server'</code>",
+      "file <code>route.ts</code> dengan <code>GET</code>, <code>POST</code>, ..."
+     ],
+     [
+      "Bekerja tanpa JavaScript",
+      "ya, lewat <code>&lt;form action&gt;</code>",
+      "tidak relevan"
+     ],
+     [
+      "Wajib validasi dan cek izin",
+      "ya",
+      "ya"
+     ]
+    ]
+   },
+   {
+    "c": "Membuang cache setelah data berubah",
+    "h": [
+     "Fungsi",
+     "Efek"
+    ],
+    "r": [
+     [
+      "<code>revalidatePath('/produk')</code>",
+      "buang cache satu alamat"
+     ],
+     [
+      "<code>updateTag('produk')</code>",
+      "buang cache bertag seketika (hanya di Server Action)"
+     ],
+     [
+      "<code>revalidateTag('produk', 'max')</code>",
+      "tandai basi, perbarui di latar (Next.js 16 wajib argumen kedua)"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Komponen <code>&lt;Image&gt;</code> dari <code>next/image</code> merender <code>&lt;img&gt;</code> yang dioptimasi: gambar diubah ke format modern (WebP atau AVIF), dikecilkan sesuai lebar layar lewat atribut <code>srcset</code>, dan dimuat <b>malas</b> (*lazy*) hanya saat mendekati layar. Karena <code>width</code> dan <code>height</code> wajib diketahui, browser bisa menyiapkan ruang sebelum gambar datang, sehingga tidak ada pergeseran tata letak (*CLS*).",
+   "<code>next/font</code> mengunduh font Google saat <b>build</b> dan menyajikannya dari domain Anda sendiri. Tidak ada permintaan ke server Google saat halaman dibuka (lebih cepat dan lebih menjaga privasi), dan Next.js menyesuaikan ukuran font cadangan supaya teks tidak \"melompat\" ketika font asli selesai dimuat.",
+   "### Praktik terbaik di industri",
+   "Beri <code>priority</code> pada gambar terbesar di atas layar (gambar hero) karena itu biasanya elemen <b>LCP</b>; gambar lain biarkan lazy. Selalu isi <code>sizes</code> saat memakai <code>fill</code> atau gambar responsif, agar browser tidak mengunduh versi terbesar. Tulis <code>alt</code> yang menjelaskan isi gambar; kosongkan (<code>alt=\"\"</code>) hanya untuk gambar dekorasi. Daftarkan domain gambar luar di <code>images.remotePatterns</code>. Pakai paling banyak dua keluarga font, dan hubungkan ke Tailwind lewat variabel CSS.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"hostname is not configured\": domain gambar belum didaftarkan di <code>next.config.ts</code>. Gambar dengan <code>fill</code> tidak tampil karena induknya tidak punya <code>position: relative</code> dan tinggi. Gambar buram atau terlalu besar: <code>sizes</code> tidak sesuai tata letak. Ukur dengan Lighthouse di Chrome DevTools; lihat bagian LCP dan CLS untuk tahu gambar mana yang perlu <code>priority</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu Core Web Vitals dan bagaimana Next.js membantu?\"</b> Sebut LCP (gambar utama dengan <code>priority</code>), CLS (ukuran gambar dan font yang stabil), dan INP (sedikit JavaScript berkat Server Component). Perusahaan e-commerce sangat peduli metrik ini karena berpengaruh ke penjualan."
+  ],
+  "cara": [
+   {
+    "t": "Gambar lokal dengan impor statis",
+    "d": "Ukuran dibaca otomatis dari file.",
+    "code": "// app/page.tsx\nimport Image from 'next/image';\nimport fotoHero from '@/public/kopi-gayo.jpg';\n\nexport default function Beranda() {\n  return (\n    <section>\n      <Image\n        src={fotoHero}\n        alt=\"Biji kopi Gayo dalam karung goni\"\n        placeholder=\"blur\"            // pratinjau buram saat memuat\n        priority                      // gambar utama, jangan lazy\n        sizes=\"100vw\"\n        className=\"h-auto w-full\"\n      />\n      <h1 className=\"text-3xl font-bold\">Kopi Nusantara, dipanggang tiap minggu</h1>\n    </section>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Gambar dari domain luar",
+    "d": "Daftarkan domain di next.config.ts.",
+    "code": "// next.config.ts\nimport type { NextConfig } from 'next';\n\nconst nextConfig: NextConfig = {\n  images: {\n    remotePatterns: [{ protocol: 'https', hostname: 'cdn.tokoku.id', pathname: '/produk/**' }],\n  },\n};\nexport default nextConfig;\n\n// components/KartuProduk.tsx\nimport Image from 'next/image';\nexport default function KartuProduk({ nama, foto }: { nama: string; foto: string }) {\n  return (\n    <div className=\"relative aspect-square\">\n      <Image src={foto} alt={nama} fill sizes=\"(max-width: 768px) 50vw, 25vw\" className=\"object-cover\" />\n    </div>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Font Google lewat next/font",
+    "d": "Variabel CSS dipakai oleh Tailwind.",
+    "code": "// app/layout.tsx\nimport { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';\nimport './globals.css';\n\nconst sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });\nconst mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"id\" className={`${sans.variable} ${mono.variable}`}>\n      <body className=\"font-sans\">{children}</body>\n    </html>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Hubungkan font ke Tailwind",
+    "d": "Tailwind v4: daftarkan di @theme.",
+    "code": "/* app/globals.css */\n@import \"tailwindcss\";\n\n@theme inline {\n  --font-sans: var(--font-sans);\n  --font-mono: var(--font-mono);\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Prop penting next/image",
+    "h": [
+     "Prop",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>width</code>, <code>height</code>",
+      "ukuran asli, mencegah pergeseran tata letak"
+     ],
+     [
+      "<code>fill</code>",
+      "memenuhi induk (induk wajib <code>relative</code>)"
+     ],
+     [
+      "<code>sizes</code>",
+      "lebar tampil di tiap ukuran layar, menentukan versi yang diunduh"
+     ],
+     [
+      "<code>priority</code>",
+      "muat segera, untuk gambar LCP"
+     ],
+     [
+      "<code>placeholder=\"blur\"</code>",
+      "pratinjau buram saat memuat"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "File di akar proyek yang berjalan <b>sebelum</b> permintaan sampai ke halaman. Di Next.js 16 file ini bernama <code>proxy.ts</code> dengan fungsi <code>proxy</code> (sebelumnya <code>middleware.ts</code> dengan fungsi <code>middleware</code>; nama lama masih jalan tetapi sudah usang). Ia menerima <code>NextRequest</code> dan bisa meneruskan, mengalihkan (*redirect*), menulis ulang alamat, atau menambah header. <code>matcher</code> membatasi alamat mana saja yang melewatinya.",
+   "Proxy cocok untuk pemeriksaan <b>cepat dan optimistis</b>, misalnya \"apakah ada cookie sesi?\". Ia <b>bukan</b> tempat satu-satunya untuk keamanan. Data pribadi tetap harus diperiksa lagi di server, di dekat kode yang membaca data (pola *Data Access Layer*), karena Server Action dan Route Handler bisa dipanggil langsung.",
+   "Sesi biasanya disimpan di <b>cookie</b> <code>httpOnly</code> (tidak bisa dibaca JavaScript di browser, jadi lebih aman dari XSS). Di Server Component dan Server Action, cookie dibaca dan ditulis dengan <code>await cookies()</code> dari <code>next/headers</code>. Library seperti Auth.js (<code>next-auth</code>) dan Better Auth mengurus detail ini untuk Anda.",
+   "### Praktik terbaik di industri",
+   "Pakai library autentikasi yang sudah teruji, jangan menulis enkripsi sendiri. Set cookie dengan <code>httpOnly</code>, <code>secure</code>, <code>sameSite: 'lax'</code>, dan umur yang jelas. Buat satu fungsi <code>verifikasiSesi()</code> di <code>lib/</code> yang dipanggil di setiap halaman, action, dan route yang butuh login. Proxy cukup untuk mengalihkan pengguna tamu ke halaman masuk dan menyimpan alamat tujuan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Proxy berjalan untuk file statis dan gambar sehingga situs lambat: perbaiki <code>matcher</code>. Redirect tanpa akhir karena halaman <code>/masuk</code> juga dilindungi. Hanya mengandalkan proxy, lalu Server Action dipanggil langsung tanpa cek sesi. Memanggil <code>cookies().set()</code> di Server Component: menulis cookie hanya boleh di Server Action atau Route Handler. Periksa cookie di tab Application pada DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Di mana sebaiknya memeriksa autentikasi di Next.js?\"</b> Jawaban yang matang: proxy untuk pengalihan cepat, dan pemeriksaan ulang di server dekat data. Pertanyaan lain: <b>\"Kenapa cookie httpOnly lebih aman daripada localStorage untuk token?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "proxy.ts untuk mengalihkan tamu",
+    "d": "Next.js 16; di versi 15 namanya middleware.ts.",
+    "code": "// proxy.ts\nimport { NextResponse, type NextRequest } from 'next/server';\n\nexport function proxy(req: NextRequest) {\n  const sesi = req.cookies.get('sesi');\n  if (!sesi) {\n    const url = new URL('/masuk', req.url);\n    url.searchParams.set('kembali', req.nextUrl.pathname);\n    return NextResponse.redirect(url);\n  }\n  return NextResponse.next();\n}\n\nexport const config = {\n  matcher: ['/akun/:path*', '/pesanan/:path*'],   // halaman lain tidak lewat sini\n};",
+    "lang": "ts"
+   },
+   {
+    "t": "Masuk dan keluar dengan cookie",
+    "d": "Menulis cookie hanya di Server Action.",
+    "code": "// app/masuk/actions.ts\n'use server';\nimport { cookies } from 'next/headers';\nimport { redirect } from 'next/navigation';\nimport { periksaSandi } from '@/lib/auth';\n\nexport async function masuk(form: FormData) {\n  const email = String(form.get('email'));\n  const pengguna = await periksaSandi(email, String(form.get('sandi')));\n  if (!pengguna) return;\n\n  (await cookies()).set('sesi', pengguna.token, {\n    httpOnly: true,\n    secure: true,\n    sameSite: 'lax',\n    maxAge: 60 * 60 * 24 * 7,       // 7 hari\n    path: '/',\n  });\n  redirect(String(form.get('kembali') || '/akun/profil'));\n}\n\nexport async function keluar() {\n  (await cookies()).delete('sesi');\n  redirect('/');\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Pemeriksaan ulang di dekat data",
+    "d": "Satu fungsi dipakai di semua halaman yang butuh login.",
+    "code": "// lib/sesi.ts\nimport 'server-only';\nimport { cache } from 'react';\nimport { cookies } from 'next/headers';\nimport { redirect } from 'next/navigation';\nimport { cariSesi } from '@/lib/auth';\n\nexport const verifikasiSesi = cache(async () => {\n  const token = (await cookies()).get('sesi')?.value;\n  const sesi = token ? await cariSesi(token) : null;\n  if (!sesi) redirect('/masuk');\n  return sesi;            // { userId, nama }\n});\n\n// app/pesanan/page.tsx\nimport { verifikasiSesi } from '@/lib/sesi';\nimport { db } from '@/lib/db';\n\nexport default async function Pesanan() {\n  const sesi = await verifikasiSesi();\n  const daftar = await db.pesanan.findMany({ userId: sesi.userId });\n  return <ul>{daftar.map((p) => <li key={p.nomor}>{p.nomor}</li>)}</ul>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Memakai Auth.js",
+    "d": "Library yang mengurus login Google, sesi, dan cookie.",
+    "code": "npm install next-auth@beta\n\n# auth.ts (di akar proyek)\n# import NextAuth from 'next-auth';\n# import Google from 'next-auth/providers/google';\n# export const { handlers, auth, signIn, signOut } = NextAuth({ providers: [Google] });\n#\n# di Server Component:  const sesi = await auth();",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tempat memeriksa login",
+    "h": [
+     "Lapisan",
+     "Fungsi",
+     "Cukup sendirian?"
+    ],
+    "r": [
+     [
+      "<code>proxy.ts</code>",
+      "alihkan tamu sebelum halaman dirender",
+      "tidak"
+     ],
+     [
+      "halaman (Server Component)",
+      "tampilkan atau alihkan",
+      "tidak, action bisa dipanggil langsung"
+     ],
+     [
+      "Data Access Layer (<code>verifikasiSesi</code>)",
+      "cek sesi tepat sebelum membaca data",
+      "ya, ini lapisan utama"
+     ]
+    ]
+   },
+   {
+    "c": "Opsi cookie sesi",
+    "h": [
+     "Opsi",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>httpOnly</code>",
+      "tidak bisa dibaca JavaScript di browser"
+     ],
+     [
+      "<code>secure</code>",
+      "hanya dikirim lewat HTTPS"
+     ],
+     [
+      "<code>sameSite: 'lax'</code>",
+      "tidak dikirim dari form situs lain (melindungi dari CSRF)"
+     ],
+     [
+      "<code>maxAge</code>",
+      "umur cookie dalam detik"
+     ]
+    ]
+   }
+  ]
+ },
+ "nextjs-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Next.js membaca file <code>.env</code>, <code>.env.local</code>, <code>.env.development</code>, dan <code>.env.production</code> lalu mengisinya ke <code>process.env</code>. Variabel biasa <b>hanya ada di server</b>. Variabel berawalan <code>NEXT_PUBLIC_</code> disalin langsung ke kode JavaScript browser <b>saat build</b>, sehingga siapa pun bisa melihatnya dan mengubahnya butuh build ulang.",
+   "<code>npm run build</code> mengompilasi aplikasi, memeriksa tipe, dan membuat halaman statis. <code>npm run start</code> menjalankan server produksi. Di <b>Vercel</b>, setiap push ke <code>main</code> dirilis otomatis dan setiap pull request mendapat alamat pratinjau. Di server sendiri, <code>output: 'standalone'</code> menghasilkan folder kecil berisi server Node.js dan hanya dependensi yang dipakai, cocok untuk Docker.",
+   "### Praktik terbaik di industri",
+   "Simpan rahasia di <code>.env.local</code> (sudah ada di <code>.gitignore</code>) dan di pengaturan Environment Variables Vercel, jangan di kode. Buat file <code>.env.example</code> berisi nama variabel tanpa nilai untuk anggota tim baru. <b>Validasi</b> semua variabel saat aplikasi mulai, misalnya dengan Zod, supaya kesalahan konfigurasi langsung ketahuan, bukan saat pengguna sudah membuka halaman. Pisahkan nilai untuk Development, Preview, dan Production.",
+   "### Kesalahan umum dan cara men-debug",
+   "Variabel bernilai <code>undefined</code> di browser: lupa awalan <code>NEXT_PUBLIC_</code>. Kunci rahasia bocor karena diberi awalan <code>NEXT_PUBLIC_</code>; segera ganti kuncinya. Mengubah variabel di Vercel tetapi tidak redeploy. Build gagal di Vercel padahal lokal jalan: biasanya error tipe atau ESLint, atau variabel belum diisi di Vercel; baca log build dari atas, cari baris pertama yang berisi Error.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menyimpan API key dengan aman di aplikasi Next.js?\"</b> dan <b>\"Apa yang terjadi saat Anda menjalankan next build?\"</b> Pengalaman men-deploy sendiri (alamat Vercel di CV) dan menjelaskan pipeline pratinjau PR sangat dihargai rekruter."
+  ],
+  "cara": [
+   {
+    "t": "File .env.local dan .env.example",
+    "d": null,
+    "code": "# .env.local  (rahasia, tidak di-commit)\nDATABASE_URL=postgres://tokoku:sandi@localhost:5432/tokoku\nAUTH_SECRET=isi-dengan-hasil-openssl-rand-base64-32\nNEXT_PUBLIC_SITE_URL=http://localhost:3000\n\n# .env.example  (di-commit, tanpa nilai)\nDATABASE_URL=\nAUTH_SECRET=\nNEXT_PUBLIC_SITE_URL=",
+    "lang": "bash"
+   },
+   {
+    "t": "Validasi variabel lingkungan",
+    "d": "Aplikasi berhenti dengan pesan jelas jika ada yang kosong.",
+    "code": "// lib/env.ts\nimport 'server-only';\nimport { z } from 'zod';\n\nconst Skema = z.object({\n  DATABASE_URL: z.string().url(),\n  AUTH_SECRET: z.string().min(32, 'AUTH_SECRET minimal 32 karakter'),\n  NEXT_PUBLIC_SITE_URL: z.string().url(),\n});\n\nexport const env = Skema.parse(process.env);\n\n// di kode server lain:\n// import { env } from '@/lib/env';\n// const koneksi = buatKoneksi(env.DATABASE_URL);",
+    "lang": "ts"
+   },
+   {
+    "t": "Server dan browser membaca variabel",
+    "d": null,
+    "code": "// app/page.tsx (Server Component): semua variabel bisa dibaca\nimport { TautanBagikan } from '@/components/TautanBagikan';\n\nexport default function Beranda() {\n  console.log('terhubung ke', process.env.DATABASE_URL?.split('@')[1]);   // log di terminal\n  return <TautanBagikan />;\n}\n\n// components/TautanBagikan.tsx\n'use client';\nexport function TautanBagikan() {\n  const situs = process.env.NEXT_PUBLIC_SITE_URL;    // ditanam saat build\n  return <a href={`https://wa.me/?text=${situs}`}>Bagikan ke WhatsApp</a>;\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Build standalone untuk Docker",
+    "d": "Untuk server sendiri; di Vercel cukup push.",
+    "code": "# next.config.ts\n#   const nextConfig: NextConfig = { output: 'standalone' };\n\n# Dockerfile\nFROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/.next/standalone ./\nCOPY --from=build /app/.next/static ./.next/static\nCOPY --from=build /app/public ./public\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "File env dan kapan dibaca",
+    "h": [
+     "File",
+     "Dibaca saat",
+     "Di-commit?"
+    ],
+    "r": [
+     [
+      "<code>.env</code>",
+      "selalu",
+      "boleh, tanpa rahasia"
+     ],
+     [
+      "<code>.env.local</code>",
+      "selalu, menimpa <code>.env</code>",
+      "tidak"
+     ],
+     [
+      "<code>.env.development</code>",
+      "<code>npm run dev</code>",
+      "boleh, tanpa rahasia"
+     ],
+     [
+      "<code>.env.production</code>",
+      "<code>npm run build</code> dan <code>start</code>",
+      "boleh, tanpa rahasia"
+     ]
+    ]
+   },
+   {
+    "c": "Server lawan NEXT_PUBLIC_",
+    "h": [
+     "",
+     "Variabel biasa",
+     "`NEXT_PUBLIC_`"
+    ],
+    "r": [
+     [
+      "Terbaca di",
+      "server saja",
+      "server dan browser"
+     ],
+     [
+      "Kapan diisi",
+      "saat server berjalan",
+      "ditanam saat build"
+     ],
+     [
+      "Cocok untuk",
+      "kunci API, URL database",
+      "alamat situs, kunci publik analitik"
+     ]
+    ]
+   }
+  ]
+ }
+}
