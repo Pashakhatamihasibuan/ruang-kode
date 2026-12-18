@@ -1,0 +1,1300 @@
+{
+ "pgdba-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "PostgreSQL adalah server yang berjalan terus dan menunggu koneksi, biasanya di port 5432. Aplikasimu (atau <code>psql</code>) adalah klien yang mengirim teks SQL lewat jaringan. Server mengurai SQL, membuat rencana eksekusi, menjalankannya, lalu mengirim hasilnya kembali. Satu server (disebut <b>cluster</b>) bisa menampung banyak database.",
+   "Setiap tahun PostgreSQL merilis satu versi mayor (versi 19 dirilis pada musim gugur 2026) dan setiap versi didukung lima tahun dengan rilis minor berisi perbaikan keamanan. Rilis minor (misalnya 17.6 ke 17.7) cukup memasang paket baru lalu restart; rilis mayor butuh <code>pg_upgrade</code> atau dump dan restore.",
+   "### Praktik terbaik di industri",
+   "Selalu catat versi server di dokumentasi tim dan pasang rilis minor terbaru secepatnya, karena isinya perbaikan bug dan keamanan. Rencanakan upgrade mayor sebelum versi lamamu habis masa dukungannya. Pisahkan peran: developer menulis query dan migrasi, DBA menjaga ketersediaan, keamanan, backup, dan performa.",
+   "Kerja DBA yang baik terukur: target pemulihan (RPO, berapa banyak data yang boleh hilang; RTO, berapa lama boleh mati), angka pemantauan, dan prosedur tertulis (<i>runbook</i>) untuk kejadian umum.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"connection refused\"</i> berarti server tidak berjalan atau tidak mendengarkan alamat dan port itu. <i>\"password authentication failed\"</i> berarti nama pengguna atau kata sandi salah, atau metode autentikasi tidak cocok. <i>\"database ... does not exist\"</i> berarti nama database salah ketik; ingat bahwa nama tanpa tanda kutip otomatis menjadi huruf kecil.",
+   "Saat bingung terhubung ke mana, jalankan <code>SELECT current_database(), current_user, inet_server_addr();</code> untuk memastikan kamu berada di server dan database yang benar sebelum menjalankan perintah berbahaya.",
+   "### Catatan mentor",
+   "Lowongan <i>Database Administrator</i>, <i>Database Reliability Engineer</i>, dan <i>Backend Engineer</i> senior hampir selalu meminta pengalaman PostgreSQL. Pertanyaan wawancara pembuka: <b>\"Apa tanggung jawab utama seorang DBA?\"</b> Jawab dengan empat pilar: ketersediaan (backup, replikasi), keamanan (akses dan enkripsi), performa (indeks, tuning), dan integritas data (constraint, pemantauan)."
+  ],
+  "cara": [
+   {
+    "t": "Kenali server tempatmu terhubung",
+    "d": "Jalankan di psql. Hasil versi tergantung server yang terpasang.",
+    "code": "SELECT version();\n\nSELECT current_database() AS db,\n       current_user AS pengguna,\n       now()::date AS tanggal;\n\nSHOW server_version;     -- hanya nomor versinya, misalnya 19.1",
+    "lang": "sql"
+   },
+   {
+    "t": "Database apa saja di cluster ini",
+    "d": "template0 dan template1 adalah cetakan untuk database baru; postgres adalah database bawaan untuk admin.",
+    "code": "SELECT datname,\n       pg_size_pretty(pg_database_size(datname)) AS ukuran\nFROM pg_database\nORDER BY datname;",
+    "lang": "sql"
+   },
+   {
+    "t": "Cek waktu menyala dan jumlah koneksi",
+    "d": "Dua angka yang pertama dilihat DBA setiap pagi.",
+    "code": "SELECT now() - pg_postmaster_start_time() AS lama_menyala;\n\nSELECT count(*) AS koneksi,\n       current_setting('max_connections')::int AS batas\nFROM pg_stat_activity\nWHERE backend_type = 'client backend';",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tugas harian DBA PostgreSQL",
+    "h": [
+     "Pilar",
+     "Contoh tugas",
+     "Pelajaran terkait"
+    ],
+    "r": [
+     [
+      "Ketersediaan",
+      "Backup, uji restore, replikasi",
+      "Backup, Replikasi"
+     ],
+     [
+      "Keamanan",
+      "Role, hak akses, pg_hba.conf, RLS",
+      "Role, Autentikasi, RLS"
+     ],
+     [
+      "Performa",
+      "Indeks, EXPLAIN, tuning memori",
+      "EXPLAIN, Indeks, pg_stat_statements"
+     ],
+     [
+      "Pemeliharaan",
+      "VACUUM, pemantauan bloat dan koneksi",
+      "VACUUM, Pemantauan"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap perubahan data ditulis lebih dulu ke <b>WAL</b> (<i>Write-Ahead Log</i>) di folder <code>pg_wal</code>, baru kemudian ke berkas tabel. Jika server mati mendadak, PostgreSQL memutar ulang WAL sejak <i>checkpoint</i> terakhir sehingga tidak ada transaksi yang sudah COMMIT hilang. WAL yang sama dipakai untuk replikasi dan pemulihan ke titik waktu tertentu.",
+   "Data tabel disimpan dalam halaman (<i>page</i>) 8 kB di folder <code>base/&lt;oid database&gt;/</code>. Halaman yang sering dibaca disimpan di <b>shared_buffers</b>. Halaman yang diubah di memori disebut <i>dirty</i>; proses <b>checkpointer</b> dan <b>background writer</b> menuliskannya ke disk secara bertahap agar tidak terjadi lonjakan I/O.",
+   "### Praktik terbaik di industri",
+   "Simpan direktori data di disk cepat (SSD/NVMe) dan pantau ruang di <code>pg_wal</code>, karena WAL yang menumpuk (misalnya replikasi macet) bisa memenuhi disk dan menghentikan server. Jangan pernah menghapus berkas di <code>pg_wal</code> secara manual.",
+   "Karena setiap koneksi adalah satu proses, batasi <code>max_connections</code> (biasanya ratusan, bukan ribuan) dan pasang <i>connection pooler</i> seperti PgBouncer di depan aplikasi yang membuka banyak koneksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"FATAL: sorry, too many clients already\"</i> berarti <code>max_connections</code> habis; periksa koneksi yang menganggur di <code>pg_stat_activity</code> dan pasang pooler. Disk penuh di folder <code>pg_wal</code> biasanya disebabkan <i>replication slot</i> yang tidak dipakai lagi atau pengarsipan WAL yang gagal; cek <code>pg_replication_slots</code> dan log server.",
+   "Log server adalah sumber kebenaran saat ada masalah. Temukan lokasinya dengan <code>SHOW log_directory;</code> dan <code>SHOW data_directory;</code>, lalu baca baris <code>ERROR</code>, <code>FATAL</code>, dan <code>PANIC</code> terbaru.",
+   "### Catatan mentor",
+   "Pemahaman arsitektur membedakan DBA dari pengguna database biasa. Pertanyaan wawancara: <b>\"Apa itu WAL dan kenapa penting?\"</b> Jawab: log perubahan yang ditulis sebelum data, menjamin durabilitas saat crash, dan menjadi dasar replikasi serta point-in-time recovery."
+  ],
+  "cara": [
+   {
+    "t": "Proses-proses di balik server",
+    "d": "Satu baris per proses: backend klien plus proses latar belakang.",
+    "code": "SELECT pid, backend_type, state\nFROM pg_stat_activity\nORDER BY backend_type;\n-- background writer, checkpointer, client backend (koneksimu),\n-- walwriter, dan proses latar belakang lain",
+    "lang": "sql"
+   },
+   {
+    "t": "Lokasi data dan ukuran memori bersama",
+    "d": null,
+    "code": "SHOW data_directory;\nSHOW shared_buffers;      -- bawaan 128MB, di produksi sekitar 25% RAM\nSHOW block_size;          -- 8192 byte per halaman\nSHOW wal_level;           -- replica atau logical",
+    "lang": "sql"
+   },
+   {
+    "t": "Melihat berkas fisik sebuah tabel dan posisi WAL",
+    "d": "Setiap tabel adalah berkas di disk; LSN adalah posisi tulis terakhir di WAL.",
+    "code": "CREATE TABLE catatan (id int, isi text);\nINSERT INTO catatan SELECT g, 'baris ' || g FROM generate_series(1, 1000) g;\n\nSELECT pg_relation_filepath('catatan') AS berkas,\n       pg_size_pretty(pg_relation_size('catatan')) AS ukuran;\n-- base/16384/16390 | 48 kB\n\nSELECT pg_current_wal_lsn();   -- misalnya 0/1A2B3C4D",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Komponen arsitektur PostgreSQL",
+    "h": [
+     "Komponen",
+     "Tugas"
+    ],
+    "r": [
+     [
+      "postmaster",
+      "Proses induk; menerima koneksi dan membuat backend"
+     ],
+     [
+      "client backend",
+      "Satu proses per koneksi klien"
+     ],
+     [
+      "shared_buffers",
+      "Cache halaman data 8 kB di memori bersama"
+     ],
+     [
+      "WAL (<code>pg_wal</code>)",
+      "Log perubahan untuk crash recovery dan replikasi"
+     ],
+     [
+      "checkpointer",
+      "Menulis halaman kotor ke disk secara berkala"
+     ],
+     [
+      "autovacuum",
+      "Membersihkan versi baris mati secara otomatis"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Image Docker resmi <code>postgres</code> menjalankan <code>initdb</code> saat kontainer pertama kali dibuat jika folder datanya kosong, memakai <code>POSTGRES_PASSWORD</code> untuk pengguna <code>postgres</code>. Mulai image versi 18, data disimpan di subfolder per versi di bawah <code>/var/lib/postgresql</code>, sehingga volume dipasang ke <code>/var/lib/postgresql</code> (bukan lagi <code>/var/lib/postgresql/data</code>). Tanpa volume, data hilang saat kontainer dihapus.",
+   "<code>psql</code> membaca baris yang kamu ketik. Baris yang diawali garis miring terbalik (<code>\\dt</code>, <code>\\d</code>) adalah <b>perintah meta</b> yang dijalankan psql sendiri, biasanya dengan menerjemahkannya menjadi query ke katalog sistem. Baris lain dikumpulkan sampai titik koma lalu dikirim ke server.",
+   "### Praktik terbaik di industri",
+   "Kunci versi image (<code>postgres:19</code>, bukan <code>latest</code>) agar upgrade mayor tidak terjadi diam-diam. Simpan kata sandi di berkas <code>.env</code> atau secret manager, bukan di riwayat terminal. Di produksi, pertimbangkan layanan terkelola (Amazon RDS, Google Cloud SQL, Azure, Supabase, Neon) yang menangani backup dan failover.",
+   "Simpan konfigurasi koneksi di <code>~/.pgpass</code> atau variabel lingkungan (<code>PGHOST</code>, <code>PGUSER</code>, <code>PGDATABASE</code>) agar tidak mengetik ulang. Aktifkan <code>\\timing on</code> saat menyelidiki performa.",
+   "### Kesalahan umum dan cara men-debug",
+   "Port 5432 sudah dipakai PostgreSQL lain di laptop? Petakan ke port lain, misalnya <code>-p 5433:5432</code>. Kontainer langsung berhenti? Lihat <code>docker logs pg19</code>; penyebab umum adalah <code>POSTGRES_PASSWORD</code> kosong atau volume berisi data dari versi mayor berbeda.",
+   "Di psql, prompt <code>tokodb-#</code> (tanda minus) berarti perintah sebelumnya belum diakhiri titik koma; ketik <code>;</code> atau batalkan dengan Ctrl+C. Prompt <code>tokodb=!</code> atau pesan <i>\"current transaction is aborted\"</i> berarti ada error dalam transaksi; jalankan <code>ROLLBACK;</code>.",
+   "### Catatan mentor",
+   "Kefasihan di psql terlihat jelas saat pair programming atau insiden: DBA senior jarang memakai GUI. Hafalkan sepuluh perintah meta di tabel bawah. Pertanyaan wawancara: <b>\"Bagaimana melihat struktur tabel dan indeksnya dari terminal?\"</b> Jawab: <code>\\d nama_tabel</code> di psql."
+  ],
+  "cara": [
+   {
+    "t": "Menjalankan PostgreSQL dengan Docker",
+    "d": "Volume pgdata menyimpan data walaupun kontainer dihapus.",
+    "code": "docker run -d --name pg19 \\\n  -e POSTGRES_PASSWORD=ganti_kata_sandi_kuat \\\n  -v pgdata:/var/lib/postgresql \\\n  -p 5432:5432 postgres:19\n\ndocker logs pg19 | tail -3        # tunggu \"ready to accept connections\"\ndocker exec -it pg19 psql -U postgres",
+    "lang": "bash"
+   },
+   {
+    "t": "Perintah meta psql yang paling sering dipakai",
+    "d": "Ketik di dalam psql. Prompt menunjukkan database aktif.",
+    "code": "CREATE DATABASE tokodb;\n\\c tokodb\n\\conninfo\n-- You are connected to database \"tokodb\" as user \"postgres\" ...\nCREATE TABLE produk (id int PRIMARY KEY, nama text);\n\\dt\n\\d produk\n\\timing on\nSELECT count(*) FROM produk;\n-- Time: 0.412 ms",
+    "lang": "sql"
+   },
+   {
+    "t": "Koneksi tanpa mengetik ulang dan menjalankan berkas SQL",
+    "d": "Variabel PG* dibaca otomatis oleh psql, pg_dump, dan alat lain.",
+    "code": "export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGDATABASE=tokodb\npsql -c \"SELECT current_database();\"\n\ncat > laporan.sql <<'SQL'\n\\x on\nSELECT now() AS waktu, current_user AS pengguna;\nSQL\npsql -f laporan.sql",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah meta psql",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>\\l</code>",
+      "Daftar database"
+     ],
+     [
+      "<code>\\c nama</code>",
+      "Pindah ke database lain"
+     ],
+     [
+      "<code>\\dt</code> / <code>\\dn</code>",
+      "Daftar tabel / daftar schema"
+     ],
+     [
+      "<code>\\d tabel</code>",
+      "Struktur tabel, indeks, constraint"
+     ],
+     [
+      "<code>\\du</code>",
+      "Daftar role"
+     ],
+     [
+      "<code>\\x</code>",
+      "Tampilan vertikal untuk baris lebar"
+     ],
+     [
+      "<code>\\timing on</code>",
+      "Tampilkan durasi setiap query"
+     ],
+     [
+      "<code>\\i berkas.sql</code>",
+      "Jalankan berkas SQL"
+     ],
+     [
+      "<code>\\q</code>",
+      "Keluar"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat kamu menulis nama tabel tanpa awalan schema, PostgreSQL mencarinya di daftar schema dalam <code>search_path</code>, berurutan dari kiri. Bawaannya <code>\"$user\", public</code>: schema bernama sama dengan pengguna dulu (jika ada), lalu <code>public</code>. Tabel baru tanpa awalan dibuat di schema pertama yang ada dalam daftar itu.",
+   "Kolom <code>GENERATED ALWAYS AS IDENTITY</code> didukung objek <b>sequence</b> tersembunyi yang membagikan angka berikutnya. Sequence tidak ikut transaksi: nomor yang sudah diambil oleh INSERT yang gagal tidak dikembalikan, sehingga celah pada id adalah hal normal.",
+   "### Praktik terbaik di industri",
+   "Pakai schema untuk memisahkan domain (<code>penjualan</code>, <code>gudang</code>) atau aplikasi, dan sejak PostgreSQL 15 schema <code>public</code> tidak lagi bisa ditulis oleh semua pengguna. Pakai <code>bigint GENERATED ALWAYS AS IDENTITY</code> untuk kunci utama baru (standar SQL, menggantikan <code>serial</code>). Tulis nama dengan huruf kecil dan garis bawah (<code>snake_case</code>) agar tidak perlu tanda kutip.",
+   "Simpan semua perubahan struktur sebagai berkas <b>migrasi</b> di repositori (misalnya dengan Flyway, Liquibase, atau alat migrasi framework) supaya setiap lingkungan punya skema yang sama dan perubahan bisa direview.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"relation pelanggan does not exist\"</i> padahal tabelnya ada? Biasanya tabel berada di schema lain yang tidak ada di <code>search_path</code>; tulis lengkap <code>penjualan.pelanggan</code> atau ubah <code>search_path</code>. Nama yang dibuat dengan tanda kutip dan huruf besar (<code>\"Pelanggan\"</code>) harus selalu ditulis dengan tanda kutip yang sama.",
+   "<i>\"cannot insert a non-DEFAULT value into column id\"</i> muncul karena <code>GENERATED ALWAYS</code> menolak id manual. Untuk impor data lama, pakai <code>OVERRIDING SYSTEM VALUE</code>, lalu sesuaikan sequence dengan <code>setval</code> agar tidak bentrok.",
+   "### Catatan mentor",
+   "Skema yang rapi sejak awal menghemat ratusan jam migrasi di masa depan. Pertanyaan wawancara: <b>\"Apa beda serial dan identity column?\"</b> Jawab: identity adalah standar SQL, izin sequence-nya melekat pada tabel, dan <code>ALWAYS</code> mencegah nilai manual yang tidak disengaja; serial adalah cara lama khas PostgreSQL."
+  ],
+  "cara": [
+   {
+    "t": "Schema dan tabel dengan identity",
+    "d": "Nama lengkap schema.tabel selalu bekerja, apa pun search_path-nya.",
+    "code": "CREATE SCHEMA penjualan;\n\nCREATE TABLE penjualan.pelanggan (\n  id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nama    text NOT NULL,\n  email   text UNIQUE,\n  kota    text DEFAULT 'Medan',\n  dibuat  timestamptz NOT NULL DEFAULT now()\n);\n\nINSERT INTO penjualan.pelanggan (nama, email)\nVALUES ('Rina Siregar', 'rina@contoh.id'),\n       ('Budi Santoso', 'budi@contoh.id')\nRETURNING id, nama, kota;",
+    "lang": "sql"
+   },
+   {
+    "t": "search_path menentukan tabel mana yang ditemukan",
+    "d": null,
+    "code": "SHOW search_path;\n-- \"$user\", public\n\nSELECT count(*) FROM pelanggan;              -- ERROR: relation \"pelanggan\" does not exist\n\nSET search_path TO penjualan, public;\nSELECT count(*) FROM pelanggan;              -- 2\n\n-- agar permanen untuk satu role:\n-- ALTER ROLE nama_role SET search_path TO penjualan, public;",
+    "lang": "sql"
+   },
+   {
+    "t": "Celah id itu normal, dan cara mengimpor id lama",
+    "d": null,
+    "code": "INSERT INTO penjualan.pelanggan (nama, email)\nVALUES ('Rina Kembar', 'rina@contoh.id');     -- ERROR: duplicate key (email)\n\nINSERT INTO penjualan.pelanggan (nama) VALUES ('Dewi Lestari')\nRETURNING id;                                 -- 4, bukan 3: nomor 3 terpakai INSERT gagal\n\nINSERT INTO penjualan.pelanggan (id, nama)\nOVERRIDING SYSTEM VALUE VALUES (100, 'Pelanggan lama');\nSELECT setval(pg_get_serial_sequence('penjualan.pelanggan', 'id'), 100);",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Hierarki objek PostgreSQL",
+    "h": [
+     "Tingkat",
+     "Contoh",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Cluster",
+      "Satu server PostgreSQL",
+      "Satu port, satu direktori data"
+     ],
+     [
+      "Database",
+      "<code>tokodb</code>",
+      "Tidak bisa JOIN antar database"
+     ],
+     [
+      "Schema",
+      "<code>penjualan</code>, <code>public</code>",
+      "Bisa JOIN antar schema"
+     ],
+     [
+      "Objek",
+      "Tabel, view, fungsi, sequence",
+      "Ditulis <code>schema.nama</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Constraint diperiksa oleh server pada setiap INSERT dan UPDATE, apa pun aplikasinya. <code>UNIQUE</code> dan <code>PRIMARY KEY</code> otomatis membuat indeks B-tree untuk memeriksanya dengan cepat. <code>FOREIGN KEY</code> memeriksa bahwa baris induk ada, dan aturan <code>ON DELETE</code> menentukan apa yang terjadi saat induk dihapus.",
+   "Tipe <b>range</b> seperti <code>tstzrange</code> menyimpan rentang waktu sebagai satu nilai. Constraint <code>EXCLUDE</code> dengan indeks GiST bisa menolak dua baris yang rentangnya bertumpuk, misalnya dua pemesanan ruangan di jam yang sama, sesuatu yang tidak bisa dijamin dengan <code>UNIQUE</code> biasa. Untuk menggabungkan kolom biasa (<code>=</code>) dengan rentang (<code>&amp;&amp;</code>), diperlukan extension <code>btree_gist</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>numeric</code> untuk uang (bukan <code>float</code> atau <code>real</code>, yang tidak presisi), <code>timestamptz</code> untuk waktu, <code>text</code> untuk teks (tambahkan <code>CHECK</code> panjang jika perlu), dan <code>boolean</code> untuk ya/tidak. Beri nama constraint yang jelas (<code>CONSTRAINT harga_positif CHECK ...</code>) agar pesan error mudah dipahami.",
+   "Letakkan aturan bisnis yang tidak boleh dilanggar di database, bukan hanya di aplikasi. Validasi di aplikasi memberi pesan ramah; constraint di database menjadi jaring pengaman terakhir saat ada bug, skrip manual, atau aplikasi kedua.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>0.1 + 0.2</code> dengan <code>float8</code> menghasilkan <code>0.30000000000000004</code>; itulah sebabnya uang memakai <code>numeric</code>. <code>timestamp</code> tanpa zona waktu menyebabkan bug saat server dan pengguna berbeda zona; <code>timestamptz</code> disimpan dalam UTC dan ditampilkan sesuai <code>timezone</code> sesi.",
+   "Pesan <i>\"violates foreign key constraint\"</i> menyebut nama constraint dan nilai yang bermasalah; baca bagian <code>DETAIL</code>. Menambah constraint ke tabel besar yang sudah berisi data bisa lama; pakai <code>NOT VALID</code> lalu <code>VALIDATE CONSTRAINT</code> terpisah agar lock lebih ringan.",
+   "### Catatan mentor",
+   "Data yang salah lebih mahal daripada query yang lambat. DBA yang baik curiga pada tabel tanpa constraint. Pertanyaan wawancara: <b>\"Kenapa tidak memakai float untuk menyimpan harga?\"</b> Jawab: float menyimpan pecahan biner yang tidak bisa mewakili banyak angka desimal secara tepat, sehingga muncul selisih pembulatan; <code>numeric</code> menyimpan angka desimal secara eksak."
+  ],
+  "cara": [
+   {
+    "t": "Tipe yang tepat dan constraint bernama",
+    "d": null,
+    "code": "CREATE TABLE produk (\n  id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nama   text NOT NULL,\n  harga  numeric(12,2) NOT NULL CONSTRAINT harga_positif CHECK (harga > 0),\n  tag    text[] NOT NULL DEFAULT '{}'\n);\n\nSELECT 0.1::float8 + 0.2::float8 AS pakai_float,     -- 0.30000000000000004\n       0.1::numeric + 0.2::numeric AS pakai_numeric; -- 0.3\n\nINSERT INTO produk (nama, harga) VALUES ('Kopi Gayo', 0);\n-- ERROR: new row for relation \"produk\" violates check constraint \"harga_positif\"",
+    "lang": "sql"
+   },
+   {
+    "t": "Foreign key dengan aturan hapus",
+    "d": "RESTRICT menolak hapus produk yang masih dipesan; CASCADE ikut menghapus anak.",
+    "code": "INSERT INTO produk (nama, harga) VALUES ('Kopi Gayo', 85000), ('Gula Aren', 25000);\n\nCREATE TABLE pesanan (\n  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  produk_id  bigint NOT NULL REFERENCES produk(id) ON DELETE RESTRICT,\n  jumlah     int NOT NULL CHECK (jumlah > 0),\n  dibuat     timestamptz NOT NULL DEFAULT now()\n);\nINSERT INTO pesanan (produk_id, jumlah)\nSELECT id, 2 FROM produk WHERE nama = 'Kopi Gayo';\n\nSELECT id, nama FROM produk;   -- id mulai 2: nomor 1 terpakai INSERT yang gagal tadi\n\nDELETE FROM produk WHERE nama = 'Kopi Gayo';\n-- ERROR: update or delete on table \"produk\" violates foreign key constraint ...\n-- DETAIL: Key (id)=(2) is still referenced from table \"pesanan\".",
+    "lang": "sql"
+   },
+   {
+    "t": "Range dan EXCLUDE: ruangan tidak boleh dipesan bersamaan",
+    "d": "btree_gist dibutuhkan agar kolom biasa (ruang) bisa digabung dengan rentang (waktu).",
+    "code": "CREATE EXTENSION IF NOT EXISTS btree_gist;\n\nCREATE TABLE booking_ruang (\n  ruang  text NOT NULL,\n  waktu  tstzrange NOT NULL,\n  EXCLUDE USING gist (ruang WITH =, waktu WITH &&)\n);\n\nINSERT INTO booking_ruang VALUES\n  ('Rapat A', '[2026-12-21 09:00+07, 2026-12-21 10:00+07)');\nINSERT INTO booking_ruang VALUES\n  ('Rapat A', '[2026-12-21 09:30+07, 2026-12-21 11:00+07)');\n-- ERROR: conflicting key value violates exclusion constraint ...\nINSERT INTO booking_ruang VALUES\n  ('Rapat A', '[2026-12-21 10:00+07, 2026-12-21 11:00+07)');   -- berhasil: [ ) tidak bertumpuk",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih tipe data",
+    "h": [
+     "Kebutuhan",
+     "Pakai",
+     "Hindari"
+    ],
+    "r": [
+     [
+      "Uang",
+      "<code>numeric(12,2)</code>",
+      "<code>float</code>, <code>real</code>, <code>money</code>"
+     ],
+     [
+      "Waktu kejadian",
+      "<code>timestamptz</code>",
+      "<code>timestamp</code> tanpa zona"
+     ],
+     [
+      "Teks",
+      "<code>text</code> + <code>CHECK</code> panjang",
+      "<code>char(n)</code>"
+     ],
+     [
+      "Kunci utama",
+      "<code>bigint GENERATED ALWAYS AS IDENTITY</code>",
+      "<code>serial</code> di skema baru"
+     ],
+     [
+      "Rentang waktu",
+      "<code>tstzrange</code> + <code>EXCLUDE</code>",
+      "Dua kolom tanpa constraint"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>jsonb</code> menyimpan JSON dalam format biner yang sudah diurai: spasi dibuang, kunci diurutkan, dan kunci ganda hanya disimpan yang terakhir. Karena sudah diurai, membaca nilainya cepat dan bisa diindeks. Tipe <code>json</code> biasa menyimpan teks apa adanya dan harus diurai ulang setiap dibaca.",
+   "Indeks <b>GIN</b> (<i>Generalized Inverted Index</i>) memecah dokumen JSONB menjadi kunci dan nilai, lalu mencatat baris mana yang memuatnya, mirip indeks di belakang buku. Operator <code>@&gt;</code> (mengandung) dan <code>?</code> (punya kunci) bisa memakai indeks ini. Operator kelas <code>jsonb_path_ops</code> membuat indeks lebih kecil dan cepat, tetapi hanya mendukung <code>@&gt;</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai JSONB untuk atribut yang benar-benar bervariasi (spesifikasi produk, payload webhook, preferensi pengguna). Kolom yang selalu ada, sering difilter, di-JOIN, atau butuh constraint sebaiknya menjadi kolom biasa. Pola yang umum: kolom inti biasa plus satu kolom <code>atribut jsonb</code>.",
+   "Jika satu kunci JSON sering dipakai di WHERE atau ORDER BY, buat indeks ekspresi pada kunci itu, misalnya <code>CREATE INDEX ON produk ((spek-&gt;&gt;'asal'))</code>. Validasi bentuk dokumen dengan <code>CHECK (jsonb_typeof(spek) = 'object')</code> atau di lapisan aplikasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>-&gt;</code> mengembalikan JSONB, <code>-&gt;&gt;</code> mengembalikan teks. Membandingkan <code>spek-&gt;'asal' = 'Aceh'</code> gagal karena tipe berbeda; pakai <code>spek-&gt;&gt;'asal' = 'Aceh'</code>. Angka dari <code>-&gt;&gt;</code> adalah teks, jadi ubah dengan <code>::int</code> atau <code>::numeric</code> sebelum dihitung.",
+   "Query dengan <code>spek-&gt;&gt;'roast' = 'medium'</code> tidak memakai indeks GIN biasa; tulis ulang sebagai <code>spek @&gt; '{\"roast\": \"medium\"}'</code> atau buat indeks ekspresi. Periksa dengan EXPLAIN yang dibahas di modul performa.",
+   "### Catatan mentor",
+   "Kemampuan PostgreSQL menangani data relasional dan dokumen sekaligus sering membuat tim tidak perlu database dokumen terpisah. Pertanyaan wawancara: <b>\"Kapan memakai JSONB dan kapan kolom biasa?\"</b> Jawab: JSONB untuk struktur yang bervariasi atau dari pihak ketiga; kolom biasa untuk data inti yang perlu constraint, JOIN, dan filter rutin."
+  ],
+  "cara": [
+   {
+    "t": "Kolom JSONB dan operator dasar",
+    "d": null,
+    "code": "ALTER TABLE produk ADD COLUMN spek jsonb NOT NULL DEFAULT '{}';\n\nUPDATE produk SET spek = '{\"asal\": \"Aceh\", \"roast\": \"medium\", \"berat_g\": 250}'\nWHERE nama = 'Kopi Gayo';\nUPDATE produk SET spek = '{\"asal\": \"Jambi\", \"berat_g\": 100, \"organik\": true}'\nWHERE nama = 'Teh Kayu Aro';\n\nSELECT nama,\n       spek->'asal'            AS asal_json,   -- \"Aceh\" (bertanda kutip, tipe jsonb)\n       spek->>'asal'           AS asal_teks,   -- Aceh\n       (spek->>'berat_g')::int AS gram\nFROM produk\nWHERE spek ? 'berat_g';",
+    "lang": "sql"
+   },
+   {
+    "t": "Indeks GIN untuk pencarian @>",
+    "d": "@> berarti dokumen kiri mengandung dokumen kanan.",
+    "code": "CREATE INDEX produk_spek_gin ON produk USING gin (spek jsonb_path_ops);\n\nSELECT nama FROM produk WHERE spek @> '{\"roast\": \"medium\"}';\n-- Kopi Gayo\n\nSELECT nama FROM produk WHERE spek @> '{\"organik\": true}';\n-- Teh Kayu Aro",
+    "lang": "sql"
+   },
+   {
+    "t": "Mengubah sebagian dokumen dan memecah array",
+    "d": "jsonb_set mengganti satu kunci; || menggabungkan dokumen; jsonb_array_elements_text memecah array menjadi baris.",
+    "code": "UPDATE produk\nSET spek = jsonb_set(spek, '{berat_g}', '500') || '{\"promo\": true}'\nWHERE nama = 'Kopi Gayo';\n\nSELECT spek FROM produk WHERE nama = 'Kopi Gayo';\n-- {\"asal\": \"Aceh\", \"promo\": true, \"roast\": \"medium\", \"berat_g\": 500}\n\nSELECT p.nama, rasa\nFROM produk p,\n     jsonb_array_elements_text('[\"cokelat\", \"karamel\"]') AS rasa\nWHERE p.nama = 'Kopi Gayo';",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator JSONB",
+    "h": [
+     "Operator",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>-&gt;</code>",
+      "Ambil nilai sebagai jsonb",
+      "<code>spek-&gt;'asal'</code>"
+     ],
+     [
+      "<code>-&gt;&gt;</code>",
+      "Ambil nilai sebagai teks",
+      "<code>spek-&gt;&gt;'asal'</code>"
+     ],
+     [
+      "<code>@&gt;</code>",
+      "Mengandung (bisa pakai GIN)",
+      "<code>spek @&gt; '{\"roast\":\"medium\"}'</code>"
+     ],
+     [
+      "<code>?</code>",
+      "Punya kunci",
+      "<code>spek ? 'berat_g'</code>"
+     ],
+     [
+      "<code>||</code>",
+      "Gabungkan dokumen",
+      "<code>spek || '{\"promo\":true}'</code>"
+     ],
+     [
+      "<code>jsonb_set</code>",
+      "Ganti nilai di jalur tertentu",
+      "<code>jsonb_set(spek, '{berat_g}', '500')</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap objek punya pemilik dan daftar hak (<i>ACL</i>). Saat sebuah query berjalan, server memeriksa: apakah role ini (atau grup tempat ia menjadi anggota) punya <code>USAGE</code> pada schema dan hak yang sesuai (<code>SELECT</code>, <code>INSERT</code>, ...) pada tabel? Superuser melewati semua pemeriksaan, itulah sebabnya aplikasi tidak boleh memakai superuser.",
+   "<code>GRANT ... ON ALL TABLES</code> hanya berlaku untuk tabel yang <b>sudah ada</b>. Tabel yang dibuat kemudian mengikuti <code>ALTER DEFAULT PRIVILEGES</code> milik role yang membuatnya. PostgreSQL juga punya role bawaan seperti <code>pg_read_all_data</code> dan <code>pg_monitor</code> untuk kebutuhan umum.",
+   "### Praktik terbaik di industri",
+   "Terapkan <b>least privilege</b> dengan tiga lapis role: pemilik skema (menjalankan migrasi, tidak dipakai aplikasi), role aplikasi (SELECT/INSERT/UPDATE/DELETE saja), dan role baca-saja untuk analis. Beri hak ke role grup (<code>NOLOGIN</code>), lalu jadikan pengguna anggota grup, sehingga saat orang keluar cukup cabut keanggotaannya.",
+   "Gunakan kata sandi kuat dengan <code>scram-sha-256</code>, batasi koneksi per role (<code>CONNECTION LIMIT</code>), dan audit hak secara berkala dengan <code>\\dp</code> atau query ke <code>information_schema.role_table_grants</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"permission denied for schema penjualan\"</i> berarti role belum punya <code>USAGE</code> pada schema, walaupun sudah punya SELECT pada tabelnya. <i>\"permission denied for table\"</i> pada tabel baru berarti <code>ALTER DEFAULT PRIVILEGES</code> belum diatur. Untuk menguji hak tanpa logout, pakai <code>SET ROLE nama;</code> lalu kembali dengan <code>RESET ROLE;</code>.",
+   "Gagal <code>DROP ROLE</code> karena role masih memiliki objek? Pindahkan dulu dengan <code>REASSIGN OWNED BY lama TO baru;</code> lalu <code>DROP OWNED BY lama;</code>.",
+   "### Catatan mentor",
+   "Kebocoran data sering berawal dari aplikasi yang memakai akun superuser. DBA yang tegas soal hak akses sangat dihargai tim keamanan. Pertanyaan wawancara: <b>\"Analis butuh akses baca ke semua tabel, termasuk tabel yang dibuat bulan depan. Bagaimana?\"</b> Jawab: role grup baca-saja dengan <code>GRANT SELECT ON ALL TABLES</code> plus <code>ALTER DEFAULT PRIVILEGES</code>, lalu analis dijadikan anggota grup."
+  ],
+  "cara": [
+   {
+    "t": "Role grup baca-saja dan pengguna di dalamnya",
+    "d": "Role tanpa LOGIN dipakai sebagai grup.",
+    "code": "CREATE SCHEMA penjualan;\nCREATE TABLE penjualan.pelanggan (id int PRIMARY KEY, nama text);\nINSERT INTO penjualan.pelanggan VALUES (1, 'Rina Siregar');\n\nCREATE ROLE baca_saja NOLOGIN;\nGRANT USAGE ON SCHEMA penjualan TO baca_saja;\nGRANT SELECT ON ALL TABLES IN SCHEMA penjualan TO baca_saja;\nALTER DEFAULT PRIVILEGES IN SCHEMA penjualan GRANT SELECT ON TABLES TO baca_saja;\n\nCREATE ROLE dewi LOGIN PASSWORD 'ganti_segera' IN ROLE baca_saja;",
+    "lang": "sql"
+   },
+   {
+    "t": "Menguji hak dengan SET ROLE",
+    "d": "SET ROLE meminjam identitas role lain untuk menguji tanpa logout.",
+    "code": "CREATE TABLE penjualan.produk (id int, nama text);   -- tabel baru setelah grant\n\nSET ROLE dewi;\nSELECT nama FROM penjualan.pelanggan;      -- Rina Siregar\nSELECT count(*) FROM penjualan.produk;     -- 0: default privileges bekerja\nDELETE FROM penjualan.pelanggan WHERE id = 1;\n-- ERROR: permission denied for table pelanggan\nRESET ROLE;",
+    "lang": "sql"
+   },
+   {
+    "t": "Role aplikasi dan audit hak",
+    "d": "Aplikasi boleh mengubah data, tetapi tidak boleh mengubah struktur tabel.",
+    "code": "CREATE ROLE webapp LOGIN PASSWORD 'rahasia_aplikasi' CONNECTION LIMIT 50;\nGRANT USAGE ON SCHEMA penjualan TO webapp;\nGRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA penjualan TO webapp;\n\nSELECT grantee, table_name, string_agg(privilege_type, ', ' ORDER BY privilege_type) AS hak\nFROM information_schema.role_table_grants\nWHERE table_schema = 'penjualan' AND grantee IN ('webapp', 'baca_saja')\nGROUP BY grantee, table_name\nORDER BY grantee, table_name;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga lapis role yang umum",
+    "h": [
+     "Role",
+     "Hak",
+     "Dipakai oleh"
+    ],
+    "r": [
+     [
+      "<code>pemilik_skema</code>",
+      "Pemilik tabel, DDL",
+      "Alat migrasi"
+     ],
+     [
+      "<code>webapp</code>",
+      "SELECT, INSERT, UPDATE, DELETE",
+      "Aplikasi"
+     ],
+     [
+      "<code>baca_saja</code>",
+      "SELECT + default privileges",
+      "Analis, dasbor BI"
+     ],
+     [
+      "<code>pg_monitor</code> (bawaan)",
+      "Baca statistik dan aktivitas",
+      "Alat pemantauan"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat klien terhubung, server membaca aturan <code>pg_hba.conf</code> dari atas ke bawah dan memakai <b>baris pertama yang cocok</b> dengan jenis koneksi, nama database, nama pengguna, dan alamat klien. Metode di baris itu menentukan cara pembuktian: <code>peer</code> (nama pengguna sistem operasi, hanya untuk koneksi lokal lewat socket), <code>scram-sha-256</code> (kata sandi tanpa mengirim kata sandi asli), <code>cert</code> (sertifikat klien), atau <code>reject</code>. Jika tidak ada baris yang cocok, koneksi ditolak.",
+   "<code>host</code> cocok untuk koneksi TCP dengan atau tanpa SSL, <code>hostssl</code> hanya untuk koneksi terenkripsi, dan <code>hostnossl</code> hanya untuk yang tidak terenkripsi. Kata sandi disimpan sebagai <i>hash</i> SCRAM di <code>pg_authid</code> sesuai <code>password_encryption</code> saat kata sandi dibuat, jadi mengganti metode ke scram juga butuh mengatur ulang kata sandi lama yang masih berformat md5.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>scram-sha-256</code> (md5 sudah usang dan dijadwalkan dihapus), batasi alamat ke subnet aplikasi, gunakan <code>hostssl</code> agar koneksi dari jaringan wajib terenkripsi, dan tutup sisanya dengan baris <code>reject</code> di akhir. Jangan pernah memakai <code>trust</code> di server yang bisa diakses jaringan. Pasang juga firewall atau security group sehingga port 5432 hanya terbuka untuk server aplikasi.",
+   "Untuk SSL, pakai sertifikat dari CA internal atau publik di produksi; sertifikat buatan sendiri cukup untuk latihan. Di sisi klien, <code>sslmode=verify-full</code> memeriksa sertifikat dan nama host server sehingga mencegah serangan <i>man-in-the-middle</i>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"no pg_hba.conf entry for host ...\"</i> berarti tidak ada baris yang cocok; pesan itu menyebut alamat, user, database, dan status SSL, jadi bandingkan satu per satu dengan aturanmu. Perubahan tidak berlaku? Kamu lupa <code>SELECT pg_reload_conf();</code>. Periksa salah ketik lewat view <code>pg_hba_file_rules</code>; baris yang tidak valid muncul dengan kolom <code>error</code> terisi.",
+   "Baris yang lebih umum di atas baris khusus membuat baris khusus tidak pernah dipakai. Urutkan dari yang paling spesifik ke paling umum.",
+   "### Catatan mentor",
+   "Audit keamanan hampir selalu memeriksa pg_hba.conf dan enkripsi koneksi. Pertanyaan wawancara: <b>\"Aplikasi tidak bisa terhubung dengan pesan no pg_hba.conf entry. Apa langkahmu?\"</b> Jawab: baca alamat, user, database, dan status SSL di pesan; tambahkan atau perbaiki baris yang tepat dengan metode scram-sha-256; reload; lalu cek <code>pg_hba_file_rules</code>."
+  ],
+  "cara": [
+   {
+    "t": "Aturan pg_hba.conf yang ketat",
+    "d": "Baris dibaca dari atas; letakkan reject di paling bawah. +baca_saja berarti semua anggota role grup baca_saja.",
+    "code": "# TYPE    DATABASE  USER        ADDRESS        METHOD\nlocal     all       postgres                   peer\nhostssl   tokodb    webapp      10.0.1.0/24    scram-sha-256\nhostssl   tokodb    +baca_saja  10.0.2.0/24    scram-sha-256\nhost      all       all         0.0.0.0/0      reject",
+    "lang": "text"
+   },
+   {
+    "t": "Memeriksa aturan dan format kata sandi",
+    "d": "pg_hba_file_rules menampilkan isi berkas yang terbaca beserta errornya. Kata sandi baru disimpan sebagai hash SCRAM.",
+    "code": "SHOW hba_file;\nSELECT line_number, type, database, user_name, address, auth_method, error\nFROM pg_hba_file_rules\nORDER BY line_number;\n\nSHOW password_encryption;            -- scram-sha-256\nCREATE ROLE webapp LOGIN PASSWORD 'rahasia_aplikasi';\nSELECT rolname, left(rolpassword, 14) AS awal_hash\nFROM pg_authid WHERE rolname = 'webapp';\n-- webapp | SCRAM-SHA-256$",
+    "lang": "sql"
+   },
+   {
+    "t": "Menyalakan SSL dan memastikan koneksi terenkripsi",
+    "d": "Jalankan sebagai pengguna sistem postgres. Sertifikat buatan sendiri hanya untuk latihan.",
+    "code": "cd \"$(psql -Atc 'SHOW data_directory')\"\nopenssl req -new -x509 -days 365 -nodes -subj \"/CN=db.toko.local\" \\\n  -keyout server.key -out server.crt 2>/dev/null\nchmod 600 server.key\n\necho \"ssl = on\" >> postgresql.conf   # di Debian/Ubuntu: /etc/postgresql/<versi>/main/\npsql -c \"SELECT pg_reload_conf()\"\npsql \"host=localhost sslmode=require\" -Atc \\\n  \"SELECT ssl, version FROM pg_stat_ssl WHERE pid = pg_backend_pid()\"\n# t|TLSv1.3",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Metode autentikasi pg_hba.conf",
+    "h": [
+     "Metode",
+     "Cara kerja",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>peer</code>",
+      "Cocokkan nama pengguna sistem operasi",
+      "Admin lokal lewat socket"
+     ],
+     [
+      "<code>scram-sha-256</code>",
+      "Kata sandi dengan protokol challenge",
+      "Aplikasi dan pengguna lewat jaringan"
+     ],
+     [
+      "<code>cert</code>",
+      "Sertifikat klien SSL",
+      "Layanan internal dengan PKI"
+     ],
+     [
+      "<code>md5</code>",
+      "Hash kata sandi lama",
+      "Hindari, ganti ke scram"
+     ],
+     [
+      "<code>trust</code>",
+      "Tanpa pembuktian",
+      "Jangan di server jaringan"
+     ],
+     [
+      "<code>reject</code>",
+      "Tolak",
+      "Baris penutup paling bawah"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setelah <code>ENABLE ROW LEVEL SECURITY</code>, setiap query ke tabel itu otomatis ditambah kondisi dari <b>policy</b> yang berlaku untuk role tersebut. Ekspresi <code>USING</code> disaring pada baris yang dibaca (SELECT, dan baris yang akan di-UPDATE atau DELETE), sedangkan <code>WITH CHECK</code> diperiksa pada baris baru yang ditulis (INSERT dan hasil UPDATE). Jika RLS aktif tetapi tidak ada policy yang cocok, tidak ada baris yang terlihat sama sekali (<i>default deny</i>).",
+   "Pemilik tabel dan role dengan atribut <code>BYPASSRLS</code> (termasuk superuser) melewati RLS. <code>FORCE ROW LEVEL SECURITY</code> membuat pemilik tabel ikut terkena policy. Policy bisa membaca <code>current_user</code> atau pengaturan sesi seperti <code>current_setting('app.toko_id')</code> yang diisi aplikasi di awal setiap transaksi.",
+   "### Praktik terbaik di industri",
+   "Untuk aplikasi multi-tenant, aplikasi memakai satu role tanpa <code>BYPASSRLS</code>, lalu di awal setiap transaksi menjalankan <code>SET LOCAL app.toko_id = '...'</code> sesuai pengguna yang login. Dengan <code>SET LOCAL</code>, nilainya hilang saat transaksi selesai sehingga aman dipakai bersama connection pooler. Supabase memakai pola serupa dengan <code>auth.uid()</code>.",
+   "Indeks kolom yang dipakai di policy (misalnya <code>toko_id</code>), karena kondisinya ditambahkan ke setiap query. Uji policy dengan <code>SET ROLE</code> dan data contoh dari dua tenant, dan masukkan uji itu ke CI.",
+   "### Kesalahan umum dan cara men-debug",
+   "Query tiba-tiba mengembalikan 0 baris setelah RLS diaktifkan? Belum ada policy untuk role atau perintah itu, atau pengaturan sesi belum diisi. <i>\"new row violates row-level security policy\"</i> berarti baris yang ditulis tidak lolos <code>WITH CHECK</code>.",
+   "Kamu menguji sebagai pemilik tabel atau superuser lalu heran semua baris terlihat? Pemilik melewati RLS; uji dengan role aplikasi atau tambahkan <code>FORCE ROW LEVEL SECURITY</code>. Lihat semua policy di <code>pg_policies</code>.",
+   "### Catatan mentor",
+   "RLS memindahkan aturan \"siapa boleh melihat apa\" dari setiap query aplikasi ke satu tempat di database, sehingga satu bug di aplikasi tidak langsung membocorkan data tenant lain. Pertanyaan wawancara: <b>\"Apa beda USING dan WITH CHECK pada policy?\"</b> Jawab: USING menyaring baris yang sudah ada saat dibaca, diubah, atau dihapus; WITH CHECK memeriksa baris baru yang akan ditulis."
+  ],
+  "cara": [
+   {
+    "t": "Policy berdasarkan role yang login",
+    "d": "Setiap toko punya role sendiri dan hanya melihat pesanannya.",
+    "code": "CREATE TABLE pesanan_toko (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  toko text NOT NULL,\n  total numeric(12,2) NOT NULL\n);\nINSERT INTO pesanan_toko (toko, total) VALUES\n  ('toko_a', 150000), ('toko_b', 90000), ('toko_a', 45000);\n\nCREATE ROLE toko_a LOGIN;\nCREATE ROLE toko_b LOGIN;\nGRANT SELECT, INSERT ON pesanan_toko TO toko_a, toko_b;\n\nALTER TABLE pesanan_toko ENABLE ROW LEVEL SECURITY;\nCREATE POLICY milik_sendiri ON pesanan_toko\n  USING (toko = current_user)\n  WITH CHECK (toko = current_user);\n\nSET ROLE toko_a;\nSELECT toko, total FROM pesanan_toko;           -- hanya 2 baris toko_a\nINSERT INTO pesanan_toko (toko, total) VALUES ('toko_b', 1);\n-- ERROR: new row violates row-level security policy for table \"pesanan_toko\"\nRESET ROLE;",
+    "lang": "sql"
+   },
+   {
+    "t": "Multi-tenant lewat pengaturan sesi untuk satu role aplikasi",
+    "d": "Aplikasi mengisi app.toko_id di awal transaksi. Parameter true membuat current_setting mengembalikan NULL jika belum diisi.",
+    "code": "CREATE ROLE aplikasi LOGIN;\nGRANT SELECT, INSERT, UPDATE ON pesanan_toko TO aplikasi;\nCREATE POLICY per_tenant ON pesanan_toko TO aplikasi\n  USING (toko = current_setting('app.toko_id', true))\n  WITH CHECK (toko = current_setting('app.toko_id', true));\n\nSET ROLE aplikasi;\nSELECT count(*) FROM pesanan_toko;              -- 0: app.toko_id belum diisi\n\nBEGIN;\nSET LOCAL app.toko_id = 'toko_b';\nSELECT toko, total FROM pesanan_toko;           -- 1 baris toko_b\nUPDATE pesanan_toko SET total = total + 5000;   -- hanya baris toko_b yang berubah\nCOMMIT;\nRESET ROLE;",
+    "lang": "sql"
+   },
+   {
+    "t": "Pemilik tabel, FORCE, dan daftar policy",
+    "d": "Pemilik tabel melewati RLS kecuali FORCE diaktifkan. Superuser selalu melewati RLS, jadi pemilik di sini role biasa.",
+    "code": "CREATE ROLE pemilik_toko NOLOGIN;\nALTER TABLE pesanan_toko OWNER TO pemilik_toko;\n\nSET ROLE pemilik_toko;\nSELECT count(*) FROM pesanan_toko;              -- 3: pemilik melewati RLS\nALTER TABLE pesanan_toko FORCE ROW LEVEL SECURITY;\nSELECT count(*) FROM pesanan_toko;              -- 0: pemilik ikut kena policy\nALTER TABLE pesanan_toko NO FORCE ROW LEVEL SECURITY;\nRESET ROLE;\n\nSELECT policyname, roles, cmd, qual\nFROM pg_policies\nWHERE tablename = 'pesanan_toko';",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Siapa yang terkena RLS",
+    "h": [
+     "Role",
+     "Terkena policy?"
+    ],
+    "r": [
+     [
+      "Role biasa (aplikasi, toko_a)",
+      "Ya"
+     ],
+     [
+      "Pemilik tabel",
+      "Tidak, kecuali <code>FORCE ROW LEVEL SECURITY</code>"
+     ],
+     [
+      "Role dengan <code>BYPASSRLS</code>",
+      "Tidak"
+     ],
+     [
+      "Superuser",
+      "Tidak"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap transaksi mendapat nomor (<i>transaction id</i>). Perubahan di dalam transaksi langsung ditulis ke halaman data dan WAL, tetapi baru terlihat oleh transaksi lain setelah COMMIT tercatat. ROLLBACK cukup menandai transaksi sebagai batal; versi baris yang dibuatnya tidak pernah terlihat dan nanti dibersihkan VACUUM.",
+   "Tingkat isolasi menentukan <i>snapshot</i> yang dilihat. <b>Read Committed</b> (bawaan) mengambil snapshot baru di setiap perintah, jadi dua SELECT dalam satu transaksi bisa melihat data berbeda. <b>Repeatable Read</b> memakai satu snapshot untuk seluruh transaksi. <b>Serializable</b> menambah pemantauan ketergantungan dan membatalkan salah satu transaksi jika hasilnya tidak mungkin terjadi bila dijalankan berurutan.",
+   "### Praktik terbaik di industri",
+   "Jaga transaksi tetap singkat: jangan menunggu input pengguna atau memanggil API luar di tengah transaksi, karena lock dan snapshot tertahan selama itu. Untuk operasi seperti mengurangi stok, pakai <code>UPDATE ... SET stok = stok - 1 WHERE stok &gt; 0</code> (atomik) atau <code>SELECT ... FOR UPDATE</code>, bukan membaca lalu menulis dari aplikasi.",
+   "Jika memakai Serializable atau Repeatable Read, aplikasi wajib siap <b>mengulang transaksi</b> saat mendapat error <code>40001 could not serialize access</code>. Pakai <code>SAVEPOINT</code> untuk membatalkan sebagian langkah tanpa membuang seluruh transaksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"current transaction is aborted, commands ignored until end of transaction block\"</i> berarti ada error sebelumnya di transaksi yang sama; semua perintah berikutnya diabaikan sampai <code>ROLLBACK</code>. Bug <i>lost update</i> (dua kasir menjual stok terakhir bersamaan) terjadi saat aplikasi membaca stok, menghitung, lalu menulis nilai absolut.",
+   "Transaksi yang lupa ditutup muncul sebagai <code>idle in transaction</code> di <code>pg_stat_activity</code> dan menahan lock serta VACUUM. Atur <code>idle_in_transaction_session_timeout</code> agar sesi seperti itu diputus otomatis.",
+   "### Catatan mentor",
+   "Bug konkurensi jarang muncul di laptop tetapi sering di produksi saat promo besar. Pertanyaan wawancara: <b>\"Jelaskan ACID dan tingkat isolasi bawaan PostgreSQL.\"</b> Jawab: Atomicity, Consistency, Isolation, Durability; bawaannya Read Committed, yang mencegah dirty read tetapi masih mengizinkan non-repeatable read dan phantom."
+  ],
+  "cara": [
+   {
+    "t": "COMMIT dan ROLLBACK: transfer saldo",
+    "d": "CHECK menolak saldo negatif, sehingga transfer yang terlalu besar dibatalkan seluruhnya.",
+    "code": "CREATE TABLE rekening (no text PRIMARY KEY, saldo numeric(14,2) NOT NULL CHECK (saldo >= 0));\nINSERT INTO rekening VALUES ('A', 500000), ('B', 100000);\n\nBEGIN;\nUPDATE rekening SET saldo = saldo + 700000 WHERE no = 'B';\nUPDATE rekening SET saldo = saldo - 700000 WHERE no = 'A';\n-- ERROR: new row for relation \"rekening\" violates check constraint \"rekening_saldo_check\"\nROLLBACK;\n\nBEGIN;\nUPDATE rekening SET saldo = saldo - 200000 WHERE no = 'A';\nUPDATE rekening SET saldo = saldo + 200000 WHERE no = 'B';\nCOMMIT;\n\nSELECT * FROM rekening ORDER BY no;   -- A 300000.00, B 300000.00",
+    "lang": "sql"
+   },
+   {
+    "t": "SAVEPOINT: batalkan sebagian langkah",
+    "d": "Langkah yang gagal dibatalkan ke savepoint, transaksi tetap berjalan.",
+    "code": "BEGIN;\nINSERT INTO rekening VALUES ('C', 50000);\nSAVEPOINT sebelum_bonus;\nUPDATE rekening SET saldo = saldo - 999999 WHERE no = 'C';   -- ERROR: melanggar CHECK\nROLLBACK TO SAVEPOINT sebelum_bonus;\nUPDATE rekening SET saldo = saldo + 10000 WHERE no = 'C';\nCOMMIT;\n\nSELECT saldo FROM rekening WHERE no = 'C';   -- 60000.00",
+    "lang": "sql"
+   },
+   {
+    "t": "Dua sesi: Read Committed dibanding Repeatable Read",
+    "d": "Buka dua terminal psql. Baris -- [A] dan -- [B] menunjukkan terminal mana yang menjalankan perintah.",
+    "code": "-- [A]\nBEGIN;                                                -- Read Committed (bawaan)\nSELECT saldo FROM rekening WHERE no = 'A';            -- 300000.00\n-- [B]\nUPDATE rekening SET saldo = 250000 WHERE no = 'A';    -- autocommit\n-- [A]\nSELECT saldo FROM rekening WHERE no = 'A';            -- 250000.00: berubah di transaksi yang sama\nCOMMIT;\nBEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT saldo FROM rekening WHERE no = 'A';            -- 250000.00\n-- [B]\nUPDATE rekening SET saldo = 200000 WHERE no = 'A';\n-- [A]\nSELECT saldo FROM rekening WHERE no = 'A';            -- tetap 250000.00: snapshot dikunci\nUPDATE rekening SET saldo = saldo - 1000 WHERE no = 'A';\n-- ERROR: could not serialize access due to concurrent update\nROLLBACK;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tingkat isolasi di PostgreSQL",
+    "h": [
+     "Tingkat",
+     "Snapshot",
+     "Yang masih bisa terjadi",
+     "Error yang perlu diulang"
+    ],
+    "r": [
+     [
+      "Read Committed (bawaan)",
+      "Baru di setiap perintah",
+      "Non-repeatable read, phantom",
+      "Jarang"
+     ],
+     [
+      "Repeatable Read",
+      "Satu untuk seluruh transaksi",
+      "Anomali serialisasi tertentu",
+      "<code>40001</code> saat update bentrok"
+     ],
+     [
+      "Serializable",
+      "Satu + pemantauan ketergantungan",
+      "Tidak ada",
+      "<code>40001</code>, aplikasi wajib retry"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dengan <b>MVCC</b>, UPDATE tidak menimpa baris; ia membuat versi baru dan mengisi kolom tersembunyi <code>xmax</code> pada versi lama. Setiap versi punya <code>xmin</code> (transaksi pembuat). Snapshot menentukan versi mana yang terlihat, sehingga SELECT tidak pernah menunggu UPDATE dan sebaliknya.",
+   "Dua transaksi yang mengubah <b>baris yang sama</b> tetap harus antre: yang kedua menunggu <i>row lock</i> sampai yang pertama COMMIT atau ROLLBACK. <b>Deadlock</b> terjadi saat A menunggu B dan B menunggu A. PostgreSQL memeriksa setiap <code>deadlock_timeout</code> (bawaan 1 detik), lalu membatalkan salah satu transaksi agar yang lain bisa lanjut.",
+   "### Praktik terbaik di industri",
+   "Cegah deadlock dengan mengunci baris dalam <b>urutan yang sama</b> di semua kode, misalnya selalu berdasarkan id terkecil lebih dulu. Untuk antrean pekerjaan (job queue), pakai <code>SELECT ... FOR UPDATE SKIP LOCKED</code> agar beberapa worker mengambil pekerjaan berbeda tanpa saling menunggu.",
+   "Perubahan skema seperti <code>ALTER TABLE</code> butuh lock berat yang menunggu semua query lain selesai, dan sementara menunggu ia memblokir query baru. Selalu set <code>lock_timeout</code> (misalnya <code>SET lock_timeout = '3s'</code>) sebelum migrasi di produksi agar migrasi gagal cepat daripada menghentikan aplikasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Aplikasi tiba-tiba lambat dan banyak query menunggu? Cari pemblokirnya dengan <code>pg_blocking_pids()</code> di <code>pg_stat_activity</code>. Penyebab umum: transaksi yang tidak ditutup atau migrasi yang menunggu lock. Hentikan query dengan <code>pg_cancel_backend(pid)</code>, atau putuskan koneksinya dengan <code>pg_terminate_backend(pid)</code> sebagai upaya terakhir.",
+   "Pesan <i>\"deadlock detected\"</i> di log menyertakan query kedua pihak. Bacalah untuk menemukan dua jalur kode yang mengunci baris dengan urutan terbalik.",
+   "### Catatan mentor",
+   "Insiden produksi paling menegangkan sering berupa <i>lock pile-up</i> karena migrasi. DBA yang tahu cara menemukan dan menghentikan pemblokir dengan tenang sangat berharga. Pertanyaan wawancara: <b>\"Bagaimana PostgreSQL membuat pembaca tidak menghalangi penulis?\"</b> Jawab: MVCC menyimpan beberapa versi baris dan setiap transaksi membaca versi yang sesuai snapshot-nya."
+  ],
+  "cara": [
+   {
+    "t": "Melihat MVCC bekerja lewat xmin dan ctid",
+    "d": "ctid adalah lokasi fisik versi baris (halaman, posisi). Setelah UPDATE, lokasinya berpindah.",
+    "code": "CREATE TABLE stok (produk text PRIMARY KEY, jumlah int);\nINSERT INTO stok VALUES ('Kopi Gayo', 40), ('Gula Aren', 120);\n\nSELECT ctid, xmin, xmax, * FROM stok;\n-- (0,1) | 750 | 0 | Kopi Gayo | 40\n\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Kopi Gayo';\nSELECT ctid, xmin, xmax, * FROM stok WHERE produk = 'Kopi Gayo';\n-- (0,3) | 751 | 0 | Kopi Gayo | 39   versi baru di lokasi baru",
+    "lang": "sql"
+   },
+   {
+    "t": "Mencari siapa memblokir siapa",
+    "d": "Sesi B menunggu lock baris yang dipegang sesi A; sesi C (pemantau) melihatnya.",
+    "code": "-- [A]\nBEGIN;\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Kopi Gayo';\n-- [B]\nUPDATE stok SET jumlah = jumlah - 2 WHERE produk = 'Kopi Gayo';   -- menunggu...\n-- [C]\nSELECT pid, pg_blocking_pids(pid) AS diblokir_oleh,\n       wait_event_type, left(query, 45) AS query\nFROM pg_stat_activity\nWHERE cardinality(pg_blocking_pids(pid)) > 0;\n-- 4211 | {4198} | Lock | UPDATE stok SET jumlah = jumlah - 2 WHERE pr\n-- [A]\nCOMMIT;                                     -- B langsung lanjut",
+    "lang": "sql"
+   },
+   {
+    "t": "Deadlock dan antrean dengan SKIP LOCKED",
+    "d": "Urutan kunci terbalik memicu deadlock; SKIP LOCKED membuat worker mengambil baris yang bebas.",
+    "code": "-- [A]\nBEGIN;\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Kopi Gayo';\n-- [B]\nBEGIN;\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Gula Aren';\n-- [A]\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Gula Aren';   -- menunggu B\n-- [B]\nUPDATE stok SET jumlah = jumlah - 1 WHERE produk = 'Kopi Gayo';\n-- ERROR: deadlock detected   (B dibatalkan, A lanjut)\nROLLBACK;\n-- [A]\nCOMMIT;\nBEGIN;\nSELECT produk FROM stok ORDER BY produk LIMIT 1 FOR UPDATE SKIP LOCKED;   -- Gula Aren\n-- [B]\nSELECT produk FROM stok ORDER BY produk LIMIT 1 FOR UPDATE SKIP LOCKED;   -- Kopi Gayo\n-- [A]\nCOMMIT;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lock yang sering ditemui",
+    "h": [
+     "Perintah",
+     "Lock",
+     "Memblokir"
+    ],
+    "r": [
+     [
+      "<code>SELECT</code>",
+      "ACCESS SHARE",
+      "Hanya DDL berat seperti <code>DROP</code>, <code>ALTER</code>"
+     ],
+     [
+      "<code>UPDATE</code> / <code>DELETE</code>",
+      "Row lock + ROW EXCLUSIVE",
+      "UPDATE lain pada baris yang sama"
+     ],
+     [
+      "<code>SELECT ... FOR UPDATE</code>",
+      "Row lock",
+      "UPDATE dan FOR UPDATE lain pada baris itu"
+     ],
+     [
+      "<code>CREATE INDEX</code>",
+      "SHARE",
+      "INSERT, UPDATE, DELETE"
+     ],
+     [
+      "<code>ALTER TABLE</code> (umumnya)",
+      "ACCESS EXCLUSIVE",
+      "Semua, termasuk SELECT"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Versi baris lama yang dihasilkan MVCC (<i>dead tuple</i>) tetap menempati halaman sampai tidak ada transaksi yang mungkin membutuhkannya. <b>VACUUM</b> menandai ruangnya agar bisa dipakai INSERT dan UPDATE berikutnya, memperbarui <i>visibility map</i> (agar Index Only Scan bisa bekerja), dan membekukan nomor transaksi lama untuk mencegah <i>transaction ID wraparound</i>.",
+   "<b>Autovacuum</b> berjalan otomatis untuk tabel yang jumlah baris matinya melewati <code>autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor x jumlah baris</code> (bawaan 50 + 20%). VACUUM biasa tidak mengecilkan berkas; ruang dikembalikan ke sistem operasi hanya oleh <code>VACUUM FULL</code> (mengunci tabel penuh) atau, sejak PostgreSQL 19, oleh <code>REPACK CONCURRENTLY</code> yang menyusun ulang tabel tanpa memblokir baca-tulis. Di versi lama, extension <code>pg_repack</code> dipakai untuk hal yang sama.",
+   "### Praktik terbaik di industri",
+   "Jangan pernah mematikan autovacuum. Untuk tabel besar yang sering di-UPDATE, turunkan scale factor per tabel (misalnya 0.02) agar vacuum lebih sering dan ringan. Pantau <code>n_dead_tup</code> dan umur transaksi tertua (<code>age(datfrozenxid)</code>), dan beri peringatan jika umur mendekati ratusan juta.",
+   "Jalankan <code>ANALYZE</code> setelah impor data besar agar statistik planner segar. Hindari UPDATE massal sekaligus jutaan baris; pecah per batch agar dead tuple tidak menumpuk dan WAL tidak melonjak.",
+   "### Kesalahan umum dan cara men-debug",
+   "Autovacuum berjalan tetapi bloat terus naik? Cari penahannya: transaksi <code>idle in transaction</code> yang lama, <i>replication slot</i> yang tidak dipakai, atau query panjang di standby dengan <code>hot_standby_feedback</code>. Selama ada snapshot tua, VACUUM tidak boleh membuang versi baris yang mungkin masih dilihat.",
+   "<code>VACUUM FULL</code> di jam sibuk menghentikan semua akses ke tabel itu. Jika terlanjur, batalkan dengan <code>pg_cancel_backend</code>. Jalankan <code>VACUUM (VERBOSE)</code> untuk membaca berapa versi baris yang dibuang dan berapa yang belum boleh dibuang (<i>not yet removable</i>).",
+   "### Catatan mentor",
+   "Wraparound adalah salah satu insiden PostgreSQL paling ditakuti karena memaksa database masuk mode darurat. DBA yang memantaunya sejak dini mencegah downtime panjang. Pertanyaan wawancara: <b>\"Kenapa tabel yang sering di-UPDATE bisa membengkak di PostgreSQL?\"</b> Jawab: MVCC meninggalkan versi lama; jika VACUUM tidak sempat atau tertahan transaksi panjang, ruangnya tidak bisa dipakai ulang."
+  ],
+  "cara": [
+   {
+    "t": "Membuat dead tuple dan melihatnya di statistik",
+    "d": "Autovacuum dimatikan sementara di tabel ini agar angka mudah diamati.",
+    "code": "CREATE TABLE pesanan_log (id int PRIMARY KEY, status text)\n  WITH (autovacuum_enabled = false);\nINSERT INTO pesanan_log SELECT g, 'baru' FROM generate_series(1, 10000) g;\nUPDATE pesanan_log SET status = 'lunas' WHERE id <= 4000;\nSELECT pg_sleep(1);    -- statistik dikirim berkala, tunggu sebentar\n\nSELECT relname, n_live_tup, n_dead_tup,\n       round(100.0 * n_dead_tup / nullif(n_live_tup + n_dead_tup, 0), 1) AS persen_mati\nFROM pg_stat_user_tables\nWHERE relname = 'pesanan_log';\n-- pesanan_log | 10000 | 4000 | 28.6",
+    "lang": "sql"
+   },
+   {
+    "t": "VACUUM membersihkan, tetapi berkas tidak mengecil",
+    "d": "Ukuran tetap sama; ruang kosong dipakai ulang oleh UPDATE berikutnya.",
+    "code": "SELECT pg_size_pretty(pg_relation_size('pesanan_log')) AS sebelum;   -- 608 kB\nVACUUM (VERBOSE) pesanan_log;\nSELECT pg_size_pretty(pg_relation_size('pesanan_log')) AS sesudah;   -- tetap 608 kB\n\nUPDATE pesanan_log SET status = 'dikirim' WHERE id <= 4000;\nSELECT pg_size_pretty(pg_relation_size('pesanan_log')) AS setelah_update;   -- tidak bertambah\n\nVACUUM FULL pesanan_log;   -- tulis ulang tabel (mengunci penuh!)\nSELECT pg_size_pretty(pg_relation_size('pesanan_log')) AS setelah_full;     -- 440 kB",
+    "lang": "sql"
+   },
+   {
+    "t": "Menyetel autovacuum per tabel dan memantau wraparound",
+    "d": null,
+    "code": "ALTER TABLE pesanan_log SET (\n  autovacuum_enabled = true,\n  autovacuum_vacuum_scale_factor = 0.02,\n  autovacuum_analyze_scale_factor = 0.01\n);\n\nSELECT datname, age(datfrozenxid) AS umur_xid\nFROM pg_database\nORDER BY 2 DESC;\n-- waspada jika mendekati 200 juta (autovacuum_freeze_max_age)",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan untuk merebut kembali ruang",
+    "h": [
+     "Perintah",
+     "Ruang ke OS",
+     "Lock"
+    ],
+    "r": [
+     [
+      "<code>VACUUM</code>",
+      "Tidak (dipakai ulang)",
+      "Ringan, baca-tulis tetap jalan"
+     ],
+     [
+      "<code>VACUUM FULL</code>",
+      "Ya",
+      "ACCESS EXCLUSIVE, semua akses berhenti"
+     ],
+     [
+      "<code>REPACK CONCURRENTLY</code> (PG 19)",
+      "Ya",
+      "Ringan, hanya lock singkat di akhir"
+     ],
+     [
+      "<code>pg_repack</code> (extension, versi lama)",
+      "Ya",
+      "Ringan, perlu extension"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Planner membuat beberapa kemungkinan rencana (Seq Scan, Index Scan, Nested Loop, Hash Join, ...) lalu menghitung <b>biaya</b> perkiraan masing-masing dari statistik tabel: jumlah baris, sebaran nilai, dan korelasi. Rencana dengan biaya terendah dipilih. <code>cost=0.00..1693.00</code> berarti biaya sampai baris pertama dan sampai semua baris, dalam satuan relatif, bukan milidetik.",
+   "<code>EXPLAIN</code> hanya menampilkan rencana; <code>EXPLAIN ANALYZE</code> benar-benar menjalankan query dan menambah waktu nyata serta jumlah baris aktual per langkah. <code>BUFFERS</code> menambah jumlah halaman yang dibaca dari cache (<code>shared hit</code>) dan dari disk (<code>read</code>).",
+   "### Praktik terbaik di industri",
+   "Baca rencana dari node paling dalam (paling menjorok) ke atas. Bandingkan <code>rows</code> perkiraan dengan <code>actual rows</code>: selisih sepuluh kali lipat atau lebih berarti statistik usang atau data berkorelasi, dan planner mungkin salah pilih. Jalankan <code>ANALYZE</code> lalu bandingkan lagi.",
+   "Hati-hati menjalankan <code>EXPLAIN ANALYZE</code> pada UPDATE atau DELETE: perintahnya benar-benar dijalankan. Bungkus dalam <code>BEGIN; ... ROLLBACK;</code>. Simpan rencana sebelum dan sesudah perbaikan untuk dilampirkan di pull request atau laporan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Seq Scan tidak selalu buruk: untuk tabel kecil, atau saat query mengambil sebagian besar baris, membaca berurutan lebih cepat daripada lompat-lompat lewat indeks. Yang perlu dicurigai adalah Seq Scan di tabel besar dengan filter yang hanya menyisakan sedikit baris (<code>Rows Removed by Filter</code> sangat besar).",
+   "Sort dengan <code>Sort Method: external merge Disk</code> berarti <code>work_mem</code> tidak cukup dan data ditulis ke disk sementara. Nested Loop dengan <code>loops</code> ribuan kali di sisi dalam sering tanda indeks yang hilang pada kolom JOIN.",
+   "### Catatan mentor",
+   "Kemampuan membaca EXPLAIN adalah keterampilan paling dicari untuk peran DBA dan backend senior. Pertanyaan wawancara: <b>\"Query ini lambat. Langkah pertamamu apa?\"</b> Jawab: jalankan <code>EXPLAIN (ANALYZE, BUFFERS)</code>, cari node dengan waktu terbesar, bandingkan rows perkiraan dan aktual, lalu putuskan: indeks, perbarui statistik, atau tulis ulang query."
+  ],
+  "cara": [
+   {
+    "t": "Seq Scan pada tabel besar",
+    "d": "Tabel pesanan berisi 200.000 baris; kita mencari pesanan satu pelanggan.",
+    "code": "CREATE TABLE pesanan (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  pelanggan_id int NOT NULL,\n  total numeric(12,2) NOT NULL,\n  dibuat timestamptz NOT NULL\n);\nINSERT INTO pesanan (pelanggan_id, total, dibuat)\nSELECT (random() * 5000)::int, (random() * 500000)::numeric(12,2),\n       now() - random() * interval '365 days'\nFROM generate_series(1, 200000);\nANALYZE pesanan;\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM pesanan WHERE pelanggan_id = 4821;\n-- Seq Scan on pesanan  (cost=0.00..3986.00 rows=40 ...) (actual ... rows=38 loops=1)\n--   Filter: (pelanggan_id = 4821)\n--   Rows Removed by Filter: 199962\n--   Buffers: shared hit=1486\n-- Execution Time: 14.902 ms",
+    "lang": "sql"
+   },
+   {
+    "t": "Setelah indeks: Index Scan",
+    "d": "Indeks B-tree dibahas lebih dalam di pelajaran berikutnya.",
+    "code": "CREATE INDEX pesanan_pelanggan_idx ON pesanan (pelanggan_id);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM pesanan WHERE pelanggan_id = 4821;\n-- Bitmap Heap Scan on pesanan (... rows=40 ...) (actual ... rows=38 loops=1)\n--   ->  Bitmap Index Scan on pesanan_pelanggan_idx ...\n--   Buffers: shared hit=38 read=2\n-- Execution Time: 0.120 ms",
+    "lang": "sql"
+   },
+   {
+    "t": "Membaca rencana JOIN dan sort",
+    "d": "Hash Join membangun tabel hash dari sisi kecil; perhatikan Sort Method.",
+    "code": "CREATE TABLE pelanggan (id int PRIMARY KEY, kota text);\nINSERT INTO pelanggan SELECT g, (ARRAY['Medan','Surabaya','Bandung'])[1 + g % 3]\nFROM generate_series(0, 5000) g;\nANALYZE pelanggan;\n\nEXPLAIN (ANALYZE)\nSELECT pl.kota, sum(p.total) AS omzet\nFROM pesanan p\nJOIN pelanggan pl ON pl.id = p.pelanggan_id\nGROUP BY pl.kota\nORDER BY omzet DESC;\n-- Sort  ... Sort Method: quicksort  Memory: 25kB\n--   ->  HashAggregate ...\n--         ->  Hash Join  (... rows=200000 ...)\n--               Hash Cond: (p.pelanggan_id = pl.id)\n-- Pada tabel sebesar ini planner bisa memakai beberapa worker:\n-- muncul Gather, Partial HashAggregate, dan Parallel Seq Scan.",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Node rencana yang sering muncul",
+    "h": [
+     "Node",
+     "Artinya",
+     "Waspadai jika"
+    ],
+    "r": [
+     [
+      "Seq Scan",
+      "Membaca seluruh tabel",
+      "Tabel besar, sedikit baris lolos filter"
+     ],
+     [
+      "Index Scan / Bitmap Index Scan",
+      "Mencari lewat indeks",
+      "Mengambil sebagian besar tabel"
+     ],
+     [
+      "Index Only Scan",
+      "Cukup dari indeks",
+      "<code>Heap Fetches</code> tinggi (perlu VACUUM)"
+     ],
+     [
+      "Nested Loop",
+      "Ulangi sisi dalam per baris luar",
+      "<code>loops</code> besar tanpa indeks"
+     ],
+     [
+      "Hash Join",
+      "Tabel hash dari sisi kecil",
+      "<code>Batches</code> lebih dari 1 (work_mem kurang)"
+     ],
+     [
+      "Sort",
+      "Mengurutkan",
+      "<code>external merge Disk</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Indeks <b>B-tree</b> menyimpan nilai terurut dalam pohon seimbang, sehingga pencarian <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, dan <code>ORDER BY</code> hanya butuh beberapa lompatan dari akar ke daun. Indeks <b>komposit</b> diurutkan menurut kolom pertama, lalu kolom kedua di dalamnya, dan seterusnya, mirip buku telepon yang diurutkan per marga lalu nama.",
+   "<b>GIN</b> cocok untuk nilai yang berisi banyak elemen (JSONB, array, teks penuh). <b>GiST</b> untuk data geometri dan rentang. <b>BRIN</b> hanya menyimpan nilai minimum dan maksimum per blok halaman, sehingga sangat kecil untuk tabel raksasa yang datanya berurutan alami (misalnya log berdasarkan waktu). Setiap indeks harus ikut diperbarui saat INSERT dan UPDATE, jadi indeks mempercepat baca tetapi memperlambat tulis.",
+   "### Praktik terbaik di industri",
+   "Di indeks komposit, taruh kolom yang dibandingkan dengan <code>=</code> lebih dulu, lalu kolom rentang atau urutan. Pakai <b>partial index</b> (<code>WHERE status = 'baru'</code>) untuk subset yang sering dicari, <b>expression index</b> (<code>lower(email)</code>) untuk pencarian tanpa membedakan huruf, dan <code>INCLUDE</code> agar query bisa dijawab dari indeks saja.",
+   "Di produksi, buat indeks dengan <code>CREATE INDEX CONCURRENTLY</code> agar tabel tetap bisa ditulis. Hapus indeks yang tidak pernah dipakai (<code>idx_scan = 0</code> di <code>pg_stat_user_indexes</code>) karena hanya membebani penulisan dan ruang disk.",
+   "### Kesalahan umum dan cara men-debug",
+   "Indeks tidak dipakai? Penyebab umum: fungsi pada kolom (<code>WHERE lower(email) = ...</code> dengan indeks pada <code>email</code> biasa), tipe yang berbeda, <code>LIKE '%kata'</code> dengan wildcard di depan, kolom kedua indeks komposit dipakai tanpa kolom pertama, atau query memang mengambil terlalu banyak baris.",
+   "<code>CREATE INDEX CONCURRENTLY</code> yang gagal meninggalkan indeks berstatus <i>INVALID</i>. Temukan dengan <code>\\d tabel</code>, hapus dengan <code>DROP INDEX CONCURRENTLY</code>, lalu buat ulang.",
+   "### Catatan mentor",
+   "Merancang indeks adalah keseimbangan antara kecepatan baca dan beban tulis. Pertanyaan wawancara: <b>\"Indeks (pelanggan_id, dibuat) ada. Apakah query WHERE dibuat > ... memakainya?\"</b> Jawab: biasanya tidak efisien, karena kolom pertama tidak dibatasi; buat indeks terpisah untuk <code>dibuat</code> jika pola query itu penting."
+  ],
+  "cara": [
+   {
+    "t": "Indeks komposit untuk filter + urutan",
+    "d": "Satu indeks melayani WHERE pelanggan_id dan ORDER BY dibuat sekaligus, tanpa Sort.",
+    "code": "CREATE TABLE pesanan (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  pelanggan_id int NOT NULL, status text NOT NULL,\n  email text NOT NULL, total numeric(12,2) NOT NULL, dibuat timestamptz NOT NULL\n);\nINSERT INTO pesanan (pelanggan_id, status, email, total, dibuat)\nSELECT (random() * 5000)::int,\n       CASE WHEN random() < 0.02 THEN 'baru' ELSE 'selesai' END,\n       'Pembeli' || g || '@Contoh.id', (random() * 500000)::numeric(12,2),\n       now() - random() * interval '365 days'\nFROM generate_series(1, 200000) g;\n\nCREATE INDEX CONCURRENTLY pesanan_pelanggan_dibuat_idx ON pesanan (pelanggan_id, dibuat DESC);\nANALYZE pesanan;\n\nEXPLAIN SELECT * FROM pesanan WHERE pelanggan_id = 4821 ORDER BY dibuat DESC LIMIT 5;\n-- Limit -> Index Scan using pesanan_pelanggan_dibuat_idx on pesanan",
+    "lang": "sql"
+   },
+   {
+    "t": "Partial, expression, dan covering index",
+    "d": null,
+    "code": "CREATE INDEX pesanan_baru_idx ON pesanan (dibuat) WHERE status = 'baru';\nCREATE INDEX pesanan_email_lower_idx ON pesanan (lower(email));\nCREATE INDEX pesanan_pelanggan_total_idx ON pesanan (pelanggan_id) INCLUDE (total);\nVACUUM ANALYZE pesanan;\n\nEXPLAIN SELECT id FROM pesanan WHERE status = 'baru' AND dibuat > now() - interval '7 days';\n-- Index Scan using pesanan_baru_idx ...  (atau Bitmap Index Scan)\nEXPLAIN SELECT id FROM pesanan WHERE lower(email) = 'pembeli77@contoh.id';\n-- ... using pesanan_email_lower_idx\nEXPLAIN SELECT sum(total) FROM pesanan WHERE pelanggan_id = 4821;\n-- Index Only Scan using pesanan_pelanggan_total_idx",
+    "lang": "sql"
+   },
+   {
+    "t": "BRIN untuk log besar dan mencari indeks yang tidak terpakai",
+    "d": "BRIN jauh lebih kecil karena hanya menyimpan rentang per blok.",
+    "code": "CREATE TABLE log_akses (waktu timestamptz NOT NULL, path text);\nINSERT INTO log_akses\nSELECT timestamptz '2026-01-01' + g * interval '1 second', '/produk/' || g % 500\nFROM generate_series(1, 300000) g;\n\nCREATE INDEX log_waktu_btree ON log_akses (waktu);\nCREATE INDEX log_waktu_brin ON log_akses USING brin (waktu);\nSELECT relname AS indeks, pg_size_pretty(pg_relation_size(oid)) AS ukuran\nFROM pg_class WHERE relname IN ('log_waktu_btree', 'log_waktu_brin');\n-- log_waktu_btree | 6600 kB\n-- log_waktu_brin  | 24 kB\n\nSELECT indexrelname, idx_scan\nFROM pg_stat_user_indexes\nWHERE idx_scan = 0\nORDER BY pg_relation_size(indexrelid) DESC;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih jenis indeks",
+    "h": [
+     "Jenis",
+     "Cocok untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "B-tree (bawaan)",
+      "<code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>ORDER BY</code>",
+      "<code>(pelanggan_id, dibuat DESC)</code>"
+     ],
+     [
+      "GIN",
+      "JSONB, array, teks penuh",
+      "<code>USING gin (spek)</code>"
+     ],
+     [
+      "GiST",
+      "Rentang, geometri, EXCLUDE",
+      "<code>USING gist (waktu)</code>"
+     ],
+     [
+      "BRIN",
+      "Tabel raksasa berurutan alami",
+      "<code>USING brin (waktu)</code>"
+     ],
+     [
+      "Partial",
+      "Subset yang sering dicari",
+      "<code>WHERE status = 'baru'</code>"
+     ],
+     [
+      "Expression",
+      "Hasil fungsi",
+      "<code>(lower(email))</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>pg_stat_statements</code> dimuat lewat <code>shared_preload_libraries</code> dan menormalkan setiap query: nilai konstanta diganti <code>$1</code>, <code>$2</code>, sehingga ribuan pemanggilan <code>WHERE id = 7</code>, <code>WHERE id = 9</code> dihitung sebagai satu bentuk. Untuk setiap bentuk dicatat jumlah panggilan, total dan rata-rata waktu, jumlah baris, dan statistik buffer.",
+   "<code>ALTER SYSTEM</code> menulis pengaturan ke berkas <code>postgresql.auto.conf</code> di direktori data, yang dibaca setelah <code>postgresql.conf</code>. Sebagian parameter cukup di-<i>reload</i> (<code>pg_reload_conf()</code>), sebagian butuh restart (<code>shared_buffers</code>, <code>max_connections</code>). Kolom <code>context</code> di <code>pg_settings</code> menunjukkan mana yang mana, dan <code>pending_restart</code> menunjukkan perubahan yang belum aktif.",
+   "### Praktik terbaik di industri",
+   "Tuning dimulai dari query dengan <b>total waktu</b> terbesar, bukan yang paling lambat sekali jalan: query 5 ms yang dipanggil sejuta kali lebih penting daripada laporan 10 detik sehari sekali. Reset statistik (<code>pg_stat_statements_reset()</code>) setelah perbaikan untuk mengukur dampaknya.",
+   "Titik awal memori: <code>shared_buffers</code> sekitar 25% RAM, <code>effective_cache_size</code> 50 sampai 75% RAM, <code>work_mem</code> kecil secara global (misalnya 16 sampai 64 MB) karena dikalikan jumlah operasi sort/hash per query dan jumlah koneksi, dan naikkan hanya per sesi untuk laporan berat. <code>maintenance_work_mem</code> lebih besar (misalnya 512 MB sampai 1 GB) untuk VACUUM dan CREATE INDEX.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"pg_stat_statements must be loaded via shared_preload_libraries\"</i> berarti extension dibuat tetapi library belum dimuat; tambahkan ke <code>shared_preload_libraries</code> lalu <b>restart</b>. Pengaturan tidak berubah setelah reload? Periksa <code>pending_restart</code> di <code>pg_settings</code>.",
+   "Menaikkan <code>work_mem</code> global ke ratusan MB bisa membuat server kehabisan memori saat banyak koneksi menjalankan sort bersamaan. Ubah per sesi atau per role (<code>ALTER ROLE laporan SET work_mem = '256MB'</code>).",
+   "### Catatan mentor",
+   "Laporan \"10 query termahal\" dari pg_stat_statements adalah bahan rapat performa mingguan di banyak tim. Pertanyaan wawancara: <b>\"Server punya RAM 64 GB. Berapa shared_buffers dan kenapa tidak 60 GB?\"</b> Jawab: sekitar 16 GB; sisanya dipakai cache sistem operasi, work_mem, dan proses lain, karena PostgreSQL juga mengandalkan cache OS."
+  ],
+  "cara": [
+   {
+    "t": "Mengaktifkan dan membaca pg_stat_statements",
+    "d": "Library harus sudah dimuat lewat shared_preload_libraries (butuh restart sekali).",
+    "code": "SHOW shared_preload_libraries;   -- harus memuat pg_stat_statements\nCREATE EXTENSION IF NOT EXISTS pg_stat_statements;\nSELECT pg_stat_statements_reset();\n\nCREATE TABLE produk (id int PRIMARY KEY, nama text, harga int);\nINSERT INTO produk SELECT g, 'Produk ' || g, g * 1000 FROM generate_series(1, 5000) g;\nSELECT nama FROM produk WHERE id = 7;\nSELECT nama FROM produk WHERE id = 9;\nSELECT count(*) FROM produk WHERE harga > 100000;\n\nSELECT left(query, 45) AS query, calls,\n       round(total_exec_time::numeric, 2) AS total_ms,\n       round(mean_exec_time::numeric, 3) AS rata_ms\nFROM pg_stat_statements\nWHERE query ILIKE '%produk%'\nORDER BY total_exec_time DESC\nLIMIT 5;\n-- \"SELECT nama FROM produk WHERE id = $1\" | calls 2 ...",
+    "lang": "sql"
+   },
+   {
+    "t": "Mengubah konfigurasi dengan ALTER SYSTEM",
+    "d": "context menunjukkan apakah perubahan cukup reload atau butuh restart.",
+    "code": "SELECT name, setting, unit, context\nFROM pg_settings\nWHERE name IN ('shared_buffers', 'work_mem', 'effective_cache_size', 'max_connections');\n\nALTER SYSTEM SET work_mem = '32MB';\nSELECT pg_reload_conf();\n-- koneksi baru akan memakai 32MB; cek dengan SHOW work_mem; dari koneksi baru\n\nALTER SYSTEM SET shared_buffers = '1GB';\nSELECT pg_reload_conf();\nSELECT name, pending_restart FROM pg_settings WHERE name = 'shared_buffers';\n-- shared_buffers | t   -> perlu restart",
+    "lang": "sql"
+   },
+   {
+    "t": "Menaikkan work_mem hanya untuk laporan berat",
+    "d": "Lebih aman daripada mengubah nilai global.",
+    "code": "ALTER SYSTEM RESET work_mem;\nALTER SYSTEM RESET shared_buffers;\nSELECT pg_reload_conf();\n\nBEGIN;\nSET LOCAL work_mem = '256MB';   -- hanya sampai transaksi ini selesai\nSELECT harga / 10000 AS kelompok, count(*) FROM produk GROUP BY 1 ORDER BY 1 LIMIT 3;\nCOMMIT;\nSHOW work_mem;                  -- kembali ke nilai bawaan",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Parameter memori awal (server khusus database)",
+    "h": [
+     "Parameter",
+     "Titik awal",
+     "Perlu restart?"
+    ],
+    "r": [
+     [
+      "<code>shared_buffers</code>",
+      "25% RAM",
+      "Ya"
+     ],
+     [
+      "<code>effective_cache_size</code>",
+      "50 sampai 75% RAM",
+      "Tidak (reload)"
+     ],
+     [
+      "<code>work_mem</code>",
+      "16 sampai 64 MB, naikkan per sesi",
+      "Tidak (reload)"
+     ],
+     [
+      "<code>maintenance_work_mem</code>",
+      "512 MB sampai 1 GB",
+      "Tidak (reload)"
+     ],
+     [
+      "<code>max_connections</code>",
+      "Seratusan + pooler",
+      "Ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>pg_dump</code> membuka satu transaksi Repeatable Read lalu membaca semua objek, sehingga hasilnya konsisten walaupun database tetap dipakai. Format custom (<code>-Fc</code>) terkompresi dan memungkinkan <code>pg_restore</code> memilih objek tertentu serta memulihkan secara paralel. Role dan pengaturan tingkat cluster tidak ikut; untuk itu pakai <code>pg_dumpall --globals-only</code>.",
+   "<code>pg_basebackup</code> menyalin seluruh direktori data selagi server berjalan, ditambah WAL yang terjadi selama penyalinan. Jika WAL terus diarsipkan (<code>archive_command</code> atau <code>pg_receivewal</code>), cadangan fisik bisa diputar maju sampai detik tertentu: <b>Point-in-Time Recovery</b> (PITR). PostgreSQL 17 menambah <i>incremental backup</i> (<code>--incremental</code>) yang hanya menyalin blok yang berubah.",
+   "### Praktik terbaik di industri",
+   "Ikuti aturan <b>3-2-1</b>: tiga salinan, dua media berbeda, satu di lokasi lain (misalnya object storage di region berbeda). Untuk produksi, pakai alat khusus seperti <b>pgBackRest</b> atau <b>Barman</b> yang menangani base backup, arsip WAL, retensi, enkripsi, dan verifikasi. Tetapkan RPO dan RTO, lalu pilih strategi yang memenuhinya.",
+   "Backup yang tidak pernah diuji pulih bukan backup. Jadwalkan uji restore rutin ke server terpisah, ukur waktunya, dan catat di runbook.",
+   "### Kesalahan umum dan cara men-debug",
+   "Restore gagal karena <i>\"role ... does not exist\"</i>? Role tidak ikut di <code>pg_dump</code>; pulihkan dulu dengan <code>pg_dumpall --globals-only</code> atau pakai <code>--no-owner</code>. Hasil <code>pg_dump</code> format plain (<code>.sql</code>) dipulihkan dengan <code>psql</code>, bukan <code>pg_restore</code>; sebaliknya format custom memakai <code>pg_restore</code>.",
+   "Cadangan fisik hanya bisa dipulihkan ke versi mayor yang sama. Untuk pindah versi, pakai <code>pg_dump</code>/<code>pg_restore</code> atau <code>pg_upgrade</code>.",
+   "### Catatan mentor",
+   "Hampir semua cerita horor database berakhir dengan \"ternyata backup-nya tidak bisa dipakai\". Pertanyaan wawancara: <b>\"Seseorang menjalankan DELETE tanpa WHERE pukul 14.03. Bagaimana memulihkannya?\"</b> Jawab: PITR dari base backup terakhir dan arsip WAL sampai 14.02, ke server terpisah, lalu salin baris yang hilang kembali ke produksi."
+  ],
+  "cara": [
+   {
+    "t": "Backup logis format custom dan isinya",
+    "d": "Ganti PGHOST, PGUSER, dan nama database sesuai server.",
+    "code": "pg_dump -Fc -f tokodb_2026-12-18.dump tokodb\npg_restore --list tokodb_2026-12-18.dump | grep \"TABLE DATA\"\n# ... TABLE DATA public pelanggan postgres\n# ... TABLE DATA public pesanan postgres\n# ... TABLE DATA public produk postgres\n\npg_dumpall --globals-only -f global_2026-12-18.sql   # role dan tablespace",
+    "lang": "bash"
+   },
+   {
+    "t": "Uji restore: seluruh database dan satu tabel",
+    "d": "Selalu pulihkan ke database terpisah, bukan menimpa produksi.",
+    "code": "createdb tokodb_uji\npg_restore -d tokodb_uji --no-owner -j 2 tokodb_2026-12-18.dump\npsql -d tokodb_uji -c \"SELECT count(*) FROM pesanan;\"\n\ncreatedb tokodb_produk\npg_restore -d tokodb_produk --no-owner -t produk tokodb_2026-12-18.dump\npsql -d tokodb_produk -c \"\\dt\"",
+    "lang": "bash"
+   },
+   {
+    "t": "Backup fisik untuk PITR",
+    "d": "Dijalankan oleh role dengan hak REPLICATION. -X stream ikut menyalin WAL selama backup.",
+    "code": "pg_basebackup -D /backup/base_2026-12-18 -Ft -z -X stream -P\nls /backup/base_2026-12-18\n# backup_manifest  base.tar.gz  pg_wal.tar.gz\n\n# di postgresql.conf server produksi, agar WAL diarsipkan terus:\n# archive_mode = on\n# archive_command = 'test ! -f /arsip/%f && cp %p /arsip/%f'\n\n# saat pemulihan (server baru), di postgresql.conf:\n# restore_command = 'cp /arsip/%f %p'\n# recovery_target_time = '2026-12-18 14:02:00+07'\n# lalu buat berkas recovery.signal dan nyalakan server",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Strategi backup PostgreSQL",
+    "h": [
+     "Jenis",
+     "Alat",
+     "Kelebihan",
+     "Keterbatasan"
+    ],
+    "r": [
+     [
+      "Logis",
+      "<code>pg_dump</code>, <code>pg_restore</code>",
+      "Pilih tabel, pindah versi",
+      "Lambat untuk ratusan GB"
+     ],
+     [
+      "Fisik",
+      "<code>pg_basebackup</code>",
+      "Cepat dipulihkan",
+      "Versi mayor harus sama"
+     ],
+     [
+      "Fisik + arsip WAL",
+      "pgBackRest, Barman",
+      "PITR ke detik tertentu",
+      "Butuh ruang arsip"
+     ],
+     [
+      "Snapshot disk",
+      "Layanan cloud",
+      "Sangat cepat",
+      "Harus konsisten dengan WAL"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pada <b>streaming replication</b>, proses <code>walsender</code> di primary mengirim WAL ke <code>walreceiver</code> di standby, yang langsung memutarnya ulang. Standby adalah salinan fisik byte demi byte, bisa melayani query baca (<i>hot standby</i>), dan bisa dipromosikan menjadi primary. Replikasi asinkron tidak menunggu standby; replikasi sinkron (<code>synchronous_standby_names</code>) menunggu konfirmasi sehingga tidak ada transaksi yang hilang saat failover, dengan harga latensi.",
+   "<b>Logical replication</b> tidak menyalin byte, melainkan mendekode WAL menjadi perubahan baris (INSERT, UPDATE, DELETE) per tabel lewat <i>publication</i> di sumber dan <i>subscription</i> di tujuan. Butuh <code>wal_level = logical</code>. Bisa antar versi mayor, sehingga sering dipakai untuk upgrade dengan downtime minimal.",
+   "### Praktik terbaik di industri",
+   "Pakai alat failover otomatis seperti <b>Patroni</b> (dengan etcd atau Consul) daripada promosi manual, dan letakkan standby di zona atau pusat data berbeda. Pantau <i>replication lag</i> dalam byte dan detik, serta <i>replication slot</i> yang tidak aktif karena slot menahan WAL tanpa batas.",
+   "Replikasi bukan backup: DELETE yang salah ikut tereplikasi dalam hitungan milidetik. Tetap jalankan backup dan PITR terpisah. Setiap tabel yang direplikasi secara logis harus punya primary key (atau <code>REPLICA IDENTITY</code>) agar UPDATE dan DELETE bisa dicocokkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Disk primary penuh oleh WAL? Cek <code>pg_replication_slots</code>: slot dengan <code>active = false</code> dan <code>restart_lsn</code> lama menahan WAL; hapus dengan <code>pg_drop_replication_slot</code> jika memang tidak dipakai. Atur <code>max_slot_wal_keep_size</code> sebagai pengaman.",
+   "Subscription tidak bergerak? Lihat log tujuan: biasanya konflik primary key karena baris sudah ada, atau tabel tujuan belum dibuat (logical replication tidak menyalin DDL). Pantau di <code>pg_stat_subscription</code>.",
+   "### Catatan mentor",
+   "High availability adalah topik wawancara level senior. Pertanyaan: <b>\"Apa beda streaming dan logical replication?\"</b> Jawab: streaming menyalin seluruh cluster secara fisik dan menghasilkan standby yang bisa dipromosikan; logical menyalin perubahan baris tabel tertentu, bisa antar versi, cocok untuk upgrade dan integrasi."
+  ],
+  "cara": [
+   {
+    "t": "Logical replication dua database",
+    "d": "Di sini sumber dan tujuan ada di server yang sama agar mudah dicoba; di produksi biasanya server berbeda. Butuh wal_level = logical.",
+    "code": "-- di database sumber (tokodb)\nSHOW wal_level;                                  -- logical\nCREATE TABLE produk (id int PRIMARY KEY, nama text, harga int);\nINSERT INTO produk VALUES (1, 'Kopi Gayo', 85000), (2, 'Gula Aren', 25000);\nCREATE PUBLICATION pub_produk FOR TABLE produk;\nSELECT pg_create_logical_replication_slot('sub_produk', 'pgoutput');\n\n-- di database tujuan (tokodb_laporan): struktur tabel harus dibuat sendiri\n\\c tokodb_laporan\nCREATE TABLE produk (id int PRIMARY KEY, nama text, harga int);\nCREATE SUBSCRIPTION sub_produk\n  CONNECTION 'dbname=tokodb'\n  PUBLICATION pub_produk\n  WITH (create_slot = false);\nSELECT pg_sleep(2);\nSELECT * FROM produk ORDER BY id;               -- 2 baris tersalin",
+    "lang": "sql"
+   },
+   {
+    "t": "Perubahan ikut mengalir dan memantau lag",
+    "d": null,
+    "code": "\\c tokodb\nINSERT INTO produk VALUES (3, 'Teh Kayu Aro', 30000);\nUPDATE produk SET harga = 90000 WHERE id = 1;\n\nSELECT application_name, state,\n       pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS tertinggal_byte\nFROM pg_stat_replication;\n\n\\c tokodb_laporan\nSELECT pg_sleep(2);\nSELECT * FROM produk ORDER BY id;               -- 3 baris, harga Kopi Gayo 90000\nSELECT subname, received_lsn IS NOT NULL AS menerima FROM pg_stat_subscription;",
+    "lang": "sql"
+   },
+   {
+    "t": "Membersihkan dan memeriksa slot replikasi",
+    "d": "Slot yang tidak aktif menahan WAL; hapus subscription dengan benar.",
+    "code": "\\c tokodb_laporan\nDROP SUBSCRIPTION sub_produk;                   -- ikut menghapus slot di sumber\n\n\\c tokodb\nSELECT slot_name, active,\n       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS wal_ditahan\nFROM pg_replication_slots;\n-- (kosong: tidak ada slot tersisa)\nDROP PUBLICATION pub_produk;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Streaming dibanding logical replication",
+    "h": [
+     "Aspek",
+     "Streaming (fisik)",
+     "Logical"
+    ],
+    "r": [
+     [
+      "Yang disalin",
+      "Seluruh cluster, byte demi byte",
+      "Baris tabel terpilih"
+     ],
+     [
+      "Beda versi mayor",
+      "Tidak bisa",
+      "Bisa"
+     ],
+     [
+      "Tujuan bisa ditulis",
+      "Tidak (read-only)",
+      "Ya"
+     ],
+     [
+      "DDL ikut",
+      "Ya",
+      "Tidak, buat manual"
+     ],
+     [
+      "Kegunaan utama",
+      "High availability, read replica",
+      "Upgrade, integrasi, sebagian data"
+     ]
+    ]
+   }
+  ]
+ },
+ "pgdba-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "PostgreSQL mengumpulkan statistik kumulatif di memori bersama dan menampilkannya lewat view <code>pg_stat_*</code>: aktivitas koneksi (<code>pg_stat_activity</code>), per database (<code>pg_stat_database</code>), per tabel dan indeks (<code>pg_stat_user_tables</code>, <code>pg_stat_user_indexes</code>), I/O (<code>pg_stat_io</code>), dan checkpoint. Angkanya terus bertambah sejak reset terakhir, jadi alat pemantauan mengambil selisih antar waktu untuk menghitung laju.",
+   "<code>log_min_duration_statement</code> menulis query yang lebih lama dari batas ke log server lengkap dengan durasinya. Ditambah <code>log_lock_waits</code> dan <code>log_autovacuum_min_duration</code>, log menjadi sumber analisis untuk alat seperti pgBadger.",
+   "### Praktik terbaik di industri",
+   "Pasang dasbor (postgres_exporter + Prometheus + Grafana, atau layanan seperti pganalyze, Datadog) dan <b>peringatan</b> sebelum masalah: koneksi di atas 80% batas, replication lag lebih dari beberapa detik, disk lebih dari 80%, transaksi idle lebih dari beberapa menit, dan umur XID tinggi.",
+   "Tulis <b>checklist harian</b> dan jalankan sebagai skrip: status backup terakhir, ukuran database dan pertumbuhannya, query termahal, bloat, koneksi, dan lag. Batasi kerusakan dari query liar dengan <code>statement_timeout</code> per role aplikasi dan <code>idle_in_transaction_session_timeout</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Cache hit ratio rendah (di bawah 99% untuk aplikasi transaksional) bisa berarti <code>shared_buffers</code> terlalu kecil atau ada query yang memindai tabel besar; cocokkan dengan pg_stat_statements. Statistik terasa aneh setelah restart? Statistik kumulatif disimpan saat shutdown normal, tetapi hilang setelah crash.",
+   "Mencatat semua query (<code>log_statement = 'all'</code>) di produksi membanjiri disk; pakai <code>log_min_duration_statement</code> dengan ambang yang wajar, misalnya 250 sampai 500 ms.",
+   "### Catatan mentor",
+   "DBA yang baik tahu ada masalah sebelum pengguna mengeluh. Bawa checklist ini ke wawancara sebagai cerita. Pertanyaan: <b>\"Metrik apa yang kamu pantau untuk PostgreSQL produksi?\"</b> Jawab dengan kelompok: ketersediaan (lag, koneksi), performa (query termahal, cache hit), kesehatan (bloat, autovacuum, umur XID), dan kapasitas (disk, pertumbuhan)."
+  ],
+  "cara": [
+   {
+    "t": "Cache hit ratio dan ukuran database",
+    "d": null,
+    "code": "SELECT datname,\n       round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 2) AS cache_hit_persen,\n       pg_size_pretty(pg_database_size(datname)) AS ukuran\nFROM pg_stat_database\nWHERE datname = current_database();\n\nSELECT relname,\n       pg_size_pretty(pg_total_relation_size(relid)) AS total_dengan_indeks\nFROM pg_stat_user_tables\nORDER BY pg_total_relation_size(relid) DESC\nLIMIT 5;",
+    "lang": "sql"
+   },
+   {
+    "t": "Koneksi per keadaan dan transaksi yang menggantung",
+    "d": "idle in transaction yang lama menahan lock dan VACUUM.",
+    "code": "SELECT state, count(*)\nFROM pg_stat_activity\nWHERE backend_type = 'client backend'\nGROUP BY state\nORDER BY count DESC;\n\nSELECT pid, usename, now() - xact_start AS lama, left(query, 40) AS query_terakhir\nFROM pg_stat_activity\nWHERE state = 'idle in transaction'\n  AND now() - xact_start > interval '5 minutes';\n\n-- pengaman otomatis untuk role aplikasi:\n-- ALTER ROLE webapp SET statement_timeout = '30s';\n-- ALTER ROLE webapp SET idle_in_transaction_session_timeout = '60s';",
+    "lang": "sql"
+   },
+   {
+    "t": "Mengaktifkan log query lambat",
+    "d": "Berlaku setelah reload, tanpa restart.",
+    "code": "ALTER SYSTEM SET log_min_duration_statement = '500ms';\nALTER SYSTEM SET log_lock_waits = on;\nALTER SYSTEM SET log_autovacuum_min_duration = '1s';\nSELECT pg_reload_conf();\n\nSELECT name, setting, unit\nFROM pg_settings\nWHERE name IN ('log_min_duration_statement', 'log_lock_waits', 'log_autovacuum_min_duration');\n-- log_min_duration_statement | 500 | ms\n\nSELECT pg_sleep(0.6);   -- query ini akan muncul di log: duration: 600.xxx ms",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Checklist harian DBA",
+    "h": [
+     "Periksa",
+     "Sumber",
+     "Waspada jika"
+    ],
+    "r": [
+     [
+      "Backup semalam berhasil",
+      "Log pgBackRest/Barman",
+      "Gagal atau tidak ada"
+     ],
+     [
+      "Koneksi",
+      "<code>pg_stat_activity</code>",
+      "Di atas 80% <code>max_connections</code>"
+     ],
+     [
+      "Replication lag",
+      "<code>pg_stat_replication</code>",
+      "Lebih dari beberapa detik"
+     ],
+     [
+      "Query termahal",
+      "<code>pg_stat_statements</code>",
+      "Muncul query baru di 5 besar"
+     ],
+     [
+      "Dead tuple dan autovacuum",
+      "<code>pg_stat_user_tables</code>",
+      "Persen mati tinggi terus"
+     ],
+     [
+      "Umur XID",
+      "<code>age(datfrozenxid)</code>",
+      "Mendekati 200 juta"
+     ],
+     [
+      "Disk",
+      "Sistem operasi",
+      "Di atas 80%"
+     ]
+    ]
+   }
+  ]
+ }
+}
