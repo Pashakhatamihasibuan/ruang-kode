@@ -1,0 +1,844 @@
+{
+ "php-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat browser meminta <code>index.php</code>, web server (Nginx atau Apache) meneruskan permintaan ke <b>PHP-FPM</b>. PHP membaca berkas, mengubahnya menjadi *opcode* (instruksi untuk mesin virtual Zend), menjalankannya, lalu mengirim keluaran (biasanya HTML atau JSON) kembali ke browser. Setelah satu permintaan selesai, semua variabel dibuang; permintaan berikutnya mulai dari nol. Model *share nothing* ini membuat PHP sederhana dan tahan galat. <b>OPcache</b> menyimpan opcode di memori agar berkas tidak diproses ulang setiap kali.",
+   "Kode PHP ditulis di antara tag <code>&lt;?php</code>. Untuk berkas yang isinya hanya PHP, tag penutup <code>?&gt;</code> sengaja tidak ditulis agar tidak ada spasi atau baris kosong yang ikut terkirim. Versi stabil terbaru adalah PHP 8.6.",
+   "### Praktik terbaik di industri",
+   "Untuk belajar, jalankan server bawaan dengan <code>php -S localhost:8000</code>; di produksi pakai Nginx + PHP-FPM. Mulai setiap berkas dengan <code>declare(strict_types=1);</code>. Ikuti gaya <b>PSR-12</b> (sekarang dilanjutkan oleh PER Coding Style) dan rapikan otomatis dengan PHP-CS-Fixer. Pakai versi PHP yang masih mendapat dukungan keamanan; cek di php.net/supported-versions.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuka berkas <code>.php</code> langsung dari folder (<code>file:///...</code>) sehingga kode tampil mentah; harus lewat server. Halaman putih kosong biasanya berarti ada error yang disembunyikan; saat development aktifkan <code>display_errors=On</code> dan <code>error_reporting=E_ALL</code> di <code>php.ini</code>. Lupa titik koma menghasilkan *Parse error: syntax error, unexpected*. Cek sintaks tanpa menjalankan dengan <code>php -l berkas.php</code>.",
+   "### Catatan mentor",
+   "PHP menggerakkan WordPress dan sebagian besar situs web dunia, serta banyak sistem di software house, instansi, dan kampus di Indonesia. Pertanyaan wawancara pembuka: <b>\"Apa beda echo dan print?\"</b> (hampir sama; <code>echo</code> bisa menerima beberapa argumen) dan <b>\"Bagaimana PHP memproses satu request?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Menjalankan PHP dari terminal dan server bawaan",
+    "d": null,
+    "code": "php -v                       # cek versi\nphp halo.php                 # jalankan berkas di terminal\nphp -l halo.php              # cek sintaks saja\nphp -S localhost:8000        # server bawaan, buka http://localhost:8000",
+    "lang": "bash"
+   },
+   {
+    "t": "echo, interpolasi, dan printf",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$toko = \"Toko Nusantara\";\n$stok = 12;\necho \"Selamat datang di $toko\\n\";\necho \"Stok kopi: {$stok} bungkus\\n\";\necho 'Tanda kutip tunggal tidak menafsirkan $toko', \"\\n\";\nprintf(\"Harga: Rp%s, rating %.1f\\n\", number_format(85000, 0, ',', '.'), 4.8);",
+    "lang": "php"
+   },
+   {
+    "t": "PHP di dalam HTML",
+    "d": "Simpan sebagai index.php lalu buka lewat php -S. Tag pendek <?= sama dengan <?php echo.",
+    "code": "<?php\ndeclare(strict_types=1);\n$produk = \"Kopi Gayo\";\n$harga = 85000;\n?>\n<!DOCTYPE html>\n<html lang=\"id\">\n<head><meta charset=\"utf-8\"><title><?= htmlspecialchars($produk) ?></title></head>\n<body>\n  <h1><?= htmlspecialchars($produk) ?></h1>\n  <p>Harga: Rp<?= number_format($harga, 0, ',', '.') ?></p>\n</body>\n</html>",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah php yang sering dipakai",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>php berkas.php</code>",
+      "menjalankan skrip"
+     ],
+     [
+      "<code>php -S localhost:8000</code>",
+      "server pengembangan bawaan"
+     ],
+     [
+      "<code>php -l berkas.php</code>",
+      "cek sintaks"
+     ],
+     [
+      "<code>php -a</code>",
+      "mode interaktif"
+     ],
+     [
+      "<code>php -m</code>",
+      "melihat ekstensi yang terpasang"
+     ],
+     [
+      "<code>php --ini</code>",
+      "lokasi berkas php.ini"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap nilai PHP disimpan dalam struktur bernama *zval* yang mencatat tipe dan nilainya. Variabel diawali <code>$</code> dan tipenya mengikuti nilai terakhir yang diberikan. PHP melakukan <b>type juggling</b>: dalam mode biasa, <code>\"5\" + 3</code> diubah menjadi 8. Dengan <code>declare(strict_types=1);</code>, argumen fungsi bertipe yang salah langsung menjadi <code>TypeError</code>, sehingga bug ketahuan lebih awal.",
+   "Operator <code>==</code> membandingkan setelah mengubah tipe, sedangkan <code>===</code> membandingkan nilai <b>dan</b> tipe. Sejak PHP 8, <code>0 == \"a\"</code> bernilai false (dulu true), tetapi aturan <code>==</code> tetap rumit, jadi biasakan memakai <code>===</code>.",
+   "### Praktik terbaik di industri",
+   "Selalu pakai <code>===</code> dan <code>!==</code>. Simpan uang dalam <code>int</code> rupiah (atau sen), bukan <code>float</code>; untuk perhitungan desimal yang tepat pakai ekstensi BCMath. Beri nama variabel dengan <code>$camelCase</code> yang jelas. Pakai <code>var_dump()</code> saat debugging karena ia menampilkan tipe; <code>print_r()</code> lebih ringkas untuk array. Operator <code>??</code> memberi nilai cadangan jika variabel tidak ada atau <code>null</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Warning: Undefined variable $totl\"*: salah ketik nama variabel. <code>0.1 + 0.2 == 0.3</code> bernilai false karena desimal biner tidak tepat. <code>\"10\" == \"1e1\"</code> bernilai true karena keduanya dianggap angka; <code>===</code> menghindarinya. <code>intdiv(7, 2)</code> menghasilkan 3, sedangkan <code>7 / 2</code> menghasilkan float 3.5.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara PHP yang paling sering: <b>\"Apa beda == dan ===?\"</b> dan <b>\"Apa fungsi strict_types?\"</b> Tunjukkan contoh konkret <code>\"1\" == \"01\"</code> bernilai true sedangkan <code>===</code> false; itu menunjukkan kamu pernah mengalami bug-nya."
+  ],
+  "cara": [
+   {
+    "t": "Tipe data dan var_dump",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$stok = 12;\n$harga = 85000;\n$rating = 4.8;\n$nama = \"Kopi Gayo\";\n$aktif = true;\n$diskon = null;\n\nvar_dump($stok, $rating, $nama, $aktif, $diskon);\necho gettype($harga), \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "== dibanding === dan operator ??",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nvar_dump(\"1\" == \"01\");\nvar_dump(\"1\" === \"01\");\nvar_dump(0 == \"\");\nvar_dump(null == false);\nvar_dump(null === false);\n\n$kupon = null;\necho \"Kupon: \" . ($kupon ?? \"tidak ada\") . \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Uang dalam int dan pembagian",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nconst PPN_PERSEN = 11;\n\n$harga = 85000;\n$jumlah = 3;\n$subtotal = $harga * $jumlah;\n$ppn = intdiv($subtotal * PPN_PERSEN, 100);\necho \"Subtotal $subtotal, PPN $ppn, total \" . ($subtotal + $ppn) . \"\\n\";\n\nvar_dump(7 / 2);\nvar_dump(intdiv(7, 2));\nvar_dump(0.1 + 0.2 === 0.3);\nvar_dump(round(0.1 + 0.2, 2) === 0.3);",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe dasar PHP",
+    "h": [
+     "Tipe",
+     "Contoh",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "<code>int</code>",
+      "<code>85000</code>",
+      "untuk uang dalam rupiah"
+     ],
+     [
+      "<code>float</code>",
+      "<code>4.8</code>",
+      "tidak tepat untuk desimal uang"
+     ],
+     [
+      "<code>string</code>",
+      "<code>\"kopi\"</code>",
+      "kutip ganda menafsirkan <code>$variabel</code>"
+     ],
+     [
+      "<code>bool</code>",
+      "<code>true</code>, <code>false</code>",
+      ""
+     ],
+     [
+      "<code>array</code>",
+      "<code>[1, 2]</code>, <code>[\"a\" =&gt; 1]</code>",
+      "daftar sekaligus peta"
+     ],
+     [
+      "<code>null</code>",
+      "<code>null</code>",
+      "tidak ada nilai"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>foreach</code> adalah perulangan utama PHP. Secara bawaan ia bekerja pada <b>salinan</b> nilai setiap elemen, sehingga mengubah <code>$x</code> di dalamnya tidak mengubah array. <code>match</code> (PHP 8) membandingkan dengan <code>===</code>, mengembalikan nilai, tidak butuh <code>break</code>, dan melempar <code>UnhandledMatchError</code> jika tidak ada cabang yang cocok. <code>switch</code> lama memakai <code>==</code> dan bisa \"jatuh\" ke cabang berikutnya jika lupa <code>break</code>.",
+   "<code>match(true)</code> adalah trik umum untuk menulis rentang: setiap cabang adalah kondisi, dan cabang pertama yang bernilai <code>true</code> dipilih.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>match</code> daripada <code>switch</code> untuk kode baru. Gunakan *early continue* (<code>if (...) { continue; }</code>) agar isi perulangan tidak bersarang dalam. Jika perlu mengubah array di <code>foreach</code>, ubah lewat kunci (<code>$daftar[$k] = ...</code>) daripada referensi <code>&amp;$x</code>. Tulis kurung kurawal meskipun isinya satu baris, sesuai PSR-12.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>break</code> di <code>switch</code> sehingga beberapa cabang ikut dijalankan. Memakai <code>foreach ($a as &amp;$x)</code> lalu memakai <code>$x</code> lagi di perulangan berikutnya: referensi masih menempel ke elemen terakhir dan menimpanya; jika terpaksa memakai referensi, <code>unset($x)</code> setelahnya. <code>for ($i = 0; $i &lt;= count($a); $i++)</code> membaca satu indeks melewati batas; pakai <code>&lt;</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda match dan switch?\"</b> dan <b>\"Apa yang terjadi saat mengubah nilai di foreach?\"</b> Contoh bug referensi <code>foreach</code> sering dipakai pewawancara untuk melihat apakah kandidat benar-benar paham cara PHP menyalin nilai."
+  ],
+  "cara": [
+   {
+    "t": "if, elseif, dan match(true)",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$total = 120000;\nif ($total >= 200000) {\n    echo \"Gratis ongkir dan diskon 10%\\n\";\n} elseif ($total >= 100000) {\n    echo \"Gratis ongkir\\n\";\n} else {\n    echo \"Ongkir Rp9.000\\n\";\n}\n\nforeach ([92, 78, 65, 40] as $n) {\n    $huruf = match (true) {\n        $n >= 85 => \"A\",\n        $n >= 70 => \"B\",\n        $n >= 55 => \"C\",\n        default => \"D\",\n    };\n    echo \"$n: $huruf\\n\";\n}",
+    "lang": "php"
+   },
+   {
+    "t": "foreach dengan kunci dan early continue",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$stok = [\"kopi\" => 12, \"teh\" => 0, \"roti\" => 5];\nforeach ($stok as $produk => $jumlah) {\n    if ($jumlah === 0) {\n        echo \"$produk: habis, dilewati\\n\";\n        continue;\n    }\n    echo \"$produk: $jumlah tersedia\\n\";\n}\n\n$hari = 6;\necho match ($hari) {\n    6, 7 => \"akhir pekan\",\n    1, 2, 3, 4, 5 => \"hari kerja\",\n} . \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "for, while, dan mengubah array lewat kunci",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfor ($i = 1; $i <= 3; $i++) {\n    echo \"Putaran $i\\n\";\n}\n\n$saldo = 100000;\nwhile ($saldo >= 30000) {\n    $saldo -= 30000;\n    echo \"Beli teh, sisa $saldo\\n\";\n}\n\n$harga = [85000, 30000, 12000];\nforeach ($harga as $k => $h) {\n    $harga[$k] = intdiv($h * 90, 100);\n}\nprint_r($harga);",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "match dibanding switch",
+    "h": [
+     "Aspek",
+     "`match`",
+     "`switch`"
+    ],
+    "r": [
+     [
+      "perbandingan",
+      "<code>===</code> (ketat)",
+      "<code>==</code> (longgar)"
+     ],
+     [
+      "menghasilkan nilai",
+      "ya",
+      "tidak"
+     ],
+     [
+      "butuh <code>break</code>",
+      "tidak",
+      "ya, jika lupa jatuh ke cabang berikut"
+     ],
+     [
+      "tidak ada yang cocok",
+      "<code>UnhandledMatchError</code>",
+      "diam saja"
+     ],
+     [
+      "beberapa nilai satu cabang",
+      "<code>1, 2 =&gt; ...</code>",
+      "<code>case 1: case 2:</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Argumen bertipe skalar (<code>int</code>, <code>string</code>, <code>array</code>) dikirim sebagai <b>salinan</b>. Untuk array, PHP memakai *copy-on-write*: salinan baru benar-benar dibuat hanya jika fungsi mengubah array itu, jadi mengirim array besar tetap murah. Objek dikirim sebagai pegangan (*handle*) ke objek yang sama. Deklarasi tipe <code>function f(int $x): string</code> diperiksa saat fungsi dipanggil dan saat ia mengembalikan nilai.",
+   "Fungsi anonim <code>function () use ($x) { }</code> menangkap variabel luar secara eksplisit lewat <code>use</code>, sedangkan *arrow function* <code>fn($x) =&gt; ...</code> menangkap otomatis dan hanya berisi satu ekspresi.",
+   "### Praktik terbaik di industri",
+   "Beri tipe pada semua parameter dan nilai kembali, termasuk <code>void</code> dan tipe nullable <code>?int</code>. Pakai <b>named arguments</b> untuk fungsi dengan banyak parameter opsional atau boolean: <code>ongkir(berat: 2, kilat: true)</code>. Jaga fungsi tetap kecil dengan satu tugas. Dokumentasikan bentuk array dengan PHPDoc (<code>@param array&lt;string, int&gt; $stok</code>) agar PHPStan bisa memeriksanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"TypeError: Argument #1 ($berat) must be of type int, string given\"*: dengan <code>strict_types</code>, <code>\"2\"</code> tidak diterima sebagai <code>int</code>; ubah dengan <code>(int)</code> setelah validasi. *\"ArgumentCountError: Too few arguments\"*: argumen wajib belum diisi. Mengubah variabel luar di fungsi anonim tidak berpengaruh kecuali ditangkap dengan referensi <code>use (&amp;$x)</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda closure dan arrow function di PHP?\"</b>, <b>\"Apa itu named arguments?\"</b>, dan <b>\"Bagaimana PHP mengirim array ke fungsi?\"</b> (copy-on-write). Fungsi bertipe lengkap adalah tanda kode PHP modern yang mudah dirawat."
+  ],
+  "cara": [
+   {
+    "t": "Fungsi bertipe, nilai bawaan, dan named arguments",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfunction ongkir(int $berat, string $kota = \"Jakarta\", bool $kilat = false): int\n{\n    $tarif = [\"Jakarta\" => 9000, \"Medan\" => 15000][$kota] ?? 20000;\n    $biaya = $tarif * max($berat, 1);\n    return $kilat ? $biaya + 5000 : $biaya;\n}\n\necho ongkir(2), \"\\n\";\necho ongkir(2, \"Medan\"), \"\\n\";\necho ongkir(berat: 1, kilat: true), \"\\n\";\necho ongkir(kota: \"Ambon\", berat: 0), \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Nilai nullable dan fungsi void",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfunction cariHarga(string $produk): ?int\n{\n    $katalog = [\"kopi\" => 85000, \"teh\" => 30000];\n    return $katalog[$produk] ?? null;\n}\n\nfunction cetakHarga(string $produk): void\n{\n    $harga = cariHarga($produk);\n    if ($harga === null) {\n        echo \"$produk: tidak dijual\\n\";\n        return;\n    }\n    echo \"$produk: Rp$harga\\n\";\n}\n\ncetakHarga(\"kopi\");\ncetakHarga(\"cokelat\");",
+    "lang": "php"
+   },
+   {
+    "t": "Closure, use, dan arrow function",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$persenDiskon = 10;\n\n$hitungDiskon = function (int $harga) use ($persenDiskon): int {\n    return $harga - intdiv($harga * $persenDiskon, 100);\n};\n\n$tambahPpn = fn(int $harga): int => $harga + intdiv($harga * 11, 100);\n\nfunction terapkan(int $harga, callable $aturan): int\n{\n    return $aturan($harga);\n}\n\necho terapkan(100000, $hitungDiskon), \"\\n\";\necho terapkan(100000, $tambahPpn), \"\\n\";",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk deklarasi fungsi",
+    "h": [
+     "Bentuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "tipe parameter dan hasil",
+      "<code>function f(int $a): int</code>"
+     ],
+     [
+      "nilai bawaan",
+      "<code>function f(string $kota = \"Jakarta\")</code>"
+     ],
+     [
+      "nullable",
+      "<code>function f(): ?int</code>"
+     ],
+     [
+      "tanpa nilai kembali",
+      "<code>function f(): void</code>"
+     ],
+     [
+      "banyak argumen",
+      "<code>function total(int ...$harga): int</code>"
+     ],
+     [
+      "arrow function",
+      "<code>fn(int $x): int =&gt; $x * 2</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Array PHP adalah <b>ordered hash map</b>: setiap elemen punya kunci (int atau string) dan urutan penyisipan dipertahankan. Array berindeks <code>[\"kopi\", \"teh\"]</code> sebenarnya peta dengan kunci 0 dan 1. Karena itu satu struktur bisa berperan sebagai daftar, kamus, tumpukan, dan antrean. Array disalin saat diberikan ke variabel lain, tetapi berkat *copy-on-write*, penyalinan nyata baru terjadi saat salah satunya diubah.",
+   "<code>array_filter</code> mempertahankan kunci aslinya, sehingga hasilnya bisa berlubang (<code>[0 =&gt; ..., 2 =&gt; ...]</code>). Pakai <code>array_values()</code> untuk menomori ulang.",
+   "### Praktik terbaik di industri",
+   "Pakai fungsi array (<code>array_map</code>, <code>array_filter</code>, <code>array_sum</code>, <code>usort</code>) untuk kode yang ringkas dan jelas maksudnya. Untuk data yang strukturnya tetap, seperti produk dengan nama dan harga, kelak lebih baik memakai class daripada array asosiatif agar diperiksa tipe. Pakai <code>array_key_exists</code> jika nilai <code>null</code> punya arti, dan <code>isset</code> atau <code>??</code> untuk pemeriksaan cepat. Destructuring <code>[$a, $b] = ...</code> dan <code>['nama' =&gt; $n] = $p</code> membuat kode lebih rapi.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Warning: Undefined array key\"*: kunci tidak ada; pakai <code>??</code> atau periksa dulu. Urutan parameter fungsi array tidak seragam: <code>array_map($fungsi, $array)</code> tetapi <code>array_filter($array, $fungsi)</code>. <code>sort()</code> mengubah array asli dan mengembalikan <code>true</code>, bukan array baru. <code>in_array(\"0\", [0])</code> bernilai true karena perbandingan longgar; tambahkan argumen ketiga <code>true</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda array berindeks dan asosiatif di PHP?\"</b>, <b>\"Apa beda isset dan array_key_exists?\"</b>, dan latihan seperti menghitung total belanja per kategori. Jawab dengan fungsi array yang tepat dan sebutkan bahwa kunci dipertahankan oleh <code>array_filter</code>."
+  ],
+  "cara": [
+   {
+    "t": "Array berindeks, asosiatif, dan bertingkat",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$pesanan = [\"kopi\", \"teh\"];\n$pesanan[] = \"roti\";\necho count($pesanan), \" item, pertama: {$pesanan[0]}\\n\";\n\n$produk = [\"nama\" => \"Kopi Gayo\", \"harga\" => 85000, \"stok\" => 12];\n$produk[\"stok\"] -= 3;\necho \"{$produk['nama']} tinggal {$produk['stok']}\\n\";\n\n$keranjang = [\n    [\"nama\" => \"Kopi Gayo\", \"harga\" => 85000, \"jumlah\" => 2],\n    [\"nama\" => \"Teh Melati\", \"harga\" => 30000, \"jumlah\" => 1],\n];\nforeach ($keranjang as [\"nama\" => $nama, \"jumlah\" => $jumlah]) {\n    echo \"$nama x$jumlah\\n\";\n}",
+    "lang": "php"
+   },
+   {
+    "t": "array_map, array_filter, array_sum, usort",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$keranjang = [\n    [\"nama\" => \"Kopi Gayo\", \"harga\" => 85000, \"jumlah\" => 2],\n    [\"nama\" => \"Teh Melati\", \"harga\" => 30000, \"jumlah\" => 1],\n    [\"nama\" => \"Cokelat\", \"harga\" => 45000, \"jumlah\" => 0],\n];\n\n$isi = array_values(array_filter($keranjang, fn(array $p): bool => $p[\"jumlah\"] > 0));\n$subtotal = array_map(fn(array $p): int => $p[\"harga\"] * $p[\"jumlah\"], $isi);\necho \"Total: Rp\" . array_sum($subtotal) . \"\\n\";\n\nusort($keranjang, fn(array $a, array $b): int => $b[\"harga\"] <=> $a[\"harga\"]);\necho \"Termahal: {$keranjang[0]['nama']}\\n\";\necho implode(\", \", array_column($keranjang, \"nama\")), \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Menghitung dan mengelompokkan",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$pesanan = [\"kopi\", \"teh\", \"kopi\", \"roti\", \"kopi\", \"teh\"];\n$hitung = array_count_values($pesanan);\narsort($hitung);\nprint_r($hitung);\n\n$transaksi = [\n    [\"kategori\" => \"minuman\", \"subtotal\" => 170000],\n    [\"kategori\" => \"minuman\", \"subtotal\" => 30000],\n    [\"kategori\" => \"makanan\", \"subtotal\" => 54000],\n];\n$perKategori = [];\nforeach ($transaksi as $t) {\n    $perKategori[$t[\"kategori\"]] = ($perKategori[$t[\"kategori\"]] ?? 0) + $t[\"subtotal\"];\n}\nprint_r($perKategori);\nvar_dump(in_array(\"0\", [0]), in_array(\"0\", [0], true));",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi array yang paling sering dipakai",
+    "h": [
+     "Fungsi",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>count($a)</code>",
+      "jumlah elemen"
+     ],
+     [
+      "<code>array_map($f, $a)</code>",
+      "array baru hasil perubahan"
+     ],
+     [
+      "<code>array_filter($a, $f)</code>",
+      "elemen yang lolos, kunci dipertahankan"
+     ],
+     [
+      "<code>array_sum</code>, <code>max</code>, <code>min</code>",
+      "ringkasan angka"
+     ],
+     [
+      "<code>usort($a, $f)</code>",
+      "urutkan dengan pembanding (mengubah array asli)"
+     ],
+     [
+      "<code>array_column($a, 'k')</code>",
+      "ambil satu kolom dari array bertingkat"
+     ],
+     [
+      "<code>in_array($x, $a, true)</code>",
+      "cek isi secara ketat"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat form dikirim dengan <code>method=\"post\"</code>, browser mengirim pasangan nama-nilai di body HTTP, dan PHP mengisinya ke array superglobal <code>$_POST</code> sebelum skripmu berjalan. Parameter di URL (<code>?q=kopi</code>) masuk ke <code>$_GET</code>. Semua nilai itu bertipe <b>string</b> atau array, dan sepenuhnya dikendalikan pengguna, termasuk penyerang yang tidak memakai formmu sama sekali.",
+   "Ada dua ancaman utama: <b>XSS</b> (penyerang menyisipkan <code>&lt;script&gt;</code> yang ikut ditampilkan ke pengguna lain), dicegah dengan <code>htmlspecialchars</code> saat <b>menampilkan</b>; dan <b>CSRF</b> (situs lain memaksa browser korban mengirim form), dicegah dengan token rahasia per sesi.",
+   "### Praktik terbaik di industri",
+   "Prinsipnya: <b>validasi saat masuk, escape saat keluar</b>. Validasi setiap field (wajib, panjang, format) dengan <code>filter_var</code> dan aturan sendiri, kumpulkan semua pesan error, lalu tampilkan kembali form dengan nilai lama. Escape dengan <code>htmlspecialchars($x, ENT_QUOTES, 'UTF-8')</code> di setiap tempat data pengguna dicetak ke HTML. Pakai pola <b>Post/Redirect/Get</b> setelah berhasil agar refresh tidak mengirim ulang form. Framework seperti Laravel menyediakan validasi dan token CSRF otomatis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>$_POST['email']</code> tanpa memeriksa keberadaannya menghasilkan *Undefined array key*; pakai <code>?? ''</code>. Mencetak input mentah ke HTML membuka celah XSS. Membandingkan angka dari form dengan <code>===</code> gagal karena nilainya string <code>\"3\"</code>; ubah dengan <code>filter_var(..., FILTER_VALIDATE_INT)</code>. Lihat isi kiriman dengan tab *Network* di DevTools atau <code>var_dump($_POST)</code> sementara.",
+   "### Catatan mentor",
+   "Keamanan form adalah topik wawancara backend yang wajib: <b>\"Bagaimana mencegah XSS?\"</b>, <b>\"Apa itu CSRF dan cara mencegahnya?\"</b>, dan <b>\"Kenapa validasi di JavaScript saja tidak cukup?\"</b> (penyerang bisa mengirim request langsung tanpa browser)."
+  ],
+  "cara": [
+   {
+    "t": "Validasi input dan kumpulkan error",
+    "d": "Contoh ini mengisi $_POST secara manual agar bisa dijalankan dari terminal; di server, PHP mengisinya dari form.",
+    "code": "<?php\ndeclare(strict_types=1);\n\nfunction validasiPesanan(array $input): array\n{\n    $error = [];\n    $nama = trim($input[\"nama\"] ?? \"\");\n    $email = filter_var($input[\"email\"] ?? \"\", FILTER_VALIDATE_EMAIL);\n    $jumlah = filter_var($input[\"jumlah\"] ?? \"\", FILTER_VALIDATE_INT, [\"options\" => [\"min_range\" => 1, \"max_range\" => 10]]);\n\n    if ($nama === \"\" || mb_strlen($nama) > 50) {\n        $error[\"nama\"] = \"Nama wajib diisi, maksimal 50 karakter\";\n    }\n    if ($email === false) {\n        $error[\"email\"] = \"Format email tidak valid\";\n    }\n    if ($jumlah === false) {\n        $error[\"jumlah\"] = \"Jumlah harus angka 1 sampai 10\";\n    }\n    return [\"error\" => $error, \"data\" => compact(\"nama\", \"email\", \"jumlah\")];\n}\n\n$_POST = [\"nama\" => \"  Rina  \", \"email\" => \"rina@contoh\", \"jumlah\" => \"12\"];\nprint_r(validasiPesanan($_POST)[\"error\"]);\n\n$_POST = [\"nama\" => \"Rina\", \"email\" => \"rina@contoh.id\", \"jumlah\" => \"3\"];\nprint_r(validasiPesanan($_POST));",
+    "lang": "php"
+   },
+   {
+    "t": "Escape saat menampilkan untuk mencegah XSS",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfunction e(string $teks): string\n{\n    return htmlspecialchars($teks, ENT_QUOTES, \"UTF-8\");\n}\n\n$komentar = '<script>alert(\"dicuri\")</script> Kopinya enak!';\necho \"Mentah (berbahaya): $komentar\\n\";\necho \"Aman: \" . e($komentar) . \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Form lengkap dengan token CSRF dan Post/Redirect/Get",
+    "d": "Simpan sebagai pesan.php dan jalankan lewat php -S; skrip ini butuh browser dan sesi.",
+    "code": "<?php\ndeclare(strict_types=1);\nsession_start();\n$_SESSION[\"csrf\"] ??= bin2hex(random_bytes(32));\n\nfunction e(string $t): string { return htmlspecialchars($t, ENT_QUOTES, \"UTF-8\"); }\n\n$error = [];\n$lama = [\"nama\" => \"\"];\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    if (!hash_equals($_SESSION[\"csrf\"], $_POST[\"csrf\"] ?? \"\")) {\n        http_response_code(419);\n        exit(\"Token tidak valid\");\n    }\n    $lama[\"nama\"] = trim($_POST[\"nama\"] ?? \"\");\n    if ($lama[\"nama\"] === \"\") {\n        $error[\"nama\"] = \"Nama wajib diisi\";\n    }\n    if (!$error) {\n        $_SESSION[\"pesan\"] = \"Terima kasih, \" . $lama[\"nama\"];\n        header(\"Location: pesan.php\");   // Post/Redirect/Get\n        exit;\n    }\n}\n$pesan = $_SESSION[\"pesan\"] ?? null;\nunset($_SESSION[\"pesan\"]);\n?>\n<?php if ($pesan): ?><p><?= e($pesan) ?></p><?php endif; ?>\n<form method=\"post\">\n  <input type=\"hidden\" name=\"csrf\" value=\"<?= e($_SESSION[\"csrf\"]) ?>\">\n  <input name=\"nama\" value=\"<?= e($lama[\"nama\"]) ?>\">\n  <?php if (isset($error[\"nama\"])): ?><small><?= e($error[\"nama\"]) ?></small><?php endif; ?>\n  <button>Kirim</button>\n</form>",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Filter validasi yang sering dipakai",
+    "h": [
+     "Filter",
+     "Memeriksa",
+     "Gagal mengembalikan"
+    ],
+    "r": [
+     [
+      "<code>FILTER_VALIDATE_EMAIL</code>",
+      "format email",
+      "<code>false</code>"
+     ],
+     [
+      "<code>FILTER_VALIDATE_INT</code> + <code>min_range</code>/<code>max_range</code>",
+      "bilangan bulat dalam rentang",
+      "<code>false</code>"
+     ],
+     [
+      "<code>FILTER_VALIDATE_FLOAT</code>",
+      "angka desimal",
+      "<code>false</code>"
+     ],
+     [
+      "<code>FILTER_VALIDATE_URL</code>",
+      "alamat URL",
+      "<code>false</code>"
+     ],
+     [
+      "<code>FILTER_VALIDATE_BOOL</code> + <code>FILTER_NULL_ON_FAILURE</code>",
+      "ya/tidak, on/off",
+      "<code>null</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>new Produk(...)</code> membuat objek lalu memanggil <code>__construct</code>. Variabel objek di PHP sebenarnya berisi <b>pegangan</b> ke objek, sehingga <code>$b = $a</code> membuat dua nama untuk objek yang sama; untuk salinan pakai <code>clone</code>. *Constructor property promotion* (<code>public function __construct(private int $saldo)</code>) adalah singkatan yang membuat properti dan mengisinya sekaligus. Properti <code>readonly</code> hanya bisa diisi sekali, di dalam class.",
+   "<code>interface</code> adalah kontrak berisi daftar method tanpa isi. Class yang <code>implements</code> interface wajib menyediakan semua method-nya, dan PHP memeriksanya saat class dimuat.",
+   "### Praktik terbaik di industri",
+   "Satu class per berkas dengan nama berkas sama dengan nama class (aturan PSR-4, dibahas di materi Composer). Buat properti <code>private</code> dan ubah hanya lewat method yang memvalidasi aturan bisnis. Tandai class <code>final</code> jika tidak dirancang untuk diturunkan. Tulis kode yang bergantung pada interface, bukan class konkret, agar mudah ditukar dan diuji. PHP 8.4 menambahkan *property hooks* dan visibilitas asimetris (<code>public private(set)</code>) yang mengurangi kebutuhan getter.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Cannot modify readonly property\"*: properti readonly diubah setelah dibuat; buat objek baru. *\"Call to private method\"*: method sengaja tertutup. *\"Class X contains 1 abstract method and must therefore be declared abstract\"*: method interface belum diisi. Lupa <code>$this-&gt;</code> saat membaca properti di dalam method menghasilkan *Undefined variable*. Pakai <code>var_dump($objek)</code> untuk melihat semua properti beserta visibilitasnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda interface dan abstract class?\"</b>, <b>\"Apa itu constructor property promotion?\"</b>, dan <b>\"Apa beda $b = $a dan clone untuk objek?\"</b> Siapkan contoh singkat tentang enkapsulasi saldo rekening."
+  ],
+  "cara": [
+   {
+    "t": "Class dengan property promotion dan aturan bisnis",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfinal class Rekening\n{\n    public function __construct(\n        public readonly string $pemilik,\n        private int $saldo = 0,\n    ) {}\n\n    public function setor(int $jumlah): void\n    {\n        if ($jumlah <= 0) {\n            echo \"Setoran harus positif\\n\";\n            return;\n        }\n        $this->saldo += $jumlah;\n    }\n\n    public function tarik(int $jumlah): bool\n    {\n        if ($jumlah > $this->saldo) {\n            return false;\n        }\n        $this->saldo -= $jumlah;\n        return true;\n    }\n\n    public function saldo(): int\n    {\n        return $this->saldo;\n    }\n}\n\n$r = new Rekening(\"Rina\", 1_000_000);\nvar_dump($r->tarik(250_000), $r->tarik(5_000_000));\necho \"{$r->pemilik}: Rp{$r->saldo()}\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Interface dan beberapa implementasi",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\ninterface Notifikasi\n{\n    public function kirim(string $pesan): string;\n}\n\nfinal class Email implements Notifikasi\n{\n    public function __construct(private string $alamat) {}\n\n    public function kirim(string $pesan): string\n    {\n        return \"email ke {$this->alamat}: $pesan\";\n    }\n}\n\nfinal class WhatsApp implements Notifikasi\n{\n    public function __construct(private string $nomor) {}\n\n    public function kirim(string $pesan): string\n    {\n        return \"WA ke {$this->nomor}: $pesan\";\n    }\n}\n\nfunction umumkan(array $saluran, string $pesan): void\n{\n    foreach ($saluran as $s) {\n        echo $s->kirim($pesan), \"\\n\";\n    }\n}\n\numumkan([new Email(\"rina@contoh.id\"), new WhatsApp(\"0812-0000-0000\")], \"Pesanan #12 dikirim\");",
+    "lang": "php"
+   },
+   {
+    "t": "Pewarisan, abstract, dan clone",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nabstract class Pengiriman\n{\n    public function __construct(protected int $beratKg) {}\n\n    abstract protected function tarifPerKg(): int;\n\n    public function biaya(): int\n    {\n        return $this->tarifPerKg() * max($this->beratKg, 1);\n    }\n}\n\nfinal class Reguler extends Pengiriman\n{\n    protected function tarifPerKg(): int { return 9000; }\n}\n\nfinal class Kilat extends Pengiriman\n{\n    protected function tarifPerKg(): int { return 15000; }\n\n    public function biaya(): int\n    {\n        return parent::biaya() + 5000;\n    }\n}\n\necho (new Reguler(2))->biaya(), \" \", (new Kilat(2))->biaya(), \"\\n\";\n\n$a = new Reguler(1);\n$b = $a;\n$c = clone $a;\nvar_dump($a === $b, $a === $c);",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Visibilitas dan kata kunci class",
+    "h": [
+     "Kata kunci",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>public</code>",
+      "bisa diakses dari mana saja"
+     ],
+     [
+      "<code>protected</code>",
+      "class itu dan turunannya"
+     ],
+     [
+      "<code>private</code>",
+      "hanya class itu"
+     ],
+     [
+      "<code>readonly</code>",
+      "diisi sekali, lalu tidak bisa diubah"
+     ],
+     [
+      "<code>final</code>",
+      "class tidak boleh diturunkan / method tidak boleh ditimpa"
+     ],
+     [
+      "<code>abstract</code>",
+      "class tidak bisa dibuat langsung, method wajib diisi turunan"
+     ],
+     [
+      "<code>interface</code> / <code>implements</code>",
+      "kontrak method / memenuhi kontrak"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Enum (PHP 8.1) adalah tipe dengan himpunan nilai yang pasti. Setiap kasus (<code>Status::Dibayar</code>) adalah objek tunggal, sehingga bisa dibandingkan dengan <code>===</code> dan dipakai sebagai tipe parameter. <b>Backed enum</b> (<code>enum Status: string</code>) punya nilai skalar yang bisa disimpan di database; <code>Status::from('dibayar')</code> mengubah kembali, dan <code>tryFrom</code> mengembalikan <code>null</code> jika nilainya tidak dikenal.",
+   "Saat <code>throw</code> dijalankan, PHP menelusuri mundur tumpukan pemanggilan mencari <code>catch</code> yang cocok dengan class exception atau induknya. <code>finally</code> selalu dijalankan. Semua yang bisa dilempar mengimplementasikan <code>Throwable</code>; ada dua cabang: <code>Exception</code> (kesalahan aplikasi) dan <code>Error</code> (kesalahan bahasa seperti <code>TypeError</code>).",
+   "### Praktik terbaik di industri",
+   "Pakai enum menggantikan konstanta string ajaib untuk status, peran, dan metode pembayaran. Taruh logika yang terkait nilai enum di method enum itu sendiri (<code>label()</code>, <code>bisaDibatalkan()</code>). Buat hierarki exception untuk domainmu (<code>TokoException</code>, <code>StokHabisException</code>) dan tangkap yang spesifik. Jangan menelan exception dengan <code>catch</code> kosong; minimal catat ke log. Teruskan penyebab asli lewat argumen <code>previous</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>Status::from('lunas')</code> dengan nilai yang tidak ada melempar <code>ValueError</code>; pakai <code>tryFrom</code> untuk input pengguna. <code>catch (Exception $e)</code> tidak menangkap <code>TypeError</code> karena itu turunan <code>Error</code>; jika perlu keduanya, tangkap <code>Throwable</code> di lapisan paling luar saja. Pesan exception kosong menyulitkan debugging; selalu sertakan konteks. <code>$e-&gt;getTraceAsString()</code> menampilkan jalur pemanggilan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda pure enum dan backed enum?\"</b>, <b>\"Apa beda Exception dan Error di PHP?\"</b>, dan <b>\"Kapan memakai finally?\"</b> Contoh status pesanan dengan enum dan aturan perpindahan status adalah jawaban yang meyakinkan."
+  ],
+  "cara": [
+   {
+    "t": "Backed enum dengan method",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nenum StatusPesanan: string\n{\n    case Baru = \"baru\";\n    case Dibayar = \"dibayar\";\n    case Dikirim = \"dikirim\";\n    case Batal = \"batal\";\n\n    public function label(): string\n    {\n        return match ($this) {\n            self::Baru => \"Menunggu pembayaran\",\n            self::Dibayar => \"Sedang dikemas\",\n            self::Dikirim => \"Dalam perjalanan\",\n            self::Batal => \"Dibatalkan\",\n        };\n    }\n\n    public function bisaDibatalkan(): bool\n    {\n        return in_array($this, [self::Baru, self::Dibayar], true);\n    }\n}\n\n$dariDb = \"dibayar\";\n$status = StatusPesanan::from($dariDb);\necho $status->label(), \", bisa batal? \", var_export($status->bisaDibatalkan(), true), \"\\n\";\nvar_dump(StatusPesanan::tryFrom(\"lunas\"));\necho implode(\", \", array_map(fn($s) => $s->value, StatusPesanan::cases())), \"\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "try, catch, finally, dan exception sendiri",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nclass TokoException extends Exception {}\n\nfinal class StokHabisException extends TokoException\n{\n    public function __construct(string $produk, int $sisa, int $minta)\n    {\n        parent::__construct(\"stok $produk tinggal $sisa, diminta $minta\");\n    }\n}\n\nfunction pesan(array $stok, string $produk, int $jumlah): string\n{\n    if (!array_key_exists($produk, $stok)) {\n        throw new TokoException(\"$produk tidak dijual\");\n    }\n    if ($jumlah > $stok[$produk]) {\n        throw new StokHabisException($produk, $stok[$produk], $jumlah);\n    }\n    return \"$jumlah $produk dipesan\";\n}\n\n$stok = [\"kopi\" => 2];\nforeach ([[\"kopi\", 1], [\"kopi\", 5], [\"cokelat\", 1]] as [$produk, $jumlah]) {\n    try {\n        echo pesan($stok, $produk, $jumlah), \"\\n\";\n    } catch (StokHabisException $e) {\n        echo \"Tawarkan pre-order: \", $e->getMessage(), \"\\n\";\n    } catch (TokoException $e) {\n        echo \"Galat toko: \", $e->getMessage(), \"\\n\";\n    } finally {\n        echo \"-- selesai memproses $produk\\n\";\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Exception dan Error, serta previous",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\nfunction hitung(int $harga, int $jumlah): int\n{\n    return $harga * $jumlah;\n}\n\ntry {\n    echo hitung(\"85000\", 3);\n} catch (Exception $e) {\n    echo \"tidak tertangkap di sini\\n\";\n} catch (TypeError $e) {\n    echo \"TypeError: \", $e->getMessage(), \"\\n\";\n}\n\ntry {\n    try {\n        throw new RuntimeException(\"koneksi database putus\");\n    } catch (RuntimeException $e) {\n        throw new LogicException(\"gagal menyimpan pesanan\", previous: $e);\n    }\n} catch (LogicException $e) {\n    echo $e->getMessage(), \" <- \", $e->getPrevious()?->getMessage(), \"\\n\";\n}",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Hierarki Throwable",
+    "h": [
+     "Class",
+     "Turunan dari",
+     "Contoh penyebab"
+    ],
+    "r": [
+     [
+      "<code>Exception</code>",
+      "<code>Throwable</code>",
+      "kesalahan aplikasi yang wajar ditangani"
+     ],
+     [
+      "<code>RuntimeException</code>",
+      "<code>Exception</code>",
+      "koneksi putus, berkas hilang"
+     ],
+     [
+      "<code>InvalidArgumentException</code>",
+      "<code>LogicException</code>",
+      "argumen tidak sesuai aturan"
+     ],
+     [
+      "<code>Error</code>",
+      "<code>Throwable</code>",
+      "kesalahan bahasa"
+     ],
+     [
+      "<code>TypeError</code>",
+      "<code>Error</code>",
+      "tipe argumen salah dengan strict_types"
+     ],
+     [
+      "<code>ValueError</code>",
+      "<code>Error</code>",
+      "<code>Enum::from()</code> dengan nilai tak dikenal"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "PDO memberi satu antarmuka untuk banyak database: hanya teks DSN yang berbeda (<code>mysql:host=...;dbname=toko</code>, <code>pgsql:...</code>, <code>sqlite:toko.db</code>). Pada <b>prepared statement</b>, query dengan placeholder dikirim lebih dulu, lalu nilainya dikirim terpisah. Database tidak pernah menafsirkan nilai sebagai bagian dari perintah SQL, sehingga input seperti <code>' OR 1=1 --</code> hanya dianggap teks biasa. Inilah cara mencegah <b>SQL injection</b>.",
+   "<b>Transaksi</b> (<code>beginTransaction</code>, <code>commit</code>, <code>rollBack</code>) menjadikan beberapa query satu kesatuan: semua berhasil, atau semua dibatalkan. Contohnya mengurangi stok dan membuat pesanan harus terjadi bersamaan.",
+   "### Praktik terbaik di industri",
+   "Set <code>PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION</code> agar error SQL menjadi exception, dan <code>PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC</code>. Selalu pakai placeholder untuk setiap nilai dari luar; nama kolom atau arah urutan yang dinamis harus dipilih dari daftar yang diizinkan (*whitelist*). Simpan kredensial database di variabel lingkungan, bukan di kode. Kumpulkan query di satu class (*repository*) agar mudah diuji dan dirawat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyambung input langsung ke SQL (<code>\"... WHERE id = $id\"</code>) membuka celah SQL injection. Lupa <code>commit()</code> sehingga perubahan hilang saat skrip selesai. *\"SQLSTATE[HY093]: Invalid parameter number\"*: jumlah placeholder dan nilai tidak cocok. *\"could not find driver\"*: ekstensi <code>pdo_mysql</code> atau <code>pdo_pgsql</code> belum aktif; cek dengan <code>php -m</code>. Untuk men-debug, cetak query dan array nilainya secara terpisah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara backend yang hampir pasti: <b>\"Apa itu SQL injection dan bagaimana mencegahnya?\"</b> dan <b>\"Kapan memakai transaksi?\"</b> Jawab dengan contoh pembelian: kurangi stok dan simpan pesanan dalam satu transaksi, lalu <code>rollBack</code> jika salah satu gagal."
+  ],
+  "cara": [
+   {
+    "t": "Koneksi, membuat tabel, dan prepared statement",
+    "d": "Contoh memakai SQLite di memori agar bisa langsung dijalankan; untuk MySQL cukup ganti DSN.",
+    "code": "<?php\ndeclare(strict_types=1);\n\n$pdo = new PDO(\"sqlite::memory:\", null, null, [\n    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n]);\n$pdo->exec(\"CREATE TABLE produk (id INTEGER PRIMARY KEY, nama TEXT NOT NULL, harga INTEGER NOT NULL, stok INTEGER NOT NULL)\");\n\n$tambah = $pdo->prepare(\"INSERT INTO produk (nama, harga, stok) VALUES (:nama, :harga, :stok)\");\nforeach ([[\"Kopi Gayo\", 85000, 12], [\"Teh Melati\", 30000, 0], [\"Cokelat\", 45000, 7]] as [$nama, $harga, $stok]) {\n    $tambah->execute([\"nama\" => $nama, \"harga\" => $harga, \"stok\" => $stok]);\n}\n\n$cari = $pdo->prepare(\"SELECT nama, harga FROM produk WHERE stok > ? ORDER BY harga DESC\");\n$cari->execute([0]);\nforeach ($cari->fetchAll() as $p) {\n    echo \"{$p['nama']}: Rp{$p['harga']}\\n\";\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Melihat SQL injection dicegah",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$pdo = new PDO(\"sqlite::memory:\", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);\n$pdo->exec(\"CREATE TABLE pengguna (email TEXT, sandi_hash TEXT)\");\n$pdo->exec(\"INSERT INTO pengguna VALUES ('admin@toko.id', 'x'), ('rina@contoh.id', 'y')\");\n\n$input = \"' OR '1'='1\";\n\n$bahaya = \"SELECT COUNT(*) FROM pengguna WHERE email = '$input'\";\necho \"Disambung langsung: \", $pdo->query($bahaya)->fetchColumn(), \" baris bocor\\n\";\n\n$aman = $pdo->prepare(\"SELECT COUNT(*) FROM pengguna WHERE email = ?\");\n$aman->execute([$input]);\necho \"Prepared statement: \", $aman->fetchColumn(), \" baris\\n\";",
+    "lang": "php"
+   },
+   {
+    "t": "Transaksi untuk pembelian",
+    "d": null,
+    "code": "<?php\ndeclare(strict_types=1);\n\n$pdo = new PDO(\"sqlite::memory:\", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);\n$pdo->exec(\"CREATE TABLE produk (id INTEGER PRIMARY KEY, nama TEXT, stok INTEGER)\");\n$pdo->exec(\"CREATE TABLE pesanan (id INTEGER PRIMARY KEY, produk_id INTEGER, jumlah INTEGER)\");\n$pdo->exec(\"INSERT INTO produk (nama, stok) VALUES ('Kopi Gayo', 5)\");\n\nfunction beli(PDO $pdo, int $produkId, int $jumlah): string\n{\n    $pdo->beginTransaction();\n    try {\n        $kurangi = $pdo->prepare(\"UPDATE produk SET stok = stok - ? WHERE id = ? AND stok >= ?\");\n        $kurangi->execute([$jumlah, $produkId, $jumlah]);\n        if ($kurangi->rowCount() === 0) {\n            throw new RuntimeException(\"stok tidak cukup\");\n        }\n        $pdo->prepare(\"INSERT INTO pesanan (produk_id, jumlah) VALUES (?, ?)\")->execute([$produkId, $jumlah]);\n        $pdo->commit();\n        return \"berhasil membeli $jumlah\";\n    } catch (Throwable $e) {\n        $pdo->rollBack();\n        return \"dibatalkan: \" . $e->getMessage();\n    }\n}\n\necho beli($pdo, 1, 3), \"\\n\";\necho beli($pdo, 1, 9), \"\\n\";\necho \"Sisa stok: \", $pdo->query(\"SELECT stok FROM produk WHERE id = 1\")->fetchColumn(), \"\\n\";\necho \"Jumlah pesanan: \", $pdo->query(\"SELECT COUNT(*) FROM pesanan\")->fetchColumn(), \"\\n\";",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method PDO yang sering dipakai",
+    "h": [
+     "Method",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>prepare($sql)</code>",
+      "menyiapkan query dengan placeholder"
+     ],
+     [
+      "<code>execute([...])</code>",
+      "menjalankan dengan nilai"
+     ],
+     [
+      "<code>fetch()</code> / <code>fetchAll()</code>",
+      "ambil satu / semua baris"
+     ],
+     [
+      "<code>fetchColumn()</code>",
+      "ambil satu nilai"
+     ],
+     [
+      "<code>rowCount()</code>",
+      "jumlah baris yang diubah"
+     ],
+     [
+      "<code>lastInsertId()</code>",
+      "id baris terakhir yang ditambahkan"
+     ],
+     [
+      "<code>beginTransaction</code> / <code>commit</code> / <code>rollBack</code>",
+      "transaksi"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Composer membaca <code>composer.json</code> (daftar paket dan batas versinya), mencari kombinasi versi yang cocok di <b>Packagist</b>, mengunduhnya ke folder <code>vendor/</code>, lalu mengunci versi persisnya di <code>composer.lock</code>. Composer juga membuat <code>vendor/autoload.php</code>. Setelah berkas itu di-<code>require</code> sekali, PHP otomatis memuat berkas class saat class itu pertama kali dipakai.",
+   "Aturan <b>PSR-4</b> memetakan namespace ke folder: dengan <code>\"App\\\\\": \"src/\"</code>, class <code>App\\Toko\\Produk</code> dicari di <code>src/Toko/Produk.php</code>. Karena itu nama berkas dan folder harus persis sama dengan nama class dan namespace, termasuk huruf besar-kecilnya.",
+   "### Praktik terbaik di industri",
+   "Commit <code>composer.json</code> dan <code>composer.lock</code>, tetapi jangan commit folder <code>vendor/</code> (masukkan ke <code>.gitignore</code>). Di server pakai <code>composer install --no-dev --optimize-autoloader</code>. Paket untuk development seperti PHPUnit dan PHPStan dipasang dengan <code>--dev</code>. Jalankan <code>composer audit</code> untuk memeriksa celah keamanan. Penanda versi <code>^2.4</code> berarti 2.4 sampai sebelum 3.0.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Class App\\Toko\\Produk not found\"*: nama berkas, folder, atau namespace tidak cocok dengan aturan PSR-4, atau autoload belum diperbarui; jalankan <code>composer dump-autoload</code>. Lupa <code>require __DIR__ . '/vendor/autoload.php';</code>. Server Linux membedakan huruf besar-kecil, jadi <code>produk.php</code> tidak sama dengan <code>Produk.php</code> meski di Windows jalan. <code>composer why nama/paket</code> menjelaskan kenapa sebuah paket terpasang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa fungsi composer.lock?\"</b>, <b>\"Apa itu PSR-4?\"</b>, dan <b>\"Apa beda composer install dan composer update?\"</b> (install memasang persis sesuai lock; update mencari versi baru dan mengubah lock)."
+  ],
+  "cara": [
+   {
+    "t": "composer.json dengan autoload PSR-4",
+    "d": null,
+    "code": "{\n    \"name\": \"rina/tokoku\",\n    \"type\": \"project\",\n    \"require\": {\n        \"php\": \"^8.3\"\n    },\n    \"require-dev\": {\n        \"phpunit/phpunit\": \"^12.0\",\n        \"phpstan/phpstan\": \"^2.1\"\n    },\n    \"autoload\": {\n        \"psr-4\": {\n            \"App\\\\\": \"src/\"\n        }\n    },\n    \"autoload-dev\": {\n        \"psr-4\": {\n            \"Tests\\\\\": \"tests/\"\n        }\n    },\n    \"scripts\": {\n        \"test\": \"phpunit\",\n        \"analyse\": \"phpstan analyse src --level=8\"\n    }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Class dengan namespace dan pemakaiannya",
+    "d": "Struktur: src/Toko/Produk.php dan public/index.php.",
+    "code": "<?php\n// src/Toko/Produk.php\ndeclare(strict_types=1);\n\nnamespace App\\Toko;\n\nfinal class Produk\n{\n    public function __construct(\n        public readonly string $nama,\n        public readonly int $harga,\n    ) {}\n\n    public function hargaDenganPpn(): int\n    {\n        return $this->harga + intdiv($this->harga * 11, 100);\n    }\n}\n\n// public/index.php\n// require __DIR__ . '/../vendor/autoload.php';\n// use App\\Toko\\Produk;\n// echo (new Produk(\"Kopi Gayo\", 85000))->hargaDenganPpn();",
+    "lang": "php"
+   },
+   {
+    "t": "Perintah Composer sehari-hari",
+    "d": null,
+    "code": "composer init                          # membuat composer.json\ncomposer require vlucas/phpdotenv      # tambah paket\ncomposer require --dev phpunit/phpunit # tambah paket development\ncomposer install                       # pasang sesuai composer.lock\ncomposer update vlucas/phpdotenv       # perbarui satu paket\ncomposer dump-autoload                 # perbarui peta autoload\ncomposer audit                         # cek celah keamanan\ncomposer install --no-dev --optimize-autoloader   # di server produksi",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penanda versi Composer",
+    "h": [
+     "Penanda",
+     "Versi yang diizinkan"
+    ],
+    "r": [
+     [
+      "<code>2.4.1</code>",
+      "tepat 2.4.1"
+     ],
+     [
+      "<code>^2.4</code>",
+      "2.4 sampai sebelum 3.0"
+     ],
+     [
+      "<code>~2.4</code>",
+      "2.4 sampai sebelum 3.0 (<code>~2.4.1</code>: sebelum 2.5)"
+     ],
+     [
+      "<code>&gt;=2.4 &lt;2.6</code>",
+      "rentang eksplisit"
+     ],
+     [
+      "<code>*</code>",
+      "versi apa pun (hindari)"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "PHPUnit mencari class turunan <code>TestCase</code> di folder test, lalu menjalankan setiap method bertanda atribut <code>#[Test]</code> (atau berawalan <code>test</code>). Untuk setiap test dibuat objek class test yang baru, dan <code>setUp()</code> dijalankan lebih dulu, sehingga test tidak saling memengaruhi. <code>#[DataProvider]</code> menjalankan satu test berkali-kali dengan data berbeda. Test dinyatakan gagal jika ada assertion yang salah atau exception yang tidak diharapkan.",
+   "Untuk kode yang bergantung pada layanan luar (database, API pembayaran), PHPUnit bisa membuat objek palsu dari interface dengan <code>createStub()</code> atau <code>createMock()</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>assertSame</code> (membandingkan nilai <b>dan</b> tipe) daripada <code>assertEquals</code>. Beri nama test yang menjelaskan perilaku. Pakai *data provider* untuk banyak kasus masukan. Jalankan PHPUnit dan PHPStan di CI pada setiap pull request. Dengan Xdebug atau PCOV aktif, <code>--coverage-text</code> menampilkan cakupan kode. Di Laravel, test dijalankan dengan <code>php artisan test</code>, dan banyak tim memakai <b>Pest</b> yang gayanya lebih ringkas di atas PHPUnit.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>assertEquals(\"1\", 1)</code> lulus karena perbandingan longgar, sehingga bug tipe lolos; pakai <code>assertSame</code>. Lupa memanggil <code>$this-&gt;expectException(...)</code> <b>sebelum</b> kode yang melempar. Test yang bergantung pada database sungguhan menjadi lambat dan rapuh; pakai SQLite di memori atau stub. Jalankan satu test dengan <code>vendor/bin/phpunit --filter diskonSepuluhPersen</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda assertSame dan assertEquals?\"</b>, <b>\"Apa beda stub dan mock?\"</b> (stub memberi jawaban palsu; mock juga memeriksa bagaimana ia dipanggil), dan <b>\"Bagaimana menguji kode yang memanggil API pembayaran?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Class yang akan diuji",
+    "d": "Simpan sebagai src/Kasir.php.",
+    "code": "<?php\ndeclare(strict_types=1);\n\nnamespace App;\n\nfinal class Kasir\n{\n    public function diskon(int $total, int $persen): int\n    {\n        $persen = max(0, min(100, $persen));\n        return intdiv($total * $persen, 100);\n    }\n\n    public function ongkir(int $beratKg, string $kota): int\n    {\n        $tarif = [\"Jakarta\" => 9000, \"Medan\" => 15000];\n        if (!isset($tarif[$kota])) {\n            throw new \\InvalidArgumentException(\"kota $kota tidak dilayani\");\n        }\n        return $tarif[$kota] * max($beratKg, 1);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Test dengan atribut dan data provider",
+    "d": "Simpan sebagai tests/KasirTest.php, lalu jalankan vendor/bin/phpunit tests.",
+    "code": "<?php\ndeclare(strict_types=1);\n\nnamespace Tests;\n\nuse App\\Kasir;\nuse PHPUnit\\Framework\\Attributes\\DataProvider;\nuse PHPUnit\\Framework\\Attributes\\Test;\nuse PHPUnit\\Framework\\TestCase;\n\nfinal class KasirTest extends TestCase\n{\n    private Kasir $kasir;\n\n    protected function setUp(): void\n    {\n        $this->kasir = new Kasir();\n    }\n\n    public static function kasusDiskon(): array\n    {\n        return [\n            \"sepuluh persen\" => [170000, 10, 17000],\n            \"tanpa diskon\" => [170000, 0, 0],\n            \"dibatasi seratus\" => [170000, 150, 170000],\n            \"negatif jadi nol\" => [170000, -5, 0],\n        ];\n    }\n\n    #[Test]\n    #[DataProvider(\"kasusDiskon\")]\n    public function diskonDihitungDenganBatas(int $total, int $persen, int $harapan): void\n    {\n        $this->assertSame($harapan, $this->kasir->diskon($total, $persen));\n    }\n\n    #[Test]\n    public function ongkirKotaTidakDilayaniMelemparError(): void\n    {\n        $this->expectException(\\InvalidArgumentException::class);\n        $this->kasir->ongkir(1, \"Ambon\");\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Perintah test sehari-hari",
+    "d": null,
+    "code": "composer require --dev phpunit/phpunit\nvendor/bin/phpunit tests                          # semua test\nvendor/bin/phpunit --filter diskonDihitungDenganBatas\nvendor/bin/phpunit --testdox tests                # laporan seperti kalimat\nvendor/bin/phpstan analyse src --level=8          # analisis statis\nphp artisan test                                  # di proyek Laravel",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Assertion PHPUnit yang sering dipakai",
+    "h": [
+     "Assertion",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "<code>assertSame($harap, $dapat)</code>",
+      "nilai dan tipe sama"
+     ],
+     [
+      "<code>assertEquals</code>",
+      "nilai sama (longgar)"
+     ],
+     [
+      "<code>assertTrue</code> / <code>assertFalse</code>",
+      "kondisi benar / salah"
+     ],
+     [
+      "<code>assertCount($n, $array)</code>",
+      "jumlah elemen"
+     ],
+     [
+      "<code>assertArrayHasKey('k', $a)</code>",
+      "kunci ada"
+     ],
+     [
+      "<code>expectException(Class::class)</code>",
+      "kode berikutnya melempar exception itu"
+     ]
+    ]
+   }
+  ]
+ },
+ "php-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Framework modern seperti <b>Laravel</b> membangun di atas semua yang sudah kamu pelajari: Composer dan autoload PSR-4, class dan interface, exception, PDO (dibungkus ORM <b>Eloquent</b>), dan PHPUnit. Satu request masuk lewat <code>public/index.php</code>, melewati *middleware* (autentikasi, CSRF), diarahkan *router* ke *controller*, lalu controller memakai *model* untuk data dan mengembalikan *view* Blade atau JSON.",
+   "WordPress bekerja dengan cara berbeda: tema dan plugin menempelkan fungsi ke *hook* (<code>add_action</code>, <code>add_filter</code>) yang dipanggil inti WordPress pada titik-titik tertentu.",
+   "### Praktik terbaik di industri",
+   "Pakai versi PHP yang masih didukung (cek php.net/supported-versions; saat ini 8.6 adalah rilis terbaru). Ikuti PSR-12/PER Coding Style dengan PHP-CS-Fixer atau Laravel Pint, dan jalankan PHPStan atau Larastan di level tinggi. Simpan rahasia di <code>.env</code>, jangan di repositori. Di Laravel, pakai validasi Form Request, migration, dan queue untuk pekerjaan lambat. Deploy dengan pipeline CI yang menjalankan test sebelum rilis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Commit berkas <code>.env</code> berisi kata sandi database. Query N+1 di Eloquent (memanggil relasi di dalam perulangan); pakai <code>with('relasi')</code>, dan deteksi dengan Laravel Debugbar atau Telescope. Lupa <code>php artisan migrate</code> setelah menarik kode. Menaruh logika berat di view Blade. Baca <code>storage/logs/laravel.log</code> saat halaman menampilkan error 500.",
+   "### Catatan mentor",
+   "Jalur kerja PHP: <b>Backend Developer (Laravel)</b>, <b>WordPress Developer</b> (tema dan plugin), dan <b>Full-stack Developer</b> di software house yang menangani proyek instansi, sekolah, dan UMKM. Portofolio yang kuat: aplikasi Laravel dengan autentikasi, relasi, test, dan deploy; atau plugin WordPress yang dipublikasikan. Pertanyaan wawancara: <b>\"Jelaskan alur request di Laravel\"</b>, <b>\"Apa itu N+1 query?\"</b>, dan <b>\"Bagaimana Laravel melindungi dari CSRF dan SQL injection?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek Laravel",
+    "d": null,
+    "code": "composer create-project laravel/laravel toko\ncd toko\nphp artisan make:model Produk -mcr      # model, migration, controller resource\nphp artisan migrate\nphp artisan serve                       # http://localhost:8000",
+    "lang": "bash"
+   },
+   {
+    "t": "Route, controller, dan validasi di Laravel",
+    "d": null,
+    "code": "<?php\n// routes/api.php\nuse App\\Http\\Controllers\\ProdukController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::apiResource('produk', ProdukController::class)->only(['index', 'store']);\n\n// app/Http/Controllers/ProdukController.php\nnamespace App\\Http\\Controllers;\n\nuse App\\Models\\Produk;\nuse Illuminate\\Http\\Request;\n\nclass ProdukController extends Controller\n{\n    public function index()\n    {\n        return Produk::where('stok', '>', 0)->orderByDesc('harga')->get();\n    }\n\n    public function store(Request $request)\n    {\n        $data = $request->validate([\n            'nama' => ['required', 'string', 'max:100', 'unique:produks'],\n            'harga' => ['required', 'integer', 'min:1'],\n            'stok' => ['required', 'integer', 'min:0'],\n        ]);\n        return response()->json(Produk::create($data), 201);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Alat kualitas kode di CI",
+    "d": "Contoh langkah GitHub Actions untuk proyek PHP.",
+    "code": "name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: shivammathur/setup-php@v2\n        with:\n          php-version: \"8.4\"\n          coverage: pcov\n      - run: composer install --no-interaction --prefer-dist\n      - run: vendor/bin/phpstan analyse --level=8\n      - run: vendor/bin/phpunit",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ekosistem PHP dan kegunaannya",
+    "h": [
+     "Alat",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "Laravel",
+      "framework web lengkap (Eloquent, Blade, queue)"
+     ],
+     [
+      "Symfony",
+      "framework dan komponen modular"
+     ],
+     [
+      "WordPress",
+      "CMS, tema, dan plugin"
+     ],
+     [
+      "PHPUnit / Pest",
+      "testing"
+     ],
+     [
+      "PHPStan / Psalm",
+      "analisis statis"
+     ],
+     [
+      "PHP-CS-Fixer / Laravel Pint",
+      "merapikan gaya kode"
+     ]
+    ]
+   }
+  ]
+ }
+}
