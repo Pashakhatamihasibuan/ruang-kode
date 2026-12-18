@@ -1,0 +1,817 @@
+{
+ "jquery-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "jQuery adalah satu berkas JavaScript yang membuat fungsi global bernama <code>$</code> (alias <code>jQuery</code>). Saat kamu menulis <code>$(\"#judul\")</code>, jQuery memanggil <code>document.querySelectorAll</code> milik browser, lalu membungkus hasilnya dalam <b>objek jQuery</b>: kumpulan elemen yang punya ratusan method seperti <code>.text()</code>, <code>.on()</code>, dan <code>.addClass()</code>. Method itu bekerja pada semua elemen di kumpulan sekaligus, dan mengembalikan objek yang sama sehingga bisa dirangkai (*chaining*).",
+   "<code>$(function () { ... })</code> menunggu sampai HTML selesai dibaca (event <code>DOMContentLoaded</code>) sebelum menjalankan kode. Jika <code>&lt;script&gt;</code> ditaruh di akhir <code>&lt;body&gt;</code>, elemen sudah ada sehingga pembungkus ini tidak wajib, tetapi tetap aman dipakai.",
+   "### Praktik terbaik di industri",
+   "Muat jQuery dari CDN dengan versi yang dikunci (<code>jquery@4.1.0</code>), atau pasang lewat npm (<code>npm install jquery</code>) untuk proyek dengan bundler. Taruh <code>&lt;script&gt;</code> di akhir <code>&lt;body&gt;</code> atau beri atribut <code>defer</code>. Simpan kodemu di berkas terpisah (<code>app.js</code>), bukan di atribut <code>onclick</code>. Beri awalan <code>$</code> pada variabel yang berisi objek jQuery (<code>const $tombol = $(\"#sapa\")</code>) agar mudah dibedakan dari elemen biasa.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Uncaught ReferenceError: $ is not defined\"*: jQuery belum dimuat atau dimuat <b>setelah</b> <code>app.js</code>; urutan <code>&lt;script&gt;</code> penting. Kode tidak bereaksi karena dijalankan sebelum elemennya ada; taruh script di akhir body. Buka DevTools (F12) tab *Console* untuk melihat error, dan tab *Network* untuk memastikan berkas jQuery berhasil diunduh (status 200).",
+   "### Catatan mentor",
+   "jQuery masih terpasang di sebagian besar situs web, terutama WordPress dan sistem lama di instansi dan perusahaan, sehingga kemampuan membacanya sangat berguna saat merawat proyek. Pertanyaan wawancara: <b>\"Apa yang dikembalikan $(selector)?\"</b> (objek jQuery, bukan elemen DOM) dan <b>\"Kenapa script ditaruh di akhir body?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Halaman dasar dengan jQuery",
+    "d": "Urutan penting: jQuery dimuat lebih dulu, baru app.js.",
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Halo jQuery</title>\n</head>\n<body>\n  <h1 id=\"judul\">Halo!</h1>\n  <p class=\"info\">Klik tombol untuk menyapa.</p>\n  <button id=\"sapa\">Sapa</button>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Kode pertama di app.js",
+    "d": null,
+    "code": "$(function () {\n  const $judul = $(\"#judul\");\n  const $tombol = $(\"#sapa\");\n\n  $tombol.on(\"click\", function () {\n    $judul.text(\"Halo, selamat datang di Toko Nusantara!\");\n    $(\".info\").text(\"Tombol sudah diklik.\");\n  });\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Objek jQuery dan chaining",
+    "d": "Coba di Console DevTools. Satu baris mengubah teks, warna, lalu menambah kelas.",
+    "code": "const $p = $(\"p\");\nconsole.log($p.length);          // jumlah elemen yang terpilih\nconsole.log($p[0]);              // elemen DOM asli di dalamnya\n\n$(\"#judul\")\n  .text(\"Toko Nusantara\")\n  .css(\"color\", \"darkgreen\")\n  .addClass(\"besar\");",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara memuat jQuery",
+    "h": [
+     "Cara",
+     "Contoh",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "CDN",
+      "<code>&lt;script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"&gt;</code>",
+      "halaman biasa, belajar"
+     ],
+     [
+      "npm",
+      "<code>npm install jquery</code> lalu <code>import $ from \"jquery\"</code>",
+      "proyek dengan Vite atau webpack"
+     ],
+     [
+      "berkas lokal",
+      "<code>&lt;script src=\"js/jquery.min.js\"&gt;</code>",
+      "aplikasi tanpa internet"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>.text(\"...\")</code> mengisi elemen lewat <code>textContent</code>, sehingga semua karakter ditampilkan apa adanya. <code>.html(\"...\")</code> mengisi lewat <code>innerHTML</code>, sehingga teks ditafsirkan sebagai HTML; jika isinya berasal dari pengguna, <code>&lt;script&gt;</code> atau <code>&lt;img onerror=...&gt;</code> bisa ikut berjalan (<b>XSS</b>). Tanpa argumen, <code>.text()</code> dan <code>.attr(\"href\")</code> <b>membaca</b> nilai elemen pertama; dengan argumen, keduanya <b>mengubah</b> semua elemen di kumpulan.",
+   "<code>.attr()</code> membaca atribut HTML seperti tertulis di kode, sedangkan <code>.prop()</code> membaca properti DOM yang sedang berlaku, misalnya <code>checked</code> atau <code>disabled</code> pada checkbox yang sudah diklik pengguna.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>.text()</code> sebagai bawaan, dan <code>.html()</code> hanya untuk HTML yang kamu tulis sendiri. Pilih elemen dengan id atau kelas yang jelas, dan simpan hasil selector yang dipakai berulang ke variabel agar jQuery tidak mencari ulang. Pakai method seperti <code>.first()</code>, <code>.last()</code>, <code>.eq(1)</code>, dan <code>.find()</code> daripada selector khusus jQuery (<code>:first</code>, <code>:eq</code>) yang sudah usang. Gunakan <code>.prop()</code> untuk <code>checked</code>, <code>disabled</code>, dan <code>selected</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Selector salah ketik tidak menimbulkan error; jQuery hanya mengembalikan kumpulan kosong dan method tidak melakukan apa-apa. Cek dengan <code>console.log($(\"#jdul\").length)</code>; hasil 0 berarti tidak ada elemen yang cocok. Lupa <code>#</code> atau <code>.</code> di selector. Memakai <code>.attr(\"checked\")</code> untuk mengecek checkbox memberi nilai awal di HTML, bukan keadaan saat ini; pakai <code>.prop(\"checked\")</code> atau <code>.is(\":checked\")</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda .text() dan .html()?\"</b> (jawaban harus menyebut XSS) dan <b>\"Apa beda .attr() dan .prop()?\"</b> Kedua pertanyaan ini juga berlaku untuk JavaScript biasa (<code>textContent</code> vs <code>innerHTML</code>)."
+  ],
+  "cara": [
+   {
+    "t": "Halaman produk",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Produk</title>\n</head>\n<body>\n  <h1 id=\"nama\">Kopi Gayo</h1>\n  <p class=\"harga\">Rp85.000</p>\n  <ul id=\"ulasan\">\n    <li>Enak</li>\n    <li>Wangi</li>\n    <li>Pengiriman cepat</li>\n  </ul>\n  <a id=\"tautan\" href=\"/produk/kopi-gayo\">Lihat detail</a>\n  <label><input type=\"checkbox\" id=\"setuju\"> Setuju syarat</label>\n  <p id=\"komentar\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Membaca dan mengubah isi",
+    "d": null,
+    "code": "const $nama = $(\"#nama\");\nconsole.log($nama.text());                  // membaca\n\n$nama.text(\"Kopi Gayo Premium\");            // mengubah\n$(\".harga\").text(\"Rp95.000\");\n$(\"#ulasan li\").first().text(\"Sangat enak\");\n$(\"#ulasan li\").eq(2).css(\"font-weight\", \"bold\");\n\nconsole.log($(\"#tautan\").attr(\"href\"));\n$(\"#tautan\").attr(\"href\", \"/produk/kopi-gayo-premium\");",
+    "lang": "js"
+   },
+   {
+    "t": "text() aman, html() berbahaya untuk input pengguna",
+    "d": "Checkbox dicentang dari kode untuk menunjukkan beda attr dan prop.",
+    "code": "const dariPengguna = '<img src=x onerror=\"alert(1)\"> mantap';\n\n$(\"#komentar\").text(dariPengguna);          // tampil apa adanya, aman\n// $(\"#komentar\").html(dariPengguna);       // JANGAN: kode di dalamnya bisa berjalan\n\n$(\"#setuju\").prop(\"checked\", true);\nconsole.log($(\"#setuju\").attr(\"checked\"));  // undefined: atribut HTML tidak berubah\nconsole.log($(\"#setuju\").prop(\"checked\"));  // true: keadaan sebenarnya",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Membaca dan mengubah elemen",
+    "h": [
+     "Method",
+     "Tanpa argumen",
+     "Dengan argumen"
+    ],
+    "r": [
+     [
+      "<code>.text()</code>",
+      "teks elemen",
+      "mengisi teks (aman)"
+     ],
+     [
+      "<code>.html()</code>",
+      "HTML di dalam elemen",
+      "mengisi HTML (hati-hati XSS)"
+     ],
+     [
+      "<code>.attr(\"nama\")</code>",
+      "atribut HTML",
+      "mengubah atribut"
+     ],
+     [
+      "<code>.prop(\"checked\")</code>",
+      "properti DOM saat ini",
+      "mengubah properti"
+     ],
+     [
+      "<code>.val()</code>",
+      "nilai input",
+      "mengisi nilai input"
+     ],
+     [
+      "<code>.css(\"prop\")</code>",
+      "gaya yang berlaku",
+      "mengubah gaya"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>.on(\"click\", fungsi)</code> memanggil <code>addEventListener</code> milik browser untuk setiap elemen di kumpulan. Saat event terjadi, jQuery memanggil fungsimu dengan objek <b>event</b> yang sudah dirapikan agar sama di semua browser. Di dalam fungsi biasa, <code>this</code> adalah elemen DOM yang memicu event, sehingga <code>$(this)</code> membungkusnya menjadi objek jQuery. Event juga <b>merambat naik</b> (*bubbling*) dari elemen yang diklik ke induk-induknya.",
+   "<code>e.preventDefault()</code> membatalkan perilaku bawaan browser (pindah halaman saat link diklik, kirim form). <code>e.stopPropagation()</code> menghentikan perambatan ke induk.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>.on()</code> untuk semua event; singkatan lama seperti <code>.click(fn)</code> masih ada tetapi <code>.on</code> lebih konsisten dan mendukung banyak event sekaligus (<code>.on(\"mouseenter mouseleave\", ...)</code>). Pakai fungsi biasa (<code>function () {}</code>) jika butuh <code>this</code>; arrow function tidak punya <code>this</code> sendiri, jadi gunakan <code>e.currentTarget</code>. Untuk event yang sering terjadi seperti <code>input</code> atau <code>scroll</code>, batasi kerja berat dengan *debounce*. Lepas event dengan <code>.off()</code> saat komponen tidak dipakai lagi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memasang event berulang kali (misalnya di dalam fungsi yang dipanggil setiap klik) sehingga satu klik menjalankan kode dua, tiga, empat kali; pasang sekali saja, atau <code>.off(\"click\").on(\"click\", ...)</code>. Memakai <code>$(this)</code> di dalam arrow function menghasilkan <code>window</code>. Lupa <code>preventDefault</code> di link <code>href=\"#\"</code> sehingga halaman melompat ke atas. Di DevTools, tab *Elements* > *Event Listeners* menampilkan event yang terpasang di elemen.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu event bubbling?\"</b>, <b>\"Apa beda preventDefault dan stopPropagation?\"</b>, dan <b>\"Apa nilai this di event handler jQuery?\"</b> Semua konsep ini sama persis di JavaScript biasa, jadi pemahamannya terbawa ke framework apa pun."
+  ],
+  "cara": [
+   {
+    "t": "Halaman dengan tombol, input, dan tautan",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Event</title>\n</head>\n<body>\n  <button class=\"suka\" data-produk=\"Kopi\">Suka Kopi</button>\n  <button class=\"suka\" data-produk=\"Teh\">Suka Teh</button>\n  <p id=\"pesan\"></p>\n  <input id=\"cari\" placeholder=\"Cari produk\">\n  <p id=\"ketikan\"></p>\n  <a id=\"bantuan\" href=\"/bantuan\">Bantuan</a>\n  <div id=\"kotak\"><button id=\"dalam\">Tombol dalam kotak</button></div>\n  <p id=\"log\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "click, this, dan input",
+    "d": null,
+    "code": "$(\".suka\").on(\"click\", function () {\n  const $tombol = $(this);\n  $tombol.text(\"Disukai\").prop(\"disabled\", true);\n  $(\"#pesan\").text(\"Terima kasih sudah menyukai \" + $tombol.attr(\"data-produk\"));\n});\n\n$(\"#cari\").on(\"input\", function () {\n  $(\"#ketikan\").text(\"Mencari: \" + $(this).val());\n});",
+    "lang": "js"
+   },
+   {
+    "t": "preventDefault dan bubbling",
+    "d": null,
+    "code": "$(\"#bantuan\").on(\"click\", function (e) {\n  e.preventDefault();                       // tidak pindah halaman\n  $(\"#pesan\").text(\"Bantuan dibuka di panel\");\n});\n\n$(\"#kotak\").on(\"click\", function () {\n  $(\"#log\").text($(\"#log\").text() + \"kotak diklik; \");\n});\n\n$(\"#dalam\").on(\"click\", function (e) {\n  $(\"#log\").text($(\"#log\").text() + \"tombol diklik; \");\n  e.stopPropagation();                      // kotak tidak ikut menerima klik\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Event yang paling sering dipakai",
+    "h": [
+     "Event",
+     "Terjadi saat"
+    ],
+    "r": [
+     [
+      "<code>click</code>",
+      "elemen diklik"
+     ],
+     [
+      "<code>input</code>",
+      "isi input berubah setiap ketikan"
+     ],
+     [
+      "<code>change</code>",
+      "nilai select, checkbox, atau input selesai diubah"
+     ],
+     [
+      "<code>submit</code>",
+      "form dikirim"
+     ],
+     [
+      "<code>keydown</code>",
+      "tombol keyboard ditekan"
+     ],
+     [
+      "<code>mouseenter</code> / <code>mouseleave</code>",
+      "kursor masuk / keluar elemen"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$(\"&lt;li&gt;\")</code> dengan tanda kurung sudut tidak mencari elemen; ia <b>membuat</b> elemen baru yang belum menempel di halaman. Elemen itu baru tampil setelah dimasukkan dengan <code>.append()</code> (akhir), <code>.prepend()</code> (awal), <code>.before()</code>, atau <code>.after()</code>. Setiap perubahan DOM membuat browser menghitung ulang tata letak, jadi menambah seratus elemen satu per satu lebih lambat daripada mengumpulkannya lalu menambahkannya sekaligus.",
+   "<code>.remove()</code> menghapus elemen beserta event dan data jQuery-nya. <code>.empty()</code> hanya mengosongkan isi, elemennya tetap ada.",
+   "### Praktik terbaik di industri",
+   "Buat elemen dari data pengguna dengan <code>$(\"&lt;li&gt;\").text(isi)</code>, bukan dengan menyambung string HTML, agar aman dari XSS. Untuk banyak elemen, kumpulkan dulu di array lalu <code>.append(array)</code> sekali. Jaga satu sumber data (misalnya array keranjang di JavaScript) lalu gambar ulang daftar dari data itu, alih-alih membaca ulang isi DOM untuk menghitung total. Pola ini juga yang dipakai React dan Vue.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyambung string seperti <code>\"&lt;li&gt;\" + nama + \"&lt;/li&gt;\"</code> membuat nama berisi HTML ikut ditafsirkan. Menambahkan <b>elemen yang sama</b> ke dua tempat memindahkannya, bukan menyalinnya; pakai <code>.clone()</code> jika perlu salinan. Event yang dipasang ke elemen sebelum elemen itu dibuat tidak berlaku untuk elemen baru; solusinya *event delegation* di materi berikutnya. Periksa hasil di tab *Elements* DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda remove dan empty?\"</b>, <b>\"Bagaimana menambah banyak elemen dengan efisien?\"</b>, dan <b>\"Bagaimana mencegah XSS saat menampilkan input pengguna?\"</b> Menunjukkan pola satu sumber data menandakan kamu siap pindah ke framework modern."
+  ],
+  "cara": [
+   {
+    "t": "Halaman daftar belanja",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Daftar belanja</title>\n</head>\n<body>\n  <form id=\"form-item\">\n    <input id=\"item\" placeholder=\"Nama barang\">\n    <button>Tambah</button>\n  </form>\n  <ul id=\"daftar\"></ul>\n  <button id=\"kosongkan\">Kosongkan</button>\n  <p id=\"jumlah\">0 barang</p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Membuat dan menambah elemen dengan aman",
+    "d": null,
+    "code": "const belanja = [\"Kopi Gayo\", \"Gula Aren\"];\n\nfunction gambarDaftar() {\n  const items = belanja.map(function (nama, i) {\n    return $(\"<li>\").text(nama).attr(\"data-index\", i);\n  });\n  $(\"#daftar\").empty().append(items);\n  $(\"#jumlah\").text(belanja.length + \" barang\");\n}\n\n$(\"#form-item\").on(\"submit\", function (e) {\n  e.preventDefault();\n  const nama = $(\"#item\").val().trim();\n  if (nama === \"\") return;\n  belanja.push(nama);\n  $(\"#item\").val(\"\");\n  gambarDaftar();\n});\n\ngambarDaftar();",
+    "lang": "js"
+   },
+   {
+    "t": "prepend, remove, dan empty",
+    "d": null,
+    "code": "$(\"#daftar\").prepend($(\"<li>\").text(\"PROMO: diskon 10%\").addClass(\"promo\"));\n\n$(\"#kosongkan\").on(\"click\", function () {\n  belanja.length = 0;\n  gambarDaftar();                 // empty() di dalamnya juga menghapus baris promo\n});\n\n// hapus baris promo setelah 3 detik\nsetTimeout(function () {\n  $(\"#daftar .promo\").remove();\n}, 3000);",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method untuk menambah dan menghapus",
+    "h": [
+     "Method",
+     "Posisi / efek"
+    ],
+    "r": [
+     [
+      "<code>.append(x)</code>",
+      "di akhir isi elemen"
+     ],
+     [
+      "<code>.prepend(x)</code>",
+      "di awal isi elemen"
+     ],
+     [
+      "<code>.before(x)</code> / <code>.after(x)</code>",
+      "sebelum / sesudah elemen itu sendiri"
+     ],
+     [
+      "<code>.remove()</code>",
+      "hapus elemen beserta event-nya"
+     ],
+     [
+      "<code>.empty()</code>",
+      "kosongkan isi, elemen tetap"
+     ],
+     [
+      "<code>.clone()</code>",
+      "salinan elemen"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>.addClass</code>, <code>.removeClass</code>, dan <code>.toggleClass</code> mengubah atribut <code>class</code>, lalu browser menerapkan aturan CSS yang cocok. <code>.css(\"color\", \"red\")</code> menulis langsung ke atribut <code>style</code> elemen, yang mengalahkan hampir semua aturan CSS lain. Efek <code>.fadeIn</code>, <code>.slideUp</code>, dan <code>.animate</code> bekerja dengan mengubah nilai gaya sedikit demi sedikit setiap frame menggunakan timer JavaScript, lalu memanggil fungsi *callback* setelah selesai.",
+   "Transisi CSS (<code>transition: opacity .3s</code>) dijalankan langsung oleh mesin browser, sering di GPU, sehingga biasanya lebih halus dan hemat baterai daripada animasi berbasis JavaScript.",
+   "### Praktik terbaik di industri",
+   "Simpan tampilan di CSS, dan dari JavaScript cukup ganti kelas (<code>.toggleClass(\"buka\")</code>). Dengan begitu desainer bisa mengubah gaya tanpa menyentuh JavaScript. Untuk animasi baru, utamakan transisi CSS yang dipicu perubahan kelas; efek jQuery cocok untuk proyek lama atau animasi sederhana. Hormati pengguna yang mengaktifkan <code>prefers-reduced-motion</code> dengan mematikan animasi panjang. Gunakan <code>.stop()</code> sebelum memulai animasi baru agar tidak menumpuk saat tombol diklik cepat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis gaya dengan <code>.css()</code> di banyak tempat membuat tampilan sulit dirawat dan sulit ditimpa oleh CSS. Mengklik tombol berkali-kali menumpuk antrean animasi sehingga elemen terus naik-turun; tambahkan <code>.stop(true)</code>. Menjalankan kode yang bergantung pada akhir animasi tepat setelah memanggil <code>.fadeOut()</code>, padahal animasinya belum selesai; taruh di callback. Periksa kelas yang aktif di tab *Elements* DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa lebih baik mengganti kelas daripada mengubah gaya langsung?\"</b> dan <b>\"Apa beda animasi jQuery dan transisi CSS?\"</b> Jawaban yang baik menyebut pemisahan tanggung jawab (CSS untuk tampilan, JavaScript untuk perilaku) dan performa."
+  ],
+  "cara": [
+   {
+    "t": "Halaman dengan mode gelap dan panel",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Tampilan</title>\n  <style>\n    body.gelap { background: #111; color: #eee; }\n    .notif { transition: opacity .3s; }\n    .notif.sembunyi { opacity: 0; }\n  </style>\n</head>\n<body>\n  <button id=\"mode\">Mode gelap</button>\n  <button id=\"toggle-faq\">Tampilkan FAQ</button>\n  <div id=\"faq\" hidden>Pengiriman 1 sampai 3 hari kerja.</div>\n  <p id=\"notif\" class=\"notif\">Pesanan berhasil dibuat</p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "toggleClass untuk mode gelap",
+    "d": null,
+    "code": "$(\"#mode\").on(\"click\", function () {\n  $(\"body\").toggleClass(\"gelap\");\n  const gelap = $(\"body\").hasClass(\"gelap\");\n  $(this).text(gelap ? \"Mode terang\" : \"Mode gelap\");\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Efek jQuery dan transisi CSS",
+    "d": null,
+    "code": "$(\"#toggle-faq\").on(\"click\", function () {\n  const $faq = $(\"#faq\");\n  $faq.stop(true).slideToggle(200, function () {\n    $(\"#toggle-faq\").text($faq.is(\":visible\") ? \"Sembunyikan FAQ\" : \"Tampilkan FAQ\");\n  });\n});\n\n// transisi CSS: cukup ganti kelas, animasinya diatur di CSS\nsetTimeout(function () {\n  $(\"#notif\").addClass(\"sembunyi\");\n}, 2000);",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method kelas dan efek",
+    "h": [
+     "Method",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>.addClass</code> / <code>.removeClass</code>",
+      "menambah / menghapus kelas"
+     ],
+     [
+      "<code>.toggleClass(\"x\")</code>",
+      "menambah jika belum ada, menghapus jika sudah"
+     ],
+     [
+      "<code>.hasClass(\"x\")</code>",
+      "cek kelas"
+     ],
+     [
+      "<code>.show</code> / <code>.hide</code> / <code>.toggle</code>",
+      "tampilkan / sembunyikan"
+     ],
+     [
+      "<code>.fadeIn</code> / <code>.fadeOut</code>",
+      "muncul / hilang perlahan"
+     ],
+     [
+      "<code>.slideDown</code> / <code>.slideUp</code> / <code>.slideToggle</code>",
+      "geser buka / tutup"
+     ],
+     [
+      "<code>.stop(true)</code>",
+      "hentikan dan kosongkan antrean animasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat form dikirim, browser memicu event <code>submit</code> pada elemen <code>&lt;form&gt;</code>, baik pengguna menekan tombol maupun Enter di dalam input. Jika kamu memanggil <code>e.preventDefault()</code>, browser tidak memuat ulang halaman, sehingga kamu bisa memeriksa data lebih dulu. <code>.val()</code> membaca nilai input, select, atau textarea sebagai <b>string</b>. <code>.serialize()</code> mengubah semua field bernama menjadi teks <code>nama=Rina&amp;jumlah=3</code> yang siap dikirim ke server.",
+   "Validasi di browser hanya untuk kenyamanan pengguna. Siapa pun bisa mematikan JavaScript atau mengirim request langsung, jadi server tetap wajib memvalidasi ulang.",
+   "### Praktik terbaik di industri",
+   "Gunakan atribut HTML lebih dulu (<code>required</code>, <code>type=\"email\"</code>, <code>min</code>, <code>maxlength</code>) agar browser membantu, lalu tambahkan aturan khusus di JavaScript. Tampilkan pesan error di dekat field yang salah, dengan <code>aria-invalid=\"true\"</code> dan <code>aria-describedby</code> agar pembaca layar ikut mengumumkannya. Kumpulkan semua error sekaligus daripada berhenti di yang pertama. Nonaktifkan tombol kirim saat proses berjalan agar tidak terkirim dua kali.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memasang event <code>click</code> di tombol alih-alih <code>submit</code> di form, sehingga menekan Enter melewati validasi. Membandingkan <code>.val()</code> dengan angka (<code>=== 3</code>) selalu gagal karena hasilnya string; ubah dengan <code>Number()</code> dan periksa <code>Number.isInteger</code>. Lupa <code>.trim()</code> sehingga input berisi spasi dianggap terisi. Lihat data yang akan dikirim dengan <code>console.log($(\"form\").serialize())</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa validasi di frontend saja tidak cukup?\"</b>, <b>\"Kenapa memakai event submit, bukan click?\"</b>, dan <b>\"Bagaimana membuat pesan error yang aksesibel?\"</b> Form yang ramah pengguna dan aksesibel adalah nilai tambah besar di portofolio frontend."
+  ],
+  "cara": [
+   {
+    "t": "Form pesanan",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Form pesanan</title>\n</head>\n<body>\n  <form id=\"form-pesan\" novalidate>\n    <label for=\"nama\">Nama</label>\n    <input id=\"nama\" name=\"nama\" required maxlength=\"50\" aria-describedby=\"err-nama\">\n    <small id=\"err-nama\" class=\"err\"></small>\n\n    <label for=\"email\">Email</label>\n    <input id=\"email\" name=\"email\" type=\"email\" required aria-describedby=\"err-email\">\n    <small id=\"err-email\" class=\"err\"></small>\n\n    <label for=\"jumlah\">Jumlah (1 sampai 10)</label>\n    <input id=\"jumlah\" name=\"jumlah\" type=\"number\" min=\"1\" max=\"10\" aria-describedby=\"err-jumlah\">\n    <small id=\"err-jumlah\" class=\"err\"></small>\n\n    <button id=\"kirim\">Pesan</button>\n  </form>\n  <p id=\"hasil\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Validasi dan pesan error di dekat field",
+    "d": null,
+    "code": "function tandai($input, pesan) {\n  $input.attr(\"aria-invalid\", pesan ? \"true\" : \"false\");\n  $(\"#err-\" + $input.attr(\"id\")).text(pesan);\n}\n\nfunction validasi() {\n  const nama = $(\"#nama\").val().trim();\n  const email = $(\"#email\").val().trim();\n  const jumlah = Number($(\"#jumlah\").val());\n\n  const errNama = nama === \"\" ? \"Nama wajib diisi\" : \"\";\n  const errEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ? \"\" : \"Format email tidak valid\";\n  const errJumlah = Number.isInteger(jumlah) && jumlah >= 1 && jumlah <= 10 ? \"\" : \"Jumlah harus 1 sampai 10\";\n\n  tandai($(\"#nama\"), errNama);\n  tandai($(\"#email\"), errEmail);\n  tandai($(\"#jumlah\"), errJumlah);\n  return !errNama && !errEmail && !errJumlah;\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Menangani submit",
+    "d": null,
+    "code": "$(\"#form-pesan\").on(\"submit\", function (e) {\n  e.preventDefault();\n  if (!validasi()) {\n    $(this).find(\"[aria-invalid=true]\").first().trigger(\"focus\");   // pindahkan kursor ke field salah pertama\n    return;\n  }\n  $(\"#kirim\").prop(\"disabled\", true).text(\"Mengirim...\");\n  $(\"#hasil\").text(\"Data siap dikirim: \" + $(this).serialize());\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Membaca nilai form",
+    "h": [
+     "Elemen",
+     "Cara membaca"
+    ],
+    "r": [
+     [
+      "input teks, email, number",
+      "<code>$(\"#x\").val()</code> (selalu string)"
+     ],
+     [
+      "textarea",
+      "<code>$(\"#x\").val()</code>"
+     ],
+     [
+      "select",
+      "<code>$(\"#x\").val()</code>"
+     ],
+     [
+      "checkbox",
+      "<code>$(\"#x\").prop(\"checked\")</code>"
+     ],
+     [
+      "radio terpilih",
+      "<code>$(\"input[name=metode]:checked\").val()</code>"
+     ],
+     [
+      "seluruh form",
+      "<code>$(\"form\").serialize()</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Event delegation memanfaatkan *bubbling*: klik pada <code>&lt;button class=\"hapus\"&gt;</code> merambat naik ke <code>&lt;ul id=\"daftar\"&gt;</code>. Dengan <code>$(\"#daftar\").on(\"click\", \".hapus\", fungsi)</code>, jQuery memasang <b>satu</b> listener di <code>#daftar</code>. Setiap ada klik di dalamnya, jQuery memeriksa apakah elemen yang diklik (atau induknya) cocok dengan selector <code>.hapus</code>; jika cocok, fungsimu dipanggil dengan <code>this</code> menunjuk tombol itu. Karena listener ada di induk, tombol yang ditambahkan kemudian otomatis ikut tertangani.",
+   "### Praktik terbaik di industri",
+   "Pakai delegation untuk daftar yang isinya berubah: tabel data, keranjang, komentar, hasil pencarian. Pasang di induk terdekat yang selalu ada (<code>#daftar</code>), bukan di <code>document</code>, agar jQuery tidak memeriksa setiap klik di seluruh halaman. Simpan id data di atribut <code>data-id</code> pada baris, lalu baca dengan <code>$(this).closest(\"li\")</code>. Satu listener untuk seribu baris juga jauh lebih hemat memori daripada seribu listener.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memasang <code>$(\".hapus\").on(\"click\", ...)</code> sebelum tombolnya dibuat: tombol baru tidak bereaksi tanpa pesan error. Memasang delegation di elemen yang juga dibuat ulang (misalnya <code>#daftar</code> diganti seluruhnya dengan <code>.html()</code>), sehingga listener ikut hilang. Event yang tidak merambat seperti <code>focus</code> dan <code>blur</code>; pakai <code>focusin</code> dan <code>focusout</code> untuk delegation. Uji dengan menambah item baru lalu mengklik tombolnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik frontend: <b>\"Apa itu event delegation dan kapan dipakai?\"</b> Jawab dengan alasan elemen dinamis dan efisiensi memori, lalu jelaskan peran bubbling. Konsep ini juga dipakai di balik layar oleh React."
+  ],
+  "cara": [
+   {
+    "t": "Daftar tugas dinamis",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Tugas</title>\n  <style>.beres span { text-decoration: line-through; }</style>\n</head>\n<body>\n  <form id=\"form-tugas\">\n    <input id=\"judul-tugas\" placeholder=\"Tugas baru\">\n    <button>Tambah</button>\n  </form>\n  <ul id=\"daftar\">\n    <li data-id=\"1\"><span>Cek stok kopi</span> <button class=\"selesai\">Selesai</button> <button class=\"hapus\">Hapus</button></li>\n  </ul>\n  <p id=\"info\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Menambah item baru",
+    "d": null,
+    "code": "let idBerikut = 2;\n\n$(\"#form-tugas\").on(\"submit\", function (e) {\n  e.preventDefault();\n  const judul = $(\"#judul-tugas\").val().trim();\n  if (judul === \"\") return;\n  const $li = $(\"<li>\").attr(\"data-id\", idBerikut++);\n  $li.append($(\"<span>\").text(judul), \" \",\n    $(\"<button>\").addClass(\"selesai\").text(\"Selesai\"), \" \",\n    $(\"<button>\").addClass(\"hapus\").text(\"Hapus\"));\n  $(\"#daftar\").append($li);\n  $(\"#judul-tugas\").val(\"\");\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Satu listener di induk untuk semua tombol",
+    "d": "Tombol pada item yang baru ditambahkan ikut bekerja tanpa memasang event lagi.",
+    "code": "$(\"#daftar\").on(\"click\", \".hapus\", function () {\n  const $li = $(this).closest(\"li\");\n  $(\"#info\").text(\"Tugas \" + $li.attr(\"data-id\") + \" dihapus\");\n  $li.remove();\n});\n\n$(\"#daftar\").on(\"click\", \".selesai\", function () {\n  $(this).closest(\"li\").toggleClass(\"beres\");\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memasang langsung dibanding delegation",
+    "h": [
+     "Aspek",
+     "Langsung `$(\".x\").on(...)`",
+     "Delegation `$(induk).on(\"click\", \".x\", ...)`"
+    ],
+    "r": [
+     [
+      "elemen yang dibuat kemudian",
+      "tidak tertangani",
+      "tertangani"
+     ],
+     [
+      "jumlah listener",
+      "satu per elemen",
+      "satu di induk"
+     ],
+     [
+      "<code>this</code> di handler",
+      "elemen itu",
+      "elemen yang cocok dengan selector"
+     ],
+     [
+      "cocok untuk",
+      "elemen tetap seperti tombol menu",
+      "daftar, tabel, hasil pencarian"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Atribut <code>data-*</code> menyimpan informasi tambahan langsung di HTML, misalnya <code>data-harga=\"85000\"</code>. Saat pertama dibaca, <code>.data(\"harga\")</code> mengambil nilai atribut lalu <b>mengubah tipenya</b>: teks angka menjadi number, <code>\"true\"</code> menjadi boolean, dan teks JSON menjadi objek. Hasilnya disimpan di memori milik jQuery. Setelah itu, <code>.data(\"harga\", 90000)</code> hanya mengubah salinan di memori, <b>tidak</b> mengubah atribut HTML; untuk mengubah atribut pakai <code>.attr(\"data-harga\", ...)</code>.",
+   "<code>.each(function (i, el) { ... })</code> menjalankan fungsi untuk setiap elemen dalam kumpulan, dengan <code>this</code> menunjuk elemen saat ini.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>data-*</code> untuk menghubungkan elemen dengan data (<code>data-id</code>, <code>data-harga</code>), dan nama berformat kebab-case (<code>data-stok-gudang</code> dibaca <code>.data(\"stokGudang\")</code>). Jangan menyimpan data rahasia di HTML karena siapa pun bisa melihatnya. Hitung dari sumber data yang jelas; untuk aplikasi yang lebih besar simpan data di array JavaScript dan jadikan HTML sebagai tampilan saja. Pakai <code>.each</code> jika setiap elemen perlu diolah, dan method biasa (<code>.addClass</code>) jika semua diperlakukan sama karena sudah otomatis berlaku untuk semuanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah dengan <code>.data()</code> lalu heran atribut di tab *Elements* tidak berubah. Nilai seperti <code>\"007\"</code> tetap string karena konversi akan mengubahnya, sehingga perlu <code>Number()</code> jika ingin angka. <code>return false</code> di dalam <code>.each</code> menghentikan perulangan, sedangkan <code>return true</code> melompat ke elemen berikutnya, berbeda dengan <code>forEach</code>. Cek nilai dengan <code>console.log($(el).data())</code> untuk melihat semua data sekaligus.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda .data() dan .attr('data-...')?\"</b> dan <b>\"Bagaimana menghentikan .each lebih awal?\"</b> Pola menghitung total keranjang dari <code>data-harga</code> sering muncul di tes teknis untuk posisi frontend junior."
+  ],
+  "cara": [
+   {
+    "t": "Katalog dengan data attribute",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Katalog</title>\n  <style>.habis { opacity: .5; }</style>\n</head>\n<body>\n  <ul id=\"katalog\">\n    <li class=\"produk\" data-id=\"1\" data-harga=\"85000\" data-stok=\"12\">Kopi Gayo <input type=\"number\" class=\"qty\" value=\"2\" min=\"0\"></li>\n    <li class=\"produk\" data-id=\"2\" data-harga=\"30000\" data-stok=\"0\">Teh Melati <input type=\"number\" class=\"qty\" value=\"1\" min=\"0\"></li>\n    <li class=\"produk\" data-id=\"3\" data-harga=\"45000\" data-stok=\"7\">Cokelat <input type=\"number\" class=\"qty\" value=\"3\" min=\"0\"></li>\n  </ul>\n  <p id=\"total\"></p>\n  <p id=\"catatan\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Membaca data dan menghitung total dengan each",
+    "d": null,
+    "code": "function hitungTotal() {\n  let total = 0;\n  $(\"#katalog .produk\").each(function () {\n    const $p = $(this);\n    const harga = $p.data(\"harga\");                 // sudah number\n    const qty = Number($p.find(\".qty\").val());\n    if ($p.data(\"stok\") === 0) {\n      $p.addClass(\"habis\");\n      return true;                                   // lewati yang habis\n    }\n    total += harga * qty;\n  });\n  $(\"#total\").text(\"Total: Rp\" + total.toLocaleString(\"id-ID\"));\n}\n\n$(\"#katalog\").on(\"input\", \".qty\", hitungTotal);\nhitungTotal();",
+    "lang": "js"
+   },
+   {
+    "t": "Beda .data() dan .attr()",
+    "d": null,
+    "code": "const $kopi = $(\".produk\").first();\n$kopi.data(\"harga\", 90000);\nconst catatan = [\n  \"data: \" + $kopi.data(\"harga\"),\n  \"atribut: \" + $kopi.attr(\"data-harga\")\n];\n\n$kopi.attr(\"data-harga\", 90000);\ncatatan.push(\"atribut baru: \" + $kopi.attr(\"data-harga\"));\n$(\"#catatan\").text(catatan.join(\", \"));",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Membaca data attribute",
+    "h": [
+     "HTML",
+     "`.data()`",
+     "Tipe hasil"
+    ],
+    "r": [
+     [
+      "<code>data-harga=\"85000\"</code>",
+      "<code>.data(\"harga\")</code>",
+      "number <code>85000</code>"
+     ],
+     [
+      "<code>data-aktif=\"true\"</code>",
+      "<code>.data(\"aktif\")</code>",
+      "boolean <code>true</code>"
+     ],
+     [
+      "<code>data-stok-gudang=\"5\"</code>",
+      "<code>.data(\"stokGudang\")</code>",
+      "number <code>5</code>"
+     ],
+     [
+      "<code>data-opsi='{\"warna\":\"hijau\"}'</code>",
+      "<code>.data(\"opsi\")</code>",
+      "objek"
+     ],
+     [
+      "<code>data-kode=\"007\"</code>",
+      "<code>.data(\"kode\")</code>",
+      "string <code>\"007\"</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$.ajax</code> dan turunannya (<code>$.getJSON</code>, <code>$.post</code>) membuat permintaan HTTP di latar belakang lewat <code>XMLHttpRequest</code>, sehingga halaman tidak dimuat ulang. Nilai yang dikembalikan adalah objek <b>jqXHR</b> yang bersifat seperti Promise: <code>.done()</code> dipanggil saat berhasil, <code>.fail()</code> saat gagal (status 4xx atau 5xx, atau jaringan putus), dan <code>.always()</code> di kedua keadaan. Karena mirip Promise, objek itu juga bisa ditunggu dengan <code>await</code> di dalam fungsi <code>async</code>.",
+   "Browser menerapkan <b>same-origin policy</b>: halaman di <code>toko.id</code> hanya boleh membaca respons dari <code>toko.id</code> kecuali server tujuan mengizinkan lewat header CORS.",
+   "### Praktik terbaik di industri",
+   "Selalu tampilkan tiga keadaan: memuat, berhasil, dan gagal dengan pesan yang membantu. Nonaktifkan tombol selama request berjalan agar tidak terkirim dua kali. Tampilkan data dari server dengan <code>.text()</code> atau membuat elemen, bukan <code>.html()</code>, karena data itu juga bisa berasal dari pengguna lain. Untuk kode baru tanpa jQuery, <code>fetch</code> adalah standar browser (dibahas di materi migrasi). Kirim token CSRF pada request yang mengubah data jika server memintanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencoba memakai data di luar callback sebelum respons tiba, sehingga nilainya <code>undefined</code>; semua yang butuh data harus di dalam <code>.done()</code> atau setelah <code>await</code>. *\"blocked by CORS policy\"* berarti server tujuan tidak mengizinkan domainmu; perbaiki di server, bukan di jQuery. Respons bukan JSON valid memicu <code>.fail()</code> dengan <code>parsererror</code>. Buka tab *Network* DevTools untuk melihat URL, status, dan isi respons setiap request.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu AJAX?\"</b>, <b>\"Apa itu CORS?\"</b>, dan <b>\"Bagaimana menangani request yang gagal?\"</b> Proyek yang menampilkan keadaan memuat dan error dengan rapi terlihat jauh lebih profesional di portofolio."
+  ],
+  "cara": [
+   {
+    "t": "Halaman yang memuat produk dari API",
+    "d": "Contoh mengandaikan server menyediakan /api/produk dan /api/pesanan.",
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Produk dari API</title>\n</head>\n<body>\n  <button id=\"muat\">Muat produk kopi</button>\n  <p id=\"status\"></p>\n  <ul id=\"hasil\"></ul>\n  <button id=\"pesan-kopi\">Pesan 1 kopi</button>\n  <p id=\"status-pesan\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "getJSON dengan done, fail, dan always",
+    "d": null,
+    "code": "$(\"#muat\").on(\"click\", function () {\n  const $tombol = $(this).prop(\"disabled\", true);\n  $(\"#status\").text(\"Memuat...\");\n\n  $.getJSON(\"/api/produk\", { kategori: \"kopi\" })\n    .done(function (produk) {\n      const items = produk.map(function (p) {\n        return $(\"<li>\").text(p.nama + \" - Rp\" + p.harga.toLocaleString(\"id-ID\"));\n      });\n      $(\"#hasil\").empty().append(items);\n      $(\"#status\").text(produk.length + \" produk ditemukan\");\n    })\n    .fail(function (xhr) {\n      $(\"#status\").text(\"Gagal memuat (status \" + xhr.status + \"). Coba lagi.\");\n    })\n    .always(function () {\n      $tombol.prop(\"disabled\", false);\n    });\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Mengirim data dengan $.ajax dan await",
+    "d": "Server contoh menolak pesanan karena stok habis, sehingga cabang catch yang berjalan.",
+    "code": "$(\"#pesan-kopi\").on(\"click\", async function () {\n  $(\"#status-pesan\").text(\"Mengirim pesanan...\");\n  try {\n    const hasil = await $.ajax({\n      url: \"/api/pesanan\",\n      method: \"POST\",\n      contentType: \"application/json\",\n      data: JSON.stringify({ produkId: 1, jumlah: 1 }),\n    });\n    $(\"#status-pesan\").text(\"Pesanan #\" + hasil.id + \" dibuat\");\n  } catch (xhr) {\n    const pesan = xhr.responseJSON ? xhr.responseJSON.error : \"jaringan bermasalah\";\n    $(\"#status-pesan\").text(\"Gagal: \" + pesan);\n  }\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi AJAX jQuery",
+    "h": [
+     "Fungsi",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>$.getJSON(url, data)</code>",
+      "GET dan langsung mengurai JSON"
+     ],
+     [
+      "<code>$.get(url)</code> / <code>$.post(url, data)</code>",
+      "GET / POST singkat"
+     ],
+     [
+      "<code>$.ajax({ ... })</code>",
+      "kendali penuh: method, header, tipe data"
+     ],
+     [
+      "<code>.done</code> / <code>.fail</code> / <code>.always</code>",
+      "berhasil / gagal / selalu"
+     ],
+     [
+      "<code>await $.ajax(...)</code>",
+      "menunggu hasil di fungsi async"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>$.fn</code> adalah prototipe semua objek jQuery. Menambahkan fungsi ke <code>$.fn.formatRupiah</code> membuat method itu tersedia di setiap objek jQuery, persis seperti <code>.text()</code> atau <code>.addClass()</code>. Di dalam plugin, <code>this</code> adalah kumpulan elemen yang dipilih; <code>this.each(...)</code> mengolah setiap elemen, dan <code>return this</code> menjaga *chaining*. <code>$.extend({}, bawaan, opsi)</code> menggabungkan opsi bawaan dengan opsi dari pemakai, tanpa mengubah objek bawaannya.",
+   "### Praktik terbaik di industri",
+   "Bungkus plugin dalam fungsi yang langsung dijalankan (IIFE) dengan parameter <code>$</code> agar aman jika halaman memakai <code>jQuery.noConflict()</code>. Sediakan opsi bawaan yang bisa diubah global (<code>$.fn.formatRupiah.bawaan</code>). Simpan keadaan per elemen dengan <code>.data()</code> agar plugin tidak dipasang dua kali. Beri nama event dengan *namespace* (<code>input.formatRupiah</code>) supaya bisa dilepas tanpa mengganggu event lain. Di tim, plugin baru jarang dibuat; kemampuan ini lebih sering dipakai untuk membaca dan memperbaiki plugin lama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>return this</code> sehingga rantai berikutnya (<code>.addClass(...)</code>) gagal dengan *Cannot read properties of undefined*. Memakai <code>this</code> di dalam <code>.each</code> seolah objek jQuery, padahal di sana <code>this</code> adalah elemen DOM; bungkus dengan <code>$(this)</code>. Mengubah objek opsi bawaan secara tidak sengaja karena lupa <code>{}</code> sebagai argumen pertama <code>$.extend</code>. Plugin dimuat sebelum jQuery menghasilkan *jQuery is not defined*.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana cara kerja plugin jQuery?\"</b> (jawab: menambah method ke <code>$.fn</code>) dan <b>\"Kenapa plugin harus return this?\"</b> Memahami pola ini membuatmu lebih percaya diri saat merawat proyek lama yang penuh plugin."
+  ],
+  "cara": [
+   {
+    "t": "Halaman dengan input harga",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Plugin</title>\n</head>\n<body>\n  <label>Harga jual <input class=\"rupiah\" value=\"85000\"></label>\n  <label>Harga modal <input class=\"rupiah\" value=\"60000\"></label>\n  <p id=\"info\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Membuat plugin formatRupiah",
+    "d": "Simpan sebagai jquery.format-rupiah.js dan muat setelah jQuery.",
+    "code": "(function ($) {\n  $.fn.formatRupiah = function (opsi) {\n    const pengaturan = $.extend({}, $.fn.formatRupiah.bawaan, opsi);\n\n    function format(teks) {\n      const angka = Number(String(teks).replace(/\\D/g, \"\")) || 0;\n      return pengaturan.awalan + angka.toLocaleString(\"id-ID\");\n    }\n\n    return this.each(function () {\n      const $input = $(this);\n      if ($input.data(\"formatRupiah\")) return;      // jangan dipasang dua kali\n      $input.data(\"formatRupiah\", true);\n\n      $input.val(format($input.val()));\n      $input.on(\"input.formatRupiah\", function () {\n        $input.val(format($input.val()));\n      });\n    });\n  };\n\n  $.fn.formatRupiah.bawaan = { awalan: \"Rp\" };\n})(jQuery);",
+    "lang": "js"
+   },
+   {
+    "t": "Memakai plugin dan chaining",
+    "d": null,
+    "code": "$(\".rupiah\")\n  .formatRupiah({ awalan: \"Rp \" })\n  .addClass(\"terformat\");\n\n$(\".rupiah\").formatRupiah();                         // aman dipanggil ulang\n$(\"#info\").text($(\".terformat\").length + \" input sudah diformat\");",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian penting plugin",
+    "h": [
+     "Bagian",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>$.fn.nama = function () {}</code>",
+      "menambah method ke semua objek jQuery"
+     ],
+     [
+      "<code>(function ($) { ... })(jQuery)</code>",
+      "melindungi <code>$</code> dan variabel internal"
+     ],
+     [
+      "<code>$.extend({}, bawaan, opsi)</code>",
+      "menggabung opsi tanpa mengubah bawaan"
+     ],
+     [
+      "<code>return this.each(...)</code>",
+      "olah setiap elemen dan jaga chaining"
+     ],
+     [
+      "<code>.data(\"nama\", true)</code>",
+      "tandai elemen yang sudah dipasang"
+     ],
+     [
+      "<code>input.namaPlugin</code>",
+      "event dengan namespace agar mudah dilepas"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Sebagian besar fitur yang dulu membuat jQuery wajib kini sudah ada di browser: <code>document.querySelector</code> dan <code>querySelectorAll</code> (selector CSS), <code>classList</code> (kelas), <code>addEventListener</code> (event), <code>fetch</code> (AJAX), <code>element.closest</code> (mencari induk), dan <code>dataset</code> (data attribute). Bedanya, API bawaan bekerja pada <b>satu elemen</b> atau <code>NodeList</code>, sedangkan jQuery otomatis mengulang ke semua elemen; jadi <code>$(\".x\").addClass(\"a\")</code> menjadi <code>document.querySelectorAll(\".x\").forEach(el =&gt; el.classList.add(\"a\"))</code>.",
+   "<code>fetch</code> hanya menolak Promise jika jaringan gagal; status 404 atau 500 tetap dianggap berhasil, sehingga kamu harus memeriksa <code>res.ok</code> sendiri.",
+   "### Praktik terbaik di industri",
+   "Migrasi bertahap, bukan sekaligus: kode baru ditulis tanpa jQuery, lalu bagian lama diganti satu fitur per pull request, masing-masing diuji. Mulai dari bagian kecil yang sering disentuh. Hapus jQuery hanya jika plugin yang bergantung padanya sudah diganti, misalnya *datepicker* atau *slider*. Menghapus jQuery mengurangi unduhan sekitar 30 KB (gzip) per halaman. Untuk aplikasi yang kompleks, pertimbangkan framework seperti Vue atau React daripada menulis ulang manipulasi DOM manual.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>document.querySelector</code> mengembalikan <code>null</code> jika tidak ada elemen, sehingga memanggil <code>.classList</code> menghasilkan *Cannot read properties of null*; jQuery diam saja dalam kasus yang sama. Lupa <code>forEach</code> pada <code>querySelectorAll</code>. Lupa memeriksa <code>res.ok</code> pada <code>fetch</code>. <code>dataset.harga</code> selalu string, tidak otomatis menjadi angka seperti <code>.data()</code>. Bandingkan perilaku lama dan baru di halaman yang sama sebelum menghapus versi jQuery.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan masih masuk akal memakai jQuery?\"</b> (proyek lama, WordPress, plugin yang belum ada penggantinya) dan <b>\"Apa padanan $.ajax di JavaScript modern?\"</b> Kemampuan memigrasi kode lama dengan aman adalah keterampilan yang dicari di banyak perusahaan."
+  ],
+  "cara": [
+   {
+    "t": "Halaman yang sama untuk versi jQuery dan modern",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Migrasi</title>\n</head>\n<body>\n  <button id=\"menu-btn\">Menu</button>\n  <nav id=\"menu\">Beranda · Produk · Kontak</nav>\n  <ul id=\"daftar\">\n    <li data-harga=\"85000\">Kopi <button class=\"hapus\">x</button></li>\n    <li data-harga=\"30000\">Teh <button class=\"hapus\">x</button></li>\n  </ul>\n  <p id=\"total\"></p>\n  <p id=\"status\"></p>\n  <script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Padanan jQuery dan JavaScript modern",
+    "d": "Baris jQuery ditulis sebagai komentar di atas padanannya.",
+    "code": "// $(\"#menu-btn\").on(\"click\", () => $(\"#menu\").toggleClass(\"buka\"));\ndocument.querySelector(\"#menu-btn\").addEventListener(\"click\", () => {\n  document.querySelector(\"#menu\").classList.toggle(\"buka\");\n});\n\n// $(\"#daftar\").on(\"click\", \".hapus\", function () { $(this).closest(\"li\").remove(); hitung(); });\ndocument.querySelector(\"#daftar\").addEventListener(\"click\", (e) => {\n  const tombol = e.target.closest(\".hapus\");\n  if (!tombol) return;\n  tombol.closest(\"li\").remove();\n  hitung();\n});\n\n// let total = 0; $(\"#daftar li\").each(function () { total += $(this).data(\"harga\"); });\nfunction hitung() {\n  let total = 0;\n  document.querySelectorAll(\"#daftar li\").forEach((li) => {\n    total += Number(li.dataset.harga);\n  });\n  document.querySelector(\"#total\").textContent = \"Total: Rp\" + total.toLocaleString(\"id-ID\");\n}\nhitung();",
+    "lang": "js"
+   },
+   {
+    "t": "$.getJSON menjadi fetch",
+    "d": "fetch tidak menolak status 404 atau 500, jadi res.ok diperiksa sendiri.",
+    "code": "// $.getJSON(\"/api/produk\").done(tampilkan).fail(() => ...);\nasync function muatProduk() {\n  const status = document.querySelector(\"#status\");\n  status.textContent = \"Memuat...\";\n  try {\n    const res = await fetch(\"/api/produk\");\n    if (!res.ok) throw new Error(\"status \" + res.status);\n    const produk = await res.json();\n    status.textContent = produk.length + \" produk dimuat\";\n  } catch (err) {\n    status.textContent = \"Gagal memuat: \" + err.message;\n  }\n}\nmuatProduk();",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "jQuery dan padanannya di JavaScript modern",
+    "h": [
+     "jQuery",
+     "JavaScript modern"
+    ],
+    "r": [
+     [
+      "<code>$(\"#x\")</code>",
+      "<code>document.querySelector(\"#x\")</code>"
+     ],
+     [
+      "<code>$(\".x\").each(...)</code>",
+      "<code>document.querySelectorAll(\".x\").forEach(...)</code>"
+     ],
+     [
+      "<code>.on(\"click\", fn)</code>",
+      "<code>.addEventListener(\"click\", fn)</code>"
+     ],
+     [
+      "<code>.addClass</code> / <code>.toggleClass</code>",
+      "<code>.classList.add</code> / <code>.classList.toggle</code>"
+     ],
+     [
+      "<code>.text(\"x\")</code>",
+      "<code>.textContent = \"x\"</code>"
+     ],
+     [
+      "<code>.data(\"harga\")</code>",
+      "<code>Number(el.dataset.harga)</code>"
+     ],
+     [
+      "<code>$.ajax</code> / <code>$.getJSON</code>",
+      "<code>fetch</code> + <code>res.json()</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "jquery-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "jQuery 4 (versi terbaru 4.1.0) menghapus dukungan Internet Explorer 10 ke bawah dan membuang fungsi lama yang sudah punya padanan di JavaScript: <code>$.trim</code> (pakai <code>str.trim()</code>), <code>$.isArray</code> (<code>Array.isArray</code>), <code>$.parseJSON</code> (<code>JSON.parse</code>), <code>$.now</code> (<code>Date.now()</code>), <code>$.type</code>, dan beberapa lainnya. Paketnya juga tersedia sebagai modul ES. <b>jQuery Migrate</b> adalah berkas tambahan yang mengembalikan fungsi lama sementara sambil mencetak peringatan di Console, sehingga kamu tahu baris mana yang perlu diperbarui.",
+   "### Praktik terbaik di industri",
+   "Langkah upgrade yang aman: (1) naikkan dulu ke jQuery 3.7 terakhir dan pastikan tidak ada peringatan Migrate 3; (2) ganti ke jQuery 4 bersama jQuery Migrate 4; (3) perbaiki setiap peringatan di Console; (4) uji semua halaman dan plugin; (5) hapus Migrate. Kunci versi di CDN atau <code>package.json</code>, dan tambahkan atribut <code>integrity</code> (SRI) saat memuat dari CDN agar berkas yang diubah pihak lain ditolak browser.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung mengganti versi di produksi tanpa Migrate sehingga plugin lama berhenti bekerja dengan *$.trim is not a function*. Lupa menghapus Migrate setelah selesai, sehingga halaman tetap memuat berkas yang tidak perlu. Dua versi jQuery termuat di halaman yang sama (dari tema dan plugin), membuat plugin terpasang di salinan yang salah; cek <code>$.fn.jquery</code> di Console untuk melihat versi yang aktif.",
+   "### Catatan mentor",
+   "Jalur kerja yang memakai jQuery: <b>Frontend/WordPress Developer</b> yang merawat tema dan plugin, <b>Full-stack Developer</b> di software house dengan sistem lama, dan <b>Maintenance Engineer</b> yang memigrasi aplikasi ke framework modern. Portofolio yang kuat: contoh upgrade jQuery 3 ke 4 dengan catatan perubahan, atau migrasi satu fitur ke JavaScript modern. Pertanyaan wawancara: <b>\"Bagaimana kamu meng-upgrade pustaka di aplikasi yang sudah berjalan?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Langkah upgrade dengan jQuery Migrate",
+    "d": "Hapus baris Migrate setelah Console tidak lagi menampilkan peringatan.",
+    "code": "<!-- langkah upgrade dari jQuery 3 ke 4 -->\n<script src=\"https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js\"></script>\n<!-- sementara: tampilkan peringatan API yang berubah -->\n<script src=\"https://cdn.jsdelivr.net/npm/jquery-migrate@4/dist/jquery-migrate.min.js\"></script>\n<script src=\"app.js\"></script>",
+    "lang": "html"
+   },
+   {
+    "t": "Mengganti fungsi yang dihapus di jQuery 4",
+    "d": null,
+    "code": "// sebelum (jQuery 3)            // sesudah (jQuery 4 / JavaScript)\n// $.trim(nama)                  nama.trim()\n// $.isArray(daftar)             Array.isArray(daftar)\n// $.parseJSON(teks)             JSON.parse(teks)\n// $.now()                       Date.now()\n// $.isFunction(fn)              typeof fn === \"function\"\n\nconst nama = \"  Rina  \".trim();\nconst daftar = JSON.parse('[\"kopi\",\"teh\"]');\nconsole.log(nama, Array.isArray(daftar), typeof console.log === \"function\", Date.now() > 0);\nconsole.log(\"Versi jQuery aktif:\", $.fn.jquery);",
+    "lang": "js"
+   },
+   {
+    "t": "Memasang lewat npm untuk proyek dengan bundler",
+    "d": null,
+    "code": "npm install jquery@4\n# di kode:\n# import $ from \"jquery\";\n# $(\"#judul\").text(\"Halo dari modul ES\");",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi yang dihapus di jQuery 4",
+    "h": [
+     "Dihapus",
+     "Pengganti"
+    ],
+    "r": [
+     [
+      "<code>$.trim(s)</code>",
+      "<code>s.trim()</code>"
+     ],
+     [
+      "<code>$.isArray(a)</code>",
+      "<code>Array.isArray(a)</code>"
+     ],
+     [
+      "<code>$.parseJSON(t)</code>",
+      "<code>JSON.parse(t)</code>"
+     ],
+     [
+      "<code>$.now()</code>",
+      "<code>Date.now()</code>"
+     ],
+     [
+      "<code>$.isFunction(f)</code>",
+      "<code>typeof f === \"function\"</code>"
+     ],
+     [
+      "<code>$.type(x)</code>",
+      "<code>typeof x</code> atau <code>Array.isArray(x)</code>"
+     ]
+    ]
+   }
+  ]
+ }
+}
