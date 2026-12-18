@@ -1,0 +1,1556 @@
+{
+ "pda-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Notebook Jupyter terdiri dari sel. Setiap sel dikirim ke <b>kernel</b>, yaitu proses Python yang terus hidup dan menyimpan semua variabel. Karena kernel mengingat semuanya, urutan menjalankan sel menentukan hasil: sel nomor 5 yang dijalankan sebelum sel nomor 3 bisa memberi hasil yang tidak bisa diulang orang lain.",
+   "Alur tanya–kumpulkan–bersihkan–eksplorasi–simpulkan–komunikasikan jarang lurus. Temuan saat eksplorasi sering memaksa kembali ke pembersihan atau bahkan mengubah pertanyaan. Itu normal; yang penting setiap keputusan dicatat.",
+   "### Praktik terbaik di industri",
+   "Sebelum menulis kode, tulis pertanyaan bisnis dalam satu kalimat beserta keputusan yang akan diambil dari jawabannya. Sebelum membagikan notebook, jalankan <b>Restart & Run All</b> untuk memastikan hasil bisa diulang dari awal. Pisahkan notebook eksplorasi (boleh berantakan) dari notebook laporan (rapi, berurutan, ada judul dan kesimpulan).",
+   "Simpan data mentah tanpa diubah; semua pembersihan dilakukan lewat kode agar bisa ditelusuri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Variabel \"hantu\": sel yang membuat variabel sudah dihapus, tetapi variabelnya masih ada di kernel sehingga notebook tampak jalan. Restart kernel akan memperlihatkan galatnya. Mengedit file CSV asli dengan Excel lalu lupa apa yang diubah. Langsung membuat grafik tanpa memeriksa jumlah baris dan nilai kosong.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Ceritakan alur kerja analisis Anda dari pertanyaan sampai rekomendasi.\"</b> Jawab dengan contoh nyata dan sebutkan satu keputusan pembersihan data yang Anda ambil beserta alasannya."
+  ],
+  "cara": [
+   {
+    "t": "Ubah permintaan kabur menjadi pertanyaan",
+    "d": null,
+    "code": "Permintaan manajer : \"Tolong analisis penjualan bulan ini.\"\n\nPertanyaan jelas   : Produk mana yang omzetnya turun lebih dari 10%\n                     dibanding bulan lalu, dan di kota mana?\nKeputusan          : Produk itu masuk program promo minggu depan.\nMetrik             : omzet (jumlah x harga), per produk per kota\nPeriode            : 1-31 Oktober lawan 1-30 September",
+    "lang": "text"
+   },
+   {
+    "t": "Rencana notebook laporan",
+    "d": null,
+    "code": "1. Judul, pertanyaan, dan ringkasan jawaban (ditulis terakhir)\n2. Impor pustaka dan baca data mentah\n3. Pembersihan: setiap langkah diberi catatan alasan\n4. Eksplorasi: tabel ringkas dan grafik\n5. Kesimpulan, rekomendasi, dan batasan data\n6. Lampiran: cek kualitas data (jumlah baris, nilai kosong)",
+    "lang": "text"
+   },
+   {
+    "t": "Daftar periksa sebelum dibagikan",
+    "d": null,
+    "code": "[ ] Restart kernel lalu Run All tanpa galat\n[ ] Tidak ada sel yatim (hasil lama dari kode yang sudah dihapus)\n[ ] Setiap grafik punya judul berupa kesimpulan\n[ ] Angka utama dicek ulang dengan cara kedua\n[ ] Sumber data dan tanggal ekspor tertulis di awal",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat kerja notebook",
+    "h": [
+     "Alat",
+     "Kelebihan",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "JupyterLab",
+      "lengkap, berjalan di komputer sendiri",
+      "data rahasia kantor"
+     ],
+     [
+      "Google Colab",
+      "tanpa instalasi, ada GPU gratis",
+      "belajar dan berbagi cepat"
+     ],
+     [
+      "VS Code + Jupyter",
+      "satu editor untuk notebook dan skrip",
+      "proyek yang mulai menjadi kode"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Lingkungan virtual adalah folder berisi salinan penerjemah Python dan folder <code>site-packages</code> sendiri. Perintah <code>activate</code> hanya mengubah variabel <code>PATH</code> agar perintah <code>python</code> dan <code>pip</code> menunjuk ke folder itu. Karena itu paket yang dipasang di satu proyek tidak terlihat di proyek lain.",
+   "<code>pip</code> mengunduh paket dari PyPI. <code>conda</code> mengunduh dari kanal conda dan juga bisa memasang pustaka non-Python (misalnya pustaka C untuk geospasial). <code>uv</code> adalah pengganti pip dan venv yang ditulis dengan Rust, sehingga memasang paket jauh lebih cepat dan bisa membuat <b>lockfile</b> berisi versi persis.",
+   "### Praktik terbaik di industri",
+   "Satu proyek, satu lingkungan. Kunci versi paket (<code>pandas==2.2.3</code>) agar analisis bisa diulang tahun depan. Jangan commit folder <code>.venv</code> ke Git; commit <code>requirements.txt</code> atau <code>pyproject.toml</code> beserta lockfile. Di tim, tulis langkah menyiapkan lingkungan di README.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>ModuleNotFoundError</code> padahal sudah <code>pip install</code>: paket terpasang di Python lain. Periksa dengan <code>python -m pip --version</code> dan <code>which python</code> (Windows: <code>where python</code>), lalu selalu pakai <code>python -m pip install</code> agar pip dan python sama. Di Jupyter, pastikan kernel yang dipilih adalah lingkungan proyek. Mencampur conda dan pip di satu lingkungan tanpa urutan yang jelas sering menimbulkan konflik.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana memastikan analisis Anda bisa dijalankan ulang rekan?\"</b> Sebutkan lingkungan virtual, versi terkunci, data mentah yang tidak diubah, dan Restart & Run All."
+  ],
+  "cara": [
+   {
+    "t": "Cek Python dan pip yang sedang dipakai",
+    "d": null,
+    "code": "which python               # Windows: where python\npython --version\npython -m pip --version     # pip ini milik python yang mana?",
+    "lang": "bash"
+   },
+   {
+    "t": "Mengunci versi lalu memasang ulang",
+    "d": null,
+    "code": "python -m pip install \"pandas==2.2.3\" \"seaborn==0.13.2\"\npython -m pip freeze > requirements.txt\n\n# rekan di komputer lain:\npython -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt",
+    "lang": "bash"
+   },
+   {
+    "t": "Mendaftarkan lingkungan sebagai kernel Jupyter",
+    "d": null,
+    "code": "python -m pip install ipykernel\npython -m ipykernel install --user --name proyek-toko --display-name \"Python (proyek-toko)\"\n# lalu pilih kernel \"Python (proyek-toko)\" di JupyterLab",
+    "lang": "bash"
+   },
+   {
+    "t": "Proyek baru dengan uv",
+    "d": null,
+    "code": "uv init analisis-toko\ncd analisis-toko\nuv add pandas seaborn jupyterlab   # membuat .venv dan uv.lock\nuv run jupyter lab",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pengelola lingkungan",
+    "h": [
+     "Alat",
+     "Kelebihan",
+     "Kekurangan"
+    ],
+    "r": [
+     [
+      "venv + pip",
+      "bawaan Python, sederhana",
+      "lambat, tanpa lockfile bawaan"
+     ],
+     [
+      "conda",
+      "pustaka non-Python, populer di sains data",
+      "besar dan kadang lambat"
+     ],
+     [
+      "uv",
+      "sangat cepat, lockfile otomatis",
+      "alat baru, tim perlu menyesuaikan"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-2-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Membaca baris demi baris memakai memori kecil yang tetap, berapa pun ukuran berkasnya, karena hanya satu baris (atau satu potongan) yang ada di memori pada satu waktu. Yang disimpan hanyalah <b>ringkasan berjalan</b>: jumlah, hitungan, minimum, maksimum.",
+   "Tidak semua statistik bisa digabung dari potongan dengan mudah. Jumlah dan hitungan bisa dijumlahkan. Rata-rata harus dihitung dari jumlah total ÷ hitungan total, <b>bukan</b> rata-rata dari rata-rata potongan. Median tidak bisa digabung dari median potongan; butuh cara lain (misalnya memakai semua nilai satu kolom atau perkiraan).",
+   "### Praktik terbaik di industri",
+   "Sebelum mengolah berkas besar, intip beberapa baris pertama untuk mengetahui pemisah, nama kolom, dan format angka. Baca hanya kolom yang dibutuhkan. Jika berkas akan dipakai berulang, ubah sekali ke format <b>Parquet</b> yang jauh lebih kecil dan cepat dibaca. Untuk berkas puluhan gigabyte, pertimbangkan DuckDB atau Polars yang membaca berkas secara efisien tanpa memuat semuanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Merata-ratakan rata-rata potongan yang ukurannya berbeda. Lupa memproses potongan terakhir yang lebih kecil dari ukuran potongan. Mengubah teks angka dengan <code>int()</code> padahal ada baris kosong atau berisi \"-\": tangkap galatnya dan hitung berapa baris yang dilewati, jangan diam-diam dibuang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"File CSV 20 GB, laptop 8 GB RAM, bagaimana menghitung total per kota?\"</b> Jawab: baca per potongan dan simpan jumlah per kota, atau pakai DuckDB/Polars; sebutkan juga bahwa rata-rata harus dari jumlah ÷ hitungan."
+  ],
+  "cara": [
+   {
+    "t": "Rata-rata yang benar dari potongan",
+    "d": "Rata-rata dari rata-rata potongan salah bila ukuran potongan berbeda.",
+    "code": "potongan = [[100, 200, 300], [1000]]\n\nrata_potongan = [sum(p) / len(p) for p in potongan]\nsalah = sum(rata_potongan) / len(rata_potongan)\n\ntotal = sum(sum(p) for p in potongan)\nhitungan = sum(len(p) for p in potongan)\nbenar = total / hitungan\nprint(\"rata-rata dari rata-rata:\", salah)\nprint(\"total / hitungan        :\", benar)",
+    "lang": "python"
+   },
+   {
+    "t": "Ringkasan berjalan per kota",
+    "d": "Jumlah, hitungan, dan maksimum diperbarui setiap baris.",
+    "code": "import io\nimport csv\n\ndata = io.StringIO(\"\"\"kota,total\nMedan,120\nBandung,90\nMedan,45\nAmbon,70\nBandung,30\n\"\"\")\nringkas = {}\nfor baris in csv.DictReader(data):\n    r = ringkas.setdefault(baris[\"kota\"], {\"jumlah\": 0, \"n\": 0, \"maks\": 0})\n    nilai = int(baris[\"total\"])\n    r[\"jumlah\"] += nilai\n    r[\"n\"] += 1\n    r[\"maks\"] = max(r[\"maks\"], nilai)\nfor kota, r in ringkas.items():\n    print(kota, r, \"rata-rata:\", round(r[\"jumlah\"] / r[\"n\"], 1))",
+    "lang": "python"
+   },
+   {
+    "t": "Baris rusak dihitung, bukan dibuang diam-diam",
+    "d": null,
+    "code": "import io\nimport csv\n\ndata = io.StringIO(\"\"\"kota,total\nMedan,120\nBandung,-\nMedan,45\nAmbon,\n\"\"\")\ntotal, rusak = 0, []\nfor nomor, baris in enumerate(csv.DictReader(data), start=2):\n    try:\n        total += int(baris[\"total\"])\n    except ValueError:\n        rusak.append(nomor)\nprint(\"total:\", total)\nprint(\"baris rusak di baris file:\", rusak)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Statistik yang bisa digabung dari potongan",
+    "h": [
+     "Statistik",
+     "Bisa digabung?",
+     "Caranya"
+    ],
+    "r": [
+     [
+      "Jumlah, hitungan",
+      "ya",
+      "jumlahkan hasil tiap potongan"
+     ],
+     [
+      "Minimum, maksimum",
+      "ya",
+      "min/maks dari hasil tiap potongan"
+     ],
+     [
+      "Rata-rata",
+      "ya, hati-hati",
+      "total jumlah ÷ total hitungan"
+     ],
+     [
+      "Median, persentil",
+      "tidak langsung",
+      "kumpulkan nilai kolom itu atau pakai perkiraan"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "List Python menyimpan <b>alamat</b> ke objek angka yang tersebar di memori, dan setiap operasi diperiksa tipenya satu per satu. Array NumPy menyimpan angka mentah berurutan dengan satu tipe (<code>dtype</code>), lalu operasinya dijalankan oleh kode C dalam satu putaran. Itulah sumber kecepatan vektorisasi.",
+   "<b>Broadcasting</b> mencocokkan bentuk array dari dimensi paling kanan: dua dimensi cocok jika ukurannya sama atau salah satunya 1. Array (2, 3) bisa ditambah (3,) tetapi tidak dengan (2,), karena dimensi paling kanan 3 lawan 2.",
+   "### Praktik terbaik di industri",
+   "Hindari perulangan <code>for</code> pada data angka; cari operasi vektor yang setara. Perhatikan <code>dtype</code>: <code>int64</code> bisa meluap untuk angka sangat besar, dan <code>float</code> membawa galat pembulatan kecil (0,1 + 0,2 ≠ 0,3 persis). Untuk uang, simpan dalam satuan terkecil (rupiah bulat) agar tidak ada pecahan yang aneh.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>ValueError: operands could not be broadcast together</code>: cetak <code>.shape</code> kedua array dan cocokkan dari kanan. Array berisi campuran angka dan teks berubah menjadi tipe teks sehingga operasi hitung gagal. <code>np.array([1, 2]) * 2</code> menggandakan nilai, tetapi <code>[1, 2] * 2</code> pada list malah mengulang isi list.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Mengapa NumPy lebih cepat dari list?\"</b> Jawab: memori berurutan bertipe sama dan operasi dijalankan di kode C tanpa pemeriksaan tipe per elemen."
+  ],
+  "cara": [
+   {
+    "t": "Vektorisasi lawan perulangan",
+    "d": null,
+    "code": "import time\nimport numpy as np\n\nharga = np.random.default_rng(0).integers(10_000, 100_000, 1_000_000)\nmulai = time.perf_counter()\nhasil_for = [h * 0.9 for h in harga]\nt_for = time.perf_counter() - mulai\nmulai = time.perf_counter()\nhasil_np = harga * 0.9\nt_np = time.perf_counter() - mulai\nprint(f\"for   : {t_for:.3f} detik\")\nprint(f\"NumPy : {t_np:.4f} detik\")",
+    "lang": "python"
+   },
+   {
+    "t": "Aturan broadcasting",
+    "d": null,
+    "code": "import numpy as np\n\nstok = np.array([[40, 120, 75], [200, 15, 60]])\nprint(\"bentuk stok:\", stok.shape)\nprint(stok + np.array([10, 0, 5]))          # (2,3) + (3,) cocok\nprint(stok * np.array([[2], [1]]))          # (2,3) * (2,1) cocok\ntry:\n    stok + np.array([1, 2])                 # (2,3) + (2,) tidak cocok\nexcept ValueError as e:\n    print(\"galat:\", e)",
+    "lang": "python"
+   },
+   {
+    "t": "dtype dan galat pembulatan",
+    "d": null,
+    "code": "import numpy as np\n\nprint(np.array([1, 2, 3]).dtype)\nprint(np.array([1, 2.5]).dtype)\nprint(np.array([1, \"dua\"]).dtype)\nprint(0.1 + 0.2 == 0.3, np.isclose(0.1 + 0.2, 0.3))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Atribut dan fungsi array yang sering dipakai",
+    "h": [
+     "Kode",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>a.shape</code>",
+      "ukuran tiap dimensi, misalnya (2, 3)"
+     ],
+     [
+      "<code>a.dtype</code>",
+      "tipe elemen: int64, float64, ..."
+     ],
+     [
+      "<code>a.sum(axis=0)</code>",
+      "jumlah per kolom"
+     ],
+     [
+      "<code>a.reshape(3, 2)</code>",
+      "bentuk baru dengan isi yang sama"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kondisi seperti <code>harga &gt; 50000</code> menghasilkan array <b>boolean</b> berukuran sama. Saat dipakai sebagai indeks, NumPy mengambil elemen di posisi bernilai True. Operator <code>&amp;</code> dan <code>|</code> bekerja per elemen, dan karena prioritasnya lebih tinggi daripada <code>&gt;</code>, setiap kondisi harus diberi kurung.",
+   "Slicing (<code>a[1:3]</code>) menghasilkan <b>view</b>: array baru yang berbagi memori dengan aslinya, sehingga mengubahnya ikut mengubah asli. Boolean mask dan fancy indexing (<code>a[[0, 2]]</code>) menghasilkan <b>salinan</b>.",
+   "### Praktik terbaik di industri",
+   "Beri nama pada mask (<code>mahal = harga &gt; 50000</code>) agar kode mudah dibaca dan mask bisa dipakai ulang. Gunakan generator acak dengan seed (<code>np.random.default_rng(42)</code>) agar hasil bisa diulang. Saat ingin mengubah potongan tanpa menyentuh asli, panggil <code>.copy()</code> secara eksplisit.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>and</code>/<code>or</code> untuk array sehingga muncul <code>The truth value of an array is ambiguous</code>; ganti dengan <code>&amp;</code>/<code>|</code> dan kurung. Lupa kurung: <code>harga &gt;= 20000 &amp; harga &lt;= 60000</code> dievaluasi salah. Mengubah slice lalu heran data asli ikut berubah.",
+   "### Catatan mentor",
+   "Boolean mask adalah fondasi penyaringan di pandas. Jika Anda paham mask di NumPy, <code>df[df[\"kota\"] == \"Jakarta\"]</code> di pandas akan terasa alami."
+  ],
+  "cara": [
+   {
+    "t": "Mask bernama dan menghitung jumlahnya",
+    "d": null,
+    "code": "import numpy as np\n\nharga = np.array([85000, 25000, 15000, 60000, 30000, 120000, 75000, 20000])\nmahal = harga > 50000\nprint(mahal)\nprint(\"jumlah produk mahal:\", mahal.sum())\nprint(\"persen produk mahal:\", mahal.mean())\nprint(\"produk murah:\", harga[~mahal])",
+    "lang": "python"
+   },
+   {
+    "t": "View lawan salinan",
+    "d": null,
+    "code": "import numpy as np\n\nharga = np.array([85000, 25000, 15000, 60000])\npotong = harga[0:2]\npotong[0] = 1\nprint(\"setelah ubah slice :\", harga)\n\nharga = np.array([85000, 25000, 15000, 60000])\naman = harga[0:2].copy()\naman[0] = 1\nprint(\"setelah ubah salinan:\", harga)",
+    "lang": "python"
+   },
+   {
+    "t": "np.where untuk label bersyarat",
+    "d": null,
+    "code": "import numpy as np\n\nnilai = np.array([45, 78, 62, 90, 55])\nlabel = np.where(nilai >= 60, \"lulus\", \"remedial\")\nprint(label)\nprint(np.round(np.percentile(nilai, [25, 50, 75]), 1))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator mask",
+    "h": [
+     "Operator",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>&amp;</code>",
+      "dan",
+      "<code>(a &gt; 1) &amp; (a &lt; 5)</code>"
+     ],
+     [
+      "<code>|</code>",
+      "atau",
+      "<code>(a &lt; 1) | (a &gt; 5)</code>"
+     ],
+     [
+      "<code>~</code>",
+      "bukan",
+      "<code>a[~mahal]</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "DataFrame adalah kumpulan kolom; setiap kolom adalah Series yang di dalamnya berupa array NumPy satu tipe. Semua kolom berbagi satu <b>indeks</b> (label baris). Operasi antar Series disejajarkan berdasarkan label indeks, bukan posisi, sehingga dua Series dengan indeks berbeda menghasilkan NaN di label yang tidak cocok.",
+   "Kolom teks biasanya bertipe <code>object</code> (berisi objek Python), yang lebih boros memori dan lebih lambat daripada kolom angka.",
+   "### Praktik terbaik di industri",
+   "Lakukan pemeriksaan pertama yang sama setiap kali: <code>shape</code>, <code>head()</code>, <code>dtypes</code>, dan <code>describe()</code>. Pakai nama kolom huruf kecil tanpa spasi (<code>omzet_bulan</code>) agar mudah diketik. Buat kolom baru dengan operasi vektor (<code>df[\"omzet\"] = df[\"jumlah\"] * df[\"harga\"]</code>), bukan perulangan baris.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kolom angka ternyata bertipe <code>object</code> karena ada teks seperti \"Rp\" atau \"-\": <code>describe()</code> tidak menampilkan statistiknya. Penjumlahan dua Series menghasilkan NaN karena indeks tidak sejajar. Mengakses kolom dengan titik (<code>df.nama kolom</code>) gagal bila nama ada spasi; gunakan <code>df[\"nama kolom\"]</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda Series dan DataFrame?\"</b> dan <b>\"Apa itu indeks di pandas?\"</b> Sebutkan perataan berdasarkan label sebagai perilaku yang sering mengejutkan pemula."
+  ],
+  "cara": [
+   {
+    "t": "Pemeriksaan pertama",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\nprint(penjualan.shape)\nprint(penjualan.dtypes)\nprint(penjualan.describe())",
+    "lang": "python"
+   },
+   {
+    "t": "Perataan berdasarkan label indeks",
+    "d": null,
+    "code": "import pandas as pd\n\nokt = pd.Series([100, 80, 50], index=[\"Jakarta\", \"Bandung\", \"Medan\"])\nnov = pd.Series([120, 70], index=[\"Jakarta\", \"Bandung\"])\nprint(okt + nov)\nprint(okt.add(nov, fill_value=0))",
+    "lang": "python"
+   },
+   {
+    "t": "Kolom baru tanpa perulangan",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan[\"omzet\"] = penjualan[\"jumlah\"] * penjualan[\"harga\"]\npenjualan[\"besar\"] = penjualan[\"omzet\"] >= 200_000\nprint(penjualan[[\"kota\", \"omzet\", \"besar\"]])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pemeriksaan pertama DataFrame",
+    "h": [
+     "Kode",
+     "Menjawab"
+    ],
+    "r": [
+     [
+      "<code>df.shape</code>",
+      "berapa baris dan kolom?"
+     ],
+     [
+      "<code>df.head()</code>",
+      "seperti apa isinya?"
+     ],
+     [
+      "<code>df.dtypes</code>",
+      "apakah tipe tiap kolom sudah benar?"
+     ],
+     [
+      "<code>df.describe()</code>",
+      "berapa rentang, rata-rata, dan sebarannya?"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>read_csv</code> membaca teks, memecahnya berdasarkan pemisah, lalu <b>menebak</b> tipe tiap kolom. Tebakan bisa salah: kode pos \"08123\" menjadi angka 8123, angka dengan desimal koma menjadi teks. Parameter <code>sep</code>, <code>decimal</code>, <code>thousands</code>, <code>dtype</code>, dan <code>parse_dates</code> memberi tahu pandas aturan yang benar.",
+   "<code>read_excel</code> membutuhkan pustaka <code>openpyxl</code> untuk berkas .xlsx. <code>json_normalize</code> meratakan JSON bersarang menjadi kolom seperti <code>kota.nama</code>.",
+   "### Praktik terbaik di industri",
+   "Tentukan <code>dtype</code> untuk kolom kode (kode pos, nomor telepon, ID) sebagai teks agar nol di depan tidak hilang. Baca hanya kolom yang perlu dengan <code>usecols</code>. Untuk ekspor dari sistem Indonesia, periksa apakah pemisahnya titik koma dan desimalnya koma. Simpan hasil bersih sebagai Parquet untuk dibaca ulang dengan cepat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Semua data masuk satu kolom: pemisah salah. <code>UnicodeDecodeError</code>: coba <code>encoding=\"latin-1\"</code> atau <code>\"cp1252\"</code> untuk berkas dari Excel Windows. Kolom tanggal masih <code>object</code>: tambahkan <code>parse_dates</code> dan periksa formatnya. Angka ribuan dengan titik (\"1.250.000\") terbaca sebagai teks: pakai <code>thousands=\".\"</code>.",
+   "### Catatan mentor",
+   "Biasakan setelah membaca langsung mencetak <code>df.dtypes</code>. Lebih dari separuh bug analisis pemula berasal dari tipe kolom yang salah saat dibaca."
+  ],
+  "cara": [
+   {
+    "t": "Kode pos kehilangan nol di depan",
+    "d": null,
+    "code": "import io\nimport pandas as pd\n\nteks = \"\"\"nama,kode_pos\nAni,08123\nBudi,40115\"\"\"\nprint(pd.read_csv(io.StringIO(teks)))\nprint(pd.read_csv(io.StringIO(teks), dtype={\"kode_pos\": str}))",
+    "lang": "python"
+   },
+   {
+    "t": "Ribuan titik dan desimal koma",
+    "d": null,
+    "code": "import io\nimport pandas as pd\n\nteks = \"\"\"produk;harga;diskon\nKopi;1.250.000;2,5\nTeh;85.000;0\"\"\"\ndf = pd.read_csv(io.StringIO(teks), sep=\";\", thousands=\".\", decimal=\",\")\nprint(df)\nprint(df.dtypes)",
+    "lang": "python"
+   },
+   {
+    "t": "Excel dan Parquet",
+    "d": "Tulis lalu baca kembali, hanya kolom yang perlu.",
+    "code": "import os\nimport tempfile\nimport pandas as pd\n\ndf = pd.DataFrame({\"kota\": [\"Medan\", \"Bogor\"], \"omzet\": [340000, 255000], \"catatan\": [\"-\", \"promo\"]})\nfolder = tempfile.mkdtemp()\ndf.to_excel(os.path.join(folder, \"omzet.xlsx\"), index=False)\ndf.to_parquet(os.path.join(folder, \"omzet.parquet\"))\nprint(pd.read_excel(os.path.join(folder, \"omzet.xlsx\"), usecols=[\"kota\", \"omzet\"]))\nprint(pd.read_parquet(os.path.join(folder, \"omzet.parquet\")).dtypes)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Parameter read_csv yang sering menyelamatkan",
+    "h": [
+     "Parameter",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>sep=\";\"</code>",
+      "pemisah titik koma dari Excel Indonesia"
+     ],
+     [
+      "<code>decimal=\",\"</code>, <code>thousands=\".\"</code>",
+      "format angka Indonesia"
+     ],
+     [
+      "<code>dtype={\"kode\": str}</code>",
+      "menjaga nol di depan"
+     ],
+     [
+      "<code>usecols=[...]</code>",
+      "hanya membaca kolom yang perlu"
+     ],
+     [
+      "<code>parse_dates=[...]</code>",
+      "langsung menjadi tanggal"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>loc</code> memilih berdasarkan <b>label</b> (nama indeks dan nama kolom) dan irisannya <b>inklusif</b> di ujung. <code>iloc</code> memilih berdasarkan <b>posisi</b> angka dan irisannya eksklusif di ujung, seperti list Python. <code>query</code> menerima teks kondisi yang diterjemahkan menjadi boolean mask.",
+   "Menulis <code>df[df[\"kota\"] == \"Jakarta\"][\"jumlah\"] = 0</code> melakukan dua langkah terpisah: penyaringan menghasilkan objek sementara, lalu pengubahan dilakukan pada objek itu, bukan pada <code>df</code>. Inilah sumber peringatan <code>SettingWithCopyWarning</code>.",
+   "### Praktik terbaik di industri",
+   "Untuk mengubah nilai bersyarat, selalu pakai satu langkah <code>df.loc[kondisi, \"kolom\"] = nilai</code>. Simpan kondisi dalam variabel bernama. Pakai <code>query</code> untuk kondisi panjang agar lebih mudah dibaca, dan <code>@nama_variabel</code> untuk memakai variabel Python di dalamnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa kurung pada <code>(a) &amp; (b)</code>. Memakai <code>iloc</code> dengan nama kolom atau <code>loc</code> dengan nomor posisi. Hasil filter kosong karena spasi atau huruf besar-kecil berbeda (\"jakarta\" lawan \"Jakarta\"); cek dengan <code>df[\"kota\"].unique()</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik: <b>\"Apa beda loc dan iloc?\"</b> Jawab: label lawan posisi, dan ujung irisan loc ikut terambil."
+  ],
+  "cara": [
+   {
+    "t": "Ujung irisan loc inklusif, iloc eksklusif",
+    "d": null,
+    "code": "import pandas as pd\n\ns = pd.Series([10, 20, 30, 40], index=[\"a\", \"b\", \"c\", \"d\"])\nprint(s.loc[\"a\":\"c\"].tolist())\nprint(s.iloc[0:2].tolist())",
+    "lang": "python"
+   },
+   {
+    "t": "Mengubah nilai bersyarat dengan benar",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan.loc[penjualan[\"kota\"] == \"Medan\", \"harga\"] = 80000\nprint(penjualan.loc[penjualan[\"kota\"] == \"Medan\", [\"kota\", \"produk\", \"harga\"]])",
+    "lang": "python"
+   },
+   {
+    "t": "query dengan variabel",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\nbatas = 10\nkota_pilih = [\"Jakarta\", \"Surabaya\"]\nprint(penjualan.query(\"jumlah >= @batas and kota in @kota_pilih\"))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara memilih data",
+    "h": [
+     "Cara",
+     "Berdasarkan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>df.loc[...]</code>",
+      "label",
+      "<code>df.loc[df[\"kota\"] == \"Medan\", \"harga\"]</code>"
+     ],
+     [
+      "<code>df.iloc[...]</code>",
+      "posisi",
+      "<code>df.iloc[0:5, 1:3]</code>"
+     ],
+     [
+      "<code>df.query(...)</code>",
+      "teks kondisi",
+      "<code>df.query(\"jumlah &gt;= 10\")</code>"
+     ],
+     [
+      "<code>.isin([...])</code>",
+      "keanggotaan daftar",
+      "<code>df[df[\"kota\"].isin([\"Medan\", \"Ambon\"])]</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "pandas menandai nilai hilang sebagai <code>NaN</code> (untuk angka) atau <code>None</code>/<code>NaN</code> (untuk teks), dan sejak pandas modern juga <code>pd.NA</code> untuk tipe nullable. <code>NaN</code> adalah angka float, sehingga kolom bilangan bulat yang punya satu NaN otomatis berubah menjadi float (25 menjadi 25.0). Statistik seperti <code>mean</code> dan <code>sum</code> melewati NaN secara bawaan, sedangkan <code>count</code> hanya menghitung yang terisi.",
+   "<code>ffill</code> mengisi dengan nilai terakhir yang diketahui; cocok untuk data berurutan seperti harga harian, tetapi menyesatkan untuk data yang tidak berurutan.",
+   "### Praktik terbaik di industri",
+   "Sebelum mengisi, cari tahu <b>kenapa</b> data hilang: lupa diisi, tidak berlaku (pelanggan belum pernah komplain), atau galat sistem. Masing-masing butuh perlakuan berbeda. Catat jumlah dan persentase nilai hilang per kolom di laporan. Jika mengisi, tambahkan kolom penanda (<code>umur_kosong</code>) agar informasinya tidak hilang.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>dropna()</code> tanpa argumen membuang baris yang kosong di kolom mana pun, sehingga data bisa menyusut drastis; batasi dengan <code>subset=[...]</code>. Nilai hilang tersamar sebagai teks \"-\", \"N/A\", atau 0; ubah dulu menjadi NaN dengan <code>na_values</code> saat membaca atau <code>replace</code>. Mengisi dengan rata-rata pada kolom yang punya outlier besar; median lebih aman.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda menangani nilai hilang?\"</b> Jawaban matang dimulai dari \"tergantung penyebabnya\", lalu memberi contoh membuang, mengisi median, mengisi kategori \"Tidak diketahui\", dan menambah kolom penanda."
+  ],
+  "cara": [
+   {
+    "t": "Persentase nilai hilang per kolom",
+    "d": null,
+    "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    \"kota\": [\"Jakarta\", None, \"Bandung\", \"Medan\", None],\n    \"umur\": [24, 31, np.nan, 45, 29],\n    \"keluhan\": [np.nan, np.nan, np.nan, 1, np.nan],\n})\nprint((df.isna().mean() * 100).round(0))",
+    "lang": "python"
+   },
+   {
+    "t": "Nilai hilang yang menyamar",
+    "d": "Ubah \"-\" dan \"N/A\" menjadi NaN sebelum dihitung.",
+    "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\"umur\": [\"24\", \"-\", \"45\", \"N/A\", \"29\"]})\nprint(\"terisi menurut pandas:\", df[\"umur\"].notna().sum())\ndf[\"umur\"] = df[\"umur\"].replace([\"-\", \"N/A\"], np.nan).astype(float)\nprint(\"terisi sebenarnya    :\", df[\"umur\"].notna().sum())\nprint(df[\"umur\"].tolist())",
+    "lang": "python"
+   },
+   {
+    "t": "Isi median dan tambah penanda",
+    "d": null,
+    "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\"umur\": [24, 31, np.nan, 45, np.nan, 29]})\ndf[\"umur_kosong\"] = df[\"umur\"].isna().astype(int)\ndf[\"umur\"] = df[\"umur\"].fillna(df[\"umur\"].median())\nprint(df)",
+    "lang": "python"
+   },
+   {
+    "t": "dropna dengan subset",
+    "d": null,
+    "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\"id\": [1, 2, 3, 4], \"total\": [100, np.nan, 250, 90], \"catatan\": [None, None, \"promo\", None]})\nprint(\"dropna semua kolom :\", len(df.dropna()))\nprint(\"dropna subset total:\", len(df.dropna(subset=[\"total\"])))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Strategi nilai hilang",
+    "h": [
+     "Situasi",
+     "Tindakan"
+    ],
+    "r": [
+     [
+      "Sedikit baris, kosong acak",
+      "<code>dropna(subset=[...])</code>"
+     ],
+     [
+      "Angka dengan outlier",
+      "isi median, tambah kolom penanda"
+     ],
+     [
+      "Kategori",
+      "isi \"Tidak diketahui\""
+     ],
+     [
+      "Data berurutan waktu",
+      "<code>ffill</code> dengan hati-hati"
+     ],
+     [
+      "Kosong karena tidak berlaku",
+      "isi 0 dengan alasan tertulis"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aksesor <code>.str</code> menerapkan metode teks ke setiap elemen Series sekaligus dan melewati NaN. <code>.str.replace</code> bawaan menganggap pola sebagai teks biasa, tetapi bisa memakai <b>regex</b> dengan <code>regex=True</code>. <code>pd.to_datetime</code> mengubah teks menjadi <code>datetime64</code>, yang disimpan sebagai angka nanodetik sehingga bisa dikurangi, dibandingkan, dan dikelompokkan.",
+   "Format <code>%d/%m/%Y</code> penting: tanpa format, \"03/11/2024\" bisa dibaca sebagai 11 Maret (gaya Amerika) atau 3 November.",
+   "### Praktik terbaik di industri",
+   "Selalu tentukan <code>format</code> tanggal secara eksplisit, dan pakai <code>errors=\"coerce\"</code> agar teks tak valid menjadi NaT yang bisa dihitung, bukan menghentikan program. Normalkan teks kategori (strip, title/lower) sebelum groupby. Gunakan tipe <code>category</code> untuk kolom teks berulang agar hemat memori.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>.str.replace(\".\", \"\")</code> dengan regex aktif menghapus semua karakter karena titik berarti \"karakter apa saja\". Tanggal terbalik hari dan bulan karena format tidak ditentukan. <code>astype(int)</code> gagal karena masih ada spasi atau NaN; bersihkan dan periksa dengan <code>to_numeric(errors=\"coerce\")</code>.",
+   "### Catatan mentor",
+   "Di data nyata Indonesia, kolom harga dengan \"Rp\" dan titik ribuan serta tanggal dd/mm/yyyy hampir selalu muncul. Buat fungsi pembersih sendiri lalu pakai ulang di setiap proyek."
+  ],
+  "cara": [
+   {
+    "t": "Tanggal tak valid menjadi NaT",
+    "d": null,
+    "code": "import pandas as pd\n\ntgl = pd.Series([\"01/10/2024\", \"31/02/2024\", \"15/10/2024\", \"kemarin\"])\nhasil = pd.to_datetime(tgl, format=\"%d/%m/%Y\", errors=\"coerce\")\nprint(hasil)\nprint(\"tidak valid:\", hasil.isna().sum())",
+    "lang": "python"
+   },
+   {
+    "t": "Selisih hari dan nama hari",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"pesan\": pd.to_datetime([\"2024-10-01\", \"2024-10-03\", \"2024-10-05\"]),\n                   \"tiba\": pd.to_datetime([\"2024-10-04\", \"2024-10-04\", \"2024-10-12\"])})\ndf[\"lama_hari\"] = (df[\"tiba\"] - df[\"pesan\"]).dt.days\ndf[\"hari_pesan\"] = df[\"pesan\"].dt.day_name()\nprint(df)",
+    "lang": "python"
+   },
+   {
+    "t": "Membersihkan harga dengan regex",
+    "d": "Hapus semua yang bukan angka.",
+    "code": "import pandas as pd\n\nharga = pd.Series([\"Rp 85.000\", \"Rp25.000,-\", \" 120000 \"])\nbersih = pd.to_numeric(harga.str.replace(r\"[^0-9]\", \"\", regex=True), errors=\"coerce\")\nprint(bersih.tolist())",
+    "lang": "python"
+   },
+   {
+    "t": "Tipe category hemat memori",
+    "d": null,
+    "code": "import pandas as pd\n\nkota = pd.Series([\"Jakarta\", \"Bandung\", \"Medan\", \"Surabaya\"] * 25_000)\nprint(\"object  :\", kota.memory_usage(deep=True) // 1024, \"KB\")\nprint(\"category:\", kota.astype(\"category\").memory_usage(deep=True) // 1024, \"KB\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Aksesor yang sering dipakai",
+    "h": [
+     "Kode",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>s.str.strip().str.title()</code>",
+      "rapikan spasi dan kapital"
+     ],
+     [
+      "<code>s.str.contains(\"kopi\", case=False)</code>",
+      "mask berisi kata"
+     ],
+     [
+      "<code>s.dt.month</code>, <code>s.dt.day_name()</code>",
+      "bulan dan nama hari"
+     ],
+     [
+      "<code>(a - b).dt.days</code>",
+      "selisih hari"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>duplicated()</code> menandai baris yang sama persis dengan baris <b>sebelumnya</b>; baris pertama dianggap asli. Parameter <code>subset</code> menentukan kolom kunci dan <code>keep</code> menentukan mana yang dipertahankan (<code>\"first\"</code>, <code>\"last\"</code>, atau <code>False</code> untuk menandai semua).",
+   "<code>get_dummies</code> (one-hot) membuat satu kolom 0/1 per kategori, cocok untuk kategori tanpa urutan seperti kota. <code>map</code> dengan kamus cocok untuk kategori berurutan seperti S < M < L. Memberi angka 1, 2, 3 pada kota membuat model mengira Medan \"lebih besar\" dari Jakarta.",
+   "### Praktik terbaik di industri",
+   "Tentukan <b>kunci unik</b> data (misalnya <code>id_trx</code>) dan periksa duplikatnya pertama kali. Sebelum membuang, lihat contoh duplikatnya dengan <code>keep=False</code>: apakah benar data ganda atau dua transaksi sah dengan nilai sama? Untuk kategori langka, gabungkan menjadi \"Lainnya\" sebelum one-hot agar kolom tidak meledak.",
+   "### Kesalahan umum dan cara men-debug",
+   "Duplikat tidak terdeteksi karena beda spasi atau huruf besar (\"Bandung \" lawan \"bandung\"); normalkan teks dulu. Membuang duplikat berdasarkan semua kolom padahal kolom waktu impor berbeda. <code>map</code> menghasilkan NaN untuk kategori yang tidak ada di kamus; periksa dengan <code>isna().sum()</code>.",
+   "### Catatan mentor",
+   "Selalu laporkan berapa baris yang dibuang dan alasannya. Manajer lebih percaya angka yang disertai catatan \"12 transaksi ganda dari impor ulang 3 Okt dibuang\"."
+  ],
+  "cara": [
+   {
+    "t": "Lihat semua salinan sebelum membuang",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"id_trx\": [1, 2, 2, 3, 3],\n                   \"total\": [100, 250, 250, 90, 95]})\nprint(df[df.duplicated(subset=\"id_trx\", keep=False)])",
+    "lang": "python"
+   },
+   {
+    "t": "Normalkan teks agar duplikat terdeteksi",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"kota\": [\"Bandung\", \"bandung \", \"BANDUNG\", \"Medan\"]})\nprint(\"sebelum:\", df.duplicated().sum(), \"duplikat\")\ndf[\"kota\"] = df[\"kota\"].str.strip().str.title()\nprint(\"sesudah:\", df.duplicated().sum(), \"duplikat\")",
+    "lang": "python"
+   },
+   {
+    "t": "Kategori langka menjadi Lainnya",
+    "d": null,
+    "code": "import pandas as pd\n\nkota = pd.Series([\"Jakarta\"] * 5 + [\"Bandung\"] * 3 + [\"Ambon\", \"Kupang\"])\nhitung = kota.value_counts()\nlangka = hitung[hitung < 2].index\nkota_rapi = kota.where(~kota.isin(langka), \"Lainnya\")\nprint(pd.get_dummies(kota_rapi, dtype=int).sum())",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Encoding kategori",
+    "h": [
+     "Cara",
+     "Untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>get_dummies</code>",
+      "kategori tanpa urutan",
+      "kota, metode bayar"
+     ],
+     [
+      "<code>map({...})</code>",
+      "kategori berurutan",
+      "ukuran S/M/L, tingkat pendidikan"
+     ],
+     [
+      "Gabung ke \"Lainnya\"",
+      "kategori langka",
+      "kota dengan < 2 transaksi"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "groupby mengikuti pola <b>split–apply–combine</b>: data dipecah per nilai kunci, fungsi diterapkan pada tiap kelompok, lalu hasilnya digabung. <code>agg</code> menghasilkan satu baris per kelompok. <code>transform</code> menghasilkan nilai sepanjang data asli, sehingga cocok untuk membuat kolom seperti \"persen dari total kota\" di setiap baris.",
+   "<code>size</code> menghitung semua baris termasuk NaN, <code>count</code> hanya yang terisi. Secara bawaan, baris dengan kunci NaN dibuang dari groupby; pakai <code>dropna=False</code> untuk mempertahankannya.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>named aggregation</b> (<code>agg(omzet=(\"omzet\", \"sum\"))</code>) agar nama kolom hasil jelas. Tambahkan kolom jumlah baris di setiap ringkasan; rata-rata dari 2 transaksi tidak setara dengan rata-rata dari 2.000. Gunakan <code>as_index=False</code> bila hasil akan digabung atau diekspor.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kelompok \"hilang\" karena kunci NaN. Rata-rata per kelompok lalu dirata-rata lagi (rata-rata dari rata-rata). Indeks bertingkat (MultiIndex) membingungkan; pakai <code>reset_index()</code> atau <code>as_index=False</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda agg dan transform?\"</b> Jawab dengan contoh: agg untuk tabel ringkasan, transform untuk menempelkan statistik kelompok ke setiap baris."
+  ],
+  "cara": [
+   {
+    "t": "transform untuk persen dalam kelompok",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan[\"omzet\"] = penjualan[\"jumlah\"] * penjualan[\"harga\"]\npenjualan[\"persen_kota\"] = (penjualan[\"omzet\"] / penjualan.groupby(\"kota\")[\"omzet\"].transform(\"sum\") * 100).round(1)\nprint(penjualan[[\"kota\", \"produk\", \"omzet\", \"persen_kota\"]])",
+    "lang": "python"
+   },
+   {
+    "t": "Kunci NaN hilang dari groupby",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"kota\": [\"Medan\", None, \"Medan\", None], \"total\": [100, 50, 70, 30]})\nprint(df.groupby(\"kota\")[\"total\"].sum())\nprint(df.groupby(\"kota\", dropna=False)[\"total\"].sum())",
+    "lang": "python"
+   },
+   {
+    "t": "Selalu sertakan jumlah baris",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan[\"omzet\"] = penjualan[\"jumlah\"] * penjualan[\"harga\"]\nprint(penjualan.groupby(\"produk\", as_index=False).agg(\n    transaksi=(\"omzet\", \"size\"), rata_omzet=(\"omzet\", \"mean\"), total=(\"omzet\", \"sum\")))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi setelah groupby",
+    "h": [
+     "Fungsi",
+     "Hasil",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>agg</code>",
+      "satu baris per kelompok",
+      "total omzet per kota"
+     ],
+     [
+      "<code>transform</code>",
+      "sepanjang data asli",
+      "persen omzet terhadap total kota"
+     ],
+     [
+      "<code>size</code> / <code>count</code>",
+      "jumlah baris / yang terisi",
+      "jumlah transaksi"
+     ],
+     [
+      "<code>idxmax</code>",
+      "label dengan nilai terbesar",
+      "produk terlaris"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>merge</code> mencocokkan baris berdasarkan kolom kunci seperti JOIN di SQL. Jika kunci di tabel kanan tidak unik, setiap baris kiri digandakan sebanyak pasangannya, sehingga jumlah baris (dan total omzet) bisa membengkak diam-diam. <code>validate=\"many_to_one\"</code> memeriksa asumsi ini dan menghentikan program bila salah.",
+   "<code>concat</code> menumpuk tabel ke bawah (atau ke samping dengan <code>axis=1</code>) berdasarkan nama kolom; kolom yang tidak ada di salah satu tabel diisi NaN.",
+   "### Praktik terbaik di industri",
+   "Selalu cetak jumlah baris sebelum dan sesudah merge. Pakai <code>indicator=True</code> untuk melihat baris yang hanya ada di satu sisi (<code>left_only</code>, <code>right_only</code>). Pastikan tipe kunci sama (angka lawan teks \"001\" tidak akan cocok).",
+   "### Kesalahan umum dan cara men-debug",
+   "Total omzet naik setelah merge: kunci kanan duplikat. Semua kolom kanan NaN: tipe atau format kunci berbeda (spasi, huruf besar, angka lawan teks). Kolom bernama <code>_x</code> dan <code>_y</code>: kedua tabel punya kolom sama selain kunci; atur dengan <code>suffixes</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Setelah join, jumlah baris bertambah. Kenapa?\"</b> Jawab: hubungan many-to-many atau kunci duplikat di tabel yang seharusnya unik, lalu jelaskan cara memeriksanya."
+  ],
+  "cara": [
+   {
+    "t": "Kunci duplikat menggandakan baris",
+    "d": null,
+    "code": "import pandas as pd\n\npesanan = pd.DataFrame({\"pelanggan_id\": [1, 2], \"total\": [100, 200]})\npelanggan = pd.DataFrame({\"pelanggan_id\": [1, 1, 2], \"nama\": [\"Andi\", \"Andi\", \"Budi\"]})\ngabung = pd.merge(pesanan, pelanggan, on=\"pelanggan_id\", how=\"left\")\nprint(\"baris:\", len(pesanan), \"->\", len(gabung), \"| total:\", pesanan[\"total\"].sum(), \"->\", gabung[\"total\"].sum())\ntry:\n    pd.merge(pesanan, pelanggan, on=\"pelanggan_id\", validate=\"many_to_one\")\nexcept Exception as e:\n    print(\"validate menangkap:\", type(e).__name__)",
+    "lang": "python"
+   },
+   {
+    "t": "indicator untuk anti-join",
+    "d": null,
+    "code": "import pandas as pd\n\npesanan = pd.DataFrame({\"id\": [101, 102, 103], \"pelanggan_id\": [1, 2, 9]})\npelanggan = pd.DataFrame({\"pelanggan_id\": [1, 2, 3], \"nama\": [\"Andi\", \"Budi\", \"Citra\"]})\ng = pd.merge(pesanan, pelanggan, on=\"pelanggan_id\", how=\"outer\", indicator=True)\nprint(g)\nprint(\"pelanggan tanpa pesanan:\", g.loc[g[\"_merge\"] == \"right_only\", \"nama\"].tolist())",
+    "lang": "python"
+   },
+   {
+    "t": "Tipe kunci berbeda",
+    "d": null,
+    "code": "import pandas as pd\n\na = pd.DataFrame({\"kode\": [1, 2], \"omzet\": [100, 200]})\nb = pd.DataFrame({\"kode\": [\"001\", \"002\"], \"kota\": [\"Medan\", \"Ambon\"]})\ntry:\n    pd.merge(a, b, on=\"kode\", how=\"left\")\nexcept ValueError as e:\n    print(\"gagal:\", str(e)[:60])\nb[\"kode\"] = b[\"kode\"].astype(int)\nprint(pd.merge(a, b, on=\"kode\", how=\"left\"))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis join",
+    "h": [
+     "how",
+     "Baris yang dipertahankan"
+    ],
+    "r": [
+     [
+      "<code>inner</code>",
+      "hanya kunci yang ada di kedua tabel"
+     ],
+     [
+      "<code>left</code>",
+      "semua baris kiri"
+     ],
+     [
+      "<code>right</code>",
+      "semua baris kanan"
+     ],
+     [
+      "<code>outer</code>",
+      "semua baris dari keduanya"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>pivot_table</code> adalah groupby dengan dua kunci yang hasilnya diputar: satu kunci menjadi baris, satu menjadi kolom. <code>pivot</code> (tanpa _table) tidak mengagregasi, sehingga gagal bila ada kombinasi ganda. <code>melt</code> adalah kebalikannya: mengubah tabel lebar menjadi panjang (tidy), satu baris per pengamatan.",
+   "<code>crosstab</code> menghitung frekuensi kombinasi dua kategori, dan dengan <code>normalize=\"index\"</code> memberi persentase per baris.",
+   "### Praktik terbaik di industri",
+   "Simpan data dalam bentuk <b>panjang</b> untuk diolah dan digrafikkan; ubah ke bentuk lebar hanya untuk tabel laporan. Pakai <code>margins=True</code> untuk menambah total baris dan kolom. Saat menerima Excel lebar (satu kolom per bulan), langsung <code>melt</code> sebelum analisis.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>ValueError: Index contains duplicate entries</code> saat <code>pivot</code>: ada kombinasi ganda, pakai <code>pivot_table</code> dengan aggfunc. Lupa <code>fill_value=0</code> sehingga sel kosong menjadi NaN dan total salah. Persentase crosstab dibaca dengan arah yang salah: perhatikan apakah dinormalkan per baris atau per kolom.",
+   "### Catatan mentor",
+   "Konsep tidy data (satu baris satu pengamatan, satu kolom satu variabel) membuat groupby, merge, dan grafik jauh lebih mudah. Analis senior hampir selalu mulai dengan merapikan bentuk data."
+  ],
+  "cara": [
+   {
+    "t": "Total dengan margins",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan[\"omzet\"] = penjualan[\"jumlah\"] * penjualan[\"harga\"]\nprint(penjualan.pivot_table(index=\"kota\", columns=\"produk\", values=\"omzet\",\n                            aggfunc=\"sum\", fill_value=0, margins=True, margins_name=\"Total\"))",
+    "lang": "python"
+   },
+   {
+    "t": "crosstab dalam persen per baris",
+    "d": null,
+    "code": "import pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\nprint((pd.crosstab(penjualan[\"kota\"], penjualan[\"produk\"], normalize=\"index\") * 100).round(0))",
+    "lang": "python"
+   },
+   {
+    "t": "Excel lebar menjadi panjang",
+    "d": null,
+    "code": "import pandas as pd\n\nlebar = pd.DataFrame({\"kota\": [\"Jakarta\", \"Bandung\"], \"Okt\": [12, 8], \"Nov\": [15, 9], \"Des\": [20, 7]})\npanjang = lebar.melt(id_vars=\"kota\", var_name=\"bulan\", value_name=\"pesanan\")\nprint(panjang)\nprint(panjang.groupby(\"bulan\", sort=False)[\"pesanan\"].sum())",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Mengubah bentuk tabel",
+    "h": [
+     "Fungsi",
+     "Arah",
+     "Kapan"
+    ],
+    "r": [
+     [
+      "<code>pivot_table</code>",
+      "panjang ke lebar, dengan agregasi",
+      "tabel laporan"
+     ],
+     [
+      "<code>pivot</code>",
+      "panjang ke lebar, tanpa agregasi",
+      "kombinasi unik"
+     ],
+     [
+      "<code>melt</code>",
+      "lebar ke panjang",
+      "merapikan Excel per bulan"
+     ],
+     [
+      "<code>crosstab</code>",
+      "frekuensi dua kategori",
+      "tabel silang"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-6-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>assign</code> mengembalikan DataFrame <b>baru</b> dengan kolom tambahan, tanpa mengubah aslinya. Jika nilainya fungsi (<code>lambda d: ...</code>), fungsi itu menerima DataFrame pada titik itu dalam rantai, sehingga bisa memakai kolom yang dibuat di langkah sebelumnya. <code>pipe(f, ...)</code> sama dengan <code>f(df, ...)</code>, tetapi bisa diletakkan di tengah rantai.",
+   "### Praktik terbaik di industri",
+   "Bungkus rantai dalam kurung dan tulis satu langkah per baris agar mudah dibaca dan dikomentari. Pindahkan langkah yang rumit atau dipakai ulang ke fungsi bernama lalu panggil dengan <code>pipe</code>. Fungsi kecil seperti itu mudah diuji sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Rantai panjang sulit di-debug karena hasil antara tidak terlihat. Sisipkan <code>.pipe(intip)</code> dengan fungsi yang mencetak bentuk data lalu mengembalikannya. Lupa bahwa <code>assign</code> tidak mengubah DataFrame asli; simpan hasilnya ke variabel. Memakai <code>lambda</code> di luar rantai padahal kolom bisa langsung dihitung.",
+   "### Catatan mentor",
+   "Kode analisis yang rapi dibaca seperti resep. Perekrut sering menilai kerapian ini dari repositori portofolio."
+  ],
+  "cara": [
+   {
+    "t": "Fungsi intip untuk men-debug rantai",
+    "d": null,
+    "code": "import pandas as pd\n\ndef intip(df, judul):\n    print(f\"[{judul}] {df.shape}\")\n    return df\n\npesanan = pd.DataFrame({\"kota\": [\"Medan\", \"Bandung\", \"Medan\", \"Ambon\"],\n                        \"harga\": [85000, 25000, 25000, 85000], \"qty\": [2, 4, 1, 3]})\nhasil = (\n    pesanan\n    .pipe(intip, \"awal\")\n    .assign(total=lambda d: d[\"harga\"] * d[\"qty\"])\n    .query(\"qty >= 2\")\n    .pipe(intip, \"setelah filter\")\n)\nprint(hasil)",
+    "lang": "python"
+   },
+   {
+    "t": "assign tidak mengubah aslinya",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"harga\": [100, 200]})\nbaru = df.assign(pajak=lambda d: d[\"harga\"] * 0.11)\nprint(df.columns.tolist())\nprint(baru.columns.tolist())",
+    "lang": "python"
+   },
+   {
+    "t": "Fungsi pembersih yang dipakai ulang",
+    "d": null,
+    "code": "import pandas as pd\n\ndef rapikan_kota(df):\n    return df.assign(kota=df[\"kota\"].str.strip().str.title())\n\ndef buang_negatif(df, kolom):\n    return df[df[kolom] >= 0]\n\nmentah = pd.DataFrame({\"kota\": [\" medan\", \"BANDUNG\", \"ambon \"], \"total\": [100, -5, 80]})\nprint(mentah.pipe(rapikan_kota).pipe(buang_negatif, \"total\"))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rantai transformasi",
+    "h": [
+     "Metode",
+     "Peran"
+    ],
+    "r": [
+     [
+      "<code>assign</code>",
+      "menambah atau mengganti kolom"
+     ],
+     [
+      "<code>query</code>",
+      "menyaring baris"
+     ],
+     [
+      "<code>pipe</code>",
+      "memanggil fungsi sendiri di tengah rantai"
+     ],
+     [
+      "<code>groupby(...).agg(...)</code>",
+      "meringkas di akhir rantai"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Mean menjumlahkan semua nilai, sehingga satu nilai ekstrem bisa menariknya jauh. Median hanya melihat posisi tengah, sehingga tahan terhadap outlier. Standar deviasi pandas memakai pembagi n − 1 (<code>ddof=1</code>, sampel), sedangkan NumPy bawaannya n (<code>ddof=0</code>, populasi); itulah sebab angkanya sedikit berbeda.",
+   "<b>IQR</b> (Q3 − Q1) mengukur sebaran 50% data tengah dan, seperti median, tahan outlier. <b>Koefisien variasi</b> (std ÷ mean) membandingkan sebaran antar kelompok yang skalanya berbeda.",
+   "### Praktik terbaik di industri",
+   "Untuk data uang (gaji, belanja, harga rumah) yang hampir selalu miring ke kanan, laporkan median dan persentil (P25, P75, P90), bukan hanya rata-rata. Jika melaporkan rata-rata, sertakan median sebagai pembanding: selisih besar adalah tanda distribusi miring.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyebut \"rata-rata gaji 11 juta\" padahal tujuh dari delapan orang bergaji di bawah 7 juta. Membandingkan std dua kolom dengan satuan berbeda. Bingung mengapa std pandas dan NumPy beda: periksa <code>ddof</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai median daripada mean?\"</b> Jawab: saat data miring atau ada outlier, misalnya pendapatan, lalu beri contoh angka."
+  ],
+  "cara": [
+   {
+    "t": "ddof: pandas lawan NumPy",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\n\nnilai = pd.Series([4, 6, 8, 10])\nprint(\"pandas std (n-1):\", round(nilai.std(), 3))\nprint(\"NumPy std (n)   :\", round(np.std(nilai.to_numpy()), 3))\nprint(\"NumPy ddof=1    :\", round(np.std(nilai.to_numpy(), ddof=1), 3))",
+    "lang": "python"
+   },
+   {
+    "t": "Persentil untuk data uang",
+    "d": null,
+    "code": "import pandas as pd\n\ngaji = pd.Series([5.2, 5.5, 5.8, 6.0, 6.1, 6.3, 6.5, 48.0])\nprint(gaji.quantile([0.25, 0.5, 0.75, 0.9]).round(2))\nprint(\"mean:\", round(gaji.mean(), 2), \"| median:\", gaji.median())",
+    "lang": "python"
+   },
+   {
+    "t": "Koefisien variasi antar produk",
+    "d": null,
+    "code": "import pandas as pd\n\nharian = pd.DataFrame({\"kopi\": [120, 130, 125, 118, 127], \"madu\": [3, 9, 1, 12, 5]})\ncv = harian.std() / harian.mean()\nprint(cv.round(2))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ukuran pemusatan dan sebaran",
+    "h": [
+     "Ukuran",
+     "Tahan outlier?",
+     "Pakai untuk"
+    ],
+    "r": [
+     [
+      "Mean",
+      "tidak",
+      "data simetris, total dibagi rata"
+     ],
+     [
+      "Median",
+      "ya",
+      "data uang, data miring"
+     ],
+     [
+      "Standar deviasi",
+      "tidak",
+      "sebaran data simetris"
+     ],
+     [
+      "IQR",
+      "ya",
+      "sebaran data miring, batas outlier"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aturan IQR menandai nilai di luar Q1 − 1,5×IQR dan Q3 + 1,5×IQR; batasnya ditentukan oleh data tengah sehingga tidak terpengaruh outlier itu sendiri. Z-score memakai mean dan std yang <b>ikut tertarik</b> oleh outlier, sehingga pada data kecil outlier besar bisa \"menyembunyikan\" dirinya dengan z-score kurang dari 3.",
+   "Z-score robust memakai median dan MAD (median absolute deviation) sebagai pengganti mean dan std, sehingga lebih tahan.",
+   "### Praktik terbaik di industri",
+   "Outlier adalah <b>pertanyaan</b>, bukan sampah. Periksa setiap outlier: salah ketik (berat 9.999 kg), kejadian nyata yang langka (pembelian grosir), atau penipuan. Untuk laporan, sering lebih baik <b>memotong</b> (clip/winsorize) di persentil 1 dan 99 daripada membuang. Catat jumlah yang ditandai dan keputusannya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuang semua outlier otomatis sehingga pelanggan paling bernilai ikut hilang. Memakai z-score > 3 pada 9 data sehingga tidak ada yang tertangkap. Menghitung batas IQR dari seluruh data lalu menerapkannya per kelompok yang skalanya berbeda; hitung batas per kelompok dengan groupby.",
+   "### Catatan mentor",
+   "Ceritakan di wawancara satu kasus outlier yang ternyata informasi penting, misalnya transaksi grosir yang memicu program B2B. Ini menunjukkan rasa ingin tahu, bukan sekadar membersihkan."
+  ],
+  "cara": [
+   {
+    "t": "Z-score robust dengan median dan MAD",
+    "d": null,
+    "code": "import pandas as pd\n\nbelanja = pd.Series([120, 135, 150, 160, 170, 180, 195, 210, 2400])\nz = (belanja - belanja.mean()) / belanja.std()\nmad = (belanja - belanja.median()).abs().median()\nz_robust = 0.6745 * (belanja - belanja.median()) / mad\nprint(\"z biasa maks :\", round(z.max(), 2))\nprint(\"z robust maks:\", round(z_robust.max(), 2))",
+    "lang": "python"
+   },
+   {
+    "t": "Memotong di persentil",
+    "d": "Nilai tetap ada, hanya ujungnya dibatasi.",
+    "code": "import pandas as pd\n\nbelanja = pd.Series([120, 135, 150, 160, 170, 180, 195, 210, 2400])\nbawah, atas = belanja.quantile([0.05, 0.95])\ndipotong = belanja.clip(bawah, atas)\nprint(\"mean asli    :\", round(belanja.mean(), 1))\nprint(\"mean dipotong:\", round(dipotong.mean(), 1))",
+    "lang": "python"
+   },
+   {
+    "t": "Batas IQR per kelompok",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"kategori\": [\"kopi\"] * 6 + [\"madu\"] * 6,\n                   \"harga\": [80, 85, 82, 90, 88, 300, 150, 160, 155, 158, 162, 40]})\ndef tandai(s):\n    q1, q3 = s.quantile([0.25, 0.75])\n    iqr = q3 - q1\n    return (s < q1 - 1.5 * iqr) | (s > q3 + 1.5 * iqr)\ndf[\"outlier\"] = df.groupby(\"kategori\")[\"harga\"].transform(tandai)\nprint(df[df[\"outlier\"]])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Metode outlier",
+    "h": [
+     "Metode",
+     "Kelebihan",
+     "Kelemahan"
+    ],
+    "r": [
+     [
+      "IQR 1,5×",
+      "tahan outlier, mudah dijelaskan",
+      "kaku untuk data sangat miring"
+     ],
+     [
+      "Z-score > 3",
+      "sederhana",
+      "tertarik oleh outlier itu sendiri"
+     ],
+     [
+      "Z-score robust (MAD)",
+      "tahan outlier",
+      "kurang dikenal pembaca awam"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Korelasi Pearson mengukur seberapa <b>lurus</b> hubungan dua angka, dari −1 sampai 1. Hubungan kuat tetapi melengkung (misalnya berbentuk U) bisa memberi korelasi dekat nol. Korelasi <b>Spearman</b> memakai peringkat, sehingga menangkap hubungan naik-terus yang tidak lurus dan lebih tahan outlier.",
+   "Satu outlier bisa menciptakan atau menghapus korelasi pada data kecil. Korelasi juga tidak berarti sebab-akibat: es krim dan kasus tenggelam berkorelasi karena sama-sama naik di musim panas (variabel ketiga).",
+   "### Praktik terbaik di industri",
+   "Selalu lihat scatter plot sebelum mempercayai angka korelasi. Laporkan Pearson dan Spearman bila data miring. Untuk klaim sebab-akibat, butuh eksperimen (uji A/B) atau desain analisis khusus, bukan korelasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyimpulkan \"iklan menyebabkan pengunjung naik\" dari korelasi 0,99 pada enam titik data. Menghitung korelasi pada kolom ID atau kode. Korelasi nol lalu disimpulkan \"tidak ada hubungan\" padahal hubungannya melengkung.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Korelasi tinggi antara A dan B, apakah A menyebabkan B?\"</b> Jawab dengan tiga kemungkinan: A menyebabkan B, B menyebabkan A, atau variabel ketiga menyebabkan keduanya, lalu sebut cara mengujinya."
+  ],
+  "cara": [
+   {
+    "t": "Hubungan berbentuk U, korelasi nol",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\n\nx = np.linspace(-3, 3, 50)\ndf = pd.DataFrame({\"x\": x, \"y\": x ** 2})\nprint(\"Pearson:\", round(df[\"x\"].corr(df[\"y\"]), 3))",
+    "lang": "python"
+   },
+   {
+    "t": "Satu outlier mengubah segalanya",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"a\": [1, 2, 3, 4, 5, 6], \"b\": [5, 3, 6, 2, 4, 3]})\nprint(\"tanpa outlier :\", round(df[\"a\"].corr(df[\"b\"]), 2))\ndf.loc[len(df)] = [30, 40]\nprint(\"dengan outlier:\", round(df[\"a\"].corr(df[\"b\"]), 2))\nprint(\"Spearman      :\", round(df[\"a\"].corr(df[\"b\"], method=\"spearman\"), 2))",
+    "lang": "python"
+   },
+   {
+    "t": "Variabel ketiga",
+    "d": "Suhu menaikkan es krim dan pengunjung kolam; keduanya tampak berkorelasi.",
+    "code": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(0)\nsuhu = rng.uniform(24, 36, 60)\ndf = pd.DataFrame({\"suhu\": suhu,\n                   \"es_krim\": suhu * 10 + rng.normal(0, 10, 60),\n                   \"kolam\": suhu * 5 + rng.normal(0, 8, 60)})\nprint(df.corr().round(2))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Membaca nilai korelasi",
+    "h": [
+     "Nilai |r|",
+     "Bacaan umum"
+    ],
+    "r": [
+     [
+      "< 0,3",
+      "lemah"
+     ],
+     [
+      "0,3–0,7",
+      "sedang"
+     ],
+     [
+      "> 0,7",
+      "kuat (tetap cek scatter dan outlier)"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-7-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>resample</code> adalah groupby berdasarkan waktu: indeks tanggal dibagi ke dalam ember (harian, mingguan <code>W</code>, bulanan <code>MS</code>/<code>ME</code>) lalu diagregasi. <code>rolling(n)</code> menghitung statistik pada jendela n baris terakhir yang bergeser; n − 1 nilai pertama menjadi NaN karena jendelanya belum penuh. <code>shift(n)</code> menggeser data n langkah, dasar untuk membandingkan dengan periode sebelumnya.",
+   "Minggu <code>W</code> di pandas berakhir pada hari Minggu secara bawaan; ini memengaruhi pembagian minggu.",
+   "### Praktik terbaik di industri",
+   "Bandingkan dengan periode yang setara: minggu ini lawan minggu lalu, atau bulan ini lawan bulan yang sama tahun lalu (year-over-year) untuk menghindari efek musiman. Pakai rolling 7 hari untuk data harian yang punya pola mingguan. Lengkapi tanggal yang hilang (hari tanpa penjualan) dengan 0 sebelum rolling, karena baris yang hilang membuat jendela salah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kolom tanggal masih teks sehingga <code>resample</code> gagal: ubah dengan <code>to_datetime</code> lalu jadikan indeks. Hari tanpa transaksi tidak ada di data sehingga rolling 7 baris mencakup lebih dari 7 hari. pct_change dari nilai 0 menghasilkan tak hingga.",
+   "### Catatan mentor",
+   "Laporan bisnis hampir selalu meminta \"dibanding minggu lalu\" dan \"tren\". Kuasai resample, rolling, dan shift karena tiga fungsi ini menjawab sebagian besar pertanyaan itu."
+  ],
+  "cara": [
+   {
+    "t": "Lengkapi hari tanpa penjualan",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\"tanggal\": pd.to_datetime([\"2024-01-01\", \"2024-01-02\", \"2024-01-05\"]),\n                   \"omzet\": [120, 95, 150]})\nharian = df.set_index(\"tanggal\")[\"omzet\"].resample(\"D\").sum()\nprint(harian.to_string())",
+    "lang": "python"
+   },
+   {
+    "t": "Dibanding minggu lalu dengan shift",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\n\ntgl = pd.date_range(\"2024-01-01\", periods=28, freq=\"D\")\nomzet = pd.Series(np.tile([100, 90, 95, 105, 130, 180, 160], 4) + np.arange(28) * 2, index=tgl)\nmingguan = omzet.resample(\"W\").sum()\nbanding = pd.DataFrame({\"omzet\": mingguan, \"minggu_lalu\": mingguan.shift(1)})\nbanding[\"naik_persen\"] = ((banding[\"omzet\"] / banding[\"minggu_lalu\"] - 1) * 100).round(1)\nprint(banding)",
+    "lang": "python"
+   },
+   {
+    "t": "Rolling 7 hari meratakan pola mingguan",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\n\ntgl = pd.date_range(\"2024-01-01\", periods=14, freq=\"D\")\nomzet = pd.Series(np.tile([100, 90, 95, 105, 130, 180, 160], 2), index=tgl)\nprint(omzet.rolling(7).mean().dropna().round(1).tolist())",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi deret waktu",
+    "h": [
+     "Fungsi",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>resample(\"W\").sum()</code>",
+      "total per minggu"
+     ],
+     [
+      "<code>rolling(7).mean()</code>",
+      "rata-rata bergerak 7 baris"
+     ],
+     [
+      "<code>shift(1)</code>",
+      "nilai periode sebelumnya"
+     ],
+     [
+      "<code>pct_change()</code>",
+      "perubahan persen dari periode sebelumnya"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Matplotlib punya dua lapisan: <code>Figure</code> (kanvas) dan <code>Axes</code> (satu area grafik dengan sumbu). Pola <code>fig, ax = plt.subplots()</code> memberi kendali penuh atas setiap Axes. Seaborn bekerja di atas Matplotlib dan menerima DataFrame berbentuk panjang, lalu otomatis mengelompokkan dengan <code>hue</code>.",
+   "### Praktik terbaik di industri",
+   "Judul grafik adalah <b>kesimpulan</b> (\"Jakarta menyumbang 45% omzet\"), bukan deskripsi (\"Omzet per kota\"). Urutkan batang dari besar ke kecil, mulai sumbu batang dari nol, hapus garis dan warna yang tidak perlu, dan beri satu warna sorotan untuk hal yang ingin ditekankan. Simpan dengan <code>dpi=150</code> dan <code>bbox_inches=\"tight\"</code> agar tajam dan tidak terpotong.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pie chart dengan tujuh irisan yang ukurannya mirip. Sumbu batang tidak dimulai dari nol sehingga selisih kecil tampak besar. Label sumbu angka besar tampil sebagai notasi ilmiah (1e6); format dengan <code>FuncFormatter</code>. Grafik kosong saat disimpan karena <code>plt.show()</code> dipanggil sebelum <code>savefig</code>.",
+   "### Catatan mentor",
+   "Satu grafik, satu pesan. Saat presentasi, pembaca hanya melihat grafik beberapa detik; jika pesannya tidak terbaca dari judul, grafik itu gagal."
+  ],
+  "cara": [
+   {
+    "t": "Judul berupa kesimpulan dan batang terurut",
+    "d": null,
+    "code": "import matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport pandas as pd\npenjualan = pd.DataFrame({\n    \"tanggal\": [\"2024-10-01\",\"2024-10-01\",\"2024-10-02\",\"2024-10-03\",\"2024-10-03\",\"2024-10-04\",\"2024-10-05\",\"2024-10-05\"],\n    \"kota\": [\"Jakarta\",\"Bandung\",\"Jakarta\",\"Surabaya\",\"Bandung\",\"Jakarta\",\"Medan\",\"Surabaya\"],\n    \"produk\": [\"Kopi Gayo\",\"Teh Melati\",\"Keripik\",\"Kopi Gayo\",\"Madu Hutan\",\"Teh Melati\",\"Kopi Gayo\",\"Keripik\"],\n    \"jumlah\": [3, 10, 25, 2, 1, 6, 4, 30],\n    \"harga\": [85000, 25000, 15000, 85000, 120000, 25000, 85000, 15000],\n})\n\npenjualan[\"omzet\"] = penjualan[\"jumlah\"] * penjualan[\"harga\"]\nper_kota = penjualan.groupby(\"kota\")[\"omzet\"].sum().sort_values()\nwarna = [\"#c8c8c8\"] * (len(per_kota) - 1) + [\"#d1495b\"]\nfig, ax = plt.subplots(figsize=(6, 3))\nax.barh(per_kota.index, per_kota.values, color=warna)\nporsi = per_kota.iloc[-1] / per_kota.sum()\nax.set_title(f\"{per_kota.index[-1]} menyumbang {porsi:.0%} omzet\")\nfig.savefig(\"omzet_kota.png\", dpi=150, bbox_inches=\"tight\")\nprint(\"tersimpan, porsi terbesar:\", round(porsi, 3))",
+    "lang": "python"
+   },
+   {
+    "t": "Format angka rupiah di sumbu",
+    "d": null,
+    "code": "import matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nfrom matplotlib.ticker import FuncFormatter\n\nbulan = [\"Jan\", \"Feb\", \"Mar\", \"Apr\"]\nomzet = [1_250_000, 1_480_000, 1_390_000, 1_720_000]\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot(bulan, omzet, marker=\"o\")\nax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f\"Rp{v / 1e6:.1f} jt\"))\nfig.savefig(\"tren.png\", dpi=150, bbox_inches=\"tight\")\nprint([t.get_text() for t in ax.get_yticklabels()][:3])",
+    "lang": "python"
+   },
+   {
+    "t": "Seaborn dengan hue",
+    "d": null,
+    "code": "import matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nimport seaborn as sns\n\nrng = np.random.default_rng(0)\ndf = pd.DataFrame({\"kota\": np.repeat([\"Jakarta\", \"Medan\"], 100),\n                   \"belanja\": np.r_[rng.normal(300, 60, 100), rng.normal(220, 40, 100)]})\nfig, ax = plt.subplots(figsize=(6, 3))\nsns.boxplot(data=df, x=\"kota\", y=\"belanja\", ax=ax)\nfig.savefig(\"box.png\", dpi=150, bbox_inches=\"tight\")\nprint(df.groupby(\"kota\")[\"belanja\"].median().round(0))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pertanyaan ke jenis grafik",
+    "h": [
+     "Pertanyaan",
+     "Grafik"
+    ],
+    "r": [
+     [
+      "Siapa paling besar?",
+      "batang horizontal terurut"
+     ],
+     [
+      "Bagaimana trennya?",
+      "garis"
+     ],
+     [
+      "Seperti apa sebarannya?",
+      "histogram, boxplot"
+     ],
+     [
+      "Apakah dua angka berhubungan?",
+      "scatter"
+     ],
+     [
+      "Berapa porsinya?",
+      "batang bertumpuk (pie hanya 2–3 bagian)"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Plotly membuat grafik sebagai objek JSON yang digambar oleh JavaScript di browser, sehingga hover dan zoom terjadi di sisi pengguna tanpa menjalankan Python lagi. Grafik bisa disimpan sebagai satu berkas HTML mandiri.",
+   "Streamlit menjalankan ulang <b>seluruh skrip</b> dari atas setiap kali pengguna mengubah widget. Karena itu pembacaan data yang lambat harus dibungkus <code>@st.cache_data</code> agar tidak diulang setiap klik.",
+   "### Praktik terbaik di industri",
+   "Siapkan data agregat lebih dulu, jangan kirim jutaan baris ke grafik browser. Di Streamlit, cache pembacaan data, letakkan filter di sidebar, dan tampilkan 3–5 metrik utama di atas. Untuk dashboard yang dipakai banyak orang dengan hak akses, Power BI, Looker, atau Tableau sering lebih tepat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Dashboard lambat karena data dibaca ulang setiap interaksi. Berkas HTML Plotly sangat besar karena berisi semua baris mentah. Menjalankan <code>python app.py</code> untuk aplikasi Streamlit; yang benar <code>streamlit run app.py</code>.",
+   "### Catatan mentor",
+   "Dashboard yang baik menjawab pertanyaan rutin tanpa analis. Sebelum membangun, tanyakan ke pengguna: keputusan apa yang diambil setiap minggu dari dashboard ini?"
+  ],
+  "cara": [
+   {
+    "t": "Plotly ke berkas HTML",
+    "d": "Agregasi dulu, baru grafik.",
+    "code": "import pandas as pd\nimport plotly.express as px\n\ndf = pd.DataFrame({\"tanggal\": pd.date_range(\"2024-01-01\", periods=6, freq=\"MS\").repeat(2),\n                   \"kota\": [\"Jakarta\", \"Medan\"] * 6,\n                   \"omzet\": [120, 80, 130, 85, 150, 82, 160, 90, 155, 95, 170, 99]})\nfig = px.line(df, x=\"tanggal\", y=\"omzet\", color=\"kota\", markers=True, title=\"Jakarta tumbuh lebih cepat\")\nfig.write_html(\"tren_kota.html\", include_plotlyjs=\"cdn\")\nprint(\"jumlah garis:\", len(fig.data))",
+    "lang": "python"
+   },
+   {
+    "t": "Cache data di Streamlit",
+    "d": "Bukan untuk dijalankan di sini: simpan sebagai app.py lalu <code>streamlit run app.py</code>.",
+    "code": "import pandas as pd\nimport streamlit as st\n\n@st.cache_data\ndef muat():\n    return pd.read_parquet(\"penjualan.parquet\")\n\ndf = muat()\nkota = st.sidebar.multiselect(\"Kota\", sorted(df[\"kota\"].unique()))\npilih = df[df[\"kota\"].isin(kota)] if kota else df\nkol1, kol2 = st.columns(2)\nkol1.metric(\"Omzet\", f\"Rp {pilih['omzet'].sum():,.0f}\")\nkol2.metric(\"Transaksi\", len(pilih))",
+    "lang": "text"
+   },
+   {
+    "t": "Metrik dengan perubahan",
+    "d": null,
+    "code": "import pandas as pd\n\nbulanan = pd.Series([1_250, 1_480, 1_390, 1_720], index=[\"Jan\", \"Feb\", \"Mar\", \"Apr\"])\nini, lalu = bulanan.iloc[-1], bulanan.iloc[-2]\nprint(f\"Omzet April: Rp{ini:,} rb ({(ini / lalu - 1) * 100:+.1f}% dari Maret)\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat grafik interaktif dan dashboard",
+    "h": [
+     "Alat",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Plotly Express",
+      "grafik interaktif cepat di notebook atau HTML"
+     ],
+     [
+      "Streamlit",
+      "aplikasi data sederhana dari skrip Python"
+     ],
+     [
+      "Dash",
+      "aplikasi analitik besar dan kustom"
+     ],
+     [
+      "Power BI / Looker / Tableau",
+      "dashboard perusahaan dengan hak akses"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>pd.read_sql</code> mengirim teks SQL ke database, database menjalankan query, lalu hanya <b>hasilnya</b> yang dikirim ke Python dan diubah menjadi DataFrame. Karena itu penyaringan dan agregasi di SQL jauh lebih hemat daripada menarik seluruh tabel lalu mengolahnya di pandas.",
+   "<b>Parameter query</b> (<code>?</code> di sqlite3, <code>%s</code> atau <code>:nama</code> di driver lain) dikirim terpisah dari teks SQL, sehingga database tidak pernah menjalankan masukan pengguna sebagai perintah. Ini mencegah SQL injection.",
+   "### Praktik terbaik di industri",
+   "Jangan pernah menyusun SQL dengan f-string dari masukan pengguna; selalu pakai parameter. Simpan query panjang dalam berkas <code>.sql</code> terpisah. Simpan kredensial database di variabel lingkungan, bukan di notebook. DuckDB sangat praktis untuk menjalankan SQL langsung pada DataFrame atau berkas Parquet tanpa server.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menarik <code>SELECT *</code> dari tabel jutaan baris lalu <code>groupby</code> di pandas. Tanggal dari database terbaca sebagai teks: pakai <code>parse_dates</code>. Lupa menutup koneksi; pakai <code>with</code> atau <code>con.close()</code>.",
+   "### Catatan mentor",
+   "Hampir semua lowongan analis menguji SQL. Kombinasi SQL untuk mengambil dan meringkas, lalu pandas untuk langkah lanjutan dan grafik, adalah alur kerja harian analis di perusahaan."
+  ],
+  "cara": [
+   {
+    "t": "Parameter query mencegah SQL injection",
+    "d": null,
+    "code": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\ncon.executescript(\"\"\"\nCREATE TABLE pesanan(id INTEGER, kota TEXT, total INTEGER);\nINSERT INTO pesanan VALUES (1,'Jakarta',255000),(2,'Bandung',250000),(3,'Medan',340000);\n\"\"\")\nmasukan = \"Jakarta' OR '1'='1\"\nbahaya = pd.read_sql(f\"SELECT * FROM pesanan WHERE kota = '{masukan}'\", con)\naman = pd.read_sql(\"SELECT * FROM pesanan WHERE kota = ?\", con, params=(masukan,))\nprint(\"f-string  :\", len(bahaya), \"baris\")\nprint(\"parameter :\", len(aman), \"baris\")",
+    "lang": "python"
+   },
+   {
+    "t": "Agregasi di database, bukan di pandas",
+    "d": null,
+    "code": "import sqlite3\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(0)\nbesar = pd.DataFrame({\"kota\": rng.choice([\"Jakarta\", \"Bandung\", \"Medan\"], 100_000),\n                      \"total\": rng.integers(10_000, 500_000, 100_000)})\ncon = sqlite3.connect(\":memory:\")\nbesar.to_sql(\"pesanan\", con, index=False)\nhasil = pd.read_sql(\"SELECT kota, COUNT(*) AS n, SUM(total) AS omzet FROM pesanan GROUP BY kota\", con)\nprint(hasil)\nprint(\"baris yang dikirim ke pandas:\", len(hasil))",
+    "lang": "python"
+   },
+   {
+    "t": "DuckDB langsung pada DataFrame",
+    "d": null,
+    "code": "import duckdb\nimport pandas as pd\n\npesanan = pd.DataFrame({\"kota\": [\"Jakarta\", \"Bandung\", \"Jakarta\", \"Medan\"],\n                        \"total\": [255000, 250000, 375000, 340000]})\nprint(duckdb.sql(\"SELECT kota, SUM(total) AS omzet FROM pesanan GROUP BY kota ORDER BY omzet DESC\").df())",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pembagian kerja SQL dan pandas",
+    "h": [
+     "Langkah",
+     "Lebih baik di"
+    ],
+    "r": [
+     [
+      "Menyaring baris dan memilih kolom",
+      "SQL"
+     ],
+     [
+      "Join tabel besar dan agregasi",
+      "SQL"
+     ],
+     [
+      "Pembersihan teks rumit, reshape",
+      "pandas"
+     ],
+     [
+      "Grafik dan model",
+      "pandas dan pustaka Python"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-9-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Polars menyimpan data dalam format kolom Apache Arrow dan menjalankan operasi di banyak inti CPU sekaligus. Mode <b>lazy</b> (<code>scan_parquet</code>, <code>.lazy()</code>) tidak langsung mengerjakan apa pun; ia menyusun rencana query, lalu <b>pengoptimal</b> menyusun ulang langkah (misalnya menyaring sebelum membaca kolom lain) sebelum <code>.collect()</code> menjalankannya.",
+   "Parquet menyimpan data per kolom dengan kompresi dan statistik per blok, sehingga pembaca bisa melompati blok yang tidak memenuhi filter dan hanya membaca kolom yang diminta.",
+   "### Praktik terbaik di industri",
+   "Mulai dari pandas untuk data yang muat di memori; beralih ke Polars atau DuckDB saat data puluhan juta baris atau pandas terasa lambat. Gunakan mode lazy untuk berkas besar. Dask dan PySpark dipakai saat data tersebar di banyak berkas atau mesin, biasanya dikelola tim data engineering.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis kode Polars dengan gaya pandas (<code>df[\"kolom\"]</code> dalam perulangan) sehingga kehilangan keunggulannya; pakai ekspresi <code>pl.col</code>. Lupa <code>.collect()</code> sehingga yang tercetak adalah rencana query. Mengonversi bolak-balik ke pandas di tengah alur sehingga lambat.",
+   "### Catatan mentor",
+   "Anda tidak perlu menguasai semua alat. Pahami kapan pandas tidak cukup, dan kuasai satu alternatif (Polars atau DuckDB) dengan baik."
+  ],
+  "cara": [
+   {
+    "t": "Ekspresi Polars",
+    "d": null,
+    "code": "import polars as pl\n\ndf = pl.DataFrame({\"kota\": [\"Jakarta\", \"Bandung\", \"Jakarta\", \"Medan\"],\n                   \"status\": [\"selesai\", \"batal\", \"selesai\", \"selesai\"],\n                   \"omzet\": [255000, 250000, 375000, 340000]})\nhasil = (df.filter(pl.col(\"status\") == \"selesai\")\n           .group_by(\"kota\")\n           .agg(pl.col(\"omzet\").sum().alias(\"omzet\"), pl.len().alias(\"n\"))\n           .sort(\"omzet\", descending=True))\nprint(hasil)",
+    "lang": "python"
+   },
+   {
+    "t": "Lazy: rencana dulu, kerja kemudian",
+    "d": null,
+    "code": "import polars as pl\n\ndf = pl.DataFrame({\"kota\": [\"Jakarta\", \"Bandung\", \"Jakarta\"], \"omzet\": [255000, 250000, 375000]})\nrencana = df.lazy().filter(pl.col(\"omzet\") > 250000).select(\"kota\")\nprint(type(rencana).__name__)\nprint(rencana.collect())",
+    "lang": "python"
+   },
+   {
+    "t": "Parquet lebih kecil dari CSV",
+    "d": null,
+    "code": "import os\nimport tempfile\nimport numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(0)\ndf = pd.DataFrame({\"kota\": rng.choice([\"Jakarta\", \"Bandung\", \"Medan\"], 200_000),\n                   \"omzet\": rng.integers(10_000, 500_000, 200_000)})\nfolder = tempfile.mkdtemp()\ndf.to_csv(os.path.join(folder, \"d.csv\"), index=False)\ndf.to_parquet(os.path.join(folder, \"d.parquet\"))\nfor nama in [\"d.csv\", \"d.parquet\"]:\n    print(nama, os.path.getsize(os.path.join(folder, nama)) // 1024, \"KB\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai apa",
+    "h": [
+     "Alat",
+     "Ukuran data",
+     "Ciri"
+    ],
+    "r": [
+     [
+      "pandas",
+      "muat di memori (hingga jutaan baris)",
+      "ekosistem paling luas"
+     ],
+     [
+      "Polars / DuckDB",
+      "puluhan juta baris di satu mesin",
+      "multi-core, lazy, cepat"
+     ],
+     [
+      "Dask",
+      "lebih besar dari memori, gaya pandas",
+      "dipecah per bagian"
+     ],
+     [
+      "PySpark",
+      "terabyte di banyak mesin",
+      "klaster, dikelola data engineer"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-9-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Semua model scikit-learn punya antarmuka sama: <code>fit(X, y)</code> mempelajari parameter dari data latih, <code>predict(X)</code> menebak, <code>score(X, y)</code> menilai (R² untuk regresi, akurasi untuk klasifikasi). R² = 1 − (galat model ÷ galat menebak rata-rata), jadi R² 0 berarti tidak lebih baik dari menebak rata-rata.",
+   "Data uji harus tidak pernah dilihat saat latih. Jika model dinilai pada data latih, ia bisa terlihat sempurna hanya karena menghafal.",
+   "### Praktik terbaik di industri",
+   "Selalu bandingkan dengan <b>patokan</b> sederhana (menebak rata-rata atau kelas terbanyak). Tetapkan <code>random_state</code> agar hasil bisa diulang. Untuk uji beda dua kelompok (misalnya uji A/B), <code>scipy.stats</code> menyediakan t-test; laporkan juga besar selisihnya, bukan hanya p-value.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memberi <code>predict</code> daftar angka padahal model dilatih dengan DataFrame bernama kolom; buat DataFrame dengan kolom yang sama. Menilai model pada data latih. Menyimpulkan \"berbeda signifikan\" dari p-value tanpa melihat selisihnya yang mungkin sangat kecil.",
+   "### Catatan mentor",
+   "Untuk analis data, machine learning sering dipakai sebagai alat bantu: prediksi sederhana atau segmentasi. Pemahaman tentang data uji dan patokan jauh lebih penting daripada menghafal banyak algoritma."
+  ],
+  "cara": [
+   {
+    "t": "Model lawan patokan rata-rata",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nrng = np.random.default_rng(0)\ndf = pd.DataFrame({\"iklan_juta\": rng.uniform(1, 10, 80), \"diskon_persen\": rng.uniform(0, 30, 80)})\ndf[\"omzet_juta\"] = 20 + 3 * df[\"iklan_juta\"] + 0.5 * df[\"diskon_persen\"] + rng.normal(0, 3, 80)\nX, y = df[[\"iklan_juta\", \"diskon_persen\"]], df[\"omzet_juta\"]\nX_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=0.25, random_state=42)\nprint(\"patokan R2:\", round(DummyRegressor().fit(X_latih, y_latih).score(X_uji, y_uji), 3))\nmodel = LinearRegression().fit(X_latih, y_latih)\nprint(\"model R2  :\", round(model.score(X_uji, y_uji), 3))\nprint(\"koefisien :\", model.coef_.round(2))",
+    "lang": "python"
+   },
+   {
+    "t": "predict dengan DataFrame berkolom sama",
+    "d": null,
+    "code": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nX = pd.DataFrame({\"iklan_juta\": [1, 3, 5, 7], \"diskon_persen\": [0, 10, 5, 20]})\ny = [25, 36, 38, 51]\nmodel = LinearRegression().fit(X, y)\nbaru = pd.DataFrame({\"iklan_juta\": [5], \"diskon_persen\": [10]})\nprint(model.predict(baru).round(1))",
+    "lang": "python"
+   },
+   {
+    "t": "Uji t untuk dua kelompok",
+    "d": null,
+    "code": "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(1)\nlama = rng.normal(250, 60, 200)\nbaru = rng.normal(262, 60, 200)\nt, p = stats.ttest_ind(baru, lama)\nprint(f\"selisih rata-rata: {baru.mean() - lama.mean():.1f} ribu\")\nprint(f\"p-value          : {p:.3f}\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pola scikit-learn",
+    "h": [
+     "Metode",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>fit(X, y)</code>",
+      "belajar dari data latih"
+     ],
+     [
+      "<code>predict(X)</code>",
+      "menebak data baru"
+     ],
+     [
+      "<code>score(X, y)</code>",
+      "R² atau akurasi"
+     ],
+     [
+      "<code>train_test_split</code>",
+      "memisahkan data latih dan uji"
+     ]
+    ]
+   }
+  ]
+ },
+ "pda-10-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek ini merangkai seluruh jalur: membaca CSV berantakan (sep <code>;</code>, desimal koma), membersihkan teks, harga, dan tanggal, menangani nilai hilang dan transaksi ganda, meringkas dengan groupby dan pivot, menandai outlier, lalu menyampaikan tiga rekomendasi. Setiap langkah mengubah data mentah menjadi data bersih yang bisa dipercaya, dan setiap keputusan dicatat.",
+   "### Praktik terbaik di industri",
+   "Struktur notebook: ringkasan eksekutif di atas, lalu bagian bersih–eksplorasi–kesimpulan. Buat <b>log pembersihan</b>: berapa baris masuk, berapa dibuang di setiap langkah, dan alasannya. Setiap rekomendasi harus menyebut angka pendukung dan tindakan yang bisa dilakukan minggu ini.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung menghitung omzet sebelum membersihkan harga \"Rp\". Membuang semua baris yang ada nilai kosongnya. Grafik tanpa judul kesimpulan. Rekomendasi umum seperti \"tingkatkan penjualan\" tanpa target dan tanpa angka. Jalankan Restart & Run All sebelum mengumpulkan.",
+   "### Catatan mentor",
+   "Proyek ini layak masuk portofolio. Tulis README singkat: pertanyaan, data, tiga temuan, tiga rekomendasi, dan batasan data. Perekrut membaca README lebih dulu daripada kode."
+  ],
+  "cara": [
+   {
+    "t": "Membaca dan membersihkan ekspor kasir",
+    "d": null,
+    "code": "import io\nimport pandas as pd\n\nmentah = \"\"\"tanggal;kota;produk;harga;jumlah\n01/10/2024; jakarta ;Kopi Gayo;Rp 85.000;3\n01/10/2024;BANDUNG;Teh Melati;Rp 25.000;10\n01/10/2024;BANDUNG;Teh Melati;Rp 25.000;10\n02/10/2024;;Keripik;Rp 15.000;25\n03/10/2024;Medan;Madu Hutan;Rp 120.000;\n\"\"\"\ndf = pd.read_csv(io.StringIO(mentah), sep=\";\")\nlog = [(\"dibaca\", len(df))]\ndf = df.drop_duplicates()\nlog.append((\"buang duplikat\", len(df)))\ndf[\"kota\"] = df[\"kota\"].str.strip().str.title().fillna(\"Tidak diketahui\")\ndf[\"harga\"] = pd.to_numeric(df[\"harga\"].str.replace(r\"[^0-9]\", \"\", regex=True))\ndf[\"tanggal\"] = pd.to_datetime(df[\"tanggal\"], format=\"%d/%m/%Y\")\ndf = df.dropna(subset=[\"jumlah\"])\nlog.append((\"buang jumlah kosong\", len(df)))\ndf[\"omzet\"] = df[\"harga\"] * df[\"jumlah\"]\nprint(df)\nprint(log)",
+    "lang": "python"
+   },
+   {
+    "t": "Ringkasan untuk tiga pertanyaan bisnis",
+    "d": null,
+    "code": "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(3)\nn = 300\ndf = pd.DataFrame({\"tanggal\": pd.to_datetime(\"2024-08-01\") + pd.to_timedelta(rng.integers(0, 92, n), unit=\"D\"),\n                   \"kota\": rng.choice([\"Jakarta\", \"Bandung\", \"Medan\", \"Surabaya\"], n, p=[0.4, 0.25, 0.15, 0.2]),\n                   \"produk\": rng.choice([\"Kopi Gayo\", \"Teh Melati\", \"Keripik\", \"Madu Hutan\"], n),\n                   \"omzet\": rng.integers(15_000, 400_000, n)})\nprint(\"1) Kota penyumbang omzet:\")\nprint((df.groupby(\"kota\")[\"omzet\"].sum() / df[\"omzet\"].sum() * 100).round(1).sort_values(ascending=False))\nprint(\"2) Produk per bulan:\")\nprint(df.pivot_table(index=df[\"tanggal\"].dt.month, columns=\"produk\", values=\"omzet\", aggfunc=\"sum\").round(-3))\nq1, q3 = df[\"omzet\"].quantile([0.25, 0.75])\nprint(\"3) Transaksi di atas batas IQR:\", (df[\"omzet\"] > q3 + 1.5 * (q3 - q1)).sum())",
+    "lang": "python"
+   },
+   {
+    "t": "Ringkasan eksekutif lima kalimat",
+    "d": null,
+    "code": "Ringkasan untuk manajer toko (Agustus-Oktober 2024)\n1. Jakarta menyumbang sekitar 40% omzet; Medan paling kecil.\n2. Teh Melati naik setiap bulan, Madu Hutan turun di Oktober.\n3. 12 transaksi ganda dan 4 transaksi tanpa jumlah dibuang dari analisis.\n4. Rekomendasi: promo bundling Madu Hutan + Kopi Gayo di Jakarta minggu depan.\n5. Batasan: data tidak mencakup penjualan online, jadi porsi kota bisa bergeser.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Log pembersihan",
+    "h": [
+     "Langkah",
+     "Contoh catatan"
+    ],
+    "r": [
+     [
+      "Duplikat",
+      "1 baris impor ulang dibuang"
+     ],
+     [
+      "Teks kota",
+      "spasi dan kapital dirapikan, kosong menjadi \"Tidak diketahui\""
+     ],
+     [
+      "Harga",
+      "\"Rp\" dan titik dihapus, diubah ke angka"
+     ],
+     [
+      "Jumlah kosong",
+      "1 baris dibuang karena omzet tidak bisa dihitung"
+     ]
+    ]
+   }
+  ]
+ }
+}
