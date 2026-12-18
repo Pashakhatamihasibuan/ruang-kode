@@ -1,0 +1,1766 @@
+{
+ "fe-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat Anda mengetik alamat, browser melakukan beberapa langkah: <b>DNS</b> mengubah nama domain menjadi alamat IP, lalu browser membuka koneksi <b>TCP</b> (atau <b>QUIC</b> untuk HTTP/3), melakukan jabat tangan <b>TLS</b> agar koneksi terenkripsi, baru mengirim permintaan HTTP. Setiap permintaan berisi metode (GET, POST), alamat, dan header; setiap respons berisi kode status, header, dan isi (body).",
+   "HTTP/2 dan HTTP/3 mengirim banyak file sekaligus dalam satu koneksi, sehingga trik lama seperti menggabungkan semua gambar menjadi satu sprite tidak lagi wajib. Cache diatur oleh header <code>Cache-Control</code>. File dengan nama berisi hash (<code>app.3f9a1c.js</code>) aman disimpan setahun (<code>immutable</code>) karena isinya berubah berarti namanya ikut berubah. HTML diberi <code>no-cache</code> agar browser selalu bertanya ke server apakah ada versi baru (lewat <code>ETag</code> dan status <code>304 Not Modified</code>).",
+   "### Praktik terbaik di industri",
+   "Selalu HTTPS, termasuk untuk situs kecil (gratis lewat Let's Encrypt atau otomatis di Vercel dan Netlify). Pakai metode sesuai artinya: GET untuk membaca (tidak boleh mengubah data), POST untuk membuat, PATCH atau PUT untuk mengubah, DELETE untuk menghapus. Kembalikan kode status yang tepat dari API (201 setelah membuat, 404 jika tidak ada, 422 untuk input salah). Taruh aset statis di CDN dengan cache panjang dan nama berhash.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pengguna masih melihat versi lama setelah rilis: HTML ikut di-cache lama. API mengembalikan 200 untuk semua hal, termasuk error, sehingga frontend sulit membedakan. Memanggil <code>http://</code> dari halaman <code>https://</code> diblokir browser (*mixed content*). Buka DevTools tab <b>Network</b>: klik satu permintaan untuk melihat header, status, waktu (DNS, TLS, menunggu server), dan kolom Size yang menunjukkan \"(disk cache)\" bila diambil dari cache.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik: <b>\"Apa yang terjadi saat Anda mengetik URL dan menekan Enter?\"</b> Jawab berurutan: DNS, TCP/TLS, permintaan HTTP, respons, lalu browser mem-parse dan menggambar halaman (pelajaran berikutnya). Pertanyaan lain: <b>\"Apa beda 401 dan 403?\"</b> (belum login lawan sudah login tetapi tidak berhak)."
+  ],
+  "cara": [
+   {
+    "t": "Melihat permintaan dan respons dengan curl",
+    "d": "-I hanya menampilkan header.",
+    "code": "curl -I https://example.com\n# HTTP/2 200\n# content-type: text/html; charset=UTF-8\n# cache-control: max-age=604800\n# etag: \"84238dfc8092e5d9c0dac8ef93371a07\"",
+    "lang": "bash"
+   },
+   {
+    "t": "Permintaan GET dan POST dari JavaScript",
+    "d": "fetch mengembalikan status dan header yang sama dengan tab Network.",
+    "code": "const res = await fetch(\"https://httpbin.org/post\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ produk: \"Kopi Gayo\", jumlah: 2 }),\n});\nconsole.log(res.status, res.headers.get(\"content-type\"));\nconst data = await res.json();\nconsole.log(data.json);",
+    "lang": "js"
+   },
+   {
+    "t": "Strategi cache untuk aset dan HTML",
+    "d": null,
+    "code": "# aset dengan hash di nama file: simpan selamanya\nGET /assets/app.3f9a1c.js\ncache-control: public, max-age=31536000, immutable\n\n# HTML: selalu cek versi baru\nGET /\ncache-control: no-cache\netag: \"v42\"\n\n# kunjungan berikutnya, browser bertanya:\nGET /\nif-none-match: \"v42\"\n# server menjawab tanpa body jika belum berubah:\nHTTP/2 304 Not Modified",
+    "lang": "text"
+   },
+   {
+    "t": "Menangani kode status di frontend",
+    "d": null,
+    "code": "function pesanUntuk(status) {\n  if (status >= 200 && status < 300) return \"berhasil\";\n  if (status === 401) return \"silakan masuk dulu\";\n  if (status === 403) return \"Anda tidak punya akses\";\n  if (status === 404) return \"data tidak ditemukan\";\n  if (status === 422) return \"periksa kembali isian form\";\n  if (status >= 500) return \"server sedang bermasalah, coba lagi\";\n  return \"terjadi kesalahan\";\n}\n\nfor (const s of [201, 401, 404, 422, 503]) console.log(s, pesanUntuk(s));",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kode status yang sering ditemui",
+    "h": [
+     "Kode",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>200</code>, <code>201</code>",
+      "berhasil, berhasil dibuat",
+      "ambil produk, buat pesanan"
+     ],
+     [
+      "<code>301</code>, <code>302</code>, <code>304</code>",
+      "pindah permanen, sementara, belum berubah",
+      "ganti domain, cache"
+     ],
+     [
+      "<code>400</code>, <code>422</code>",
+      "permintaan salah, isian tidak valid",
+      "JSON rusak, email kosong"
+     ],
+     [
+      "<code>401</code>, <code>403</code>",
+      "belum login, tidak berhak",
+      "sesi habis, bukan admin"
+     ],
+     [
+      "<code>404</code>, <code>429</code>",
+      "tidak ditemukan, terlalu banyak permintaan",
+      "alamat salah, kena batas"
+     ],
+     [
+      "<code>500</code>, <code>503</code>",
+      "error server, server tidak tersedia",
+      "bug, sedang maintenance"
+     ]
+    ]
+   },
+   {
+    "c": "Metode HTTP",
+    "h": [
+     "Metode",
+     "Fungsi",
+     "Aman diulang?"
+    ],
+    "r": [
+     [
+      "GET",
+      "membaca data",
+      "ya"
+     ],
+     [
+      "POST",
+      "membuat data baru",
+      "tidak"
+     ],
+     [
+      "PUT",
+      "mengganti seluruh data",
+      "ya"
+     ],
+     [
+      "PATCH",
+      "mengubah sebagian data",
+      "tergantung"
+     ],
+     [
+      "DELETE",
+      "menghapus",
+      "ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Browser mengubah HTML menjadi pohon <b>DOM</b> dan CSS menjadi <b>CSSOM</b>. Keduanya digabung menjadi <b>render tree</b> (hanya elemen yang terlihat). Lalu tahap <b>layout</b> menghitung posisi dan ukuran setiap kotak, <b>paint</b> mewarnai piksel, dan <b>composite</b> menyusun lapisan-lapisan menjadi gambar akhir di layar, sering dengan bantuan GPU.",
+   "<code>&lt;script&gt;</code> biasa di <code>&lt;head&gt;</code> <b>menghentikan</b> parsing HTML sampai script selesai diunduh dan dijalankan; CSS di <code>&lt;head&gt;</code> menahan tampilan pertama sampai selesai dimuat. Karena itu <code>defer</code> dan <code>type=\"module\"</code> membuat script diunduh paralel dan dijalankan setelah HTML selesai di-parse.",
+   "Setiap kali JavaScript mengubah ukuran atau posisi, browser harus mengulang layout (*reflow*); jika membaca ukuran (<code>offsetHeight</code>) tepat setelah menulis gaya, browser dipaksa menghitung layout saat itu juga. Mengubah <code>transform</code> dan <code>opacity</code> hanya memicu composite, sehingga paling ringan.",
+   "### Praktik terbaik di industri",
+   "Taruh CSS penting di <code>&lt;head&gt;</code> dan script dengan <code>defer</code> atau <code>type=\"module\"</code>. Kumpulkan pembacaan ukuran dulu, baru penulisan gaya, agar tidak terjadi *layout thrashing*. Untuk animasi, pakai <code>transform</code> dan <code>opacity</code>, dan <code>requestAnimationFrame</code> jika memakai JavaScript. Beri ukuran pada gambar dan iklan agar halaman tidak melompat saat dimuat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Halaman putih lama sebelum tampil: ada script besar tanpa <code>defer</code> di <code>&lt;head&gt;</code> atau CSS dari domain lambat. Animasi patah-patah karena menganimasikan <code>top</code> atau <code>width</code>. Loop yang membaca <code>offsetWidth</code> lalu mengubah <code>style.width</code> di setiap putaran. Rekam di DevTools tab <b>Performance</b>: blok ungu adalah layout dan rendering, hijau adalah paint; peringatan *Forced reflow* menunjukkan baris kode penyebabnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan critical rendering path\"</b> dan <b>\"Apa beda async dan defer?\"</b> Jawaban kedua: keduanya mengunduh paralel; <code>async</code> menjalankan begitu selesai unduh (urutan tidak dijamin), <code>defer</code> menunggu HTML selesai dan menjaga urutan."
+  ],
+  "cara": [
+   {
+    "t": "Posisi script yang benar",
+    "d": "defer: unduh paralel, jalankan setelah HTML selesai.",
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <link rel=\"stylesheet\" href=\"/gaya.css\">\n  <script src=\"/app.js\" defer></script>\n  <script type=\"module\" src=\"/fitur.js\"></script>\n  <script src=\"https://analitik.contoh.id/a.js\" async></script>\n</head>\n<body>\n  <h1>Toko Nusantara</h1>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Pipeline render dalam urutan",
+    "d": null,
+    "code": "HTML  ──parse──>  DOM ─┐\n                      ├─>  Render tree  ─>  Layout  ─>  Paint  ─>  Composite\nCSS   ──parse──> CSSOM┘\n\nubah width/top/margin  -> layout + paint + composite  (berat)\nubah color/background  -> paint + composite\nubah transform/opacity -> composite saja               (paling ringan)",
+    "lang": "text"
+   },
+   {
+    "t": "Menghindari layout thrashing",
+    "d": "Baca semua ukuran dulu, baru tulis.",
+    "code": "// lambat: baca-tulis bergantian, layout dihitung ulang di setiap putaran\n// for (const el of kartu) el.style.height = el.offsetWidth * 0.75 + \"px\";\n\n// cepat: kumpulkan pembacaan, lalu tulis sekaligus\nconst kartu = document.querySelectorAll(\".kartu\");\nconst lebar = Array.from(kartu, (el) => el.offsetWidth);\nkartu.forEach((el, i) => {\n  el.style.height = lebar[i] * 0.75 + \"px\";\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Animasi dengan requestAnimationFrame",
+    "d": "Satu perubahan per frame, hanya transform.",
+    "code": "const bola = document.querySelector(\"#bola\");\nlet x = 0;\n\nfunction gerak() {\n  x += 4;\n  bola.style.transform = `translateX(${x}px)`;\n  if (x < 300) requestAnimationFrame(gerak);\n}\nrequestAnimationFrame(gerak);",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "async lawan defer",
+    "h": [
+     "",
+     "tanpa atribut",
+     "`async`",
+     "`defer`"
+    ],
+    "r": [
+     [
+      "Unduh",
+      "menghentikan parsing",
+      "paralel",
+      "paralel"
+     ],
+     [
+      "Dijalankan",
+      "segera",
+      "begitu selesai unduh",
+      "setelah HTML selesai"
+     ],
+     [
+      "Urutan antarscript",
+      "terjaga",
+      "tidak dijamin",
+      "terjaga"
+     ],
+     [
+      "Cocok untuk",
+      "jarang dipakai lagi",
+      "analitik, iklan",
+      "kode aplikasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-3-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "JavaScript punya satu <b>call stack</b>: fungsi yang sedang berjalan ditumpuk dan diselesaikan satu per satu. Pekerjaan yang butuh waktu (timer, permintaan jaringan, klik) diserahkan ke <b>Web API</b> milik browser atau ke Node.js. Saat selesai, callback-nya dimasukkan ke antrean.",
+   "Ada dua antrean utama. <b>Microtask</b> berisi callback Promise (<code>.then</code>, kode setelah <code>await</code>) dan <code>queueMicrotask</code>. <b>Macrotask</b> (task) berisi <code>setTimeout</code>, <code>setInterval</code>, dan event. <b>Event loop</b> terus mengulang: jalankan satu task, lalu kosongkan <b>semua</b> microtask, lalu beri browser kesempatan menggambar ulang layar, lalu ambil task berikutnya.",
+   "Akibatnya, <code>setTimeout(fn, 0)</code> tidak berjalan seketika: ia menunggu kode sinkron selesai dan semua microtask habis. Dan kode sinkron yang lama (misalnya loop jutaan kali) membuat halaman <b>membeku</b>, karena event loop tidak bisa memproses klik atau menggambar ulang.",
+   "### Praktik terbaik di industri",
+   "Jangan jalankan perhitungan berat di thread utama; pecah menjadi potongan kecil dengan <code>setTimeout</code> atau <code>scheduler.yield()</code>, atau pindahkan ke <b>Web Worker</b>. Pakai <code>async</code>/<code>await</code> untuk alur asinkron agar mudah dibaca. Jalankan permintaan yang tidak saling bergantung secara paralel dengan <code>Promise.all</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira <code>setTimeout(fn, 0)</code> berjalan sebelum <code>.then</code>. Lupa <code>await</code> sehingga mendapat Promise, bukan nilai. Loop microtask tanpa akhir (Promise yang terus menjadwalkan Promise baru) juga membekukan halaman, sama seperti loop sinkron. Di DevTools tab Performance, tugas yang lebih dari 50 ms ditandai segitiga merah sebagai *Long Task*.",
+   "### Catatan mentor",
+   "Soal urutan log (\"apa keluaran kode ini?\") hampir pasti muncul di tes teknis JavaScript. Kuncinya: semua kode sinkron dulu, lalu semua microtask, lalu satu macrotask, lalu microtask yang muncul darinya, dan seterusnya. Latih dengan menebak urutan sebelum menjalankan kode."
+  ],
+  "cara": [
+   {
+    "t": "Urutan sinkron, microtask, macrotask",
+    "d": null,
+    "code": "console.log(\"1 sinkron\");\nsetTimeout(() => console.log(\"5 macrotask: setTimeout\"), 0);\nPromise.resolve().then(() => console.log(\"3 microtask: then\"));\nqueueMicrotask(() => console.log(\"4 microtask: queueMicrotask\"));\nconsole.log(\"2 sinkron\");",
+    "lang": "js"
+   },
+   {
+    "t": "await juga menjadwalkan microtask",
+    "d": "Kode setelah await berjalan sebagai microtask.",
+    "code": "async function ambil() {\n  console.log(\"b: di dalam fungsi, sebelum await\");\n  await null;\n  console.log(\"d: setelah await (microtask)\");\n}\n\nconsole.log(\"a: mulai\");\nambil();\nconsole.log(\"c: kode sinkron berikutnya\");\nsetTimeout(() => console.log(\"e: timer\"), 0);",
+    "lang": "js"
+   },
+   {
+    "t": "Microtask dari dalam macrotask",
+    "d": "Setelah setiap task, semua microtask dikosongkan dulu.",
+    "code": "setTimeout(() => {\n  console.log(\"timer 1\");\n  Promise.resolve().then(() => console.log(\"  then di dalam timer 1\"));\n}, 0);\nsetTimeout(() => console.log(\"timer 2\"), 0);",
+    "lang": "js"
+   },
+   {
+    "t": "Memecah pekerjaan berat",
+    "d": "Halaman tetap responsif karena event loop sempat bernapas.",
+    "code": "function prosesBertahap(data, ukuranPotong, selesai) {\n  let i = 0;\n  let total = 0;\n  function potong() {\n    const akhir = Math.min(i + ukuranPotong, data.length);\n    for (; i < akhir; i++) total += data[i];\n    if (i < data.length) setTimeout(potong, 0);   // beri jeda ke event loop\n    else selesai(total);\n  }\n  potong();\n}\n\nconst angka = Array.from({ length: 100000 }, (_, k) => k);\nprosesBertahap(angka, 10000, (t) => console.log(\"total:\", t));\nconsole.log(\"halaman tetap bisa diklik selama proses\");",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Antrean di event loop",
+    "h": [
+     "Antrean",
+     "Isi",
+     "Kapan dijalankan"
+    ],
+    "r": [
+     [
+      "Call stack",
+      "kode sinkron",
+      "langsung"
+     ],
+     [
+      "Microtask",
+      "<code>.then</code>, <code>await</code>, <code>queueMicrotask</code>",
+      "setelah stack kosong, semuanya sampai habis"
+     ],
+     [
+      "Macrotask",
+      "<code>setTimeout</code>, <code>setInterval</code>, event, pesan",
+      "satu per putaran, setelah microtask habis"
+     ],
+     [
+      "Render",
+      "menggambar ulang layar",
+      "di sela putaran, sekitar 60 kali per detik"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-3-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Modul ES</b> (ESM) adalah sistem modul resmi JavaScript. Setiap file adalah modul dengan cakupan sendiri: variabel di dalamnya tidak bocor ke global. <code>export</code> membuka sesuatu untuk file lain, <code>import</code> mengambilnya. Impor bersifat <b>statis</b>: ditentukan sebelum kode dijalankan, sehingga alat build bisa menganalisis dan membuang kode yang tidak dipakai (*tree shaking*).",
+   "Setiap modul hanya dijalankan <b>sekali</b>, meskipun diimpor dari banyak file; semua pengimpor berbagi instance yang sama. Nilai yang diimpor adalah <b>ikatan hidup</b> (*live binding*): jika modul asal mengubah variabel yang diekspor, pengimpor melihat nilai barunya. <code>import()</code> dengan kurung adalah impor <b>dinamis</b> yang mengembalikan Promise, dipakai untuk memuat kode hanya saat dibutuhkan.",
+   "Di Node.js ada sistem lama <b>CommonJS</b> (<code>require</code>, <code>module.exports</code>). Proyek baru sebaiknya memakai ESM dengan <code>\"type\": \"module\"</code> di <code>package.json</code>.",
+   "### Praktik terbaik di industri",
+   "Utamakan <b>named export</b>; nama yang sama di semua file memudahkan pencarian dan refactor. Default export cukup untuk satu hal utama per file (misalnya komponen halaman). Satu file, satu tanggung jawab. Hindari file <code>index.js</code> yang mengekspor ulang semuanya (*barrel*) di proyek besar karena bisa memperlambat build dan tes. Pakai <code>import()</code> untuk fitur berat yang jarang dipakai.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"Cannot use import statement outside a module\": di browser lupa <code>type=\"module\"</code>, di Node lupa <code>\"type\": \"module\"</code>. Di browser, path harus lengkap dengan ekstensi (<code>./format.js</code>). Membuka file HTML langsung (<code>file://</code>) membuat modul diblokir CORS; jalankan server lokal (<code>npx serve</code> atau Vite). *Circular import* (A mengimpor B, B mengimpor A) dapat menghasilkan <code>undefined</code>; pindahkan kode bersama ke file ketiga.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda CommonJS dan ES Module?\"</b> (sinkron lawan statis dan asinkron, <code>require</code> lawan <code>import</code>, dukungan tree shaking) dan <b>\"Apa itu tree shaking?\"</b>. Kerapian pembagian modul juga sering dinilai saat review tugas take-home."
+  ],
+  "cara": [
+   {
+    "t": "Named export dan default export",
+    "d": null,
+    "code": "// format.js\nexport function rupiah(n) {\n  return \"Rp\" + n.toLocaleString(\"id-ID\");\n}\nexport const PAJAK = 0.11;\nexport default function judul(s) {\n  return s[0].toUpperCase() + s.slice(1);\n}\n\n// main.js\nimport judul, { rupiah, PAJAK } from \"./format.js\";\nimport * as fmt from \"./format.js\";       // semua dalam satu objek\n\nconsole.log(judul(\"kopi\"), rupiah(85000), PAJAK);\nconsole.log(fmt.rupiah(1000));",
+    "lang": "js"
+   },
+   {
+    "t": "Memakai modul di browser",
+    "d": null,
+    "code": "<!-- index.html -->\n<script type=\"module\" src=\"./main.js\"></script>\n\n<!-- atau langsung di dalam HTML -->\n<script type=\"module\">\n  import { rupiah } from \"./format.js\";\n  document.querySelector(\"#harga\").textContent = rupiah(85000);\n</script>",
+    "lang": "html"
+   },
+   {
+    "t": "Modul dijalankan sekali dan berbagi keadaan",
+    "d": null,
+    "code": "// keranjang.js\nexport let jumlah = 0;\nexport function tambah() {\n  jumlah++;\n}\nconsole.log(\"keranjang.js dijalankan\");   // hanya muncul sekali\n\n// a.js\nimport { tambah } from \"./keranjang.js\";\ntambah();\n\n// b.js\nimport { jumlah } from \"./keranjang.js\";\nimport \"./a.js\";\nconsole.log(\"jumlah dilihat dari b.js:\", jumlah);   // 1 (live binding)",
+    "lang": "js"
+   },
+   {
+    "t": "Impor dinamis untuk fitur berat",
+    "d": "Kode grafik hanya diunduh saat tombol diklik.",
+    "code": "const tombol = document.querySelector(\"#lihat-grafik\");\n\ntombol.addEventListener(\"click\", async () => {\n  tombol.disabled = true;\n  const { gambarGrafik } = await import(\"./grafik.js\");\n  gambarGrafik(document.querySelector(\"#kanvas\"));\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "CommonJS lawan ES Module",
+    "h": [
+     "",
+     "CommonJS",
+     "ES Module"
+    ],
+    "r": [
+     [
+      "Sintaks",
+      "<code>require()</code>, <code>module.exports</code>",
+      "<code>import</code>, <code>export</code>"
+     ],
+     [
+      "Dimuat",
+      "sinkron, saat baris dijalankan",
+      "statis, dianalisis sebelum dijalankan"
+     ],
+     [
+      "Tree shaking",
+      "sulit",
+      "didukung"
+     ],
+     [
+      "Di browser",
+      "tidak (perlu bundler)",
+      "ya, <code>type=\"module\"</code>"
+     ],
+     [
+      "Dipakai di",
+      "proyek Node lama",
+      "proyek baru"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-3-9": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Browser menyediakan banyak <b>Web API</b> di luar bahasa JavaScript itu sendiri. <code>localStorage</code> menyimpan pasangan kunci dan nilai berupa <b>teks</b> yang bertahan setelah browser ditutup, sekitar 5 MB per domain; <code>sessionStorage</code> sama tetapi hilang saat tab ditutup. Keduanya <b>sinkron</b>, jadi membaca dan menulis data besar bisa memperlambat halaman. Untuk data besar atau terstruktur, ada <b>IndexedDB</b> yang asinkron.",
+   "Observer memberi tahu Anda saat sesuatu berubah tanpa harus terus memeriksa. <code>IntersectionObserver</code> memberi kabar saat elemen masuk atau keluar layar (untuk lazy load dan infinite scroll), <code>ResizeObserver</code> saat ukuran elemen berubah, <code>MutationObserver</code> saat isi DOM berubah. Semuanya lebih hemat daripada mendengarkan event <code>scroll</code> lalu menghitung posisi sendiri.",
+   "Objek <code>navigator</code> berisi informasi dan kemampuan perangkat: <code>navigator.onLine</code>, <code>navigator.clipboard</code>, <code>navigator.share</code> (bagikan bawaan HP), dan <code>navigator.geolocation</code>.",
+   "### Praktik terbaik di industri",
+   "Simpan hanya data kecil yang tidak rahasia di <code>localStorage</code> (preferensi tema, draf keranjang); <b>jangan</b> token login, karena script apa pun di halaman bisa membacanya. Bungkus <code>JSON.parse</code> dan <code>setItem</code> dengan <code>try/catch</code> karena data bisa rusak dan kuota bisa penuh (atau storage diblokir di mode privat). Beri versi pada kunci (<code>keranjang:v2</code>) agar perubahan format tidak merusak data lama. Putuskan observer dengan <code>disconnect()</code> saat tidak dibutuhkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyimpan objek tanpa <code>JSON.stringify</code> sehingga yang tersimpan adalah teks <code>\"[object Object]\"</code>. Membaca angka dari storage lalu menjumlahkannya tanpa <code>Number()</code> sehingga hasilnya digabung sebagai teks. Memakai <code>localStorage</code> di kode server (Node, SSR) sehingga error \"localStorage is not defined\". Lihat dan ubah isi storage di DevTools tab <b>Application</b>, bagian Local Storage.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda localStorage, sessionStorage, dan cookie?\"</b> dan <b>\"Bagaimana membuat lazy loading gambar?\"</b> Untuk yang kedua, sebut atribut <code>loading=\"lazy\"</code> dulu (bawaan browser), lalu <code>IntersectionObserver</code> untuk kasus yang lebih rumit."
+  ],
+  "cara": [
+   {
+    "t": "Menyimpan keranjang di localStorage",
+    "d": "Objek diubah ke teks dengan JSON dan dibungkus try/catch.",
+    "code": "const KUNCI = \"keranjang:v1\";\n\nfunction simpanKeranjang(isi) {\n  try {\n    localStorage.setItem(KUNCI, JSON.stringify(isi));\n  } catch (e) {\n    console.warn(\"gagal menyimpan, mungkin kuota penuh\", e);\n  }\n}\n\nfunction bacaKeranjang() {\n  try {\n    return JSON.parse(localStorage.getItem(KUNCI)) ?? [];\n  } catch {\n    return [];          // data rusak: mulai dari kosong\n  }\n}\n\nsimpanKeranjang([{ nama: \"Kopi Gayo\", jumlah: 2 }]);\nconsole.log(bacaKeranjang());",
+    "lang": "js"
+   },
+   {
+    "t": "Lazy load dengan IntersectionObserver",
+    "d": "Gambar asli dimuat saat 200px lagi akan terlihat.",
+    "code": "const pengamat = new IntersectionObserver((entri, obs) => {\n  for (const e of entri) {\n    if (!e.isIntersecting) continue;\n    const img = e.target;\n    img.src = img.dataset.src;\n    obs.unobserve(img);            // cukup sekali\n  }\n}, { rootMargin: \"200px\" });\n\ndocument.querySelectorAll(\"img[data-src]\").forEach((img) => pengamat.observe(img));",
+    "lang": "js"
+   },
+   {
+    "t": "ResizeObserver untuk komponen",
+    "d": "Tata letak menyesuaikan lebar elemen, bukan lebar layar.",
+    "code": "const kartu = document.querySelector(\"#kartu-produk\");\n\nconst ro = new ResizeObserver(([entri]) => {\n  const lebar = entri.contentRect.width;\n  kartu.classList.toggle(\"susun-mendatar\", lebar > 420);\n});\nro.observe(kartu);\n\n// saat komponen dihapus:\n// ro.disconnect();",
+    "lang": "js"
+   },
+   {
+    "t": "Fitur perangkat lewat navigator",
+    "d": null,
+    "code": "async function bagikanProduk(nama, url) {\n  if (navigator.share) {\n    await navigator.share({ title: nama, url });       // menu bagikan bawaan HP\n  } else {\n    await navigator.clipboard.writeText(url);\n    alert(\"Tautan disalin\");\n  }\n}\n\nwindow.addEventListener(\"offline\", () => console.log(\"koneksi terputus\"));\nconsole.log(\"sedang online?\", navigator.onLine);",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tempat menyimpan data di browser",
+    "h": [
+     "",
+     "`localStorage`",
+     "`sessionStorage`",
+     "Cookie",
+     "IndexedDB"
+    ],
+    "r": [
+     [
+      "Bertahan",
+      "sampai dihapus",
+      "sampai tab ditutup",
+      "sesuai <code>Max-Age</code>",
+      "sampai dihapus"
+     ],
+     [
+      "Kapasitas",
+      "sekitar 5 MB",
+      "sekitar 5 MB",
+      "sekitar 4 KB",
+      "ratusan MB"
+     ],
+     [
+      "Dikirim ke server",
+      "tidak",
+      "tidak",
+      "ya, setiap permintaan",
+      "tidak"
+     ],
+     [
+      "API",
+      "sinkron",
+      "sinkron",
+      "<code>document.cookie</code>",
+      "asinkron"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-3-10": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat sebuah fungsi dibuat, JavaScript menyimpan <b>referensi ke lingkup</b> tempat fungsi itu ditulis (*lexical environment*). Gabungan fungsi dan lingkup yang diingatnya disebut <b>closure</b>. Jadi fungsi dalam tetap bisa membaca dan mengubah variabel fungsi luar, bahkan setelah fungsi luar selesai dijalankan. Variabel itu tidak dibuang dari memori selama masih ada fungsi yang memakainya.",
+   "Yang diingat adalah <b>variabelnya</b>, bukan salinan nilainya. Karena itu beberapa closure yang dibuat dari lingkup yang sama melihat perubahan satu sama lain. Ini juga sebabnya <code>var</code> di dalam loop berbagi satu variabel untuk semua putaran, sedangkan <code>let</code> membuat variabel baru di setiap putaran.",
+   "### Praktik terbaik di industri",
+   "Closure dipakai di mana-mana: event handler yang mengingat id, pabrik fungsi (<code>buatPengali(2)</code>), data privat di modul, memoization, serta <code>debounce</code> dan hook React (<code>useState</code> dan <code>useEffect</code> bergantung pada closure). Pakai <code>let</code> dan <code>const</code>, jangan <code>var</code>. Bersihkan listener dan timer yang tidak dipakai agar closure besar tidak menahan memori (*memory leak*).",
+   "### Kesalahan umum dan cara men-debug",
+   "Semua tombol mencetak angka terakhir karena handler dibuat di loop <code>var</code>. Di React, *stale closure*: fungsi di <code>setInterval</code> atau <code>useEffect</code> membaca state lama karena closure dibuat saat render sebelumnya; perbaiki dengan daftar dependensi yang benar atau bentuk fungsi <code>setX(x =&gt; x + 1)</code>. Di DevTools, pasang breakpoint di dalam fungsi, lalu lihat panel <b>Scope</b> bagian *Closure* untuk melihat variabel yang diingat.",
+   "### Catatan mentor",
+   "<b>\"Apa itu closure? Beri contoh.\"</b> adalah salah satu pertanyaan JavaScript paling sering di wawancara. Jawaban yang kuat: definisi satu kalimat, contoh penghitung, lalu satu kegunaan nyata (data privat atau event handler). Bonus: jelaskan masalah <code>var</code> di loop."
+  ],
+  "cara": [
+   {
+    "t": "Penghitung dengan data privat",
+    "d": "Variabel isi tidak bisa diakses dari luar.",
+    "code": "function buatKeranjang() {\n  let isi = [];\n  return {\n    tambah(barang) {\n      isi.push(barang);\n      return isi.length;\n    },\n    lihat() {\n      return [...isi];\n    },\n  };\n}\n\nconst k = buatKeranjang();\nk.tambah(\"kopi\");\nk.tambah(\"teh\");\nconsole.log(k.lihat());\nconsole.log(k.isi);   // undefined: privat",
+    "lang": "js"
+   },
+   {
+    "t": "Pabrik fungsi",
+    "d": "Setiap fungsi hasil mengingat nilainya sendiri.",
+    "code": "function buatDiskon(persen) {\n  return (harga) => Math.round(harga * (1 - persen / 100));\n}\n\nconst diskonPelajar = buatDiskon(10);\nconst diskonHarbolnas = buatDiskon(50);\n\nconsole.log(diskonPelajar(85000));    // 76500\nconsole.log(diskonHarbolnas(85000));  // 42500",
+    "lang": "js"
+   },
+   {
+    "t": "var lawan let di dalam loop",
+    "d": null,
+    "code": "const pakaiVar = [];\nfor (var i = 0; i < 3; i++) pakaiVar.push(() => i);\nconsole.log(pakaiVar.map((f) => f()));   // [3, 3, 3]: satu variabel i bersama\n\nconst pakaiLet = [];\nfor (let j = 0; j < 3; j++) pakaiLet.push(() => j);\nconsole.log(pakaiLet.map((f) => f()));   // [0, 1, 2]: variabel baru per putaran",
+    "lang": "js"
+   },
+   {
+    "t": "Memoization: mengingat hasil perhitungan",
+    "d": null,
+    "code": "function ingat(fn) {\n  const cache = new Map();\n  return (n) => {\n    if (cache.has(n)) return cache.get(n);\n    const hasil = fn(n);\n    cache.set(n, hasil);\n    return hasil;\n  };\n}\n\nlet dipanggil = 0;\nconst ongkir = ingat((kg) => {\n  dipanggil++;\n  return 9000 + kg * 4000;\n});\n\nconsole.log(ongkir(2), ongkir(2), ongkir(3));\nconsole.log(\"perhitungan asli dijalankan\", dipanggil, \"kali\");   // 2",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kegunaan closure",
+    "h": [
+     "Pola",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Data privat",
+      "<code>buatKeranjang()</code> dengan <code>isi</code> tersembunyi"
+     ],
+     [
+      "Pabrik fungsi",
+      "<code>buatDiskon(10)</code>"
+     ],
+     [
+      "Event handler",
+      "handler yang mengingat id produk"
+     ],
+     [
+      "Memoization",
+      "menyimpan hasil perhitungan"
+     ],
+     [
+      "Hook React",
+      "<code>useState</code>, <code>useEffect</code>, <code>useCallback</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kode modern terdiri dari ratusan modul, paket npm, TypeScript, JSX, dan CSS. <b>Bundler</b> mengubahnya menjadi beberapa file yang efisien untuk browser: menggabungkan modul, membuang kode yang tidak dipakai (*tree shaking*), memecah menjadi beberapa *chunk* yang dimuat saat dibutuhkan (*code splitting*), mengecilkan ukuran (*minify*), dan memberi hash pada nama file untuk cache.",
+   "<b>Vite</b> bekerja dengan dua mode. Saat pengembangan, Vite <b>tidak membundel</b>: browser memuat modul ES asli satu per satu, dan Vite hanya mengubah file yang diminta, sehingga server langsung siap dan perubahan tampil seketika (*Hot Module Replacement*). Saat <code>vite build</code>, Vite membundel untuk produksi dengan <b>Rolldown</b> (bundler berbasis Rust, bawaan sejak Vite 8) yang kompatibel dengan API Rollup.",
+   "Variabel lingkungan dibaca lewat <code>import.meta.env</code>; hanya yang berawalan <code>VITE_</code> yang dimasukkan ke kode browser.",
+   "### Praktik terbaik di industri",
+   "Mulai dengan <code>npm create vite@latest</code> dan template yang sesuai (react-ts, vue-ts, vanilla-ts). Muat halaman atau fitur berat dengan <code>import()</code> dinamis agar bundle awal kecil. Periksa ukuran bundle setelah build dan cari paket besar yang tidak perlu (misalnya mengimpor seluruh lodash). Aktifkan *sourcemap* agar error di produksi bisa dilacak ke baris kode asli, tetapi jangan sajikan kode rahasia di dalamnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Variabel lingkungan <code>undefined</code> di browser: lupa awalan <code>VITE_</code> atau perlu restart server dev. Halaman kosong setelah deploy ke subfolder: atur opsi <code>base</code>. Error hanya muncul di build, tidak saat dev: biasanya perbedaan huruf besar kecil di path impor atau paket CommonJS. Jalankan <code>npm run build &amp;&amp; npm run preview</code> untuk menguji hasil produksi secara lokal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Vite lebih cepat dari webpack saat development?\"</b> (ESM asli tanpa bundling, prabundel dependensi dengan alat berbasis Go/Rust) dan <b>\"Apa itu code splitting?\"</b>. Pengalaman memperkecil bundle dan menunjukkan angkanya (misalnya dari 900 KB ke 300 KB) sangat menarik di CV."
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek Vite",
+    "d": null,
+    "code": "npm create vite@latest toko -- --template react-ts\ncd toko\nnpm install\nnpm run dev        # server dev di http://localhost:5173\nnpm run build      # hasil produksi di folder dist/\nnpm run preview    # coba hasil build secara lokal",
+    "lang": "bash"
+   },
+   {
+    "t": "Konfigurasi dasar",
+    "d": null,
+    "code": "// vite.config.js\nimport { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  base: \"/\",                    // ganti jika situs di subfolder, misalnya \"/toko/\"\n  server: { port: 5173, open: true },\n  build: {\n    sourcemap: true,\n    rollupOptions: {\n      output: { manualChunks: { react: [\"react\", \"react-dom\"] } },\n    },\n  },\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Variabel lingkungan",
+    "d": "Hanya awalan VITE_ yang terlihat di kode browser.",
+    "code": "// .env\n// VITE_API_URL=https://api.tokonusantara.id\n// RAHASIA_SERVER=jangan-sampai-bocor\n\n// src/api.js\nconst API = import.meta.env.VITE_API_URL;\nconsole.log(API);                            // terisi\nconsole.log(import.meta.env.RAHASIA_SERVER); // undefined: tidak dimasukkan ke bundle\nconsole.log(import.meta.env.MODE, import.meta.env.DEV);",
+    "lang": "js"
+   },
+   {
+    "t": "Code splitting dengan import dinamis",
+    "d": "Halaman admin menjadi chunk terpisah.",
+    "code": "// src/rute.js\nconst rute = {\n  \"/\": () => import(\"./halaman/beranda.js\"),\n  \"/admin\": () => import(\"./halaman/admin.js\"),   // diunduh hanya saat dibuka\n};\n\nexport async function buka(path) {\n  const modul = await rute[path]();\n  modul.tampilkan(document.querySelector(\"#app\"));\n}\n\n// hasil build:\n// dist/assets/index-a1b2c3.js   48 kB\n// dist/assets/admin-d4e5f6.js   120 kB",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tugas bundler",
+    "h": [
+     "Tugas",
+     "Manfaat"
+    ],
+    "r": [
+     [
+      "Menggabungkan modul",
+      "lebih sedikit permintaan"
+     ],
+     [
+      "Tree shaking",
+      "membuang kode yang tidak dipakai"
+     ],
+     [
+      "Code splitting",
+      "bundle awal kecil, sisanya dimuat saat perlu"
+     ],
+     [
+      "Minify",
+      "ukuran file lebih kecil"
+     ],
+     [
+      "Hash di nama file",
+      "cache panjang yang aman"
+     ],
+     [
+      "Transformasi",
+      "TypeScript, JSX, dan CSS menjadi kode yang dimengerti browser"
+     ]
+    ]
+   },
+   {
+    "c": "Alat build populer",
+    "h": [
+     "Alat",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Vite",
+      "pilihan utama untuk proyek baru"
+     ],
+     [
+      "webpack",
+      "banyak di proyek lama, sangat fleksibel"
+     ],
+     [
+      "Turbopack",
+      "bawaan Next.js"
+     ],
+     [
+      "esbuild, SWC",
+      "kompiler sangat cepat, dipakai di dalam alat lain"
+     ],
+     [
+      "Rolldown",
+      "bundler Rust yang dipakai Vite untuk build"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Formatter</b> (Prettier) membaca kode menjadi pohon sintaks lalu menulis ulang dengan gaya yang seragam: indentasi, tanda kutip, titik koma, panjang baris. Ia tidak peduli apakah kode Anda benar. <b>Linter</b> (ESLint) juga membaca pohon sintaks, tetapi memeriksa <b>pola yang rawan bug</b> berdasarkan aturan: variabel tidak dipakai, <code>==</code> yang membingungkan, hook React yang dipanggil di dalam <code>if</code>, dependensi <code>useEffect</code> yang kurang.",
+   "ESLint 9 memakai konfigurasi <b>flat config</b> di <code>eslint.config.js</code> (sebuah array objek), menggantikan <code>.eslintrc</code>. <b>Biome</b> adalah alat berbasis Rust yang menggabungkan linter dan formatter dalam satu program dan jauh lebih cepat; makin banyak dipakai di proyek baru.",
+   "### Praktik terbaik di industri",
+   "Biarkan formatter yang mengurus gaya, linter yang mengurus kualitas, jangan saling tumpang tindih (pakai <code>eslint-config-prettier</code> untuk mematikan aturan gaya di ESLint). Format otomatis saat menyimpan di VS Code. Jalankan lint dan format di <b>CI</b> dan sebelum commit (lewat <code>husky</code> dan <code>lint-staged</code>) agar kode yang masuk ke repo selalu rapi. Mulai dari konfigurasi rekomendasi, lalu ubah aturan hanya dengan alasan yang disepakati tim.",
+   "### Kesalahan umum dan cara men-debug",
+   "ESLint dan Prettier saling \"bertengkar\" sehingga file berubah bolak-balik saat disimpan: pasang <code>eslint-config-prettier</code>. Konfigurasi lama <code>.eslintrc</code> diabaikan oleh ESLint 9: pindahkan ke <code>eslint.config.js</code>. Mematikan aturan dengan <code>// eslint-disable</code> di mana-mana; perbaiki penyebabnya atau tulis alasannya. Jika lint tidak muncul di editor, buka panel Output VS Code, pilih ESLint, dan baca errornya.",
+   "### Catatan mentor",
+   "Di tim, pull request yang gagal lint biasanya tidak akan di-review. Pertanyaan wawancara: <b>\"Apa beda linter dan formatter?\"</b> dan <b>\"Bagaimana menjaga gaya kode tim tetap konsisten?\"</b> Sebut alat, otomatisasi di CI, dan pre-commit hook."
+  ],
+  "cara": [
+   {
+    "t": "Pasang ESLint dan Prettier",
+    "d": null,
+    "code": "npm init @eslint/config@latest      # pilih: JavaScript modules, React, TypeScript\nnpm install -D prettier eslint-config-prettier\nnpx prettier --write .\nnpx eslint .",
+    "lang": "bash"
+   },
+   {
+    "t": "Konfigurasi flat ESLint 9",
+    "d": "eslint.config.js berisi array konfigurasi.",
+    "code": "// eslint.config.js\nimport js from \"@eslint/js\";\nimport globals from \"globals\";\nimport reactHooks from \"eslint-plugin-react-hooks\";\nimport prettier from \"eslint-config-prettier\";\n\nexport default [\n  { ignores: [\"dist/\"] },\n  js.configs.recommended,\n  reactHooks.configs[\"recommended-latest\"],\n  {\n    files: [\"**/*.{js,jsx}\"],\n    languageOptions: { globals: globals.browser },\n    rules: { \"no-unused-vars\": \"warn\", eqeqeq: \"error\" },\n  },\n  prettier,       // matikan aturan gaya yang bentrok dengan Prettier\n];",
+    "lang": "js"
+   },
+   {
+    "t": "Skrip dan pengaturan Prettier",
+    "d": null,
+    "code": "// package.json\n{\n  \"scripts\": {\n    \"lint\": \"eslint .\",\n    \"format\": \"prettier --write .\",\n    \"cek\": \"prettier --check . && eslint .\"\n  }\n}\n\n// .prettierrc\n{ \"semi\": true, \"singleQuote\": false, \"printWidth\": 100 }",
+    "lang": "json"
+   },
+   {
+    "t": "Membaca hasil lint",
+    "d": "Setiap baris: posisi, tingkat, pesan, dan nama aturan.",
+    "code": "$ npm run lint\n\nsrc/Keranjang.jsx\n  12:9   warning  'total' is assigned a value but never used        no-unused-vars\n  20:6   warning  React Hook useEffect has a missing dependency: 'id' react-hooks/exhaustive-deps\n  31:15  error    Expected '===' and instead saw '=='                eqeqeq\n\n3 problems (1 error, 2 warnings)\n\n# alternatif satu alat:  npx @biomejs/biome check --write .",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Linter lawan formatter",
+    "h": [
+     "",
+     "Formatter",
+     "Linter"
+    ],
+    "r": [
+     [
+      "Mengurus",
+      "gaya penulisan",
+      "pola rawan bug dan kualitas"
+     ],
+     [
+      "Contoh alat",
+      "Prettier, Biome",
+      "ESLint, Biome, oxlint"
+     ],
+     [
+      "Mengubah perilaku kode?",
+      "tidak pernah",
+      "bisa (perbaikan otomatis)"
+     ],
+     [
+      "Contoh temuan",
+      "indentasi, kutip, panjang baris",
+      "variabel tak dipakai, <code>==</code>, dependensi hook"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Semua framework modern menyelesaikan masalah yang sama: menjaga tampilan tetap sesuai dengan <b>state</b> (data). Bedanya ada di cara mereka mendeteksi perubahan. <b>React</b> merender ulang komponen saat state berubah lalu membandingkan hasilnya (*virtual DOM*); React Compiler membantu mengurangi render yang tidak perlu. <b>Vue</b> dan <b>Svelte 5</b> (runes) serta <b>SolidJS</b> memakai reaktivitas halus (*signals*): mereka tahu persis bagian mana yang bergantung pada data tertentu dan hanya memperbarui bagian itu. <b>Angular</b> kini juga memakai signals.",
+   "Di atas framework ada <b>meta-framework</b> yang menambahkan routing, rendering di server, dan build: Next.js dan React Router untuk React, Nuxt untuk Vue, SvelteKit untuk Svelte, Analog untuk Angular. <b>Astro</b> cocok untuk situs konten karena mengirim HTML tanpa JavaScript, kecuali bagian interaktif (*islands*).",
+   "### Praktik terbaik di industri",
+   "Pilih berdasarkan kebutuhan proyek dan tim, bukan tren: ketersediaan developer di pasar kerja, ekosistem library, kebutuhan SEO, dan pengalaman tim. Untuk karier di Indonesia, React (dengan Next.js) membuka lowongan paling banyak, diikuti Vue (sering bersama Laravel) dan Angular (perusahaan besar dan perbankan). Kuasai satu framework dengan dalam; konsep komponen, props, state, dan efek mudah dipindahkan ke framework lain.",
+   "### Kesalahan umum dan cara men-debug",
+   "Berpindah framework setiap bulan sehingga tidak ada yang dikuasai. Memakai framework SPA berat untuk situs yang sebenarnya statis (profil perusahaan, blog), padahal HTML biasa atau Astro lebih cepat. Belajar framework sebelum paham JavaScript dasar (closure, modul, Promise). Untuk membandingkan secara adil, buat aplikasi kecil yang sama (misalnya daftar tugas) di dua framework dan rasakan sendiri.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memilih React/Vue untuk proyek ini?\"</b> Jawaban yang baik menyebut alasan teknis dan alasan tim, serta mengakui kekurangannya. Pewawancara senior lebih menghargai pemahaman *trade-off* daripada fanatisme pada satu alat."
+  ],
+  "cara": [
+   {
+    "t": "Komponen penghitung di React",
+    "d": null,
+    "code": "import { useState } from \"react\";\n\nexport default function Penghitung() {\n  const [jumlah, setJumlah] = useState(0);\n  return (\n    <button onClick={() => setJumlah(jumlah + 1)}>\n      Diklik {jumlah} kali\n    </button>\n  );\n}",
+    "lang": "jsx"
+   },
+   {
+    "t": "Komponen yang sama di Vue",
+    "d": null,
+    "code": "<script setup>\nimport { ref } from \"vue\";\nconst jumlah = ref(0);\n</script>\n\n<template>\n  <button @click=\"jumlah++\">Diklik {{ jumlah }} kali</button>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Komponen yang sama di Svelte 5",
+    "d": "Rune $state membuat variabel reaktif.",
+    "code": "<script>\n  let jumlah = $state(0);\n</script>\n\n<button onclick={() => jumlah++}>\n  Diklik {jumlah} kali\n</button>",
+    "lang": "html"
+   },
+   {
+    "t": "Signal dalam JavaScript murni",
+    "d": "Ide di balik reaktivitas Vue, Svelte, Solid, dan Angular.",
+    "code": "function signal(awal) {\n  let nilai = awal;\n  const pelanggan = new Set();\n  return {\n    get: () => nilai,\n    set: (baru) => {\n      nilai = baru;\n      pelanggan.forEach((fn) => fn(nilai));\n    },\n    pantau: (fn) => pelanggan.add(fn),\n  };\n}\n\nconst jumlah = signal(0);\njumlah.pantau((n) => console.log(\"perbarui tampilan:\", n));\njumlah.set(1);\njumlah.set(2);",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perbandingan framework",
+    "h": [
+     "",
+     "React",
+     "Vue",
+     "Angular",
+     "Svelte"
+    ],
+    "r": [
+     [
+      "Gaya",
+      "JSX, fungsi",
+      "template + <code>&lt;script setup&gt;</code>",
+      "TypeScript, kelas dan template",
+      "template + runes"
+     ],
+     [
+      "Reaktivitas",
+      "render ulang + compiler",
+      "signals (Proxy)",
+      "signals + zone",
+      "signals saat kompilasi"
+     ],
+     [
+      "Meta-framework",
+      "Next.js, React Router",
+      "Nuxt",
+      "Analog",
+      "SvelteKit"
+     ],
+     [
+      "Kekuatan",
+      "ekosistem dan lowongan terbanyak",
+      "mudah dipelajari",
+      "lengkap untuk enterprise",
+      "bundle kecil, cepat"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Tes end-to-end (E2E)</b> menjalankan aplikasi sungguhan di browser sungguhan, lalu meniru tindakan pengguna: membuka halaman, mengetik, mengklik, dan memeriksa hasilnya. <b>Playwright</b> mengendalikan Chromium, Firefox, dan WebKit (mesin Safari) lewat protokol khusus, sehingga satu tes bisa dijalankan di ketiga browser.",
+   "Keunggulan utamanya adalah <b>auto-wait</b>: sebelum mengklik, Playwright menunggu sampai elemen terlihat, aktif, dan tidak bergerak; <code>expect(...)</code> mencoba ulang sampai kondisi terpenuhi atau waktu habis. Karena itu tes tidak butuh <code>sleep</code> manual yang membuat tes lambat dan tidak stabil (*flaky*). Setiap tes berjalan di <b>browser context</b> baru yang bersih, seperti jendela penyamaran.",
+   "### Praktik terbaik di industri",
+   "Ikuti <b>piramida tes</b>: banyak tes unit (cepat), sejumlah tes integrasi, dan sedikit tes E2E untuk alur paling penting (daftar, masuk, checkout, pembayaran). Pilih elemen seperti pengguna melihatnya: <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>, bukan selektor CSS yang rapuh. Siapkan data tes lewat API atau database, bukan lewat UI, agar cepat. Jalankan di CI pada setiap pull request dan simpan *trace* saat gagal.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tes kadang lulus kadang gagal karena bergantung pada urutan atau data dari tes lain; buat setiap tes mandiri. Memakai <code>page.waitForTimeout(3000)</code> untuk menunggu; ganti dengan <code>expect</code> yang menunggu kondisi. Selektor <code>.btn-primary:nth-child(2)</code> rusak saat desain berubah. Debug dengan <code>npx playwright test --ui</code> (mode UI interaktif), <code>--debug</code> (langkah demi langkah), atau buka trace dengan <code>npx playwright show-trace</code>.",
+   "### Catatan mentor",
+   "QA engineer dan frontend developer sama-sama sering ditanya: <b>\"Apa beda tes unit, integrasi, dan E2E?\"</b> dan <b>\"Bagaimana menangani tes yang flaky?\"</b> Proyek portofolio dengan tes Playwright di GitHub Actions menunjukkan Anda siap bekerja di tim profesional."
+  ],
+  "cara": [
+   {
+    "t": "Pasang dan jalankan",
+    "d": null,
+    "code": "npm init playwright@latest      # membuat playwright.config.ts dan folder tests/\nnpx playwright test             # jalankan semua tes, tiga browser\nnpx playwright test --ui        # mode UI interaktif\nnpx playwright codegen https://tokonusantara.id   # rekam klik menjadi kode tes",
+    "lang": "bash"
+   },
+   {
+    "t": "Tes alur menambah ke keranjang",
+    "d": "Selektor berdasarkan peran dan label.",
+    "code": "import { test, expect } from \"@playwright/test\";\n\ntest(\"pembeli bisa menambah produk ke keranjang\", async ({ page }) => {\n  await page.goto(\"/\");\n  await page.getByRole(\"searchbox\", { name: \"Cari produk\" }).fill(\"kopi\");\n  await page.getByRole(\"button\", { name: \"Cari\" }).click();\n\n  await page.getByRole(\"link\", { name: \"Kopi Gayo\" }).click();\n  await page.getByRole(\"button\", { name: \"Tambah ke keranjang\" }).click();\n\n  await expect(page.getByRole(\"status\")).toHaveText(\"Ditambahkan ke keranjang\");\n  await expect(page.getByTestId(\"jumlah-keranjang\")).toHaveText(\"1\");\n});",
+    "lang": "ts"
+   },
+   {
+    "t": "Konfigurasi dasar",
+    "d": null,
+    "code": "import { defineConfig, devices } from \"@playwright/test\";\n\nexport default defineConfig({\n  testDir: \"./tests\",\n  retries: process.env.CI ? 2 : 0,\n  use: {\n    baseURL: \"http://localhost:5173\",\n    trace: \"on-first-retry\",          // rekam trace saat tes diulang\n  },\n  projects: [\n    { name: \"chromium\", use: { ...devices[\"Desktop Chrome\"] } },\n    { name: \"webkit\", use: { ...devices[\"iPhone 15\"] } },\n  ],\n  webServer: { command: \"npm run dev\", url: \"http://localhost:5173\", reuseExistingServer: true },\n});",
+    "lang": "ts"
+   },
+   {
+    "t": "Tes form dengan validasi",
+    "d": "expect menunggu otomatis, tanpa sleep.",
+    "code": "import { test, expect } from \"@playwright/test\";\n\ntest.describe(\"form daftar\", () => {\n  test(\"menampilkan error jika email salah\", async ({ page }) => {\n    await page.goto(\"/daftar\");\n    await page.getByLabel(\"Email\").fill(\"bukan-email\");\n    await page.getByRole(\"button\", { name: \"Daftar\" }).click();\n    await expect(page.getByText(\"Masukkan email yang valid\")).toBeVisible();\n  });\n\n  test(\"berhasil dengan data benar\", async ({ page }) => {\n    await page.goto(\"/daftar\");\n    await page.getByLabel(\"Email\").fill(\"rina@contoh.id\");\n    await page.getByLabel(\"Kata sandi\").fill(\"rahasia-panjang-123\");\n    await page.getByRole(\"button\", { name: \"Daftar\" }).click();\n    await expect(page).toHaveURL(/\\/selamat-datang/);\n  });\n});",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Piramida tes",
+    "h": [
+     "Jenis",
+     "Menguji",
+     "Kecepatan",
+     "Jumlah ideal"
+    ],
+    "r": [
+     [
+      "Unit",
+      "satu fungsi atau komponen",
+      "milidetik",
+      "banyak"
+     ],
+     [
+      "Integrasi",
+      "beberapa bagian bersama (komponen + API tiruan)",
+      "detik",
+      "sedang"
+     ],
+     [
+      "E2E",
+      "aplikasi utuh di browser",
+      "detik sampai menit",
+      "sedikit, untuk alur penting"
+     ]
+    ]
+   },
+   {
+    "c": "Locator yang dianjurkan",
+    "h": [
+     "Locator",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>getByRole</code>",
+      "<code>getByRole('button', { name: 'Bayar' })</code>"
+     ],
+     [
+      "<code>getByLabel</code>",
+      "<code>getByLabel('Email')</code>"
+     ],
+     [
+      "<code>getByText</code>",
+      "<code>getByText('Stok habis')</code>"
+     ],
+     [
+      "<code>getByTestId</code>",
+      "<code>getByTestId('jumlah-keranjang')</code> (atribut <code>data-testid</code>)"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Same-origin policy</b> adalah aturan dasar keamanan browser: JavaScript di <code>https://tokonusantara.id</code> tidak boleh <b>membaca</b> respons dari origin lain (beda skema, domain, atau port). <b>CORS</b> adalah cara server memberi izin pengecualian lewat header seperti <code>Access-Control-Allow-Origin</code>. Yang menegakkan aturan adalah <b>browser</b>, bukan server: permintaan tetap sampai ke server, tetapi browser menolak memberikan responsnya ke JavaScript jika header izin tidak ada.",
+   "Untuk permintaan yang \"tidak sederhana\" (metode PUT/DELETE, header <code>Authorization</code>, atau <code>Content-Type: application/json</code>), browser lebih dulu mengirim <b>preflight</b> berupa permintaan <code>OPTIONS</code> untuk bertanya apakah boleh. <b>CSP</b> (*Content Security Policy*) bekerja dari arah sebaliknya: header dari server yang memberi tahu browser sumber script, gaya, gambar, dan koneksi mana yang boleh dimuat halaman, sehingga script sisipan penyerang tidak dijalankan.",
+   "### Praktik terbaik di industri",
+   "Izinkan origin secara spesifik, bukan <code>*</code>, terutama jika memakai cookie (<code>Access-Control-Allow-Credentials: true</code> tidak boleh digabung dengan <code>*</code>). Atur CORS di backend atau gateway, bukan dengan ekstensi browser. Untuk CSP, mulai dengan <code>Content-Security-Policy-Report-Only</code> untuk melihat apa yang akan diblokir, lalu ketatkan. Hindari <code>unsafe-inline</code> untuk script; pakai *nonce* atau hash. Tambahkan juga header keamanan lain: <code>X-Content-Type-Options: nosniff</code> dan <code>Referrer-Policy</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pesan merah \"has been blocked by CORS policy\" di konsol: perbaikannya <b>di server</b>, bukan di frontend. Mencoba memperbaiki dengan <code>mode: 'no-cors'</code> hanya membuat respons tidak bisa dibaca sama sekali. Preflight gagal karena server tidak menjawab <code>OPTIONS</code>. Saat pengembangan, gunakan proxy dev server (misalnya opsi <code>server.proxy</code> di Vite) agar frontend dan API terlihat satu origin. Di tab Network, periksa header respons dari permintaan <code>OPTIONS</code> dan permintaan aslinya.",
+   "### Catatan mentor",
+   "Hampir setiap developer frontend pernah terhambat error CORS di minggu pertama bekerja. Pertanyaan wawancara: <b>\"Apa itu CORS dan siapa yang menegakkannya?\"</b> dan <b>\"Apa itu preflight request?\"</b> Jawaban yang tepat menyebut bahwa browser yang memblokir dan server yang memberi izin."
+  ],
+  "cara": [
+   {
+    "t": "Permintaan lintas origin dan jawaban server",
+    "d": null,
+    "code": "# Browser di https://tokonusantara.id meminta ke domain lain:\nGET https://api.tokonusantara.id/produk\nOrigin: https://tokonusantara.id\n\n# Server mengizinkan origin itu:\nHTTP/2 200\nAccess-Control-Allow-Origin: https://tokonusantara.id\nVary: Origin",
+    "lang": "text"
+   },
+   {
+    "t": "Preflight untuk permintaan JSON",
+    "d": "Browser bertanya dulu dengan OPTIONS.",
+    "code": "OPTIONS https://api.tokonusantara.id/pesanan\nOrigin: https://tokonusantara.id\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: content-type, authorization\n\nHTTP/2 204\nAccess-Control-Allow-Origin: https://tokonusantara.id\nAccess-Control-Allow-Methods: GET, POST, PATCH, DELETE\nAccess-Control-Allow-Headers: content-type, authorization\nAccess-Control-Allow-Credentials: true\nAccess-Control-Max-Age: 600\n\n# baru setelah itu browser mengirim POST yang sebenarnya",
+    "lang": "text"
+   },
+   {
+    "t": "Mengatur CORS di server Express",
+    "d": null,
+    "code": "import express from \"express\";\nimport cors from \"cors\";\n\nconst app = express();\nconst DIIZINKAN = [\"https://tokonusantara.id\", \"http://localhost:5173\"];\n\napp.use(cors({\n  origin: (origin, cb) => cb(null, !origin || DIIZINKAN.includes(origin)),\n  credentials: true,\n}));\n\napp.get(\"/produk\", (req, res) => res.json([{ nama: \"Kopi Gayo\" }]));\napp.listen(3000);",
+    "lang": "js"
+   },
+   {
+    "t": "Header CSP",
+    "d": "Mulai dengan Report-Only, lalu terapkan.",
+    "code": "Content-Security-Policy:\n  default-src 'self';\n  script-src 'self' 'nonce-r4nd0m';\n  style-src 'self' 'unsafe-inline';\n  img-src 'self' https://cdn.tokonusantara.id data:;\n  connect-src 'self' https://api.tokonusantara.id;\n  frame-ancestors 'none';\n\n# <script nonce=\"r4nd0m\" src=\"/app.js\"></script>   diizinkan\n# <script>alert(1)</script>                          diblokir",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Header CORS",
+    "h": [
+     "Header",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>Access-Control-Allow-Origin</code>",
+      "origin yang boleh membaca respons"
+     ],
+     [
+      "<code>Access-Control-Allow-Methods</code>",
+      "metode yang diizinkan (preflight)"
+     ],
+     [
+      "<code>Access-Control-Allow-Headers</code>",
+      "header yang boleh dikirim (preflight)"
+     ],
+     [
+      "<code>Access-Control-Allow-Credentials</code>",
+      "boleh membawa cookie"
+     ],
+     [
+      "<code>Access-Control-Max-Age</code>",
+      "lama hasil preflight disimpan"
+     ]
+    ]
+   },
+   {
+    "c": "Direktif CSP yang umum",
+    "h": [
+     "Direktif",
+     "Mengatur"
+    ],
+    "r": [
+     [
+      "<code>default-src</code>",
+      "cadangan untuk semua jenis"
+     ],
+     [
+      "<code>script-src</code>",
+      "sumber JavaScript"
+     ],
+     [
+      "<code>img-src</code>",
+      "sumber gambar"
+     ],
+     [
+      "<code>connect-src</code>",
+      "alamat untuk <code>fetch</code> dan WebSocket"
+     ],
+     [
+      "<code>frame-ancestors</code>",
+      "siapa yang boleh menyematkan halaman dalam iframe"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>XSS</b> (*Cross-Site Scripting*) terjadi saat data dari pengguna dimasukkan ke halaman sebagai <b>HTML atau kode</b>, bukan sebagai teks. Misalnya kolom komentar berisi <code>&lt;img src=x onerror=\"kirimCookie()\"&gt;</code> lalu ditampilkan dengan <code>innerHTML</code>: browser membuat elemen gambar, gambar gagal dimuat, dan kode penyerang berjalan dengan hak akses penuh halaman Anda, termasuk membaca data dan mengirim permintaan atas nama pengguna.",
+   "Ada tiga jenis: <b>stored</b> (tersimpan di database, menyerang semua pengunjung), <b>reflected</b> (dari parameter URL), dan <b>DOM-based</b> (JavaScript di halaman memasukkan <code>location.hash</code> atau input ke DOM). Framework seperti React dan Vue meng-*escape* teks secara bawaan, tetapi celah tetap terbuka lewat <code>dangerouslySetInnerHTML</code>, <code>v-html</code>, atribut <code>href</code> berisi <code>javascript:</code>, dan <code>innerHTML</code>.",
+   "<b>OWASP Top 10</b> adalah daftar risiko keamanan web paling umum yang diperbarui berkala; versi 2025 tetap dipimpin *Broken Access Control* dan menambah kategori baru tentang rantai pasok perangkat lunak (*Software Supply Chain Failures*), yaitu paket npm atau dependensi yang disusupi. Injeksi, termasuk XSS, tetap masuk daftar.",
+   "### Praktik terbaik di industri",
+   "Tampilkan input pengguna dengan <code>textContent</code> atau interpolasi framework, bukan <code>innerHTML</code>. Jika memang harus menampilkan HTML (misalnya artikel dari editor teks), bersihkan dulu dengan <b>DOMPurify</b>. Validasi URL sebelum dipakai di <code>href</code> (hanya <code>http:</code> dan <code>https:</code>). Tambahkan CSP sebagai lapisan kedua, cookie sesi <code>HttpOnly</code>, dan perbarui dependensi secara rutin (<code>npm audit</code>, Dependabot).",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira validasi di frontend cukup; penyerang bisa langsung memanggil API, jadi server tetap wajib memvalidasi. Membuat fungsi pembersih sendiri dengan regex yang mudah dilewati. Memakai <code>innerHTML</code> untuk menyusun daftar dari data API. Uji sendiri: masukkan <code>&lt;img src=x onerror=alert(1)&gt;</code> di setiap kolom input dan parameter URL; jika muncul kotak alert, ada celah. Cari <code>innerHTML</code>, <code>v-html</code>, dan <code>dangerouslySetInnerHTML</code> di kode.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu XSS dan bagaimana mencegahnya di React?\"</b> dan <b>\"Sebutkan beberapa risiko di OWASP Top 10.\"</b> Kesadaran keamanan membedakan developer junior dan menengah; sebut selalu prinsip \"jangan percaya input pengguna\"."
+  ],
+  "cara": [
+   {
+    "t": "Celah: innerHTML dengan input pengguna",
+    "d": "Jangan lakukan ini.",
+    "code": "// komentar dari pengguna (atau dari database)\nconst komentar = '<img src=x onerror=\"alert(\\'cookie: \\' + document.cookie)\">';\n\n// SALAH: browser membuat elemen img dan menjalankan onerror\ndocument.querySelector(\"#komentar\").innerHTML = komentar;",
+    "lang": "js"
+   },
+   {
+    "t": "Aman: tampilkan sebagai teks",
+    "d": "textContent tidak pernah membuat elemen.",
+    "code": "const komentar = '<img src=x onerror=\"alert(1)\">';\n\nconst li = document.createElement(\"li\");\nli.textContent = komentar;        // tampil apa adanya sebagai teks\ndocument.querySelector(\"#daftar-komentar\").append(li);\n\n// jika menyusun HTML dari data, escape dulu\nfunction escapeHtml(s) {\n  return s.replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" })[c]);\n}\nconsole.log(escapeHtml(komentar));",
+    "lang": "js"
+   },
+   {
+    "t": "Menampilkan HTML yang memang dibutuhkan",
+    "d": "Bersihkan dengan DOMPurify.",
+    "code": "import DOMPurify from \"dompurify\";\n\nconst dariEditor = '<p>Kopi <b>enak</b>!</p><script>curi()</script><a href=\"javascript:curi()\">klik</a>';\nconst bersih = DOMPurify.sanitize(dariEditor);\n// hasil: <p>Kopi <b>enak</b>!</p><a>klik</a>\n\ndocument.querySelector(\"#artikel\").innerHTML = bersih;",
+    "lang": "js"
+   },
+   {
+    "t": "Memeriksa URL sebelum dipakai di href",
+    "d": null,
+    "code": "function urlAman(teks) {\n  try {\n    const u = new URL(teks, \"https://tokonusantara.id\");\n    return [\"http:\", \"https:\"].includes(u.protocol) ? u.href : \"#\";\n  } catch {\n    return \"#\";\n  }\n}\n\nconsole.log(urlAman(\"https://instagram.com/tokonusantara\"));\nconsole.log(urlAman(\"javascript:alert(1)\"));   // \"#\"\nconsole.log(urlAman(\"/produk/kopi-gayo\"));",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Celah XSS dan perbaikannya",
+    "h": [
+     "Pola berbahaya",
+     "Gantinya"
+    ],
+    "r": [
+     [
+      "<code>el.innerHTML = input</code>",
+      "<code>el.textContent = input</code>"
+     ],
+     [
+      "<code>dangerouslySetInnerHTML</code> di React",
+      "teks biasa <code>{input}</code>, atau DOMPurify"
+     ],
+     [
+      "<code>v-html</code> di Vue",
+      "<code>{{ input }}</code>, atau DOMPurify"
+     ],
+     [
+      "<code>href={input}</code> tanpa cek",
+      "izinkan hanya <code>http:</code> dan <code>https:</code>"
+     ],
+     [
+      "<code>eval(input)</code>, <code>new Function(input)</code>",
+      "jangan pernah"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-8-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "HTTP tidak mengingat apa pun antarpermintaan, jadi setelah login server harus memberi \"tanda pengenal\". Ada dua pendekatan utama. <b>Sesi dengan cookie</b>: server membuat sesi di database atau Redis, lalu mengirim id sesi lewat header <code>Set-Cookie</code>; browser otomatis menyertakan cookie itu di setiap permintaan ke domain yang sama. <b>Token (JWT)</b>: server membuat token bertanda tangan berisi data pengguna dan waktu kedaluwarsa; klien mengirimnya di header <code>Authorization: Bearer ...</code>. Server cukup memeriksa tanda tangannya tanpa menyimpan sesi.",
+   "Cookie bisa diberi atribut keamanan: <code>HttpOnly</code> (tidak bisa dibaca JavaScript, melindungi dari XSS), <code>Secure</code> (hanya lewat HTTPS), dan <code>SameSite=Lax</code> (tidak dikirim dari form situs lain, melindungi dari CSRF). Untuk login dengan Google atau GitHub, dipakai standar <b>OAuth 2.0</b> dan <b>OpenID Connect</b>, dengan alur *Authorization Code + PKCE* untuk aplikasi di browser.",
+   "### Praktik terbaik di industri",
+   "Untuk aplikasi web biasa, sesi dengan cookie <code>HttpOnly; Secure; SameSite=Lax</code> adalah pilihan paling aman dan sederhana. JWT cocok untuk aplikasi mobile dan antarlayanan; jika dipakai di browser, beri umur pendek (misalnya 15 menit) dengan *refresh token* di cookie <code>HttpOnly</code>. Jangan simpan token di <code>localStorage</code>. Pakai layanan atau library teruji (Auth.js, Better Auth, Clerk, Supabase Auth, Firebase Auth) daripada membuat sendiri. Tawarkan passkey jika memungkinkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyimpan data rahasia di dalam JWT: isinya hanya di-encode Base64, siapa pun bisa membacanya (coba di jwt.io). Lupa memeriksa kedaluwarsa token di server. Cookie tidak terkirim ke API di domain lain: perlu <code>credentials: \"include\"</code> di <code>fetch</code>, CORS dengan credentials, dan <code>SameSite=None; Secure</code>. Lihat cookie di DevTools tab <b>Application</b>, bagian Cookies; kolom HttpOnly, Secure, dan SameSite harus tercentang sesuai rencana.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Sesi atau JWT? Kapan memakai masing-masing?\"</b>, <b>\"Di mana sebaiknya menyimpan token di browser?\"</b>, dan <b>\"Apa itu CSRF?\"</b> Jawaban yang matang menyebut trade-off: JWT sulit dicabut sebelum kedaluwarsa, sesi butuh penyimpanan di server."
+  ],
+  "cara": [
+   {
+    "t": "Sesi dengan cookie",
+    "d": null,
+    "code": "# Login berhasil, server membuat sesi dan mengirim cookie:\nHTTP/2 200\nSet-Cookie: sid=8f2c1e9a; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400\n\n# Permintaan berikutnya otomatis membawa cookie:\nGET /akun\nCookie: sid=8f2c1e9a\n\n# Keluar: server menghapus sesi dan cookie\nSet-Cookie: sid=; Max-Age=0; Path=/",
+    "lang": "text"
+   },
+   {
+    "t": "Token di header Authorization",
+    "d": null,
+    "code": "GET /api/pesanan\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIsImV4cCI6MTc2NjA1MDAwMH0.Wc2...\n\n# JWT = header.payload.tanda_tangan (dipisah titik)\n# payload hanya di-encode, BUKAN dienkripsi:\n# { \"sub\": \"42\", \"exp\": 1766050000 }",
+    "lang": "text"
+   },
+   {
+    "t": "Membaca isi JWT",
+    "d": "Siapa pun bisa membaca payload; jangan isi data rahasia.",
+    "code": "const token =\n  \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIsIm5hbWEiOiJSaW5hIiwiZXhwIjoxNzY2MDUwMDAwfQ.tanda-tangan\";\n\nconst [, payload] = token.split(\".\");\nconst isi = JSON.parse(atob(payload.replace(/-/g, \"+\").replace(/_/g, \"/\")));\nconsole.log(isi);\n\nconst kedaluwarsa = new Date(isi.exp * 1000);\nconsole.log(\"berlaku sampai\", kedaluwarsa.toISOString());\nconsole.log(\"sudah kedaluwarsa?\", Date.now() > isi.exp * 1000);",
+    "lang": "js"
+   },
+   {
+    "t": "Fetch yang membawa cookie ke API",
+    "d": null,
+    "code": "async function ambilProfil() {\n  const res = await fetch(\"https://api.tokonusantara.id/akun\", {\n    credentials: \"include\",          // sertakan cookie sesi\n  });\n  if (res.status === 401) {\n    location.href = \"/masuk?kembali=\" + encodeURIComponent(location.pathname);\n    return null;\n  }\n  return res.json();\n}",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Sesi lawan JWT",
+    "h": [
+     "",
+     "Sesi + cookie",
+     "JWT"
+    ],
+    "r": [
+     [
+      "Disimpan di server",
+      "ya (database atau Redis)",
+      "tidak"
+     ],
+     [
+      "Mencabut akses",
+      "mudah, hapus sesi",
+      "sulit sebelum kedaluwarsa"
+     ],
+     [
+      "Cocok untuk",
+      "aplikasi web",
+      "aplikasi mobile, antarlayanan"
+     ],
+     [
+      "Risiko utama",
+      "CSRF (diatasi <code>SameSite</code>)",
+      "bocor jika disimpan di <code>localStorage</code>"
+     ]
+    ]
+   },
+   {
+    "c": "Atribut cookie",
+    "h": [
+     "Atribut",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>HttpOnly</code>",
+      "tidak bisa dibaca <code>document.cookie</code>"
+     ],
+     [
+      "<code>Secure</code>",
+      "hanya dikirim lewat HTTPS"
+     ],
+     [
+      "<code>SameSite=Lax</code>",
+      "tidak dikirim dari form situs lain"
+     ],
+     [
+      "<code>Max-Age</code>",
+      "umur cookie dalam detik"
+     ],
+     [
+      "<code>Path</code>, <code>Domain</code>",
+      "alamat yang menerima cookie"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Core Web Vitals</b> adalah tiga ukuran pengalaman pengguna yang dipakai Google, termasuk sebagai salah satu sinyal peringkat pencarian. <b>LCP</b> (*Largest Contentful Paint*) mengukur kapan elemen terbesar di layar (biasanya gambar hero atau judul) selesai tampil. <b>INP</b> (*Interaction to Next Paint*) mengukur seberapa cepat halaman merespons klik, ketukan, dan ketikan sepanjang kunjungan. <b>CLS</b> (*Cumulative Layout Shift*) mengukur seberapa banyak tata letak melompat secara tak terduga.",
+   "Ada dua jenis data. <b>Data lab</b> dari Lighthouse diukur di satu perangkat dengan jaringan simulasi; berguna untuk menemukan masalah. <b>Data lapangan</b> (*field data* atau RUM) dikumpulkan dari pengguna sungguhan, misalnya di laporan Chrome UX Report dan PageSpeed Insights; inilah yang dinilai Google, pada persentil ke-75 pengunjung.",
+   "### Praktik terbaik di industri",
+   "Untuk LCP: kompres gambar (WebP atau AVIF), beri <code>fetchpriority=\"high\"</code> pada gambar hero, jangan lazy-load gambar di atas layar, dan percepat respons server dengan CDN. Untuk INP: kurangi JavaScript, pecah tugas panjang, dan tunda script pihak ketiga. Untuk CLS: beri <code>width</code> dan <code>height</code> pada gambar dan iklan, sediakan ruang untuk banner, dan pakai <code>font-display: swap</code> dengan font cadangan yang ukurannya mirip. Pantau data lapangan dengan library <code>web-vitals</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya mengejar skor Lighthouse 100 di laptop cepat, padahal pengguna memakai HP kelas menengah dengan jaringan 4G yang tidak stabil; jalankan Lighthouse dengan mode Mobile. Mengira INP sama dengan waktu muat; INP diukur dari interaksi setelah halaman tampil. Di DevTools tab <b>Performance</b>, panel *Live metrics* menampilkan LCP, INP, dan CLS secara langsung saat Anda berinteraksi; bagian *Layout shifts* menunjukkan elemen penyebab CLS.",
+   "### Catatan mentor",
+   "Perusahaan e-commerce dan media di Indonesia sangat memperhatikan metrik ini karena berhubungan langsung dengan penjualan dan iklan. Pertanyaan wawancara: <b>\"Sebutkan Core Web Vitals dan cara memperbaiki masing-masing.\"</b> Ceritakan contoh nyata, misalnya \"LCP turun dari 4,1 ke 2,0 detik setelah gambar hero dikompres dan diberi fetchpriority\"."
+  ],
+  "cara": [
+   {
+    "t": "Menjalankan Lighthouse dari terminal",
+    "d": null,
+    "code": "npx lighthouse https://tokonusantara.id --form-factor=mobile --view\n# atau di Chrome: DevTools > Lighthouse > Mobile > Analyze page load",
+    "lang": "bash"
+   },
+   {
+    "t": "Memperbaiki LCP dan CLS di HTML",
+    "d": null,
+    "code": "<head>\n  <link rel=\"preconnect\" href=\"https://cdn.tokonusantara.id\">\n</head>\n<body>\n  <!-- gambar hero: prioritas tinggi, tidak lazy, ukuran diketahui -->\n  <img src=\"https://cdn.tokonusantara.id/hero.avif\" alt=\"Kopi Gayo di atas meja kayu\"\n       width=\"1200\" height=\"600\" fetchpriority=\"high\">\n\n  <!-- gambar di bawah: lazy -->\n  <img src=\"/produk/teh.webp\" alt=\"Teh melati\" width=\"400\" height=\"400\" loading=\"lazy\">\n\n  <!-- ruang tetap untuk banner yang datang belakangan -->\n  <div style=\"min-height: 90px\">banner promo dimuat di sini</div>\n</body>",
+    "lang": "html"
+   },
+   {
+    "t": "Mengukur dari pengguna sungguhan",
+    "d": "Library web-vitals mengirim angka ke server analitik.",
+    "code": "import { onLCP, onINP, onCLS } from \"web-vitals\";\n\nfunction kirim(metrik) {\n  const data = JSON.stringify({ nama: metrik.name, nilai: metrik.value, rating: metrik.rating, halaman: location.pathname });\n  navigator.sendBeacon(\"/api/vitals\", data);   // tetap terkirim walau halaman ditutup\n}\n\nonLCP(kirim);\nonINP(kirim);\nonCLS(kirim);",
+    "lang": "js"
+   },
+   {
+    "t": "Melihat elemen LCP dengan PerformanceObserver",
+    "d": null,
+    "code": "new PerformanceObserver((daftar) => {\n  const terakhir = daftar.getEntries().at(-1);\n  console.log(\"LCP:\", Math.round(terakhir.startTime), \"ms\", terakhir.element);\n}).observe({ type: \"largest-contentful-paint\", buffered: true });",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ambang Core Web Vitals",
+    "h": [
+     "Metrik",
+     "Mengukur",
+     "Baik",
+     "Perlu perbaikan",
+     "Buruk"
+    ],
+    "r": [
+     [
+      "LCP",
+      "kecepatan konten utama tampil",
+      "≤ 2,5 s",
+      "2,5 sampai 4 s",
+      "> 4 s"
+     ],
+     [
+      "INP",
+      "respons terhadap interaksi",
+      "≤ 200 ms",
+      "200 sampai 500 ms",
+      "> 500 ms"
+     ],
+     [
+      "CLS",
+      "pergeseran tata letak",
+      "≤ 0,1",
+      "0,1 sampai 0,25",
+      "> 0,25"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-9-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Beberapa event terjadi sangat sering: <code>input</code> setiap ketikan, <code>scroll</code> dan <code>resize</code> puluhan kali per detik. Menjalankan pekerjaan berat (memanggil API, menghitung ulang tata letak) di setiap event membuat halaman lambat dan membebani server. <b>Debounce</b> menunda eksekusi sampai event <b>berhenti</b> selama jeda tertentu; jika event datang lagi, timer diulang. <b>Throttle</b> menjalankan fungsi <b>paling banyak sekali</b> per selang waktu, berapa pun banyaknya event.",
+   "Keduanya dibangun dengan closure dan timer: closure menyimpan id timer atau waktu terakhir dijalankan, dan setiap pemanggilan memeriksa atau mengatur ulang nilai itu.",
+   "### Praktik terbaik di industri",
+   "Debounce untuk kolom pencarian dan validasi saat mengetik (sekitar 300 ms), simpan otomatis draf (sekitar 1 detik), dan <code>resize</code>. Throttle untuk <code>scroll</code>, posisi mouse, dan tombol yang rawan diklik berkali-kali. Untuk pencarian, batalkan permintaan lama dengan <code>AbortController</code> agar hasil lama tidak menimpa hasil baru. Di proyek nyata, boleh memakai fungsi siap pakai dari lodash atau es-toolkit, tetapi pahami cara kerjanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat fungsi debounce baru di setiap render React sehingga timer selalu baru dan debounce tidak bekerja; buat sekali dengan <code>useMemo</code> atau <code>useRef</code>. Lupa membatalkan timer saat komponen dihapus. Hasil pencarian lama muncul setelah hasil baru karena respons datang tidak berurutan. Tambahkan <code>console.log</code> di dalam fungsi yang di-debounce, lalu ketik cepat: log seharusnya hanya muncul sekali setelah berhenti mengetik.",
+   "### Catatan mentor",
+   "<b>\"Tuliskan fungsi debounce\"</b> adalah soal live coding yang sangat populer untuk posisi frontend. Latih menulisnya tanpa melihat, lalu jelaskan bedanya dengan throttle beserta contoh kasus masing-masing."
+  ],
+  "cara": [
+   {
+    "t": "Debounce untuk pencarian",
+    "d": "Hanya ketikan terakhir yang memanggil server.",
+    "code": "function debounce(fn, ms) {\n  let t;\n  return (...args) => {\n    clearTimeout(t);\n    t = setTimeout(() => fn(...args), ms);\n  };\n}\n\nconst cari = debounce((kata) => console.log(\"cari ke server:\", kata), 300);\n\n// tiruan ketikan cepat: k, ko, kop, kopi\n[\"k\", \"ko\", \"kop\", \"kopi\"].forEach((kata, i) => setTimeout(() => cari(kata), i * 100));\n// hanya muncul sekali: cari ke server: kopi",
+    "lang": "js"
+   },
+   {
+    "t": "Throttle untuk scroll",
+    "d": "Paling banyak sekali per 200 ms.",
+    "code": "function throttle(fn, ms) {\n  let terakhir = 0;\n  return (...args) => {\n    const sekarang = Date.now();\n    if (sekarang - terakhir >= ms) {\n      terakhir = sekarang;\n      fn(...args);\n    }\n  };\n}\n\nlet dijalankan = 0;\nconst catatPosisi = throttle(() => dijalankan++, 200);\n\nconst mulai = Date.now();\nconst id = setInterval(() => {\n  catatPosisi();                                     // dipanggil tiap 10 ms\n  if (Date.now() - mulai > 1000) {\n    clearInterval(id);\n    console.log(\"dipanggil sekitar 100 kali, dijalankan\", dijalankan, \"kali\");\n  }\n}, 10);",
+    "lang": "js"
+   },
+   {
+    "t": "Pencarian di halaman dengan pembatalan",
+    "d": "AbortController membatalkan permintaan lama.",
+    "code": "const input = document.querySelector(\"#cari\");\nlet pengendali;\n\nasync function ambilHasil(kata) {\n  pengendali?.abort();\n  pengendali = new AbortController();\n  try {\n    const res = await fetch(`/api/cari?q=${encodeURIComponent(kata)}`, { signal: pengendali.signal });\n    const hasil = await res.json();\n    document.querySelector(\"#hasil\").textContent = hasil.map((p) => p.nama).join(\", \");\n  } catch (e) {\n    if (e.name !== \"AbortError\") throw e;\n  }\n}\n\ninput.addEventListener(\"input\", debounce((e) => ambilHasil(e.target.value), 300));",
+    "lang": "js"
+   },
+   {
+    "t": "Debounce di React",
+    "d": "Buat sekali dengan useMemo, bukan di setiap render.",
+    "code": "import { useMemo, useState } from \"react\";\nimport { debounce } from \"./debounce.js\";\n\nexport default function KolomCari({ onCari }) {\n  const [teks, setTeks] = useState(\"\");\n  const cariTunda = useMemo(() => debounce(onCari, 300), [onCari]);\n\n  return (\n    <input\n      value={teks}\n      onChange={(e) => {\n        setTeks(e.target.value);\n        cariTunda(e.target.value);\n      }}\n      placeholder=\"Cari produk\"\n    />\n  );\n}",
+    "lang": "jsx"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Debounce lawan throttle",
+    "h": [
+     "",
+     "Debounce",
+     "Throttle"
+    ],
+    "r": [
+     [
+      "Menjalankan",
+      "sekali, setelah event berhenti",
+      "berkala, paling banyak sekali per selang"
+     ],
+     [
+      "Contoh",
+      "kolom pencarian, simpan draf",
+      "scroll, posisi mouse, game"
+     ],
+     [
+      "Jeda umum",
+      "300 ms sampai 1 s",
+      "100 sampai 200 ms"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-10-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Web Components</b> adalah kumpulan standar browser untuk membuat elemen HTML sendiri yang bisa dipakai ulang di mana saja, tanpa framework. <b>Custom Elements</b>: kelas yang <code>extends HTMLElement</code> lalu didaftarkan dengan <code>customElements.define('kartu-produk', ...)</code>; nama wajib mengandung tanda hubung. <b>Shadow DOM</b>: pohon DOM tersembunyi milik elemen, dibuat dengan <code>attachShadow</code>, yang CSS-nya terisolasi; gaya di halaman tidak bocor ke dalam dan gaya di dalam tidak bocor keluar. <b>Template dan slot</b>: tempat isi dari luar disisipkan ke dalam komponen.",
+   "Browser memanggil *lifecycle callback*: <code>connectedCallback</code> saat elemen masuk ke halaman, <code>disconnectedCallback</code> saat dihapus, dan <code>attributeChangedCallback</code> saat atribut yang terdaftar di <code>observedAttributes</code> berubah.",
+   "### Praktik terbaik di industri",
+   "Web Components cocok untuk <b>design system</b> yang harus dipakai lintas framework (React, Vue, Angular, HTML biasa) dan widget yang disematkan di situs orang lain. Untuk menulisnya lebih ringkas, banyak tim memakai <b>Lit</b>. Kirim data sederhana lewat atribut, data kompleks lewat properti, dan beri tahu luar lewat <code>CustomEvent</code>. Sediakan *CSS custom properties* (<code>--warna-utama</code>) dan <code>::part()</code> agar pengguna komponen bisa menyesuaikan tampilan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama tanpa tanda hubung (<code>kartuproduk</code>) ditolak. Mendaftarkan nama yang sama dua kali memicu error. Event dari dalam Shadow DOM tidak sampai ke luar karena lupa <code>bubbles: true, composed: true</code>. Gaya global seperti Tailwind tidak berlaku di dalam Shadow DOM, itu memang sifatnya. Di DevTools tab Elements, buka <code>#shadow-root</code> di bawah elemen untuk melihat isinya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu Shadow DOM dan kapan berguna?\"</b> Contoh nyata: elemen <code>&lt;video&gt;</code> dan <code>&lt;input type=\"date\"&gt;</code> bawaan browser sebenarnya memakai Shadow DOM. Banyak design system perusahaan besar dibuat dengan Web Components agar bisa dipakai di semua tim."
+  ],
+  "cara": [
+   {
+    "t": "Elemen kustom pertama",
+    "d": null,
+    "code": "class SapaPengguna extends HTMLElement {\n  connectedCallback() {\n    const nama = this.getAttribute(\"nama\") ?? \"tamu\";\n    this.textContent = `Halo, ${nama}!`;\n  }\n}\ncustomElements.define(\"sapa-pengguna\", SapaPengguna);\n\n// di HTML:  <sapa-pengguna nama=\"Rina\"></sapa-pengguna>",
+    "lang": "js"
+   },
+   {
+    "t": "Shadow DOM dengan gaya terisolasi dan slot",
+    "d": null,
+    "code": "class KartuProduk extends HTMLElement {\n  constructor() {\n    super();\n    const shadow = this.attachShadow({ mode: \"open\" });\n    shadow.innerHTML = `\n      <style>\n        :host { display: block; border: 1px solid #ddd; border-radius: 12px; padding: 16px; }\n        h3 { margin: 0; color: var(--warna-utama, teal); }\n      </style>\n      <h3><slot name=\"nama\">Tanpa nama</slot></h3>\n      <slot></slot>`;\n  }\n}\ncustomElements.define(\"kartu-produk\", KartuProduk);\n\n// <kartu-produk>\n//   <span slot=\"nama\">Kopi Gayo</span>\n//   <p>Rp85.000</p>\n// </kartu-produk>",
+    "lang": "js"
+   },
+   {
+    "t": "Atribut yang dipantau dan event keluar",
+    "d": null,
+    "code": "class PenghitungJumlah extends HTMLElement {\n  static observedAttributes = [\"nilai\"];\n\n  connectedCallback() {\n    this.shadowRoot ?? this.attachShadow({ mode: \"open\" });\n    this.render();\n    this.shadowRoot.addEventListener(\"click\", () => {\n      const baru = Number(this.getAttribute(\"nilai\") ?? 0) + 1;\n      this.setAttribute(\"nilai\", baru);\n      this.dispatchEvent(new CustomEvent(\"ubah\", { detail: baru, bubbles: true, composed: true }));\n    });\n  }\n  attributeChangedCallback() {\n    if (this.shadowRoot) this.render();\n  }\n  render() {\n    this.shadowRoot.innerHTML = `<button>Jumlah: ${this.getAttribute(\"nilai\") ?? 0}</button>`;\n  }\n}\ncustomElements.define(\"penghitung-jumlah\", PenghitungJumlah);\n\ndocument.addEventListener(\"ubah\", (e) => console.log(\"jumlah baru:\", e.detail));",
+    "lang": "js"
+   },
+   {
+    "t": "Memakai di HTML biasa",
+    "d": null,
+    "code": "<style>\n  kartu-produk { --warna-utama: #B4532A; }\n</style>\n\n<kartu-produk>\n  <span slot=\"nama\">Teh Melati</span>\n  <p>Rp30.000</p>\n  <penghitung-jumlah nilai=\"1\"></penghitung-jumlah>\n</kartu-produk>\n\n<script type=\"module\" src=\"./komponen.js\"></script>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lifecycle callback",
+    "h": [
+     "Callback",
+     "Dipanggil saat"
+    ],
+    "r": [
+     [
+      "<code>constructor()</code>",
+      "elemen dibuat"
+     ],
+     [
+      "<code>connectedCallback()</code>",
+      "elemen dimasukkan ke halaman"
+     ],
+     [
+      "<code>disconnectedCallback()</code>",
+      "elemen dihapus dari halaman"
+     ],
+     [
+      "<code>attributeChangedCallback()</code>",
+      "atribut di <code>observedAttributes</code> berubah"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-10-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>PWA</b> (*Progressive Web App*) adalah situs yang bisa dipasang ke layar utama dan bekerja seperti aplikasi. Syaratnya: <b>HTTPS</b>, file <b>manifest</b> (<code>manifest.webmanifest</code> berisi nama, ikon, warna, dan mode tampilan), dan biasanya <b>service worker</b>.",
+   "Service worker adalah script yang berjalan <b>terpisah</b> dari halaman, di antara browser dan jaringan. Ia bisa mencegat setiap permintaan (event <code>fetch</code>) lalu memutuskan: ambil dari <b>cache</b>, dari jaringan, atau keduanya. Siklus hidupnya: <code>install</code> (biasanya menyimpan file penting ke cache), <code>activate</code> (membersihkan cache versi lama), lalu menangani <code>fetch</code>. Service worker baru menunggu sampai semua tab lama ditutup sebelum aktif, kecuali memanggil <code>skipWaiting()</code>.",
+   "### Praktik terbaik di industri",
+   "Pilih strategi per jenis permintaan: <b>cache first</b> untuk aset berhash (JS, CSS, font), <b>network first</b> untuk HTML dan data API agar selalu segar dengan cadangan saat offline, dan <b>stale-while-revalidate</b> untuk gambar produk. Sediakan halaman offline yang ramah. Beri versi pada nama cache dan hapus versi lama saat <code>activate</code>. Untuk proyek nyata, pakai <b>Workbox</b> atau plugin <code>vite-plugin-pwa</code> daripada menulis semuanya sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pengguna tidak pernah mendapat versi baru karena HTML di-cache dengan cache first. Service worker tidak terdaftar karena situs dibuka lewat <code>http://</code> (kecuali <code>localhost</code>). Lingkup salah: file <code>sw.js</code> di <code>/js/sw.js</code> hanya mengendalikan alamat di bawah <code>/js/</code>; taruh di akar. Di DevTools tab <b>Application</b>: bagian Service Workers (centang *Update on reload* saat pengembangan), Cache Storage untuk melihat isi cache, dan Manifest untuk memeriksa syarat instalasi.",
+   "### Catatan mentor",
+   "Di Indonesia, koneksi sering tidak stabil di luar kota besar, jadi kemampuan offline adalah nilai jual nyata. Pertanyaan wawancara: <b>\"Apa itu service worker dan apa saja strategi cache?\"</b> Contoh terkenal PWA: Tokopedia Lite dan Twitter Lite yang dibuat agar ringan di HP murah."
+  ],
+  "cara": [
+   {
+    "t": "Manifest aplikasi",
+    "d": null,
+    "code": "{\n  \"name\": \"Toko Nusantara\",\n  \"short_name\": \"TokoNu\",\n  \"start_url\": \"/\",\n  \"display\": \"standalone\",\n  \"background_color\": \"#ffffff\",\n  \"theme_color\": \"#0f766e\",\n  \"icons\": [\n    { \"src\": \"/ikon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\" },\n    { \"src\": \"/ikon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any maskable\" }\n  ]\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Mendaftarkan service worker",
+    "d": null,
+    "code": "<link rel=\"manifest\" href=\"/manifest.webmanifest\">\n<meta name=\"theme-color\" content=\"#0f766e\">\n<script>\n  if (\"serviceWorker\" in navigator) {\n    window.addEventListener(\"load\", () => {\n      navigator.serviceWorker.register(\"/sw.js\")\n        .then((reg) => console.log(\"service worker aktif untuk\", reg.scope))\n        .catch((e) => console.error(\"gagal mendaftar\", e));\n    });\n  }\n</script>",
+    "lang": "html"
+   },
+   {
+    "t": "Service worker dengan dua strategi",
+    "d": "Cache first untuk aset, network first untuk halaman.",
+    "code": "// sw.js\nconst CACHE = \"toko-v2\";\nconst ASET = [\"/\", \"/app.js\", \"/gaya.css\", \"/offline.html\"];\n\nself.addEventListener(\"install\", (e) => {\n  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASET)));\n});\n\nself.addEventListener(\"activate\", (e) => {\n  e.waitUntil(caches.keys().then((kunci) =>\n    Promise.all(kunci.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));\n});\n\nself.addEventListener(\"fetch\", (e) => {\n  if (e.request.mode === \"navigate\") {\n    // network first: halaman selalu segar, cadangan saat offline\n    e.respondWith(fetch(e.request).catch(() => caches.match(\"/offline.html\")));\n    return;\n  }\n  // cache first: aset statis\n  e.respondWith(caches.match(e.request).then((r) => r ?? fetch(e.request)));\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Memakai vite-plugin-pwa",
+    "d": "Workbox membuat service worker otomatis.",
+    "code": "npm install -D vite-plugin-pwa\n\n# vite.config.js\n#   import { VitePWA } from \"vite-plugin-pwa\";\n#   plugins: [VitePWA({ registerType: \"autoUpdate\", manifest: { name: \"Toko Nusantara\" } })]",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Strategi cache",
+    "h": [
+     "Strategi",
+     "Cara kerja",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Cache first",
+      "ambil dari cache, jaringan jika tidak ada",
+      "JS, CSS, font berhash"
+     ],
+     [
+      "Network first",
+      "coba jaringan, cache jika gagal",
+      "HTML, data API"
+     ],
+     [
+      "Stale-while-revalidate",
+      "tampilkan cache, perbarui di latar",
+      "gambar produk, avatar"
+     ],
+     [
+      "Network only",
+      "selalu jaringan",
+      "pembayaran, data sensitif"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-11-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>CSR</b> (*Client-Side Rendering*): server mengirim HTML hampir kosong dan bundle JavaScript; browser menjalankan JavaScript, mengambil data, lalu membangun tampilan. <b>SSR</b> (*Server-Side Rendering*): server menjalankan komponen untuk setiap permintaan dan mengirim HTML lengkap; lalu JavaScript di browser melakukan <b>hydration</b>, menempelkan event handler ke HTML yang sudah ada. <b>SSG</b> (*Static Site Generation*): HTML dibuat sekali saat build dan disajikan dari CDN.",
+   "Di antaranya ada varian: <b>ISR</b> (halaman statis yang diperbarui berkala), <b>streaming SSR</b> (HTML dikirim bertahap), <b>React Server Components</b> (komponen yang hanya berjalan di server sehingga kodenya tidak dikirim ke browser), dan <b>islands</b> di Astro (halaman statis dengan pulau interaktif kecil).",
+   "### Praktik terbaik di industri",
+   "Pilih per halaman, bukan per aplikasi: halaman marketing dan blog cocok SSG, halaman produk cocok ISR atau SSR (SEO dan data segar), dasbor setelah login cocok CSR atau SSR karena tidak perlu SEO. Meta-framework (Next.js, Nuxt, SvelteKit, Astro) membuat pilihan ini cukup dengan konfigurasi. Ukur dengan Core Web Vitals; SSR yang lambat di server bisa lebih buruk daripada CSR yang ringan.",
+   "### Kesalahan umum dan cara men-debug",
+   "SPA murni untuk situs yang butuh SEO sehingga mesin pencari dan pratinjau tautan WhatsApp melihat halaman kosong. *Hydration mismatch*: HTML server berbeda dengan hasil render pertama di browser (tanggal, angka acak, <code>localStorage</code>). Halaman SSR tampil cepat tetapi tombol belum bisa diklik beberapa detik karena JavaScript besar. Periksa dengan <b>View Page Source</b> (bukan Inspect): jika isi produk ada di sana, halaman di-render di server.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda CSR, SSR, dan SSG? Kapan memakai masing-masing?\"</b> dan <b>\"Apa itu hydration?\"</b> Jawaban terbaik memakai contoh halaman nyata dan menyebut dampaknya ke SEO, waktu tampil pertama, dan biaya server."
+  ],
+  "cara": [
+   {
+    "t": "HTML yang dikirim CSR lawan SSR",
+    "d": null,
+    "code": "<!-- CSR: isi dibangun oleh JavaScript di browser -->\n<body>\n  <div id=\"app\"></div>\n  <script type=\"module\" src=\"/assets/index-a1b2.js\"></script>\n</body>\n\n<!-- SSR/SSG: isi sudah ada di HTML -->\n<body>\n  <div id=\"app\">\n    <h1>Kopi Gayo</h1>\n    <p>Rp85.000</p>\n    <button>Tambah ke keranjang</button>\n  </div>\n  <script type=\"module\" src=\"/assets/index-a1b2.js\"></script>   <!-- untuk hydration -->\n</body>",
+    "lang": "html"
+   },
+   {
+    "t": "SSR sederhana dengan React",
+    "d": "renderToString di server, hydrateRoot di browser.",
+    "code": "// server.jsx\nimport { renderToString } from \"react-dom/server\";\nimport App from \"./App.jsx\";\n\nexport function halaman(data) {\n  const html = renderToString(<App produk={data} />);\n  return `<!doctype html><div id=\"app\">${html}</div>\n<script>window.__DATA__ = ${JSON.stringify(data)}</script>\n<script type=\"module\" src=\"/klien.js\"></script>`;\n}\n\n// klien.jsx\nimport { hydrateRoot } from \"react-dom/client\";\nimport App from \"./App.jsx\";\nhydrateRoot(document.getElementById(\"app\"), <App produk={window.__DATA__} />);",
+    "lang": "jsx"
+   },
+   {
+    "t": "SSR, SSG, dan ISR di Next.js",
+    "d": null,
+    "code": "// SSG: dibuat saat build\nexport default async function Tentang() {\n  return <h1>Tentang Toko Nusantara</h1>;\n}\n\n// ISR: statis, diperbarui paling cepat tiap 60 detik\nexport const revalidate = 60;\n\n// SSR: dirender setiap permintaan\nexport const dynamic = \"force-dynamic\";",
+    "lang": "jsx"
+   },
+   {
+    "t": "Mengecek cara render dari terminal",
+    "d": "Jika isi muncul di curl, halaman di-render di server.",
+    "code": "curl -s https://tokonusantara.id/produk/kopi-gayo | grep -o \"<h1>[^<]*</h1>\"\n# <h1>Kopi Gayo</h1>     -> SSR/SSG\n# (kosong)               -> CSR",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perbandingan cara render",
+    "h": [
+     "",
+     "CSR",
+     "SSR",
+     "SSG",
+     "ISR"
+    ],
+    "r": [
+     [
+      "HTML dibuat",
+      "di browser",
+      "di server, tiap permintaan",
+      "saat build",
+      "saat build, diperbarui berkala"
+     ],
+     [
+      "SEO",
+      "lemah",
+      "baik",
+      "baik",
+      "baik"
+     ],
+     [
+      "Data segar",
+      "ya",
+      "ya",
+      "tidak sampai build ulang",
+      "hampir"
+     ],
+     [
+      "Beban server",
+      "rendah",
+      "tinggi",
+      "sangat rendah (CDN)",
+      "rendah"
+     ],
+     [
+      "Contoh",
+      "dasbor admin",
+      "halaman pencarian",
+      "blog, dokumentasi",
+      "halaman produk"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-11-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>GraphQL</b> adalah bahasa query untuk API. Berbeda dengan REST yang punya banyak endpoint dengan bentuk respons tetap, GraphQL biasanya punya <b>satu endpoint</b> (<code>POST /graphql</code>) dan klien menulis <b>query</b> yang menyebut persis field yang dibutuhkan. Server punya <b>schema</b> bertipe yang menjelaskan semua data dan operasi; setiap field diisi oleh fungsi <b>resolver</b>. Operasi baca disebut *query*, operasi tulis disebut *mutation*, dan pembaruan realtime disebut *subscription*.",
+   "Karena klien menentukan bentuk data, tidak ada *over-fetching* (data berlebih) maupun *under-fetching* (harus memanggil banyak endpoint). Risikonya di server: query bersarang bisa memicu banyak query database (masalah <b>N+1</b>), yang biasanya diatasi dengan <b>DataLoader</b> yang mengumpulkan permintaan menjadi satu.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>variabel</b> (<code>$id</code>), jangan menyusun query dengan menggabungkan string. Beri nama setiap operasi (<code>query DetailProduk</code>) agar mudah dilacak di log. Gunakan klien seperti <b>Apollo Client</b>, <b>urql</b>, atau TanStack Query dengan <code>graphql-request</code> untuk cache dan status loading. Buat tipe TypeScript otomatis dari schema dengan <b>GraphQL Code Generator</b>. Di server, batasi kedalaman dan kompleksitas query.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira error selalu menghasilkan status HTTP 4xx atau 5xx: GraphQL sering mengembalikan <b>200</b> dengan array <code>errors</code> di respons, jadi selalu periksa field itu. Meminta semua field \"untuk jaga-jaga\" sehingga kehilangan manfaat GraphQL. Typo nama field menghasilkan error validasi; pakai ekstensi GraphQL di VS Code dan alat seperti GraphiQL atau Apollo Sandbox untuk mencoba query dengan pelengkapan otomatis.",
+   "### Catatan mentor",
+   "GraphQL dipakai di banyak perusahaan teknologi besar dan startup dengan aplikasi mobile. Pertanyaan wawancara: <b>\"Apa kelebihan dan kekurangan GraphQL dibanding REST?\"</b> dan <b>\"Apa itu masalah N+1?\"</b> Jawaban seimbang mengakui bahwa REST tetap lebih sederhana untuk banyak kasus dan lebih mudah di-cache di CDN."
+  ],
+  "cara": [
+   {
+    "t": "Query dengan field pilihan",
+    "d": null,
+    "code": "query DetailProduk {\n  produk(id: 1) {\n    nama\n    harga\n    ulasan(terbaru: 2) { bintang komentar }\n  }\n}\n\n# respons: bentuknya sama dengan query\n{ \"data\": { \"produk\": { \"nama\": \"Kopi Gayo\", \"harga\": 85000,\n  \"ulasan\": [ { \"bintang\": 5, \"komentar\": \"Wangi\" }, { \"bintang\": 4, \"komentar\": \"Enak\" } ] } } }",
+    "lang": "text"
+   },
+   {
+    "t": "Schema di server",
+    "d": null,
+    "code": "type Produk {\n  id: ID!\n  nama: String!\n  harga: Int!\n  ulasan(terbaru: Int = 5): [Ulasan!]!\n}\n\ntype Ulasan {\n  bintang: Int!\n  komentar: String\n}\n\ntype Query {\n  produk(id: ID!): Produk\n  cariProduk(kata: String!): [Produk!]!\n}\n\ntype Mutation {\n  tambahUlasan(produkId: ID!, bintang: Int!, komentar: String): Ulasan!\n}",
+    "lang": "text"
+   },
+   {
+    "t": "Memanggil GraphQL dengan fetch dan variabel",
+    "d": "Selalu periksa array errors.",
+    "code": "async function graphql(query, variables) {\n  const res = await fetch(\"https://api.tokonusantara.id/graphql\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ query, variables }),\n  });\n  const { data, errors } = await res.json();\n  if (errors?.length) throw new Error(errors.map((e) => e.message).join(\"; \"));\n  return data;\n}\n\nconst DETAIL = `query DetailProduk($id: ID!) { produk(id: $id) { nama harga } }`;\nconst TAMBAH = `mutation Tambah($id: ID!, $b: Int!) { tambahUlasan(produkId: $id, bintang: $b) { bintang } }`;\n\nconst { produk } = await graphql(DETAIL, { id: \"1\" });\nconsole.log(produk.nama);\nawait graphql(TAMBAH, { id: \"1\", b: 5 });",
+    "lang": "js"
+   },
+   {
+    "t": "Mengatasi N+1 dengan DataLoader",
+    "d": "Puluhan permintaan penulis digabung menjadi satu query.",
+    "code": "import DataLoader from \"dataloader\";\n\nconst muatPenulis = new DataLoader(async (ids) => {\n  const baris = await db.query(\"SELECT * FROM pengguna WHERE id = ANY($1)\", [ids]);\n  return ids.map((id) => baris.find((b) => b.id === id));   // urutan harus sama dengan ids\n});\n\nconst resolvers = {\n  Ulasan: {\n    penulis: (ulasan) => muatPenulis.load(ulasan.penulisId),\n  },\n};",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "REST lawan GraphQL",
+    "h": [
+     "",
+     "REST",
+     "GraphQL"
+    ],
+    "r": [
+     [
+      "Endpoint",
+      "banyak (<code>/produk</code>, <code>/produk/1/ulasan</code>)",
+      "satu (<code>/graphql</code>)"
+     ],
+     [
+      "Bentuk respons",
+      "ditentukan server",
+      "ditentukan klien"
+     ],
+     [
+      "Cache HTTP/CDN",
+      "mudah (GET per alamat)",
+      "lebih sulit (biasanya POST)"
+     ],
+     [
+      "Error",
+      "kode status HTTP",
+      "sering 200 dengan array <code>errors</code>"
+     ],
+     [
+      "Cocok untuk",
+      "API sederhana dan publik",
+      "aplikasi dengan banyak tampilan dan klien"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-12-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>LLM</b> (*Large Language Model*) seperti Claude, GPT, dan Gemini dilatih untuk memprediksi potongan teks berikutnya (*token*) berdasarkan teks sebelumnya. Kemampuannya menulis kode datang dari pola di data latih yang sangat besar, bukan dari menjalankan atau memahami program seperti manusia. Karena itu LLM bisa menulis kode yang terlihat meyakinkan tetapi salah, memakai API yang sudah usang, atau mengarang nama fungsi yang tidak ada (*halusinasi*).",
+   "LLM hanya \"melihat\" teks di dalam <b>jendela konteks</b>: prompt Anda, file yang dilampirkan, dan percakapan sebelumnya. Asisten coding modern (Claude Code, GitHub Copilot, Cursor) bekerja sebagai <b>agen</b>: mereka bisa membaca file proyek, menjalankan perintah, membaca hasil tes, lalu memperbaiki kode secara berulang. Makin jelas konteks yang diberikan, makin baik hasilnya.",
+   "### Praktik terbaik di industri",
+   "Tulis prompt dengan <b>konteks</b> (teknologi dan struktur proyek), <b>tugas</b> yang spesifik, <b>batasan</b> (tanpa library tambahan, harus aksesibel), dan <b>contoh</b> atau kriteria selesai. Minta rencana dulu untuk tugas besar, lalu kerjakan langkah kecil. Selalu baca, jalankan, dan uji kode hasil AI seperti Anda me-review pull request rekan kerja. Simpan aturan proyek di file instruksi (misalnya <code>CLAUDE.md</code> atau <code>AGENTS.md</code>) agar asisten mengikuti konvensi tim. Jangan menempelkan kunci API, data pelanggan, atau kode rahasia perusahaan ke layanan yang tidak diizinkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menerima kode tanpa memahaminya, lalu tidak bisa memperbaikinya saat error. Prompt terlalu umum (\"buatkan website toko\") sehingga hasilnya generik. Tidak memberi tahu versi library sehingga AI memakai sintaks lama. Ketika hasil salah, beri pesan error lengkap dan kode yang relevan, bukan hanya \"tidak jalan\". Minta AI menulis tes terlebih dulu, lalu pastikan tesnya memang gagal sebelum diperbaiki.",
+   "### Catatan mentor",
+   "Perusahaan kini mengharapkan developer bisa bekerja <b>bersama</b> AI dengan produktif dan bertanggung jawab. Pertanyaan wawancara yang mulai sering muncul: <b>\"Bagaimana Anda memakai AI dalam pekerjaan sehari-hari?\"</b> dan <b>\"Bagaimana memastikan kode dari AI aman dan benar?\"</b> Jawaban kuat: review, tes, dan pemahaman tetap tanggung jawab Anda."
+  ],
+  "cara": [
+   {
+    "t": "Prompt yang lengkap",
+    "d": "Konteks, tugas, batasan, dan kriteria selesai.",
+    "code": "Konteks: proyek React 19 + TypeScript + Tailwind v4, komponen di src/components,\nformat harga memakai fungsi rupiah() di src/lib/format.ts.\n\nTugas: buat komponen KartuProduk yang menampilkan foto, nama, harga,\ndan tombol \"Tambah ke keranjang\" yang memanggil prop onTambah(id).\n\nBatasan:\n- tanpa library tambahan\n- aksesibel: <button> asli, alt pada gambar, fokus terlihat\n- tampil baik di lebar 360px\n\nSelesai jika: lolos tsc dan ESLint, ada 2 tes Vitest (render dan klik tombol).",
+    "lang": "text"
+   },
+   {
+    "t": "Prompt yang lemah dan perbaikannya",
+    "d": null,
+    "code": "Lemah:   \"kenapa kode saya error?\"\n\nLebih baik:\n\"Fungsi berikut di Node 22 menghasilkan error\n TypeError: Cannot read properties of undefined (reading 'map')\n di baris 4 saat API mengembalikan daftar kosong.\n [tempel fungsi lengkap]\n Jelaskan penyebabnya dulu, lalu beri perbaikan minimal.\"",
+    "lang": "text"
+   },
+   {
+    "t": "Me-review kode hasil AI",
+    "d": "Kode ini terlihat benar, tetapi ada dua bug.",
+    "code": "// hasil AI: menghitung total keranjang\nfunction total(keranjang) {\n  return keranjang.reduce((jml, item) => jml + item.harga * item.jumlah);\n}\n\n// bug 1: tanpa nilai awal, elemen pertama (objek) dipakai sebagai jml\n// bug 2: keranjang kosong melempar TypeError\nfunction totalDiperbaiki(keranjang) {\n  return keranjang.reduce((jml, item) => jml + item.harga * item.jumlah, 0);\n}\n\nconst isi = [{ harga: 85000, jumlah: 2 }, { harga: 30000, jumlah: 1 }];\nconsole.log(totalDiperbaiki(isi));   // 200000\nconsole.log(totalDiperbaiki([]));    // 0",
+    "lang": "js"
+   },
+   {
+    "t": "Minta tes dulu, baru kode",
+    "d": null,
+    "code": "Langkah 1: \"Tulis tes Vitest untuk fungsi ongkir(beratKg, kota):\n  - Jakarta Rp9.000 untuk 1 kg pertama, Rp4.000 per kg berikutnya\n  - kota lain Rp15.000 dan Rp6.000\n  - berat 0 atau negatif melempar error\n  Jangan tulis implementasinya dulu.\"\n\nLangkah 2: jalankan tes, pastikan gagal.\nLangkah 3: \"Sekarang tulis implementasi yang membuat semua tes lulus.\"",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai AI dan kapan berhati-hati",
+    "h": [
+     "Cocok",
+     "Hati-hati"
+    ],
+    "r": [
+     [
+      "menulis kode berulang (boilerplate)",
+      "logika bisnis inti dan keamanan"
+     ],
+     [
+      "menjelaskan kode atau pesan error",
+      "versi library terbaru (bisa usang)"
+     ],
+     [
+      "membuat draf tes",
+      "data rahasia dan kunci API"
+     ],
+     [
+      "refactor kecil dengan tes sebagai pengaman",
+      "keputusan arsitektur tanpa review"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-12-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Fitur AI di aplikasi web hampir selalu tersusun dari tiga bagian: <b>frontend</b> mengirim pertanyaan ke <b>server Anda sendiri</b>, server memanggil <b>API penyedia model</b> (Anthropic, OpenAI, Google) dengan kunci API rahasia, lalu jawaban dikirim balik ke frontend. Kunci API tidak boleh berada di kode frontend karena siapa pun bisa melihatnya di tab Network atau bundle JavaScript.",
+   "Model menghasilkan jawaban token demi token, jadi jawaban panjang bisa butuh belasan detik. Dengan <b>streaming</b>, server meneruskan setiap potongan begitu tersedia, dan frontend membacanya dengan <code>res.body.getReader()</code> sehingga teks muncul bertahap seperti diketik. Formatnya bisa teks biasa atau *Server-Sent Events* (<code>text/event-stream</code>). <b>Vercel AI SDK</b> menyederhanakan ini: <code>streamText</code> di server dan hook <code>useChat</code> di React.",
+   "### Praktik terbaik di industri",
+   "Simpan kunci di variabel lingkungan server. Batasi penggunaan per pengguna (*rate limit*) dan panjang input agar biaya terkendali. Tampilkan status yang jelas (sedang berpikir, sedang mengetik, gagal), tombol berhenti, dan pemberitahuan bahwa jawaban AI bisa keliru. Validasi dan bersihkan keluaran model sebelum ditampilkan sebagai HTML, karena model bisa menghasilkan markup. Catat prompt dan biaya untuk evaluasi, tanpa menyimpan data pribadi yang tidak perlu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil API model langsung dari browser dengan kunci di kode. Lupa menangani error jaringan di tengah stream sehingga UI terus menampilkan \"mengetik...\". Menampilkan Markdown dari model dengan <code>innerHTML</code> tanpa pembersihan. Respons tidak streaming di produksi karena ada proxy atau kompresi yang menahan buffer. Di tab Network, buka permintaan dan lihat tab *EventStream* atau respons yang tumbuh perlahan.",
+   "### Catatan mentor",
+   "Fitur AI kini muncul di banyak lowongan frontend. Pertanyaan wawancara: <b>\"Bagaimana mengamankan kunci API untuk fitur AI?\"</b> dan <b>\"Kenapa streaming penting untuk pengalaman pengguna?\"</b> Proyek portofolio kecil seperti \"asisten resep\" dengan streaming dan rate limit sudah sangat menunjukkan kemampuan."
+  ],
+  "cara": [
+   {
+    "t": "Endpoint server dengan AI SDK",
+    "d": "Kunci API hanya ada di server.",
+    "code": "// app/api/tanya/route.ts (Next.js)\nimport { streamText } from \"ai\";\nimport { anthropic } from \"@ai-sdk/anthropic\";   // membaca ANTHROPIC_API_KEY dari env\n\nexport async function POST(req: Request) {\n  const { pertanyaan } = await req.json();\n  if (typeof pertanyaan !== \"string\" || pertanyaan.length > 2000) {\n    return Response.json({ error: \"pertanyaan tidak valid\" }, { status: 400 });\n  }\n  const hasil = streamText({\n    model: anthropic(\"claude-sonnet-5-5\"),\n    system: \"Kamu asisten toko kopi. Jawab singkat dalam bahasa Indonesia.\",\n    prompt: pertanyaan,\n  });\n  return hasil.toTextStreamResponse();\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Membaca stream di frontend",
+    "d": "Teks ditampilkan sepotong demi sepotong.",
+    "code": "async function tanya(pertanyaan, tulis) {\n  const res = await fetch(\"/api/tanya\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ pertanyaan }),\n  });\n  if (!res.ok) throw new Error(\"server menolak: \" + res.status);\n\n  const reader = res.body.getReader();\n  const decoder = new TextDecoder();\n  while (true) {\n    const { done, value } = await reader.read();\n    if (done) break;\n    tulis(decoder.decode(value, { stream: true }));\n  }\n}\n\nconst kotak = document.querySelector(\"#jawaban\");\ntanya(\"Kopi apa yang cocok untuk pemula?\", (potong) => (kotak.textContent += potong))\n  .catch((e) => (kotak.textContent = \"Maaf, terjadi kesalahan. \" + e.message));",
+    "lang": "js"
+   },
+   {
+    "t": "Antarmuka obrolan dengan useChat",
+    "d": null,
+    "code": "\"use client\";\nimport { useChat } from \"@ai-sdk/react\";\nimport { useState } from \"react\";\n\nexport default function Asisten() {\n  const { messages, sendMessage, status, stop } = useChat();\n  const [teks, setTeks] = useState(\"\");\n\n  return (\n    <div>\n      {messages.map((m) => (\n        <p key={m.id}><b>{m.role === \"user\" ? \"Anda\" : \"Asisten\"}:</b>{\" \"}\n          {m.parts.map((p) => (p.type === \"text\" ? p.text : \"\")).join(\"\")}</p>\n      ))}\n      {status === \"streaming\" && <button onClick={stop}>Berhenti</button>}\n      <form onSubmit={(e) => { e.preventDefault(); sendMessage({ text: teks }); setTeks(\"\"); }}>\n        <input value={teks} onChange={(e) => setTeks(e.target.value)} placeholder=\"Tanya tentang kopi\" />\n      </form>\n      <small>Jawaban AI bisa keliru. Periksa kembali informasi penting.</small>\n    </div>\n  );\n}",
+    "lang": "jsx"
+   },
+   {
+    "t": "Simulasi stream untuk dicoba di Node",
+    "d": "ReadableStream yang sama dipakai browser.",
+    "code": "const potongan = [\"Untuk pemula, \", \"coba kopi \", \"Arabika Gayo \", \"dengan sangrai sedang.\"];\n\nconst stream = new ReadableStream({\n  async start(ctrl) {\n    for (const p of potongan) {\n      ctrl.enqueue(new TextEncoder().encode(p));\n      await new Promise((r) => setTimeout(r, 50));\n    }\n    ctrl.close();\n  },\n});\n\nconst reader = stream.getReader();\nconst dec = new TextDecoder();\nlet jawaban = \"\";\nwhile (true) {\n  const { done, value } = await reader.read();\n  if (done) break;\n  jawaban += dec.decode(value);\n  console.log(\"tampil:\", jawaban);\n}",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Arsitektur fitur AI",
+    "h": [
+     "Bagian",
+     "Tugas",
+     "Yang tidak boleh"
+    ],
+    "r": [
+     [
+      "Frontend",
+      "kirim pertanyaan, tampilkan stream, tampilkan status",
+      "menyimpan kunci API"
+     ],
+     [
+      "Server Anda",
+      "validasi, rate limit, panggil model, teruskan stream",
+      "meneruskan input tanpa batas"
+     ],
+     [
+      "Penyedia model",
+      "menghasilkan jawaban",
+      "menerima data pribadi yang tidak perlu"
+     ]
+    ]
+   }
+  ]
+ },
+ "fe-13-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek ini menggabungkan hampir semua materi jalur frontend. Data cuaca dan kualitas udara diambil dari <b>Open-Meteo</b>, API gratis tanpa kunci: satu endpoint untuk ramalan cuaca dan satu untuk kualitas udara (PM2.5, PM10, indeks AQI). <b>TanStack Query</b> mengelola permintaan: menyimpan hasil di cache dengan kunci (<code>['cuaca', lat, lon]</code>), mencoba ulang saat gagal, dan memberi status <code>isPending</code>, <code>isError</code>, dan <code>data</code> sehingga setiap keadaan tampilan jelas.",
+   "Pencarian kota memakai <b>geocoding API</b> Open-Meteo dengan debounce. Kota favorit disimpan di <code>localStorage</code>, mode gelap mengikuti <code>prefers-color-scheme</code> dengan variabel CSS, dan service worker sederhana menyimpan data terakhir agar tetap tampil saat offline.",
+   "### Praktik terbaik di industri",
+   "Kerjakan bertahap: (1) tampilan dengan data tiruan, (2) sambungkan API untuk satu kota, (3) pencarian dan favorit, (4) keadaan loading, error, dan kosong, (5) tes, Lighthouse, dan deploy. Simpan pemanggilan API di <code>src/api/</code> dan hook di <code>src/hooks/</code> agar komponen tetap sederhana. Commit kecil dengan pesan yang jelas, dan buat README berisi tangkapan layar, fitur, cara menjalankan, dan alamat demo.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya menampilkan keadaan berhasil, sehingga layar kosong saat API lambat atau gagal. Memanggil API di setiap ketikan tanpa debounce. Menampilkan kode cuaca angka (<code>61</code>) tanpa diterjemahkan menjadi teks (\"Hujan ringan\"). Lupa zona waktu sehingga jam ramalan bergeser; minta <code>timezone=Asia/Jakarta</code> atau <code>auto</code>. Pakai TanStack Query Devtools untuk melihat cache dan status setiap query.",
+   "### Catatan mentor",
+   "Proyek seperti ini, lengkap dengan tes, skor Lighthouse, dan demo online, adalah bahan cerita terbaik di wawancara. Siapkan jawaban untuk: <b>\"Bagian tersulit apa dan bagaimana Anda menyelesaikannya?\"</b> dan <b>\"Kalau punya waktu sebulan lagi, apa yang akan Anda tingkatkan?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek",
+    "d": null,
+    "code": "npm create vite@latest cuaca-nusantara -- --template react-ts\ncd cuaca-nusantara\nnpm install @tanstack/react-query\nnpm install -D vitest @testing-library/react @playwright/test\nnpm run dev",
+    "lang": "bash"
+   },
+   {
+    "t": "Fungsi API dan penerjemah kode cuaca",
+    "d": null,
+    "code": "// src/api/openMeteo.ts\nexport type Cuaca = { suhu: number; kodeCuaca: number; angin: number };\nexport type Udara = { pm25: number; aqi: number };\n\nexport async function ambilCuaca(lat: number, lon: number): Promise<Cuaca> {\n  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +\n    \"&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FJakarta\";\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(\"Gagal memuat cuaca\");\n  const j = await res.json();\n  return { suhu: j.current.temperature_2m, kodeCuaca: j.current.weather_code, angin: j.current.wind_speed_10m };\n}\n\nexport async function ambilUdara(lat: number, lon: number): Promise<Udara> {\n  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,us_aqi`;\n  const res = await fetch(url);\n  if (!res.ok) throw new Error(\"Gagal memuat kualitas udara\");\n  const j = await res.json();\n  return { pm25: j.current.pm2_5, aqi: j.current.us_aqi };\n}\n\nexport function teksCuaca(kode: number): string {\n  if (kode === 0) return \"Cerah\";\n  if (kode <= 3) return \"Berawan\";\n  if (kode <= 48) return \"Berkabut\";\n  if (kode <= 67) return \"Hujan\";\n  if (kode <= 82) return \"Hujan deras\";\n  return \"Badai petir\";\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Komponen kartu dengan semua keadaan",
+    "d": null,
+    "code": "// src/components/KartuKota.tsx\nimport { useQuery } from \"@tanstack/react-query\";\nimport { ambilCuaca, ambilUdara, teksCuaca } from \"../api/openMeteo\";\n\ntype Props = { nama: string; lat: number; lon: number };\n\nexport default function KartuKota({ nama, lat, lon }: Props) {\n  const cuaca = useQuery({ queryKey: [\"cuaca\", lat, lon], queryFn: () => ambilCuaca(lat, lon), staleTime: 10 * 60_000 });\n  const udara = useQuery({ queryKey: [\"udara\", lat, lon], queryFn: () => ambilUdara(lat, lon), staleTime: 30 * 60_000 });\n\n  if (cuaca.isPending) return <div className=\"kartu kerangka\" aria-busy=\"true\">Memuat {nama}...</div>;\n  if (cuaca.isError) return <div className=\"kartu\" role=\"alert\">Gagal memuat {nama}. <button onClick={() => cuaca.refetch()}>Coba lagi</button></div>;\n\n  return (\n    <article className=\"kartu\">\n      <h2>{nama}</h2>\n      <p className=\"suhu\">{Math.round(cuaca.data.suhu)}°C, {teksCuaca(cuaca.data.kodeCuaca)}</p>\n      <p>Angin {cuaca.data.angin} km/jam</p>\n      {udara.data && <p>PM2.5: {udara.data.pm25} µg/m³ (AQI {udara.data.aqi})</p>}\n    </article>\n  );\n}",
+    "lang": "tsx"
+   },
+   {
+    "t": "Tes unit untuk penerjemah kode cuaca",
+    "d": null,
+    "code": "// src/api/openMeteo.test.ts\nimport { describe, it, expect } from \"vitest\";\nimport { teksCuaca } from \"./openMeteo\";\n\ndescribe(\"teksCuaca\", () => {\n  it(\"menerjemahkan kode umum\", () => {\n    expect(teksCuaca(0)).toBe(\"Cerah\");\n    expect(teksCuaca(2)).toBe(\"Berawan\");\n    expect(teksCuaca(61)).toBe(\"Hujan\");\n  });\n  it(\"kode tinggi dianggap badai\", () => {\n    expect(teksCuaca(95)).toBe(\"Badai petir\");\n  });\n});",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rencana kerja proyek",
+    "h": [
+     "Tahap",
+     "Hasil",
+     "Materi terkait"
+    ],
+    "r": [
+     [
+      "1. Tampilan",
+      "kartu kota dengan data tiruan",
+      "HTML, CSS, React"
+     ],
+     [
+      "2. Data",
+      "cuaca dan udara dari Open-Meteo",
+      "fetch, TanStack Query"
+     ],
+     [
+      "3. Interaksi",
+      "pencarian dengan debounce, favorit",
+      "debounce, localStorage"
+     ],
+     [
+      "4. Kualitas",
+      "tes, Lighthouse 90+",
+      "Vitest, Playwright, Core Web Vitals"
+     ],
+     [
+      "5. Rilis",
+      "demo online dan README",
+      "deploy Vercel atau Netlify"
+     ]
+    ]
+   }
+  ]
+ }
+}
