@@ -1,0 +1,1710 @@
+{
+ "de-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap tahap siklus punya pertanyaan teknis sendiri. <b>Ingestion</b>: data diambil penuh (*full load*) atau hanya yang berubah (*incremental*, berdasarkan kolom <code>diubah_pada</code> atau log perubahan database/CDC)? Didorong (*push*) oleh sumber atau ditarik (*pull*) oleh pipeline? <b>Storage</b>: format apa, dipartisi menurut apa, berapa lama disimpan? <b>Transform</b>: di mana dijalankan, sebelum dimuat (ETL) atau setelah dimuat di warehouse (ELT, pola yang kini paling umum)? <b>Serving</b>: siapa pemakainya, dashboard, model ML, atau aplikasi lain?",
+   "### Praktik terbaik di industri",
+   "Gambar diagram alur untuk setiap pipeline: sumber, tujuan, jadwal, pemilik, dan pemakai. Simpan data mentah apa adanya sebelum diolah, agar bisa diolah ulang saat logika berubah. Rancang setiap tahap supaya bisa dijalankan ulang dengan aman. Tetapkan janji layanan (misalnya \"data kemarin siap pukul 06.00\") dan pantau.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung mengubah data saat diambil sehingga data asli hilang. Pipeline tanpa pemilik yang jelas. Membangun untuk skala yang belum ada. Saat angka di dashboard salah, telusuri mundur per tahap: apakah data di serving sama dengan hasil transform, sama dengan storage, sama dengan sumber? Tahap pertama yang berbeda adalah lokasi masalahnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan pipeline data yang pernah Anda bangun dari ujung ke ujung.\"</b> dan <b>\"Apa beda ETL dan ELT?\"</b> Jawab dengan diagram lima tahap ini, sebut alat di setiap tahap, dan alasan memilihnya."
+  ],
+  "cara": [
+   {
+    "t": "Satu pipeline dalam lima tahap",
+    "d": null,
+    "code": "Generation : aplikasi kasir 120 toko menulis ke PostgreSQL\nIngestion  : tiap malam 01.00 ambil transaksi kemarin (incremental,\n             kolom diubah_pada)\nStorage    : simpan mentah di object storage, lalu versi bersih\nTransform  : dbt di warehouse -> fakta_penjualan, dim_produk, dim_toko\nServing    : dashboard omzet harian (siap 06.00), model prakiraan stok",
+    "lang": "text"
+   },
+   {
+    "t": "ETL lawan ELT",
+    "d": null,
+    "code": "ETL (lama)                           ELT (umum sekarang)\nExtract -> Transform -> Load         Extract -> Load -> Transform\nTransformasi di server ETL           Transformasi di dalam warehouse (SQL/dbt)\nData mentah sering tidak disimpan    Data mentah tersimpan, bisa diolah ulang\nCocok: warehouse mahal/terbatas      Cocok: warehouse cloud yang bisa diskalakan",
+    "lang": "text"
+   },
+   {
+    "t": "Lembar ringkas pipeline",
+    "d": null,
+    "code": "Nama       : penjualan_harian\nPemilik    : tim data platform (#data-platform)\nSumber     : kasir.transaksi (PostgreSQL)\nTujuan     : warehouse.gold.fakta_penjualan\nJadwal     : setiap hari 01.00 WIB\nJanji      : data H-1 siap 06.00 WIB\nPemakai    : dashboard Omzet, model Prakiraan Stok\nJika gagal : notifikasi ke #data-alert, coba ulang 3x",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tahap siklus dan alat umum",
+    "h": [
+     "Tahap",
+     "Pertanyaan utama",
+     "Contoh alat"
+    ],
+    "r": [
+     [
+      "Ingestion",
+      "full atau incremental? push atau pull?",
+      "Airbyte, Fivetran, Debezium, skrip Python"
+     ],
+     [
+      "Storage",
+      "format, partisi, retensi",
+      "S3/GCS, Parquet, Iceberg, BigQuery"
+     ],
+     [
+      "Transform",
+      "di mana dan kapan diolah?",
+      "SQL, dbt, Spark"
+     ],
+     [
+      "Serving",
+      "siapa pemakainya?",
+      "dashboard BI, API, reverse ETL"
+     ],
+     [
+      "Lapisan bawah",
+      "aman, terpantau, terotomasi?",
+      "Airflow, Git, CI/CD, katalog data"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ketiga peran bekerja di rantai yang sama. Data engineer membangun <b>platform dan pipeline</b>, analyst memakai tabel bersih untuk <b>menjawab pertanyaan</b>, dan scientist memakai data historis untuk <b>membangun model</b>. Peran <b>analytics engineer</b> muncul di tengah: menulis model SQL (sering dengan dbt) yang mengubah data mentah menjadi tabel siap analisis, dengan praktik rekayasa perangkat lunak seperti tes dan versi.",
+   "### Praktik terbaik di industri",
+   "Pilih teknologi dengan menimbang volume data, latensi yang dibutuhkan, keahlian tim, dan biaya. Mulai dari solusi paling sederhana yang memenuhi kebutuhan, dan catat alasan keputusan arsitektur (*architecture decision record*). Bicara dengan pemakai data secara rutin: pipeline yang tidak dipakai adalah biaya tanpa nilai.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memilih Kafka atau Spark karena sedang tren padahal datanya 50 ribu baris per hari. Data engineer yang tidak pernah bertanya tabel dipakai untuk apa, sehingga membangun hal yang salah. Jika pemakai mengeluh data lambat atau salah, ukur dulu: berapa lama data sampai, berapa persen hari pipeline gagal, dan pertanyaan apa yang belum bisa dijawab.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda data engineer dan data scientist?\"</b> dan <b>\"Bagaimana Anda memilih teknologi untuk pipeline baru?\"</b> Jawaban yang matang dimulai dari kebutuhan, bukan dari nama alat."
+  ],
+  "cara": [
+   {
+    "t": "Satu pertanyaan bisnis, tiga peran",
+    "d": null,
+    "code": "Pertanyaan: \"Toko mana yang akan kehabisan stok minggu depan?\"\n\nData engineer  : tarik stok dan penjualan 120 toko tiap jam ke warehouse,\n                 pastikan lengkap, tepat waktu, dan teruji\nData analyst   : dashboard stok per toko, temukan pola habis stok\nData scientist : model prakiraan penjualan 7 hari per produk per toko",
+    "lang": "text"
+   },
+   {
+    "t": "Memilih teknologi dari kebutuhan",
+    "d": null,
+    "code": "Kebutuhan                          Pilihan masuk akal\n50 rb baris/hari, laporan pagi     PostgreSQL + cron + SQL\n5 juta baris/hari, banyak tim BI   Warehouse cloud + dbt + Airflow\nPeristiwa per detik, deteksi fraud Kafka + pemroses stream\nBerkas log 2 TB/hari               Object storage + Spark atau mesin SQL lake",
+    "lang": "text"
+   },
+   {
+    "t": "Catatan keputusan arsitektur (ADR)",
+    "d": null,
+    "code": "ADR-007: Orkestrasi pipeline harian\nKonteks   : 14 job cron saling bergantung, sering gagal diam-diam\nKeputusan : pakai Airflow terkelola (Cloud Composer / MWAA)\nAlasan    : retry, dependensi, tampilan status, backfill\nDitolak   : cron + skrip (tidak ada dependensi), Kubernetes CronJob (tim kecil)\nAkibat    : biaya ~Rp4 juta/bulan, 1 hari pelatihan tim",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perbandingan peran",
+    "h": [
+     "Peran",
+     "Hasil kerja",
+     "Alat utama"
+    ],
+    "r": [
+     [
+      "Data engineer",
+      "pipeline, platform, tabel andal",
+      "SQL, Python, Airflow, Spark, cloud"
+     ],
+     [
+      "Analytics engineer",
+      "model data siap analisis, tes",
+      "SQL, dbt, Git"
+     ],
+     [
+      "Data analyst",
+      "jawaban, dashboard, rekomendasi",
+      "SQL, spreadsheet, BI"
+     ],
+     [
+      "Data scientist",
+      "model prediksi, eksperimen",
+      "Python, statistik, ML"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-2-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Perintah shell membaca dan menulis <b>aliran teks</b>. Tanda <code>|</code> (pipe) mengalirkan keluaran satu perintah menjadi masukan perintah berikutnya, tanpa menyimpan berkas di antaranya, sehingga berkas berukuran puluhan GB bisa diproses baris demi baris dengan memori kecil. <code>&gt;</code> menulis keluaran ke berkas, <code>&gt;&gt;</code> menambahkan, dan <code>2&gt;</code> mengarahkan pesan error. Setiap perintah mengembalikan <b>kode keluar</b>: 0 berarti berhasil, selain 0 berarti gagal, dan orkestrator memakai kode ini untuk menentukan apakah job sukses.",
+   "### Praktik terbaik di industri",
+   "Mulai setiap skrip dengan <code>set -euo pipefail</code> agar skrip berhenti saat ada perintah gagal, variabel belum diisi, atau bagian pipe gagal. Periksa berkas besar dengan <code>head</code>, <code>wc -l</code>, dan <code>tail</code> sebelum memuatnya. Simpan rahasia (kata sandi database) di variabel lingkungan atau pengelola rahasia, jangan di skrip. Catat log ke berkas dengan waktu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Skrip lanjut berjalan setelah perintah gagal sehingga berkas kosong dimuat ke warehouse. <code>cron</code> gagal karena variabel lingkungan dan PATH berbeda dengan terminal Anda. Berkas dari Windows punya akhir baris <code>\\r\\n</code> sehingga kolom terakhir berisi karakter aneh. Debug dengan <code>bash -x skrip.sh</code> untuk melihat setiap perintah yang dijalankan, dan cek <code>echo $?</code> setelah perintah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menghitung jumlah baris berkas 20 GB tanpa membukanya?\"</b> dan <b>\"Apa arti kode keluar?\"</b> Kemampuan shell menghemat banyak waktu saat men-debug server produksi."
+  ],
+  "cara": [
+   {
+    "t": "Intip berkas besar tanpa membukanya",
+    "d": null,
+    "code": "cat > penjualan.csv <<'CSV'\ntanggal,toko,produk,jumlah\n2026-10-01,Medan,Kopi Gayo,3\n2026-10-01,Bandung,Teh Melati,5\n2026-10-02,Medan,Kopi Gayo,2\n2026-10-02,Medan,Teh Melati,1\nCSV\nwc -l penjualan.csv        # jumlah baris termasuk header\nhead -3 penjualan.csv      # 3 baris pertama\ntail -1 penjualan.csv      # baris terakhir",
+    "lang": "bash"
+   },
+   {
+    "t": "Rangkai perintah dengan pipe",
+    "d": null,
+    "code": "cat > penjualan.csv <<'CSV'\ntanggal,toko,produk,jumlah\n2026-10-01,Medan,Kopi Gayo,3\n2026-10-01,Bandung,Teh Melati,5\n2026-10-02,Medan,Kopi Gayo,2\n2026-10-02,Medan,Teh Melati,1\nCSV\n# transaksi per toko, terbanyak dulu\ntail -n +2 penjualan.csv | cut -d, -f2 | sort | uniq -c | sort -rn\n# hanya baris Medan\ngrep \",Medan,\" penjualan.csv | wc -l",
+    "lang": "bash"
+   },
+   {
+    "t": "Skrip yang berhenti saat gagal",
+    "d": null,
+    "code": "cat > muat.sh <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nBERKAS=\"${1:?beri nama berkas}\"\necho \"$(date '+%F %T') mulai memuat $BERKAS\"\nBARIS=$(tail -n +2 \"$BERKAS\" | wc -l)\nif [ \"$BARIS\" -eq 0 ]; then\n  echo \"berkas kosong, batal\" >&2\n  exit 1\nfi\necho \"$(date '+%F %T') $BARIS baris siap dimuat\"\nSH\nprintf 'tanggal,toko\\n' > kosong.csv\nbash muat.sh kosong.csv || echo \"kode keluar: $?\"",
+    "lang": "bash"
+   },
+   {
+    "t": "Jadwalkan dengan cron",
+    "d": null,
+    "code": "# crontab -e\n# menit jam tgl bln hari  perintah\n  0    1   *   *   *     /opt/etl/muat.sh /data/penjualan_$(date +\\%F).csv >> /var/log/etl.log 2>&1\n# berjalan setiap hari pukul 01.00; keluaran dan error dicatat ke etl.log",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah shell untuk data",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "head / tail -n",
+      "lihat awal / akhir berkas"
+     ],
+     [
+      "wc -l",
+      "hitung baris"
+     ],
+     [
+      "cut -d, -f2",
+      "ambil kolom ke-2 dari CSV sederhana"
+     ],
+     [
+      "sort | uniq -c",
+      "hitung frekuensi nilai"
+     ],
+     [
+      "grep",
+      "cari baris yang cocok"
+     ],
+     [
+      "curl",
+      "uji API atau unduh berkas"
+     ],
+     [
+      "set -euo pipefail",
+      "skrip berhenti saat gagal"
+     ],
+     [
+      "echo $?",
+      "lihat kode keluar perintah terakhir"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-2-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Partisi hash</b> menentukan mesin untuk setiap data dengan rumus <code>hash(kunci) % jumlah_node</code>. Masalahnya: saat node ditambah, hampir semua kunci pindah mesin. <b>Consistent hashing</b> menaruh node dan kunci di sebuah cincin, sehingga penambahan node hanya memindahkan sebagian kecil kunci. <b>Replikasi</b> menyimpan salinan di beberapa node; dengan <b>quorum</b>, tulis dianggap berhasil jika W node setuju dan baca menanyai R node, dan jika W + R > N, pembacaan pasti menemukan tulisan terbaru.",
+   "Jaringan dapat mengirim pesan dua kali (saat pengirim tidak menerima balasan lalu mengirim ulang). Karena itu operasi dirancang <b>idempoten</b>: menerima pesan yang sama dua kali menghasilkan keadaan yang sama.",
+   "### Praktik terbaik di industri",
+   "Anggap setiap pemanggilan jaringan bisa gagal: pasang <b>timeout</b>, <b>retry dengan jeda yang makin panjang</b> (*exponential backoff*), dan kunci idempotensi. Pilih kunci partisi yang nilainya tersebar merata. Gunakan waktu dari satu sumber (misalnya waktu peristiwa dari sumber) dan simpan dalam UTC.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>Hot partition</b>: semua data jatuh ke satu node karena kunci partisinya tidak merata (misalnya tanggal hari ini). Retry tanpa jeda yang membuat server yang kelebihan beban makin tumbang. Mengurutkan peristiwa dari dua mesin dengan jam lokal masing-masing. Debug dengan melihat distribusi data per partisi; jika satu partisi jauh lebih besar, ganti atau tambahkan kunci.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu idempotensi dan kenapa penting?\"</b>, <b>\"Bagaimana memilih kunci partisi?\"</b>, dan <b>\"Apa itu exponential backoff?\"</b> Bacaan lanjutan yang sering disebut: buku *Designing Data-Intensive Applications*."
+  ],
+  "cara": [
+   {
+    "t": "Partisi hash dan masalah saat node bertambah",
+    "d": null,
+    "code": "import hashlib\n\ndef node_untuk(kunci, jumlah_node):\n    angka = int(hashlib.md5(str(kunci).encode()).hexdigest(), 16)\n    return angka % jumlah_node\n\npelanggan = range(1, 1001)\nlama = {p: node_untuk(p, 4) for p in pelanggan}\nbaru = {p: node_untuk(p, 5) for p in pelanggan}\npindah = sum(lama[p] != baru[p] for p in pelanggan)\nprint(\"isi per node (4 node):\", [list(lama.values()).count(n) for n in range(4)])\nprint(f\"pindah saat jadi 5 node: {pindah / 10:.0f}% kunci\")",
+    "lang": "python"
+   },
+   {
+    "t": "Consistent hashing: hanya sebagian kecil yang pindah",
+    "d": null,
+    "code": "import hashlib\nfrom bisect import bisect\n\ndef h(teks):\n    return int(hashlib.md5(teks.encode()).hexdigest(), 16)\n\ndef cincin(nodes, virtual=100):\n    titik = sorted((h(f\"{n}#{i}\"), n) for n in nodes for i in range(virtual))\n    return [t for t, _ in titik], [n for _, n in titik]\n\ndef cari(ring, kunci):\n    posisi, nama = ring\n    return nama[bisect(posisi, h(str(kunci))) % len(nama)]\n\nr4 = cincin([\"n0\", \"n1\", \"n2\", \"n3\"])\nr5 = cincin([\"n0\", \"n1\", \"n2\", \"n3\", \"n4\"])\npindah = sum(cari(r4, p) != cari(r5, p) for p in range(1, 1001))\nprint(f\"pindah saat jadi 5 node: {pindah / 10:.0f}% kunci\")",
+    "lang": "python"
+   },
+   {
+    "t": "Retry dengan exponential backoff",
+    "d": null,
+    "code": "import random\n\ndef panggil_api(percobaan):\n    if percobaan < 3:                       # pura-pura gagal 2 kali\n        raise TimeoutError(\"server sibuk\")\n    return \"data diterima\"\n\ndef dengan_retry(maks=5, jeda_awal=0.5):\n    for percobaan in range(1, maks + 1):\n        try:\n            return panggil_api(percobaan)\n        except TimeoutError as e:\n            jeda = jeda_awal * 2 ** (percobaan - 1) + random.uniform(0, 0.1)\n            print(f\"percobaan {percobaan} gagal ({e}), tunggu {jeda:.1f} dtk\")\n    raise RuntimeError(\"menyerah\")\n\nprint(dengan_retry())",
+    "lang": "python"
+   },
+   {
+    "t": "Quorum: tulis W, baca R, dari N salinan",
+    "d": null,
+    "code": "N = 3 salinan\nW = 2  (tulis berhasil jika 2 node menyimpan)\nR = 2  (baca menanyai 2 node, ambil versi terbaru)\nW + R = 4 > N = 3  -> minimal satu node yang dibaca pasti punya data terbaru\n\nW = 1, R = 1 -> cepat, tetapi bisa membaca data lama",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Konsep sistem terdistribusi",
+    "h": [
+     "Konsep",
+     "Masalah yang diselesaikan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Replikasi",
+      "mesin mati, data tetap ada",
+      "replika PostgreSQL, 3 salinan Kafka"
+     ],
+     [
+      "Partisi / sharding",
+      "data terlalu besar untuk satu mesin",
+      "partisi Kafka, shard MongoDB"
+     ],
+     [
+      "Consistent hashing",
+      "tambah node tanpa memindah semua data",
+      "Cassandra, DynamoDB"
+     ],
+     [
+      "Konsensus",
+      "sepakat siapa pemimpin",
+      "Raft di etcd dan Kafka KRaft"
+     ],
+     [
+      "Idempotensi",
+      "pesan terkirim dua kali",
+      "kunci idempotensi pembayaran"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-3-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Database baris (OLTP) menyimpan semua kolom satu baris berdampingan di disk, ideal untuk membaca atau menulis satu pesanan lengkap, dibantu <b>indeks B-tree</b> untuk mencari baris dengan cepat. Database kolom (OLAP) menyimpan setiap kolom terpisah; kolom dengan nilai berulang (kota, status) bisa dikompresi sangat kecil dengan teknik seperti *dictionary encoding* dan *run-length encoding*. Mesin OLAP juga memproses data dalam blok (vectorized execution) dan melewati blok yang tidak relevan memakai statistik min/max per blok.",
+   "### Praktik terbaik di industri",
+   "Jangan menjalankan query analitik berat di database produksi aplikasi; salin datanya ke warehouse atau minimal ke replika baca. Di warehouse, pilih hanya kolom yang dibutuhkan (hindari <code>SELECT *</code>), filter dengan kolom partisi, dan pakai skema bintang: tabel fakta (peristiwa, angka) dan dimensi (deskripsi).",
+   "### Kesalahan umum dan cara men-debug",
+   "Laporan bulanan di database kasir membuat aplikasi kasir melambat. <code>SELECT *</code> di BigQuery yang menagih biaya untuk semua kolom. Memakai warehouse kolom untuk update satu baris berkali-kali per detik (lambat dan mahal). Debug query lambat dengan <code>EXPLAIN</code> atau <code>EXPLAIN ANALYZE</code> untuk melihat apakah indeks dipakai dan berapa data yang dibaca.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa penyimpanan kolom cepat untuk analitik?\"</b> dan <b>\"Apa beda skema normalisasi dan skema bintang?\"</b> Sebut I/O yang lebih kecil, kompresi, dan pola akses yang berbeda."
+  ],
+  "cara": [
+   {
+    "t": "OLTP: transaksi kecil yang sering",
+    "d": null,
+    "code": "CREATE TABLE pesanan (\n  id INTEGER PRIMARY KEY,\n  pelanggan_id INTEGER,\n  kota VARCHAR,\n  total INTEGER,\n  dibuat_pada TIMESTAMP\n);\nINSERT INTO pesanan VALUES\n  (1, 41, 'Medan',   185000, TIMESTAMP '2026-10-01 09:12:00'),\n  (2, 52, 'Bandung',  92000, TIMESTAMP '2026-10-01 09:15:00'),\n  (3, 41, 'Medan',   240000, TIMESTAMP '2026-10-02 10:01:00');\n-- ambil satu pesanan lengkap berdasarkan kunci\nSELECT * FROM pesanan WHERE id = 3;",
+    "lang": "sql"
+   },
+   {
+    "t": "OLAP: baca banyak baris, sedikit kolom",
+    "d": null,
+    "code": "CREATE TABLE pesanan AS\nSELECT i AS id,\n       i % 500 AS pelanggan_id,\n       CASE i % 3 WHEN 0 THEN 'Medan' WHEN 1 THEN 'Bandung' ELSE 'Makassar' END AS kota,\n       50000 + (i * 37) % 200000 AS total,\n       DATE '2026-01-01' + CAST(i % 300 AS INTEGER) AS tanggal\nFROM range(1, 300001) AS t(i);\n\n-- omzet per kota per bulan: hanya 3 dari 5 kolom yang dibaca\nSELECT kota, date_trunc('month', tanggal) AS bulan, SUM(total) AS omzet\nFROM pesanan\nGROUP BY ALL\nORDER BY bulan, kota\nLIMIT 6;",
+    "lang": "sql"
+   },
+   {
+    "t": "Skema bintang untuk analitik",
+    "d": null,
+    "code": "          dim_tanggal                 dim_produk\n          (tanggal_key, bulan,        (produk_key, nama,\n           hari_libur)                 kategori)\n                   \\                     /\n                    fakta_penjualan\n                    (tanggal_key, produk_key, toko_key,\n                     jumlah, omzet)\n                   /\n          dim_toko\n          (toko_key, kota, wilayah)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "OLTP lawan OLAP",
+    "h": [
+     "Aspek",
+     "OLTP",
+     "OLAP"
+    ],
+    "r": [
+     [
+      "Pemakai",
+      "aplikasi",
+      "analis, dashboard, model"
+     ],
+     [
+      "Pola query",
+      "baca/tulis satu baris",
+      "agregasi jutaan baris"
+     ],
+     [
+      "Skema",
+      "normalisasi",
+      "skema bintang (denormalisasi)"
+     ],
+     [
+      "Penyimpanan",
+      "per baris + indeks B-tree",
+      "per kolom + kompresi"
+     ],
+     [
+      "Contoh",
+      "PostgreSQL, MySQL",
+      "BigQuery, Snowflake, Redshift, DuckDB"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-3-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap keluarga NoSQL mengoptimalkan <b>pola akses</b> tertentu. Key-value menyimpan nilai di bawah satu kunci, sehingga baca/tulis sangat cepat tetapi tidak bisa query bebas. Dokumen menyimpan objek JSON utuh, cocok saat data satu entitas selalu dibaca bersama. Kolom lebar (Cassandra) memakai <b>LSM-tree</b>: tulisan masuk ke memori lalu ditulis berurutan ke disk, sehingga tulis masif sangat cepat. Graf menyimpan hubungan sebagai data utama.",
+   "CAP hanya berlaku saat <b>jaringan terputus</b>. Model <b>PACELC</b> melengkapinya: jika ada partisi (P) pilih A atau C, selain itu (E) pilih antara latensi rendah (L) atau konsistensi (C). Banyak database menawarkan pilihan konsistensi per query.",
+   "### Praktik terbaik di industri",
+   "Mulai dari pola akses: query apa yang paling sering dan harus cepat? Di NoSQL, skema dirancang mengikuti query, bukan mengikuti entitas. Untuk sebagian besar aplikasi bisnis, PostgreSQL (yang juga mendukung JSON) sudah cukup; tambahkan NoSQL untuk kebutuhan spesifik seperti cache (Redis) atau tulis masif.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memilih MongoDB karena \"tidak perlu skema\" lalu data menjadi tidak konsisten. Melakukan join di aplikasi untuk data NoSQL yang seharusnya didenormalisasi. Menganggap \"eventually consistent\" berarti data hilang (sebenarnya data sampai, hanya terlambat). Jika pengguna melihat data lama, periksa tingkat konsistensi baca dan replika mana yang dibaca.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan teorema CAP dengan contoh.\"</b> dan <b>\"Kapan Anda memilih NoSQL daripada SQL?\"</b> Jawaban yang baik menyebut pola akses dan kompromi, bukan \"NoSQL lebih cepat\"."
+  ],
+  "cara": [
+   {
+    "t": "Pola akses menentukan pilihan",
+    "d": null,
+    "code": "Kebutuhan                                  Pilihan\nSesi login & keranjang, akses per kunci    Key-value (Redis, DynamoDB)\nKatalog produk, atribut beragam            Dokumen (MongoDB) atau PostgreSQL JSONB\nJutaan bacaan sensor per detik             Kolom lebar (Cassandra) / time series\nRekomendasi \"teman dari teman\"             Graf (Neo4j)\nTransaksi uang, laporan keuangan           Relasional (PostgreSQL)",
+    "lang": "text"
+   },
+   {
+    "t": "Satu entitas sebagai dokumen",
+    "d": null,
+    "code": "{\n  \"_id\": \"produk-1029\",\n  \"nama\": \"Kopi Gayo 250 g\",\n  \"harga\": 85000,\n  \"atribut\": { \"roast\": \"medium\", \"proses\": \"full wash\" },\n  \"ulasan_terbaru\": [\n    { \"bintang\": 5, \"teks\": \"wangi, kirim cepat\" },\n    { \"bintang\": 4, \"teks\": \"enak\" }\n  ]\n}",
+    "lang": "json"
+   },
+   {
+    "t": "CAP saat jaringan terputus",
+    "d": null,
+    "code": "Jaringan antara data center Jakarta dan Singapura putus.\nPengguna di Jakarta mengubah saldo; pengguna di Singapura membaca saldo.\n\nPilih C (konsisten): Singapura menolak permintaan sampai sambungan pulih\n                     -> cocok untuk saldo uang\nPilih A (tersedia) : Singapura menjawab dengan saldo lama\n                     -> cocok untuk jumlah \"suka\" atau rekomendasi",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Keluarga NoSQL",
+    "h": [
+     "Jenis",
+     "Kuat untuk",
+     "Lemah untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Key-value",
+      "akses sangat cepat per kunci",
+      "query bebas",
+      "Redis, DynamoDB"
+     ],
+     [
+      "Dokumen",
+      "data satu entitas bentuk bebas",
+      "join antarkoleksi",
+      "MongoDB, Firestore"
+     ],
+     [
+      "Kolom lebar",
+      "tulis masif, data deret waktu",
+      "query ad hoc",
+      "Cassandra, ScyllaDB"
+     ],
+     [
+      "Graf",
+      "hubungan berlapis",
+      "agregasi besar",
+      "Neo4j"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "SCD tipe 2 dijalankan dalam dua langkah saat data dimensi baru datang. Pertama, bandingkan setiap baris sumber dengan versi <b>aktif</b> di dimensi (berdasarkan kunci bisnis seperti <code>pelanggan_id</code>). Jika atributnya berubah, <b>tutup</b> versi lama dengan mengisi <code>berlaku_sampai</code> dan mengubah <code>is_current</code> menjadi salah. Kedua, <b>sisipkan</b> versi baru dengan surrogate key baru dan <code>berlaku_dari</code> = tanggal perubahan. Saat memuat fakta, cari versi dimensi yang berlaku pada tanggal transaksi (*point-in-time lookup*).",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>berlaku_sampai</code> berupa tanggal jauh (9999-12-31) untuk versi aktif agar query rentang tanggal sederhana. Bandingkan perubahan dengan hash dari kolom yang dilacak supaya cepat. Tentukan kolom mana yang tipe 2 (kota, segmen) dan mana yang cukup tipe 1 (perbaikan salah ketik nama). Di dbt, fitur <code>snapshot</code> menerapkan SCD tipe 2 secara otomatis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Dua versi aktif untuk satu pelanggan karena proses dijalankan dua kali tanpa pengecekan. Rentang tanggal tumpang tindih sehingga satu transaksi cocok dengan dua versi. Fakta memakai kunci bisnis, bukan surrogate key, sehingga riwayat tidak terpakai. Uji dengan query: setiap kunci bisnis harus punya tepat satu versi aktif, dan rentang versinya tidak boleh tumpang tindih.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan SCD tipe 1, 2, dan 3.\"</b> dan <b>\"Bagaimana fakta lama tetap terhubung dengan atribut lama?\"</b> Gambar tabel dua versi pelanggan yang pindah kota."
+  ],
+  "cara": [
+   {
+    "t": "Dimensi awal dan data baru",
+    "d": null,
+    "code": "import pandas as pd\n\ndim = pd.DataFrame([\n    {\"sk\": 1, \"pelanggan_id\": 41, \"kota\": \"Medan\", \"berlaku_dari\": \"2025-01-01\",\n     \"berlaku_sampai\": \"9999-12-31\", \"is_current\": True},\n    {\"sk\": 2, \"pelanggan_id\": 52, \"kota\": \"Bandung\", \"berlaku_dari\": \"2025-03-10\",\n     \"berlaku_sampai\": \"9999-12-31\", \"is_current\": True},\n])\nbaru = pd.DataFrame([{\"pelanggan_id\": 41, \"kota\": \"Jakarta\"},\n                     {\"pelanggan_id\": 52, \"kota\": \"Bandung\"}])\naktif = dim[dim[\"is_current\"]]\nbanding = baru.merge(aktif, on=\"pelanggan_id\", suffixes=(\"_baru\", \"\"))\nberubah = banding[banding[\"kota_baru\"] != banding[\"kota\"]]\nprint(berubah[[\"pelanggan_id\", \"kota\", \"kota_baru\"]])",
+    "lang": "python"
+   },
+   {
+    "t": "Tutup versi lama, sisipkan versi baru",
+    "d": null,
+    "code": "import pandas as pd\n\ndim = pd.DataFrame([\n    {\"sk\": 1, \"pelanggan_id\": 41, \"kota\": \"Medan\", \"berlaku_dari\": \"2025-01-01\",\n     \"berlaku_sampai\": \"9999-12-31\", \"is_current\": True},\n    {\"sk\": 2, \"pelanggan_id\": 52, \"kota\": \"Bandung\", \"berlaku_dari\": \"2025-03-10\",\n     \"berlaku_sampai\": \"9999-12-31\", \"is_current\": True},\n])\ntanggal = \"2026-10-15\"\nberubah = {41: \"Jakarta\"}\n\ntutup = dim[\"pelanggan_id\"].isin(berubah) & dim[\"is_current\"]\ndim.loc[tutup, [\"berlaku_sampai\", \"is_current\"]] = [\"2026-10-14\", False]\nsk_baru = dim[\"sk\"].max() + 1\nversi = [{\"sk\": sk_baru + i, \"pelanggan_id\": pid, \"kota\": kota, \"berlaku_dari\": tanggal,\n          \"berlaku_sampai\": \"9999-12-31\", \"is_current\": True}\n         for i, (pid, kota) in enumerate(berubah.items())]\ndim = pd.concat([dim, pd.DataFrame(versi)], ignore_index=True)\nprint(dim.to_string(index=False))",
+    "lang": "python"
+   },
+   {
+    "t": "Fakta mencari versi yang berlaku saat transaksi",
+    "d": null,
+    "code": "import pandas as pd\n\ndim = pd.DataFrame([\n    {\"sk\": 1, \"pelanggan_id\": 41, \"kota\": \"Medan\", \"berlaku_dari\": \"2025-01-01\", \"berlaku_sampai\": \"2026-10-14\"},\n    {\"sk\": 3, \"pelanggan_id\": 41, \"kota\": \"Jakarta\", \"berlaku_dari\": \"2026-10-15\", \"berlaku_sampai\": \"9999-12-31\"},\n])\ntransaksi = pd.DataFrame({\"pelanggan_id\": [41, 41], \"tanggal\": [\"2026-09-20\", \"2026-11-02\"],\n                          \"total\": [185000, 240000]})\ngabung = transaksi.merge(dim, on=\"pelanggan_id\")\ncocok = gabung[(gabung[\"tanggal\"] >= gabung[\"berlaku_dari\"]) & (gabung[\"tanggal\"] <= gabung[\"berlaku_sampai\"])]\nprint(cocok[[\"tanggal\", \"total\", \"sk\", \"kota\"]].to_string(index=False))",
+    "lang": "python"
+   },
+   {
+    "t": "Uji: satu versi aktif per pelanggan",
+    "d": null,
+    "code": "SELECT pelanggan_id, COUNT(*) AS versi_aktif\nFROM dim_pelanggan\nWHERE is_current\nGROUP BY pelanggan_id\nHAVING COUNT(*) <> 1;      -- harus kosong",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis SCD",
+    "h": [
+     "Tipe",
+     "Cara",
+     "Riwayat",
+     "Contoh pakai"
+    ],
+    "r": [
+     [
+      "Tipe 0",
+      "nilai tidak pernah diubah",
+      "–",
+      "tanggal lahir"
+     ],
+     [
+      "Tipe 1",
+      "timpa nilai lama",
+      "hilang",
+      "perbaikan salah ketik"
+     ],
+     [
+      "Tipe 2",
+      "tutup baris lama, tambah baris baru",
+      "lengkap",
+      "kota, segmen pelanggan"
+     ],
+     [
+      "Tipe 3",
+      "kolom nilai_sebelumnya",
+      "satu langkah",
+      "wilayah penjualan lama dan baru"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Data lake menyimpan <b>berkas</b> di object storage; tanpa lapisan tambahan, tidak ada transaksi, sehingga dua proses yang menulis bersamaan bisa merusak data, dan menghapus satu baris berarti menulis ulang berkas. <b>Format tabel</b> seperti Apache Iceberg, Delta Lake, dan Apache Hudi menambahkan <b>log metadata</b>: daftar berkas yang menyusun tabel pada setiap versi. Setiap penulisan membuat versi baru secara atomik, sehingga lake mendapat transaksi ACID, perubahan skema, dan *time travel* (membaca versi lama). Inilah lakehouse.",
+   "### Praktik terbaik di industri",
+   "Pisahkan lapisan medallion dengan aturan jelas: bronze tidak pernah diubah (hanya ditambah), silver sudah dibersihkan dan dideduplikasi dengan skema tetap, gold berisi tabel siap bisnis yang punya pemilik dan definisi metrik. Atur siklus hidup penyimpanan (berkas bronze lama dipindah ke kelas penyimpanan murah). Data mesh cocok untuk organisasi besar dengan banyak domain; tim kecil biasanya cukup satu platform terpusat.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>Data swamp</b>: lake penuh berkas tanpa katalog, pemilik, atau skema, sehingga tidak ada yang berani memakainya. Analis membaca langsung dari bronze. Menerapkan data mesh tanpa platform bersama sehingga setiap domain membangun ulang hal yang sama. Jika tabel lake tiba-tiba berisi baris ganda, periksa apakah ada dua job yang menulis bersamaan tanpa format tabel transaksional.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda data lake, warehouse, dan lakehouse?\"</b> dan <b>\"Jelaskan arsitektur medallion.\"</b> Sebut masalah yang diselesaikan setiap generasi, bukan hanya nama produk."
+  ],
+  "cara": [
+   {
+    "t": "Struktur lake berlapis medallion",
+    "d": null,
+    "code": "s3://toko-lake/\n  bronze/transaksi/dt=2026-10-01/part-0001.json   <- apa adanya dari sumber\n  silver/transaksi/dt=2026-10-01/part-0001.*      <- bersih, tanpa duplikat, skema tetap\n  gold/omzet_harian_toko/                         <- siap dashboard, ada pemilik",
+    "lang": "text"
+   },
+   {
+    "t": "Log metadata format tabel (konsep Iceberg/Delta)",
+    "d": null,
+    "code": "Versi 1 (01.00)  berkas: a.dat, b.dat               -> 1.200 baris\nVersi 2 (02.00)  tambah: c.dat                      -> 1.450 baris\nVersi 3 (03.00)  hapus pelanggan 41 (permintaan PDP)\n                 ganti b.dat dengan b2.dat          -> 1.447 baris\n\nPembaca saat ini   : membaca daftar berkas versi 3\nTime travel        : SELECT ... FOR VERSION AS OF 2  (melihat sebelum dihapus)\nPenulisan bersamaan: hanya satu yang berhasil membuat versi 4, lainnya mencoba ulang",
+    "lang": "text"
+   },
+   {
+    "t": "Data mesh: domain memiliki produk datanya",
+    "d": null,
+    "code": "Domain Penjualan  -> produk data \"penjualan_harian\"\n                     pemilik: tim Penjualan, janji: siap 06.00, kontrak skema\nDomain Gudang     -> produk data \"stok_per_jam\"\n                     pemilik: tim Gudang, janji: tertunda maks 15 menit\nPlatform bersama  -> storage, katalog, orkestrator, kontrol akses\nTata kelola       -> standar nama, privasi, kualitas (berlaku untuk semua)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Warehouse, lake, lakehouse",
+    "h": [
+     "Aspek",
+     "Warehouse",
+     "Lake",
+     "Lakehouse"
+    ],
+    "r": [
+     [
+      "Data",
+      "terstruktur",
+      "semua bentuk",
+      "semua bentuk"
+     ],
+     [
+      "Transaksi ACID",
+      "ya",
+      "tidak",
+      "ya (Iceberg, Delta, Hudi)"
+     ],
+     [
+      "Biaya penyimpanan",
+      "lebih mahal",
+      "murah",
+      "murah"
+     ],
+     [
+      "Pemakai utama",
+      "BI, analis",
+      "data scientist, engineer",
+      "keduanya"
+     ],
+     [
+      "Contoh",
+      "BigQuery, Snowflake",
+      "S3, GCS + berkas",
+      "Databricks, Iceberg + Trino"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-4-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Berkas Parquet dibagi menjadi <b>row group</b> (kelompok baris, misalnya 128 MB), dan setiap row group menyimpan <b>column chunk</b> untuk setiap kolom. Di akhir berkas ada <b>footer</b> berisi skema serta statistik min/max per kolom per row group. Mesin kueri membaca footer dulu, lalu hanya membaca kolom yang dibutuhkan (*column pruning*) dan melewati row group yang statistiknya tidak cocok dengan filter (*predicate pushdown*). Partisi folder <code>dt=2026-10-01</code> menambah lapisan penyaringan ketiga: folder yang tidak cocok tidak dibuka sama sekali.",
+   "### Praktik terbaik di industri",
+   "Partisi menurut kolom yang hampir selalu difilter dan jumlah nilainya wajar (tanggal, bukan id pelanggan). Targetkan ukuran berkas ratusan MB; gabungkan berkas kecil secara berkala (*compaction*). Pilih kompresi Snappy atau Zstd. Simpan tipe data yang benar (tanggal sebagai tanggal, uang sebagai desimal atau bilangan bulat rupiah), karena Parquet menyimpan skema.",
+   "### Kesalahan umum dan cara men-debug",
+   "Partisi menurut kolom dengan jutaan nilai sehingga muncul jutaan folder kecil. Menulis Parquet dengan tipe berbeda antar hari (kolom harga kadang integer, kadang teks) sehingga pembacaan gabungan gagal. Filter di kolom yang bukan kolom partisi lalu heran semua berkas dibaca. Periksa dengan melihat metadata berkas (jumlah row group, statistik) dan rencana kueri (<code>EXPLAIN</code>) untuk memastikan partisi dilewati.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Parquet lebih cepat dari CSV?\"</b>, <b>\"Apa itu predicate pushdown?\"</b>, dan <b>\"Bagaimana memilih kolom partisi?\"</b> Jawab dengan tiga lapis penyaringan: partisi, row group, kolom."
+  ],
+  "cara": [
+   {
+    "t": "Tulis Parquet berpartisi dan lihat foldernya",
+    "d": null,
+    "code": "import pandas as pd\nimport os\n\ndf = pd.DataFrame({\n    \"dt\": [\"2026-10-01\"] * 3 + [\"2026-10-02\"] * 2,\n    \"toko\": [\"Medan\", \"Bandung\", \"Medan\", \"Medan\", \"Makassar\"],\n    \"omzet\": [185000, 92000, 240000, 150000, 310000],\n})\ndf.to_parquet(\"penjualan\", partition_cols=[\"dt\"], index=False)\nfor akar, _, berkas in sorted(os.walk(\"penjualan\")):\n    for b in berkas:\n        print(os.path.join(akar, b).split(\"/\", 1)[1].rsplit(\"/\", 1)[0])",
+    "lang": "python"
+   },
+   {
+    "t": "Baca hanya partisi dan kolom yang dibutuhkan",
+    "d": null,
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"dt\": [\"2026-10-01\"] * 3 + [\"2026-10-02\"] * 2,\n    \"toko\": [\"Medan\", \"Bandung\", \"Medan\", \"Medan\", \"Makassar\"],\n    \"omzet\": [185000, 92000, 240000, 150000, 310000],\n})\ndf.to_parquet(\"penjualan\", partition_cols=[\"dt\"], index=False)\nhasil = pd.read_parquet(\"penjualan\", columns=[\"toko\", \"omzet\"],\n                        filters=[(\"dt\", \"=\", \"2026-10-02\")])\nprint(hasil)",
+    "lang": "python"
+   },
+   {
+    "t": "Intip footer: skema dan statistik row group",
+    "d": null,
+    "code": "import pandas as pd\nimport pyarrow.parquet as pq\n\ndf = pd.DataFrame({\"omzet\": range(0, 300_000, 3)})\ndf.to_parquet(\"omzet.parquet\", row_group_size=40_000)\nmeta = pq.ParquetFile(\"omzet.parquet\").metadata\nprint(\"row group:\", meta.num_row_groups, \"| skema:\", meta.schema.column(0).physical_type)\nfor i in range(meta.num_row_groups):\n    st = meta.row_group(i).column(0).statistics\n    print(f\"row group {i}: min={st.min:>6} max={st.max:>6}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Partisi dilewati saat kueri dengan DuckDB",
+    "d": null,
+    "code": "import pandas as pd\nimport duckdb\n\ndf = pd.DataFrame({\n    \"dt\": [\"2026-10-01\"] * 3 + [\"2026-10-02\"] * 2,\n    \"toko\": [\"Medan\", \"Bandung\", \"Medan\", \"Medan\", \"Makassar\"],\n    \"omzet\": [185000, 92000, 240000, 150000, 310000],\n})\ndf.to_parquet(\"penjualan\", partition_cols=[\"dt\"], index=False)\nprint(duckdb.sql(\"\"\"\n    SELECT toko, SUM(omzet) AS omzet\n    FROM read_parquet('penjualan/*/*.parquet', hive_partitioning = true)\n    WHERE dt = '2026-10-01'\n    GROUP BY toko ORDER BY omzet DESC\n\"\"\"))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga lapis penyaringan saat membaca Parquet",
+    "h": [
+     "Lapis",
+     "Dilewati jika",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Partisi folder",
+      "nilai folder tidak cocok filter",
+      "WHERE dt = '2026-10-02' melewati folder lain"
+     ],
+     [
+      "Row group",
+      "min/max di footer tidak mencakup nilai filter",
+      "omzet > 290000 melewati row group awal"
+     ],
+     [
+      "Kolom",
+      "kolom tidak diminta",
+      "SELECT toko, omzet tidak membaca kolom lain"
+     ]
+    ]
+   },
+   {
+    "c": "CSV lawan Parquet",
+    "h": [
+     "Aspek",
+     "CSV",
+     "Parquet"
+    ],
+    "r": [
+     [
+      "Tata letak",
+      "per baris",
+      "per kolom dalam row group"
+     ],
+     [
+      "Skema dan tipe",
+      "tidak ada",
+      "tersimpan di footer"
+     ],
+     [
+      "Kompresi",
+      "tidak bawaan",
+      "Snappy, Zstd per kolom"
+     ],
+     [
+      "Dibaca manusia",
+      "ya",
+      "tidak"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Streaming membedakan dua waktu: <b>event time</b> (kapan peristiwa terjadi di ponsel kurir) dan <b>processing time</b> (kapan peristiwa tiba di server). Karena jaringan, peristiwa bisa datang terlambat dan tidak berurutan. Pemroses stream mengelompokkan peristiwa ke dalam <b>window</b> (misalnya per 5 menit menurut event time) dan memakai <b>watermark</b>, perkiraan \"semua peristiwa sampai jam sekian sudah datang\", untuk memutuskan kapan sebuah window ditutup. Peristiwa yang datang setelah watermark lewat disebut *late data* dan perlu kebijakan khusus.",
+   "### Praktik terbaik di industri",
+   "Pilih latensi yang benar-benar dibutuhkan keputusan bisnis: laporan harian tidak perlu streaming. <b>Micro-batch</b> (setiap 1–15 menit) sering menjadi jalan tengah yang murah. Jika memakai streaming, simpan juga peristiwa mentah agar bisa diproses ulang dengan batch untuk koreksi. Selalu kelompokkan menurut event time untuk metrik bisnis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menghitung metrik per processing time sehingga angka berubah saat jaringan lambat. Membuang semua data terlambat tanpa mencatat berapa banyak. Membangun streaming untuk dashboard yang hanya dibuka sekali sehari. Pantau <b>lag</b> (selisih waktu peristiwa terakhir diproses dan sekarang) dan jumlah data terlambat per jam.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda event time dan processing time?\"</b>, <b>\"Apa itu watermark?\"</b>, dan <b>\"Kapan streaming tidak sepadan dengan biayanya?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Event time lawan processing time",
+    "d": null,
+    "code": "from datetime import datetime\n\nperistiwa = [\n    {\"id\": 1, \"event\": \"10:01:10\", \"tiba\": \"10:01:11\"},\n    {\"id\": 2, \"event\": \"10:03:40\", \"tiba\": \"10:03:41\"},\n    {\"id\": 3, \"event\": \"10:04:55\", \"tiba\": \"10:06:02\"},   # ponsel sempat tanpa sinyal\n    {\"id\": 4, \"event\": \"10:06:20\", \"tiba\": \"10:06:21\"},\n]\ndef window5(jam):\n    t = datetime.strptime(jam, \"%H:%M:%S\")\n    return f\"{t.hour:02}:{t.minute // 5 * 5:02}\"\n\nfor kunci in (\"event\", \"tiba\"):\n    hitung = {}\n    for p in peristiwa:\n        w = window5(p[kunci])\n        hitung[w] = hitung.get(w, 0) + 1\n    print(f\"per {kunci:5}:\", hitung)",
+    "lang": "python"
+   },
+   {
+    "t": "Watermark dan data terlambat",
+    "d": null,
+    "code": "from datetime import datetime, timedelta\n\ndef t(jam):\n    return datetime.strptime(jam, \"%H:%M:%S\")\n\ntoleransi = timedelta(minutes=1)\nmasuk = [(\"10:01:10\", \"10:01:11\"), (\"10:06:20\", \"10:06:21\"), (\"10:04:55\", \"10:07:30\")]\nwatermark = t(\"00:00:00\")\nfor event, tiba in masuk:\n    watermark = max(watermark, t(event) - toleransi)\n    batas_window = t(event).replace(minute=t(event).minute // 5 * 5, second=0) + timedelta(minutes=5)\n    status = \"TERLAMBAT\" if batas_window <= watermark else \"diterima\"\n    print(f\"event {event} tiba {tiba} | watermark {watermark:%H:%M:%S} | {status}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Memilih pola berdasarkan latensi",
+    "d": null,
+    "code": "Kebutuhan                       Latensi wajar   Pola\nLaporan omzet harian            jam             batch malam\nDashboard stok gudang           5-15 menit      micro-batch\nLacak posisi kurir              detik           streaming\nDeteksi transaksi mencurigakan  < 1 detik       streaming + aturan\nKoreksi angka bulan lalu        hari            batch ulang dari data mentah",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Batch, micro-batch, streaming",
+    "h": [
+     "Aspek",
+     "Batch",
+     "Micro-batch",
+     "Streaming"
+    ],
+    "r": [
+     [
+      "Latensi",
+      "jam–hari",
+      "menit",
+      "detik atau kurang"
+     ],
+     [
+      "Kerumitan",
+      "rendah",
+      "sedang",
+      "tinggi"
+     ],
+     [
+      "Biaya",
+      "rendah",
+      "sedang",
+      "tinggi (berjalan terus)"
+     ],
+     [
+      "Contoh alat",
+      "SQL terjadwal, Spark",
+      "Spark Structured Streaming",
+      "Flink, Kafka Streams"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>INSERT ... ON CONFLICT (kunci) DO UPDATE</code> meminta database memeriksa <b>indeks unik</b> pada kunci: jika baris dengan kunci itu belum ada, sisipkan; jika sudah ada, perbarui. Pemeriksaan dan penulisan terjadi atomik dalam satu perintah. Warehouse seperti BigQuery dan Snowflake memakai <code>MERGE INTO target USING sumber ON ... WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT</code>. Pola lain yang idempoten: <b>timpa partisi</b>, yaitu hapus semua baris tanggal X lalu sisipkan ulang dalam satu transaksi.",
+   "### Praktik terbaik di industri",
+   "Setiap job menerima <b>tanggal logis</b> sebagai parameter dan hanya menyentuh data tanggal itu, sehingga menjalankan ulang 3 Oktober tidak mengubah 4 Oktober. Tentukan kunci unik yang stabil dari sumber. Jangan memakai <code>now()</code> di dalam transformasi; pakai tanggal logis. Uji idempotensi secara eksplisit: jalankan job dua kali dan bandingkan hasil.",
+   "### Kesalahan umum dan cara men-debug",
+   "INSERT biasa yang membuat baris ganda setiap kali job diulang. Upsert tanpa indeks unik sehingga database tidak tahu kunci mana yang dibandingkan. DELETE dan INSERT di dua transaksi terpisah, sehingga jika gagal di tengah, data tanggal itu hilang. Temukan duplikat dengan <code>GROUP BY kunci HAVING COUNT(*) &gt; 1</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Pipeline Anda gagal di tengah dan dijalankan ulang. Bagaimana memastikan tidak ada data ganda?\"</b> Jawab dengan kunci unik, upsert atau timpa partisi dalam transaksi, dan tanggal logis."
+  ],
+  "cara": [
+   {
+    "t": "Masalahnya: INSERT biasa membuat data ganda",
+    "d": null,
+    "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE penjualan (id INTEGER, tanggal TEXT, total INTEGER)\")\nbatch = [(101, \"2026-10-01\", 255000), (102, \"2026-10-01\", 250000)]\nfor _ in range(2):                                   # job dijalankan ulang\n    db.executemany(\"INSERT INTO penjualan VALUES (?, ?, ?)\", batch)\nprint(\"baris:\", db.execute(\"SELECT COUNT(*) FROM penjualan\").fetchone()[0])",
+    "lang": "python"
+   },
+   {
+    "t": "Upsert dengan ON CONFLICT",
+    "d": null,
+    "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE penjualan (id INTEGER PRIMARY KEY, tanggal TEXT, total INTEGER)\")\nsql = \"\"\"INSERT INTO penjualan (id, tanggal, total) VALUES (?, ?, ?)\n         ON CONFLICT (id) DO UPDATE SET total = excluded.total\"\"\"\ndb.executemany(sql, [(101, \"2026-10-01\", 255000), (102, \"2026-10-01\", 250000)])\ndb.executemany(sql, [(101, \"2026-10-01\", 255000), (102, \"2026-10-01\", 260000)])   # ulang + koreksi\nprint(db.execute(\"SELECT * FROM penjualan\").fetchall())",
+    "lang": "python"
+   },
+   {
+    "t": "Timpa satu partisi tanggal dalam satu transaksi",
+    "d": null,
+    "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE omzet_harian (tanggal TEXT, toko TEXT, omzet INTEGER)\")\n\ndef muat(tanggal, baris):\n    with db:                                      # satu transaksi: semua atau tidak sama sekali\n        db.execute(\"DELETE FROM omzet_harian WHERE tanggal = ?\", (tanggal,))\n        db.executemany(\"INSERT INTO omzet_harian VALUES (?, ?, ?)\",\n                       [(tanggal, toko, n) for toko, n in baris])\n\nmuat(\"2026-10-01\", [(\"Medan\", 425000), (\"Bandung\", 92000)])\nmuat(\"2026-10-02\", [(\"Medan\", 150000)])\nmuat(\"2026-10-01\", [(\"Medan\", 425000), (\"Bandung\", 92000)])   # dijalankan ulang\nprint(db.execute(\"SELECT tanggal, COUNT(*) FROM omzet_harian GROUP BY tanggal\").fetchall())",
+    "lang": "python"
+   },
+   {
+    "t": "MERGE di warehouse",
+    "d": null,
+    "code": "MERGE INTO gold.penjualan AS t\nUSING staging.penjualan_2026_10_01 AS s\n  ON t.id = s.id\nWHEN MATCHED AND t.total <> s.total THEN\n  UPDATE SET total = s.total, diubah_pada = CURRENT_TIMESTAMP\nWHEN NOT MATCHED THEN\n  INSERT (id, tanggal, total, diubah_pada)\n  VALUES (s.id, s.tanggal, s.total, CURRENT_TIMESTAMP);",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Teknik pemuatan idempoten",
+    "h": [
+     "Teknik",
+     "Cocok untuk",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Upsert (ON CONFLICT)",
+      "PostgreSQL, SQLite, tabel kecil–sedang",
+      "butuh indeks unik"
+     ],
+     [
+      "MERGE INTO",
+      "BigQuery, Snowflake, Databricks",
+      "bisa update, insert, dan delete sekaligus"
+     ],
+     [
+      "Timpa partisi",
+      "tabel fakta harian besar",
+      "DELETE + INSERT dalam satu transaksi"
+     ],
+     [
+      "Deduplikasi saat baca",
+      "data stream yang bisa terkirim dua kali",
+      "ROW_NUMBER() per kunci"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Airflow terdiri dari <b>scheduler</b> (memutuskan tugas mana yang siap dijalankan), <b>executor/worker</b> (menjalankan tugas), <b>metadata database</b> (menyimpan status setiap run), dan antarmuka web. Setiap jadwal menghasilkan <b>DAG run</b> dengan *logical date*, yaitu tanggal data yang diproses. Tugas yang gagal dicoba ulang sesuai <code>retries</code>. <b>Backfill</b> membuat DAG run untuk tanggal lampau, dan karena setiap tugas menerima logical date, hasilnya sama seperti jika dijalankan tepat waktu.",
+   "Airflow 3 (dirilis 2025) memindahkan API penulisan DAG ke <code>airflow.sdk</code>; impor lama dari <code>airflow.decorators</code> masih bisa jalan tetapi sudah usang.",
+   "### Praktik terbaik di industri",
+   "Tugas harus idempoten dan <b>atomik</b> (satu tugas, satu hasil jelas). Kirim data besar lewat storage atau warehouse, bukan lewat XCom (XCom hanya untuk metadata kecil seperti jumlah baris atau path berkas). Simpan koneksi dan rahasia di Connections atau secrets backend. Pasang <code>retries</code> dengan jeda, batas waktu tugas, dan notifikasi gagal. Jaga kode level atas berkas DAG tetap ringan karena scheduler membacanya berkali-kali.",
+   "### Kesalahan umum dan cara men-debug",
+   "Query database di level atas berkas DAG sehingga scheduler lambat. Memakai <code>datetime.now()</code> di tugas sehingga backfill memproses tanggal yang salah. Mengirim DataFrame besar lewat XCom. Debug dengan log tugas di antarmuka web, lalu jalankan satu tugas secara lokal dengan <code>airflow tasks test nama_dag nama_tugas 2026-10-01</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu DAG?\"</b>, <b>\"Bagaimana backfill bekerja?\"</b>, dan <b>\"Kenapa tugas Airflow harus idempoten?\"</b> Sebut logical date dan pemisahan orkestrasi dari pemrosesan berat."
+  ],
+  "cara": [
+   {
+    "t": "DAG harian dengan retry",
+    "d": null,
+    "code": "from datetime import datetime, timedelta\nfrom airflow.sdk import dag, task\n\n@dag(\n    schedule=\"0 1 * * *\",                        # setiap hari 01.00\n    start_date=datetime(2026, 10, 1),\n    catchup=False,\n    default_args={\"retries\": 3, \"retry_delay\": timedelta(minutes=5)},\n    tags=[\"penjualan\"],\n)\ndef penjualan_harian():\n    @task\n    def ekstrak(ds=None):                        # ds = logical date, misalnya \"2026-10-01\"\n        return f\"s3://toko-lake/bronze/transaksi/dt={ds}/\"\n\n    @task\n    def muat(path: str):\n        print(\"memuat\", path)                    # timpa partisi tanggal itu (idempoten)\n\n    muat(ekstrak())\n\npenjualan_harian()",
+    "lang": "python"
+   },
+   {
+    "t": "Ketergantungan antartugas",
+    "d": null,
+    "code": "from datetime import datetime\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\", start_date=datetime(2026, 10, 1), catchup=False)\ndef gudang_harian():\n    @task\n    def ekstrak_kasir(): ...\n    @task\n    def ekstrak_gudang(): ...\n    @task\n    def transformasi_dbt(): ...\n    @task\n    def cek_kualitas(): ...\n    @task\n    def segarkan_dashboard(): ...\n\n    [ekstrak_kasir(), ekstrak_gudang()] >> transformasi_dbt() >> cek_kualitas() >> segarkan_dashboard()\n\ngudang_harian()",
+    "lang": "python"
+   },
+   {
+    "t": "Backfill dan uji satu tugas",
+    "d": null,
+    "code": "# jalankan ulang 7 hari ke belakang (satu DAG run per tanggal)\nairflow backfill create --dag-id penjualan_harian \\\n    --from-date 2026-10-01 --to-date 2026-10-07\n\n# uji satu tugas untuk satu tanggal, tanpa mencatat status\nairflow tasks test penjualan_harian ekstrak 2026-10-01",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Istilah Airflow",
+    "h": [
+     "Istilah",
+     "Arti"
+    ],
+    "r": [
+     [
+      "DAG",
+      "kumpulan tugas dan urutannya, tanpa putaran"
+     ],
+     [
+      "DAG run",
+      "satu kali eksekusi DAG untuk satu logical date"
+     ],
+     [
+      "Logical date",
+      "tanggal data yang diproses (bukan waktu sekarang)"
+     ],
+     [
+      "Task instance",
+      "satu tugas dalam satu DAG run"
+     ],
+     [
+      "Backfill",
+      "menjalankan DAG untuk tanggal lampau"
+     ],
+     [
+      "XCom",
+      "pesan kecil antartugas (metadata, bukan data besar)"
+     ]
+    ]
+   },
+   {
+    "c": "Orkestrator populer",
+    "h": [
+     "Alat",
+     "Ciri"
+    ],
+    "r": [
+     [
+      "Apache Airflow",
+      "paling luas dipakai, banyak integrasi"
+     ],
+     [
+      "Dagster",
+      "berpusat pada aset data dan lineage"
+     ],
+     [
+      "Prefect",
+      "API Python sederhana, cocok untuk alur dinamis"
+     ],
+     [
+      "Layanan cloud",
+      "Cloud Composer, MWAA (Airflow terkelola)"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-5-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Reverse ETL membaca tabel atau query di warehouse, membandingkannya dengan hasil sinkronisasi sebelumnya (<b>diff</b>), lalu hanya mengirim baris yang baru atau berubah ke API alat tujuan (CRM, email, iklan). Setiap baris dipetakan ke <b>kunci pencocokan</b> di tujuan, misalnya email atau id pelanggan, sehingga pengiriman ulang memperbarui catatan yang ada, bukan membuat duplikat. Batas laju (*rate limit*) API tujuan diatur dengan mengirim dalam kelompok.",
+   "### Praktik terbaik di industri",
+   "Buat <b>model khusus sinkronisasi</b> di warehouse (misalnya <code>gold.sinkron_crm_pelanggan</code>) dengan kolom yang sudah dipetakan, bukan menyinkronkan tabel analitik mentah. Kirim hanya perubahan. Catat setiap baris yang ditolak API beserta alasannya. Sepakati dengan tim tujuan siapa pemilik setiap kolom, agar sinkronisasi tidak menimpa data yang diisi manual.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengirim ulang semua baris setiap jam sehingga terkena rate limit dan biaya. Kunci pencocokan tidak stabil (email berubah) sehingga muncul kontak ganda. Menimpa kolom yang diisi tim penjualan secara manual. Debug dengan membandingkan jumlah baris yang dikirim, diterima, dan ditolak di setiap sinkronisasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu reverse ETL dan kenapa dibutuhkan?\"</b> Jawab dengan contoh: skor risiko berhenti di warehouse tidak berguna sampai muncul di layar tim CS."
+  ],
+  "cara": [
+   {
+    "t": "Model sinkronisasi di warehouse",
+    "d": null,
+    "code": "CREATE TABLE skor AS SELECT * FROM (VALUES\n  (41, 'sari@contoh.id', 0.82, 'berisiko'),\n  (52, 'budi@contoh.id', 0.15, 'setia'),\n  (63, 'ayu@contoh.id',  0.64, 'berisiko')\n) AS t(pelanggan_id, email, skor_berhenti, segmen);\n\n-- hanya kolom yang dibutuhkan CRM, dengan nama kolom tujuan\nSELECT email               AS crm_email,\n       segmen              AS crm_segmen,\n       ROUND(skor_berhenti * 100) AS crm_skor_risiko\nFROM skor\nORDER BY crm_skor_risiko DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Kirim hanya yang berubah",
+    "d": null,
+    "code": "terakhir = {\"sari@contoh.id\": (\"berisiko\", 79), \"budi@contoh.id\": (\"setia\", 15)}\nsekarang = {\"sari@contoh.id\": (\"berisiko\", 82), \"budi@contoh.id\": (\"setia\", 15),\n            \"ayu@contoh.id\": (\"berisiko\", 64)}\n\nkirim = {email: nilai for email, nilai in sekarang.items() if terakhir.get(email) != nilai}\nprint(\"dikirim:\", len(kirim), \"dari\", len(sekarang))\nfor email, (segmen, skor) in kirim.items():\n    aksi = \"perbarui\" if email in terakhir else \"buat\"\n    print(f\"  {aksi:8} {email:16} segmen={segmen} skor={skor}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Kirim dalam kelompok dan catat penolakan",
+    "d": null,
+    "code": "baris = [{\"email\": f\"p{i}@contoh.id\", \"skor\": i % 100} for i in range(1, 251)]\nbaris[17][\"email\"] = \"bukan-email\"\n\ndef kirim_ke_crm(kelompok):\n    diterima = [b for b in kelompok if \"@\" in b[\"email\"]]\n    ditolak = [(b[\"email\"], \"format email salah\") for b in kelompok if \"@\" not in b[\"email\"]]\n    return diterima, ditolak\n\ntotal_terima, semua_tolak = 0, []\nfor i in range(0, len(baris), 100):              # batas API: 100 per permintaan\n    terima, tolak = kirim_ke_crm(baris[i:i + 100])\n    total_terima += len(terima)\n    semua_tolak += tolak\nprint(\"diterima:\", total_terima, \"| ditolak:\", semua_tolak)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "ETL lawan reverse ETL",
+    "h": [
+     "Aspek",
+     "ETL / ELT",
+     "Reverse ETL"
+    ],
+    "r": [
+     [
+      "Arah",
+      "aplikasi → warehouse",
+      "warehouse → aplikasi"
+     ],
+     [
+      "Pemakai hasil",
+      "analis, dashboard",
+      "tim CS, marketing, sales"
+     ],
+     [
+      "Kunci",
+      "kunci sumber",
+      "kunci pencocokan di tujuan (email, id)"
+     ],
+     [
+      "Alat",
+      "Airbyte, Fivetran, dbt",
+      "Hightouch, Census, skrip API"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-5-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kontrak data mendefinisikan <b>skema</b> (nama kolom, tipe, wajib atau tidak), <b>aturan nilai</b> (rentang, daftar nilai yang boleh), <b>semantik</b> (arti kolom, satuan), dan <b>janji layanan</b> (kapan data tersedia). Di pipeline, kontrak diperiksa di gerbang masuk: setiap baris divalidasi, baris yang lolos diteruskan, yang gagal dikirim ke <b>karantina</b> beserta alasannya. Pustaka seperti Pydantic membuat validasi ini deklaratif: tulis model dengan tipe, dan pustaka memeriksa serta mengonversi nilainya.",
+   "### Praktik terbaik di industri",
+   "Simpan kontrak sebagai berkas di Git (YAML atau JSON Schema) yang dimiliki tim penghasil data, dan cek perubahan kontrak di CI sebelum dirilis. Perubahan yang merusak (hapus kolom, ganti tipe) butuh versi baru dan masa transisi. Tetapkan ambang: jika lebih dari misalnya 1% baris gagal, hentikan pipeline dan beri tahu pemilik sumber.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuang baris gagal tanpa jejak sehingga angka diam-diam berkurang. Validasi terlalu longgar (semua kolom boleh kosong). Kontrak hanya ada di dokumen, tidak diperiksa otomatis. Jika karantina tiba-tiba penuh, kelompokkan menurut alasan gagal: biasanya satu perubahan di sumber menjelaskan sebagian besar.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Tim aplikasi mengganti nama kolom dan pipeline Anda rusak. Bagaimana mencegahnya terulang?\"</b> Jawab dengan kontrak data, pemeriksaan di CI, dan komunikasi perubahan."
+  ],
+  "cara": [
+   {
+    "t": "Kontrak sebagai model Pydantic",
+    "d": null,
+    "code": "from typing import Literal\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Pesanan(BaseModel):\n    id_pesanan: int = Field(gt=0)\n    kota: Literal[\"Medan\", \"Bandung\", \"Makassar\", \"Jakarta\"]\n    total: int = Field(ge=0, le=100_000_000)\n    metode_bayar: Literal[\"QRIS\", \"Transfer\", \"COD\"]\n\nprint(Pesanan(id_pesanan=10293, kota=\"Medan\", total=\"185000\", metode_bayar=\"QRIS\"))\ntry:\n    Pesanan(id_pesanan=-1, kota=\"Surabaya\", total=5, metode_bayar=\"QRIS\")\nexcept ValidationError as e:\n    print(e.error_count(), \"pelanggaran:\", [err[\"loc\"][0] for err in e.errors()])",
+    "lang": "python"
+   },
+   {
+    "t": "Gerbang validasi dengan karantina",
+    "d": null,
+    "code": "from typing import Literal\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Pesanan(BaseModel):\n    id_pesanan: int = Field(gt=0)\n    kota: Literal[\"Medan\", \"Bandung\", \"Makassar\", \"Jakarta\"]\n    total: int = Field(ge=0)\n\nmasuk = [\n    {\"id_pesanan\": 1, \"kota\": \"Medan\", \"total\": 185000},\n    {\"id_pesanan\": 2, \"kota\": \"Surabaya\", \"total\": 92000},\n    {\"id_pesanan\": 3, \"kota\": \"Bandung\", \"total\": \"dua ratus\"},\n    {\"id_pesanan\": 4, \"kota\": \"Makassar\", \"total\": 310000},\n]\nlolos, karantina = [], []\nfor baris in masuk:\n    try:\n        lolos.append(Pesanan(**baris))\n    except ValidationError as e:\n        karantina.append({\"baris\": baris, \"alasan\": e.errors()[0][\"msg\"]})\nprint(\"lolos:\", len(lolos))\nfor k in karantina:\n    print(\"karantina:\", k[\"baris\"][\"id_pesanan\"], \"-\", k[\"alasan\"])\nrasio_gagal = len(karantina) / len(masuk)\nif rasio_gagal > 0.01:\n    print(f\"PERINGATAN: {rasio_gagal:.0%} baris gagal, beri tahu pemilik sumber\")",
+    "lang": "python"
+   },
+   {
+    "t": "Kontrak tertulis di Git",
+    "d": null,
+    "code": "# kontrak/pesanan.yaml   (pemilik: tim Checkout)\nnama: pesanan\nversi: 2.1.0\njanji: data H-1 tersedia pukul 02.00 WIB\nkolom:\n  id_pesanan:   {tipe: integer, wajib: true, unik: true}\n  kota:         {tipe: string, wajib: true, nilai: [Medan, Bandung, Makassar, Jakarta]}\n  total:        {tipe: integer, wajib: true, satuan: rupiah, min: 0}\n  metode_bayar: {tipe: string, wajib: true, nilai: [QRIS, Transfer, COD]}\nperubahan_merusak: butuh versi MAJOR baru + pemberitahuan 30 hari",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi kontrak data",
+    "h": [
+     "Bagian",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Skema",
+      "id_pesanan integer wajib unik"
+     ],
+     [
+      "Aturan nilai",
+      "total ≥ 0, kota dari daftar"
+     ],
+     [
+      "Semantik",
+      "total dalam rupiah, termasuk ongkir"
+     ],
+     [
+      "Janji layanan",
+      "tersedia 02.00 WIB"
+     ],
+     [
+      "Pemilik dan versi",
+      "tim Checkout, v2.1.0"
+     ]
+    ]
+   },
+   {
+    "c": "Alat validasi data",
+    "h": [
+     "Alat",
+     "Gaya"
+    ],
+    "r": [
+     [
+      "Pydantic",
+      "model Python bertipe, validasi per baris"
+     ],
+     [
+      "JSON Schema",
+      "skema standar lintas bahasa"
+     ],
+     [
+      "dbt tests",
+      "uji SQL pada tabel di warehouse"
+     ],
+     [
+      "Great Expectations, Soda",
+      "kumpulan ekspektasi dan laporan kualitas"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap partisi Kafka adalah <b>log yang hanya ditambah</b>: pesan baru ditulis di ujung dan diberi offset berurutan. Partisi ditentukan dari <b>kunci</b> pesan (hash kunci modulo jumlah partisi), sehingga semua peristiwa pesanan #10293 masuk partisi yang sama dan urutannya terjaga. Setiap partisi direplikasi ke beberapa broker; satu menjadi <b>leader</b>. Dengan <code>acks=all</code>, producer menunggu sampai semua replika yang sinkron menyimpan pesan. Consumer menyimpan (*commit*) offset terakhir yang selesai diproses, sehingga setelah restart ia melanjutkan dari sana. Sejak Kafka 4.0 (2025), metadata klaster dikelola sendiri lewat <b>KRaft</b> tanpa ZooKeeper.",
+   "### Praktik terbaik di industri",
+   "Pilih kunci yang menjaga urutan yang penting (id pesanan, id pelanggan) dan tersebar merata. Aktifkan producer idempoten dan <code>acks=all</code> untuk data penting. Commit offset <b>setelah</b> pesan selesai diproses, dan buat pemrosesan idempoten karena pesan bisa terbaca dua kali (*at-least-once*). Tentukan jumlah partisi dari target paralelisme; jumlah consumer aktif dalam satu grup tidak bisa melebihi jumlah partisi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tanpa kunci, peristiwa satu pesanan tersebar ke beberapa partisi sehingga \"dibayar\" bisa diproses sebelum \"dibuat\". Commit offset sebelum memproses, lalu crash: pesan hilang. Consumer lebih banyak dari partisi sehingga sebagian menganggur. Pantau <b>consumer lag</b> (selisih offset terakhir di partisi dengan offset yang sudah diproses); lag yang terus naik berarti consumer kalah cepat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Kafka menjaga urutan pesan?\"</b>, <b>\"Apa itu consumer group?\"</b>, dan <b>\"Apa beda at-most-once, at-least-once, dan exactly-once?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Simulasi: kunci menentukan partisi",
+    "d": null,
+    "code": "import zlib\n\nJUMLAH_PARTISI = 3\nlog = {p: [] for p in range(JUMLAH_PARTISI)}\n\ndef kirim(kunci, nilai):\n    p = zlib.crc32(kunci.encode()) % JUMLAH_PARTISI\n    log[p].append((len(log[p]), kunci, nilai))      # (offset, kunci, nilai)\n\nfor kunci, nilai in [(\"10293\", \"dibuat\"), (\"10294\", \"dibuat\"), (\"10293\", \"dibayar\"),\n                     (\"10295\", \"dibuat\"), (\"10293\", \"dikirim\"), (\"10294\", \"dibayar\")]:\n    kirim(kunci, nilai)\nfor p, isi in log.items():\n    print(f\"partisi {p}:\", isi)",
+    "lang": "python"
+   },
+   {
+    "t": "Simulasi: consumer group berbagi partisi",
+    "d": null,
+    "code": "partisi = {0: [\"a0\", \"a1\", \"a2\"], 1: [\"b0\", \"b1\"], 2: [\"c0\", \"c1\", \"c2\", \"c3\"]}\n\ndef bagi(consumer, jumlah_partisi):\n    tugas = {c: [] for c in consumer}\n    for p in range(jumlah_partisi):\n        tugas[consumer[p % len(consumer)]].append(p)\n    return tugas\n\nprint(\"grup laporan (2 consumer):\", bagi([\"L1\", \"L2\"], 3))\nprint(\"grup fraud   (4 consumer):\", bagi([\"F1\", \"F2\", \"F3\", \"F4\"], 3))   # F4 menganggur\noffset_commit = {0: 3, 1: 1, 2: 2}\nlag = {p: len(isi) - offset_commit[p] for p, isi in partisi.items()}\nprint(\"consumer lag per partisi:\", lag)",
+    "lang": "python"
+   },
+   {
+    "t": "Producer dan consumer sungguhan (confluent-kafka)",
+    "d": null,
+    "code": "from confluent_kafka import Producer, Consumer\nimport json\n\np = Producer({\"bootstrap.servers\": \"localhost:9092\", \"acks\": \"all\", \"enable.idempotence\": True})\np.produce(\"pesanan\", key=\"10293\", value=json.dumps({\"status\": \"dibayar\", \"total\": 185000}))\np.flush()\n\nc = Consumer({\"bootstrap.servers\": \"localhost:9092\", \"group.id\": \"laporan\",\n              \"auto.offset.reset\": \"earliest\", \"enable.auto.commit\": False})\nc.subscribe([\"pesanan\"])\npesan = c.poll(5.0)\nif pesan is not None and pesan.error() is None:\n    print(pesan.partition(), pesan.offset(), json.loads(pesan.value()))\n    c.commit(pesan)                # commit SETELAH selesai diproses\nc.close()",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jaminan pengiriman",
+    "h": [
+     "Jaminan",
+     "Cara",
+     "Risiko"
+    ],
+    "r": [
+     [
+      "At-most-once",
+      "commit offset sebelum proses",
+      "pesan bisa hilang"
+     ],
+     [
+      "At-least-once",
+      "commit setelah proses",
+      "pesan bisa diproses dua kali → buat idempoten"
+     ],
+     [
+      "Exactly-once",
+      "producer idempoten + transaksi Kafka",
+      "lebih rumit, hanya di dalam Kafka"
+     ]
+    ]
+   },
+   {
+    "c": "Istilah Kafka",
+    "h": [
+     "Istilah",
+     "Arti"
+    ],
+    "r": [
+     [
+      "Topik",
+      "aliran peristiwa dengan nama"
+     ],
+     [
+      "Partisi",
+      "potongan topik; urutan terjaga di dalamnya"
+     ],
+     [
+      "Offset",
+      "nomor urut pesan dalam partisi"
+     ],
+     [
+      "Consumer group",
+      "consumer yang berbagi partisi satu topik"
+     ],
+     [
+      "Broker",
+      "server Kafka"
+     ],
+     [
+      "Retensi",
+      "berapa lama pesan disimpan (waktu atau ukuran)"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pada antrean pesan, setiap pesan dikirim ke <b>satu</b> pekerja. Pekerja mengirim <b>ack</b> setelah selesai; jika pekerja mati sebelum ack, antrean mengirim ulang pesan ke pekerja lain setelah batas waktu (*visibility timeout* di SQS). Pesan yang gagal berkali-kali dipindahkan ke <b>dead letter queue</b> (DLQ) agar tidak macet terus-menerus. Pub/sub menyalin satu pesan ke setiap pelanggan. Stream menyimpan pesan sebagai log dan setiap pembaca menyimpan posisinya sendiri.",
+   "### Praktik terbaik di industri",
+   "Buat pekerja idempoten karena pesan bisa terkirim lebih dari sekali. Pasang DLQ dengan batas percobaan (misalnya 5) dan pantau isinya. Untuk menjaga konsistensi antara database dan antrean, pakai <b>pola outbox</b>: simpan pesan di tabel outbox dalam transaksi yang sama dengan perubahan data, lalu proses terpisah mengirimnya. Batasi ukuran pesan; untuk data besar, kirim path berkas.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pekerja gagal terus untuk satu pesan rusak sehingga antrean macet (*poison message*). Waktu proses lebih lama dari visibility timeout sehingga pesan diproses dua pekerja. Menulis ke database lalu mengirim pesan, dan crash di antaranya sehingga pesan tidak pernah terkirim. Pantau panjang antrean, umur pesan tertua, dan jumlah pesan di DLQ.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda antrean pesan dan Kafka?\"</b>, <b>\"Apa itu dead letter queue?\"</b>, dan <b>\"Jelaskan pola outbox.\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Antrean dengan ack, retry, dan DLQ",
+    "d": null,
+    "code": "from collections import deque\n\nantrean = deque([{\"id\": 1, \"email\": \"sari@contoh.id\"}, {\"id\": 2, \"email\": \"rusak\"},\n                 {\"id\": 3, \"email\": \"budi@contoh.id\"}])\ndlq, percobaan, MAKS = [], {}, 3\n\ndef kirim_email(pesan):\n    if \"@\" not in pesan[\"email\"]:\n        raise ValueError(\"alamat tidak valid\")\n    print(\"terkirim ke\", pesan[\"email\"])\n\nwhile antrean:\n    pesan = antrean.popleft()\n    try:\n        kirim_email(pesan)                                  # sukses -> ack, pesan dihapus\n    except ValueError as e:\n        percobaan[pesan[\"id\"]] = percobaan.get(pesan[\"id\"], 0) + 1\n        if percobaan[pesan[\"id\"]] >= MAKS:\n            dlq.append((pesan, str(e)))\n        else:\n            antrean.append(pesan)                           # kembali ke antrean\nprint(\"DLQ:\", dlq)",
+    "lang": "python"
+   },
+   {
+    "t": "Pekerja paralel dengan asyncio",
+    "d": null,
+    "code": "import asyncio\n\nasync def pekerja(nama, antrean, hasil):\n    while True:\n        tugas = await antrean.get()\n        await asyncio.sleep(0.01)                           # pura-pura kirim email\n        hasil.append((nama, tugas))\n        antrean.task_done()                                 # ack\n\nasync def utama():\n    antrean, hasil = asyncio.Queue(), []\n    for i in range(1, 7):\n        antrean.put_nowait(f\"email-{i}\")\n    tim = [asyncio.create_task(pekerja(f\"W{n}\", antrean, hasil)) for n in (1, 2)]\n    await antrean.join()\n    for t in tim:\n        t.cancel()\n    print(sorted(hasil, key=lambda x: x[1]))\n\nasyncio.run(utama())",
+    "lang": "python"
+   },
+   {
+    "t": "Pola outbox",
+    "d": null,
+    "code": "import sqlite3, json\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE pesanan (id INTEGER PRIMARY KEY, total INTEGER);\nCREATE TABLE outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, isi TEXT, terkirim INTEGER DEFAULT 0);\n\"\"\")\nwith db:                                   # satu transaksi: data dan pesan tersimpan bersama\n    db.execute(\"INSERT INTO pesanan VALUES (10293, 185000)\")\n    db.execute(\"INSERT INTO outbox (isi) VALUES (?)\", (json.dumps({\"pesanan\": 10293, \"acara\": \"dibuat\"}),))\n\n# proses terpisah: kirim yang belum terkirim, lalu tandai\nfor oid, isi in db.execute(\"SELECT id, isi FROM outbox WHERE terkirim = 0\").fetchall():\n    print(\"kirim ke antrean:\", isi)\n    db.execute(\"UPDATE outbox SET terkirim = 1 WHERE id = ?\", (oid,))\nprint(db.execute(\"SELECT COUNT(*) FROM outbox WHERE terkirim = 0\").fetchone()[0], \"tersisa\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Antrean, pub/sub, stream",
+    "h": [
+     "Pola",
+     "Penerima per pesan",
+     "Setelah dibaca",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Antrean",
+      "satu pekerja",
+      "dihapus setelah ack",
+      "RabbitMQ, SQS"
+     ],
+     [
+      "Pub/sub",
+      "semua pelanggan",
+      "dihapus setelah dikirim",
+      "SNS, Google Pub/Sub"
+     ],
+     [
+      "Stream",
+      "setiap grup pembaca",
+      "tetap sesuai retensi, bisa diputar ulang",
+      "Kafka, Kinesis"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat action dipanggil, Spark mengubah rencana logis menjadi rencana fisik lewat optimizer <b>Catalyst</b> (misalnya mendorong filter sedekat mungkin ke sumber), lalu membaginya menjadi <b>stage</b> yang dipisahkan oleh shuffle. Setiap stage terdiri dari banyak <b>task</b>, satu task per partisi. <b>Adaptive Query Execution</b> (AQE, aktif bawaan sejak Spark 3.2) menyesuaikan rencana saat berjalan: menggabungkan partisi kecil setelah shuffle dan memecah partisi yang terlalu besar (*skew*). Join tabel kecil memakai <b>broadcast join</b>: tabel kecil dikirim ke semua executor sehingga tabel besar tidak perlu di-shuffle.",
+   "### Praktik terbaik di industri",
+   "Pakai API DataFrame atau Spark SQL, bukan RDD, agar Catalyst bisa mengoptimalkan. Hindari UDF Python untuk logika yang ada fungsi bawaannya (UDF memaksa data keluar ke proses Python). Baca dan tulis Parquet/Delta/Iceberg, filter dan pilih kolom sedini mungkin, dan periksa rencana dengan <code>explain()</code>. Untuk data yang muat di satu mesin (puluhan GB), DuckDB atau Polars sering lebih cepat dan murah daripada klaster Spark.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>collect()</code> atau <code>toPandas()</code> pada data besar sehingga driver kehabisan memori. Satu task berjalan jauh lebih lama dari yang lain karena skew kunci. Terlalu banyak berkas kecil di output. Memanggil action berkali-kali pada DataFrame yang sama tanpa <code>cache()</code> sehingga dihitung ulang. Buka Spark UI: lihat stage paling lama, distribusi durasi task, dan ukuran shuffle.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda transformasi narrow dan wide?\"</b>, <b>\"Apa itu broadcast join?\"</b>, dan <b>\"Bagaimana menangani data skew?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Omzet per kota dengan PySpark",
+    "d": null,
+    "code": "from pyspark.sql import SparkSession, functions as F\n\nspark = SparkSession.builder.appName(\"omzet-harian\").getOrCreate()\ntransaksi = spark.read.parquet(\"s3://toko-lake/silver/transaksi/\")      # lazy\n\nomzet = (transaksi\n         .filter(F.col(\"dt\") == \"2026-10-01\")          # partition pruning\n         .groupBy(\"kota\")                               # wide: memicu shuffle\n         .agg(F.sum(\"total\").alias(\"omzet\"), F.countDistinct(\"pelanggan_id\").alias(\"pembeli\"))\n         .orderBy(F.desc(\"omzet\")))\nomzet.explain()                                         # lihat rencana fisik\nomzet.write.mode(\"overwrite\").parquet(\"s3://toko-lake/gold/omzet_kota/dt=2026-10-01/\")",
+    "lang": "python"
+   },
+   {
+    "t": "Broadcast join untuk dimensi kecil",
+    "d": null,
+    "code": "from pyspark.sql import SparkSession, functions as F\n\nspark = SparkSession.builder.getOrCreate()\nfakta = spark.read.parquet(\"s3://toko-lake/silver/transaksi/\")      # miliaran baris\ntoko = spark.read.parquet(\"s3://toko-lake/silver/dim_toko/\")        # 120 baris\n\nhasil = fakta.join(F.broadcast(toko), \"toko_id\")                     # toko dikirim ke semua executor\nhasil.groupBy(\"wilayah\").agg(F.sum(\"total\").alias(\"omzet\")).show()",
+    "lang": "python"
+   },
+   {
+    "t": "Logika yang sama di satu mesin dengan DuckDB",
+    "d": null,
+    "code": "import duckdb\n\nduckdb.sql(\"\"\"\nCREATE TABLE transaksi AS\nSELECT i AS id,\n       CASE i % 3 WHEN 0 THEN 'Medan' WHEN 1 THEN 'Bandung' ELSE 'Makassar' END AS kota,\n       i % 5000 AS pelanggan_id,\n       50000 + (i * 37) % 200000 AS total\nFROM range(1, 1000001) t(i)\n\"\"\")\nprint(duckdb.sql(\"\"\"\nSELECT kota, SUM(total) AS omzet, COUNT(DISTINCT pelanggan_id) AS pembeli\nFROM transaksi GROUP BY kota ORDER BY omzet DESC\n\"\"\"))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Transformasi narrow dan wide",
+    "h": [
+     "Jenis",
+     "Contoh",
+     "Shuffle?"
+    ],
+    "r": [
+     [
+      "Narrow",
+      "select, filter, withColumn",
+      "tidak, tiap partisi mandiri"
+     ],
+     [
+      "Wide",
+      "groupBy, join (non-broadcast), distinct, orderBy",
+      "ya, data pindah antar executor"
+     ]
+    ]
+   },
+   {
+    "c": "Kapan memakai apa",
+    "h": [
+     "Ukuran data",
+     "Alat"
+    ],
+    "r": [
+     [
+      "< 10 GB",
+      "pandas, Polars, DuckDB"
+     ],
+     [
+      "10 GB – 1 TB",
+      "DuckDB/Polars di mesin besar, atau warehouse SQL"
+     ],
+     [
+      "> 1 TB atau alur rumit",
+      "Spark (Databricks, EMR, Dataproc) atau warehouse"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Warehouse cloud modern memisahkan <b>penyimpanan</b> dan <b>komputasi</b>: data disimpan murah di object storage, sementara mesin komputasi dinyalakan saat query berjalan dan diskalakan terpisah. Model biaya berbeda-beda: BigQuery on-demand menagih per <b>byte yang dipindai</b>, Snowflake menagih per detik <b>warehouse (kluster) menyala</b>, dan Redshift Serverless menagih per kapasitas komputasi yang dipakai. Memahami model biaya ini menentukan cara menulis query dan merancang tabel.",
+   "### Praktik terbaik di industri",
+   "Pilih satu cloud utama sesuai yang sudah dipakai perusahaan. Partisi dan kluster tabel besar, pilih kolom seperlunya, dan pasang batas biaya serta peringatan anggaran. Gunakan identitas layanan (*service account*, IAM role) untuk pipeline, bukan akun pribadi. Simpan semua sumber daya di wilayah yang sama untuk menghindari biaya transfer data dan memenuhi aturan lokasi data.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>SELECT *</code> di tabel 5 TB yang menagih jutaan rupiah per query. Warehouse Snowflake dibiarkan menyala tanpa auto-suspend. Bucket dan warehouse di wilayah berbeda sehingga ada biaya egress. Akses publik ke bucket tanpa sengaja. Cek biaya dengan perkiraan byte sebelum query dijalankan (BigQuery menampilkannya) dan laporan biaya per proyek atau per tag.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana mengurangi biaya BigQuery?\"</b> dan <b>\"Apa keuntungan memisahkan penyimpanan dan komputasi?\"</b> Menyebut angka biaya nyata dari pengalaman sangat meyakinkan."
+  ],
+  "cara": [
+   {
+    "t": "Padanan layanan di tiga cloud",
+    "d": null,
+    "code": "Kebutuhan          AWS                 GCP                  Azure\nObject storage     S3                  Cloud Storage        Blob / ADLS Gen2\nWarehouse          Redshift            BigQuery             Synapse / Fabric\nSpark terkelola    EMR, Glue           Dataproc             Databricks, Fabric\nAirflow terkelola  MWAA                Cloud Composer       Data Factory (Airflow)\nStream             Kinesis, MSK        Pub/Sub              Event Hubs\nFungsi serverless  Lambda              Cloud Run functions  Functions",
+    "lang": "text"
+   },
+   {
+    "t": "Hitung biaya query per byte dipindai",
+    "d": null,
+    "code": "harga_per_tib = 6.25          # USD, perkiraan harga BigQuery on-demand; cek harga terbaru\nkurs = 16_500\ntabel_tib = 5.0\nkolom_total, kolom_dipakai = 40, 3\nhari_total, hari_dipakai = 365, 7\n\nsemua = tabel_tib\npilih_kolom = tabel_tib * kolom_dipakai / kolom_total\nplus_partisi = pilih_kolom * hari_dipakai / hari_total\nfor nama, tib in [(\"SELECT *\", semua), (\"3 kolom\", pilih_kolom), (\"3 kolom + partisi 7 hari\", plus_partisi)]:\n    print(f\"{nama:26} {tib:7.3f} TiB  ~Rp{tib * harga_per_tib * kurs:>12,.0f}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Tabel berpartisi dan berkluster di BigQuery",
+    "d": null,
+    "code": "CREATE TABLE gold.fakta_penjualan\n(\n  tanggal DATE,\n  toko_id INT64,\n  produk_id INT64,\n  total NUMERIC\n)\nPARTITION BY tanggal\nCLUSTER BY toko_id, produk_id\nOPTIONS (require_partition_filter = TRUE);   -- tolak query tanpa filter tanggal",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Model biaya warehouse",
+    "h": [
+     "Layanan",
+     "Ditagih berdasarkan",
+     "Cara berhemat"
+    ],
+    "r": [
+     [
+      "BigQuery on-demand",
+      "byte yang dipindai",
+      "partisi, kluster, pilih kolom"
+     ],
+     [
+      "Snowflake",
+      "detik warehouse menyala",
+      "auto-suspend, ukuran warehouse tepat"
+     ],
+     [
+      "Redshift Serverless",
+      "kapasitas komputasi terpakai",
+      "batas kapasitas, tabel terurut"
+     ],
+     [
+      "Object storage",
+      "GB tersimpan + permintaan + egress",
+      "kelas penyimpanan, satu wilayah"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Image Docker tersusun dari <b>lapisan</b>: setiap instruksi Dockerfile menambah satu lapisan yang di-cache. Karena itu urutan penting: salin <code>requirements.txt</code> dan instal dependensi dulu, baru salin kode, agar perubahan kode tidak menginstal ulang dependensi. Kubernetes menjalankan kontainer dalam <b>Pod</b> dan memastikan keadaan nyata sama dengan keadaan yang diminta di berkas YAML; untuk job terjadwal tersedia objek <code>CronJob</code>. Terraform menyimpan <b>state</b> (daftar sumber daya yang sudah dibuat), lalu <code>terraform plan</code> membandingkan kode dengan state dan menampilkan perubahan sebelum <code>apply</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai image dasar kecil yang versinya dikunci, jalankan sebagai pengguna non-root, dan jangan pernah memasukkan rahasia ke image. Simpan state Terraform di backend jarak jauh dengan penguncian (misalnya bucket + tabel kunci), bukan di laptop. Jalankan <code>terraform plan</code> di pull request agar perubahan infrastruktur ditinjau seperti kode. CI menjalankan tes dan pemeriksaan sebelum merge, CD menerapkan setelah merge.",
+   "### Kesalahan umum dan cara men-debug",
+   "Image berukuran gigabyte karena membawa cache dan alat build. Memakai tag <code>latest</code> sehingga job tiba-tiba berubah perilaku. Mengubah sumber daya lewat konsol sehingga berbeda dengan kode Terraform (*drift*). Debug kontainer dengan <code>docker run -it image bash</code>, dan Pod dengan <code>kubectl logs</code> serta <code>kubectl describe pod</code> untuk melihat alasan gagal (misalnya OOMKilled karena memori kurang).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memakai Docker untuk job data?\"</b>, <b>\"Apa itu Infrastructure as Code?\"</b>, dan <b>\"Apa isi pipeline CI untuk proyek data?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Dockerfile job ETL yang efisien",
+    "d": null,
+    "code": "# Dockerfile\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt   # lapisan ini di-cache\nCOPY etl/ etl/\nRUN useradd --create-home etl\nUSER etl\nENTRYPOINT [\"python\", \"-m\", \"etl.muat_harian\"]",
+    "lang": "dockerfile"
+   },
+   {
+    "t": "Kubernetes CronJob",
+    "d": null,
+    "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: muat-harian\nspec:\n  schedule: \"0 1 * * *\"\n  concurrencyPolicy: Forbid          # jangan jalan dobel\n  jobTemplate:\n    spec:\n      backoffLimit: 3\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - name: etl\n              image: registry.contoh.id/etl:1.4.2\n              args: [\"--tanggal\", \"kemarin\"]\n              resources:\n                limits: {memory: \"2Gi\", cpu: \"1\"}",
+    "lang": "yaml"
+   },
+   {
+    "t": "Terraform untuk bucket dan dataset",
+    "d": null,
+    "code": "resource \"google_storage_bucket\" \"lake\" {\n  name                        = \"toko-lake-prod\"\n  location                    = \"asia-southeast2\"      # Jakarta\n  uniform_bucket_level_access = true\n  lifecycle_rule {\n    condition { age = 365 }\n    action    { type = \"SetStorageClass\", storage_class = \"ARCHIVE\" }\n  }\n}\n\nresource \"google_bigquery_dataset\" \"gold\" {\n  dataset_id = \"gold\"\n  location   = \"asia-southeast2\"\n}",
+    "lang": "hcl"
+   },
+   {
+    "t": "Pipeline CI untuk proyek data",
+    "d": null,
+    "code": "# setiap pull request\n1. ruff check . && pytest -q                # lint + unit test transformasi\n2. dbt build --select state:modified+       # bangun & uji model yang berubah\n3. docker build -t etl:${COMMIT} .\n4. terraform plan                           # tampilkan perubahan infra di komentar PR\n# setelah merge ke main\n5. docker push, terraform apply, deploy DAG",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Docker, Kubernetes, Terraform",
+    "h": [
+     "Alat",
+     "Menyelesaikan",
+     "Berkas"
+    ],
+    "r": [
+     [
+      "Docker",
+      "\"jalan di laptop saya\": lingkungan sama di mana pun",
+      "Dockerfile"
+     ],
+     [
+      "Kubernetes",
+      "menjalankan dan mengatur banyak kontainer",
+      "YAML (Deployment, CronJob)"
+     ],
+     [
+      "Terraform / OpenTofu",
+      "infrastruktur dibuat dari kode yang ditinjau",
+      ".tf"
+     ],
+     [
+      "CI/CD",
+      "uji dan terapkan otomatis",
+      "GitHub Actions, GitLab CI"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-9-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tes pipeline berjalan di dua waktu. <b>Sebelum deploy</b> (di CI): unit test memeriksa fungsi transformasi dengan data kecil buatan, integration test memeriksa sambungan ke database uji. <b>Setelah setiap muatan</b> (di produksi): pemeriksaan data memastikan hasilnya masuk akal, misalnya jumlah baris dalam rentang wajar, kolom kunci tidak kosong, dan data paling baru tidak terlalu tua. Pemeriksaan volume yang baik membandingkan dengan pola historis (misalnya rata-rata 4 minggu pada hari yang sama), bukan angka tetap.",
+   "### Praktik terbaik di industri",
+   "Tulis fungsi transformasi sebagai fungsi murni yang mudah diuji. Bedakan tingkat keparahan: <b>error</b> menghentikan pipeline (kunci ganda), <b>warning</b> hanya memberi tahu (volume turun 20%). Kirim peringatan ke kanal tim dengan konteks: tabel apa, aturan apa, nilai sebenarnya, dan tautan ke log. Tetapkan SLO kesegaran untuk tabel penting dan ukur seberapa sering terpenuhi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya mengecek bahwa job \"sukses\" padahal tabel kosong. Peringatan terlalu banyak sehingga diabaikan (*alert fatigue*). Ambang volume tetap yang salah setiap akhir pekan. Saat peringatan muncul, mulai dari pilar yang gagal: kesegaran (sumber terlambat?), volume (filter salah?), skema (kolom berubah?), distribusi (nilai aneh?), lalu lineage untuk melihat dampaknya ke hilir.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda tahu data hari ini benar?\"</b> dan <b>\"Apa itu observabilitas data?\"</b> Jawab dengan tes di CI, pemeriksaan setelah muatan, lima pilar, dan peringatan yang bisa ditindaklanjuti."
+  ],
+  "cara": [
+   {
+    "t": "Unit test fungsi transformasi",
+    "d": null,
+    "code": "def bersihkan_kota(teks):\n    teks = teks.strip().title()\n    return teks.removeprefix(\"Kota \")\n\ndef test_bersihkan_kota():\n    assert bersihkan_kota(\"  medan \") == \"Medan\"\n    assert bersihkan_kota(\"KOTA BANDUNG\") == \"Bandung\"\n    assert bersihkan_kota(\"Makassar\") == \"Makassar\"\n\ntest_bersihkan_kota()\nprint(\"semua tes lulus\")",
+    "lang": "python"
+   },
+   {
+    "t": "Pemeriksaan setelah muatan",
+    "d": null,
+    "code": "from datetime import datetime, timedelta\n\nmuatan = {\"baris\": 41_250, \"kunci_kosong\": 0, \"kunci_ganda\": 0,\n          \"terbaru\": datetime(2026, 10, 2, 23, 58)}\nsekarang = datetime(2026, 10, 3, 6, 0)\n\ncek = [\n    (\"error\",   \"kunci tidak kosong\", muatan[\"kunci_kosong\"] == 0),\n    (\"error\",   \"kunci unik\",         muatan[\"kunci_ganda\"] == 0),\n    (\"error\",   \"kesegaran < 8 jam\",  sekarang - muatan[\"terbaru\"] < timedelta(hours=8)),\n    (\"warning\", \"volume > 30 ribu\",   muatan[\"baris\"] > 30_000),\n]\nfor tingkat, nama, lulus in cek:\n    print(f\"{'LULUS' if lulus else tingkat.upper():7} {nama}\")\nif any(t == \"error\" and not ok for t, _, ok in cek):\n    raise SystemExit(\"hentikan pipeline\")",
+    "lang": "python"
+   },
+   {
+    "t": "Ambang volume dari pola historis",
+    "d": null,
+    "code": "import statistics\n\n# baris per hari Sabtu, 8 minggu terakhir\nsabtu_lalu = [38_900, 40_200, 39_500, 41_000, 40_600, 39_800, 40_900, 41_300]\nhari_ini = 27_400\n\nrata = statistics.mean(sabtu_lalu)\nsd = statistics.stdev(sabtu_lalu)\nz = (hari_ini - rata) / sd\nprint(f\"rata-rata {rata:,.0f}, simpangan {sd:,.0f}, z = {z:.1f}\")\nif abs(z) > 3:\n    print(\"PERINGATAN: volume hari ini di luar pola normal Sabtu\")",
+    "lang": "python"
+   },
+   {
+    "t": "Tes dbt di berkas YAML",
+    "d": null,
+    "code": "# models/marts/schema.yml\nmodels:\n  - name: fakta_penjualan\n    columns:\n      - name: id_transaksi\n        tests: [not_null, unique]\n      - name: toko_key\n        tests:\n          - relationships: {to: ref('dim_toko'), field: toko_key}\nsources:\n  - name: kasir\n    freshness:\n      warn_after:  {count: 6,  period: hour}\n      error_after: {count: 12, period: hour}\n    loaded_at_field: diubah_pada\n    tables: [{name: transaksi}]",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lima pilar observabilitas data",
+    "h": [
+     "Pilar",
+     "Pertanyaan",
+     "Contoh cek"
+    ],
+    "r": [
+     [
+      "Kesegaran",
+      "data terbaru kapan masuk?",
+      "max(diubah_pada) < 8 jam lalu"
+     ],
+     [
+      "Volume",
+      "jumlah baris wajar?",
+      "dalam 3 simpangan baku dari pola historis"
+     ],
+     [
+      "Skema",
+      "kolom atau tipe berubah?",
+      "bandingkan skema dengan kontrak"
+     ],
+     [
+      "Distribusi",
+      "nilai masuk akal?",
+      "% kosong, rentang harga, kategori baru"
+     ],
+     [
+      "Lineage",
+      "apa yang terdampak?",
+      "dashboard dan model di hilir tabel"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-9-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Pseudonimisasi</b> mengganti pengenal (NIK, email) dengan token yang konsisten, sehingga data masih bisa di-join dan dihitung per orang tanpa memperlihatkan identitas. Hash biasa (<code>sha256(email)</code>) mudah ditebak untuk data yang ruang nilainya kecil seperti nomor HP, karena penyerang bisa menghitung hash semua kemungkinan. Karena itu dipakai <b>HMAC</b> dengan kunci rahasia: tanpa kunci, token tidak bisa dibuat ulang. <b>Masking</b> menyembunyikan sebagian nilai saat ditampilkan (0812<b>**7890). Data pseudonim masih termasuk data pribadi menurut UU PDP dan GDPR; hanya data yang benar-benar </b>anonim** (tidak bisa dikaitkan kembali) yang lepas dari aturan itu.",
+   "### Praktik terbaik di industri",
+   "Klasifikasikan kolom (publik, internal, rahasia, data pribadi spesifik) di katalog. Terapkan least privilege dengan peran (analis hanya melihat view tersamarkan). Simpan kunci HMAC di pengelola rahasia dan rotasi secara berkala. Pakai data sintetis atau tersamarkan di lingkungan pengembangan. Catat log akses ke data sensitif, dan siapkan proses untuk permintaan hapus data dari pemilik data.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hash tanpa kunci untuk nomor HP. Menyalin tabel produksi lengkap ke laptop untuk debugging. Satu akun layanan dengan akses admin ke semua dataset. Kunci rahasia tertulis di kode. Audit berkala: siapa yang punya akses ke kolom sensitif, kapan terakhir dipakai, dan apakah masih perlu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda enkripsi, hashing, masking, dan pseudonimisasi?\"</b> dan <b>\"Bagaimana Anda menangani data pribadi di pipeline?\"</b> Menyebut UU PDP dan prinsip least privilege menunjukkan kesadaran regulasi."
+  ],
+  "cara": [
+   {
+    "t": "Kenapa hash biasa tidak cukup untuk nomor HP",
+    "d": null,
+    "code": "import hashlib\n\nbocor = hashlib.sha256(b\"081234567890\").hexdigest()      # token di tabel analitik\n# penyerang mencoba semua nomor dengan awalan 08123456 (10 ribu kemungkinan)\nfor akhir in range(10_000):\n    tebakan = f\"08123456{akhir:04d}\"\n    if hashlib.sha256(tebakan.encode()).hexdigest() == bocor:\n        print(\"nomor ditemukan:\", tebakan)\n        break",
+    "lang": "python"
+   },
+   {
+    "t": "Pseudonim dengan HMAC dan kunci rahasia",
+    "d": null,
+    "code": "import hmac, hashlib, os\n\nKUNCI = os.environ.get(\"KUNCI_PSEUDONIM\", \"contoh-kunci-jangan-dipakai\").encode()\n\ndef pseudonim(nilai):\n    return hmac.new(KUNCI, nilai.encode(), hashlib.sha256).hexdigest()[:16]\n\ndef masking_hp(hp):\n    return hp[:4] + \"*\" * (len(hp) - 8) + hp[-4:]\n\nfor hp in [\"081234567890\", \"081298765432\", \"081234567890\"]:\n    print(masking_hp(hp), pseudonim(hp))      # nomor sama -> token sama, bisa di-join",
+    "lang": "python"
+   },
+   {
+    "t": "View tersamarkan dan hak akses di warehouse",
+    "d": null,
+    "code": "-- BigQuery: analis membaca view, bukan tabel aslinya\nCREATE VIEW analitik.pelanggan_aman AS\nSELECT\n  TO_HEX(SHA256(CONCAT(email, @garam))) AS pelanggan_token,\n  CONCAT(SUBSTR(no_hp, 1, 4), '****', SUBSTR(no_hp, -4)) AS no_hp_masked,\n  kota,\n  segmen\nFROM inti.pelanggan;\n\nGRANT `roles/bigquery.dataViewer` ON TABLE analitik.pelanggan_aman TO \"group:analis@contoh.id\";",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Teknik melindungi data",
+    "h": [
+     "Teknik",
+     "Bisa dibalik?",
+     "Dipakai untuk"
+    ],
+    "r": [
+     [
+      "Enkripsi",
+      "ya, dengan kunci",
+      "data saat disimpan dan dikirim"
+     ],
+     [
+      "Hash",
+      "tidak, tetapi bisa ditebak bila ruang nilai kecil",
+      "cek integritas"
+     ],
+     [
+      "HMAC / tokenisasi",
+      "tidak tanpa kunci / brankas token",
+      "pseudonim yang bisa di-join"
+     ],
+     [
+      "Masking",
+      "tidak (sebagian disembunyikan)",
+      "tampilan ke pengguna yang tidak berhak"
+     ],
+     [
+      "Anonimisasi",
+      "tidak, tidak bisa dikaitkan kembali",
+      "berbagi data ke pihak luar"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-9-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Lineage dikumpulkan dengan dua cara. <b>Statis</b>: membaca kode transformasi, misalnya dbt mengetahui <code>fakta_penjualan</code> bergantung pada <code>stg_transaksi</code> dari pemanggilan <code>ref()</code>, atau parser SQL membaca tabel di klausa FROM dan JOIN. <b>Dinamis</b>: alat yang berjalan (Airflow, Spark) mengirim peristiwa \"job X membaca A dan menulis B\" ke server lineage memakai standar terbuka seperti <b>OpenLineage</b>. Lineage tingkat <b>kolom</b> menunjukkan kolom mana di hulu yang membentuk satu kolom di laporan.",
+   "### Praktik terbaik di industri",
+   "Setiap tabel di katalog punya pemilik, deskripsi, tingkat sensitivitas, jadwal pembaruan, dan status (disarankan, usang). Tandai tabel \"tersertifikasi\" untuk KPI resmi. Sebelum mengubah atau menghapus kolom, lihat <b>analisis dampak</b> di lineage: dashboard dan model mana yang memakainya. Isi deskripsi di kode (berkas YAML dbt) agar katalog terisi otomatis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Katalog diisi manual sekali lalu tidak pernah diperbarui. Lineage putus karena sebagian transformasi berjalan di skrip yang tidak terlacak. Tiga tabel \"omzet\" dengan definisi berbeda tanpa penanda mana yang resmi. Saat angka KPI berbeda, telusuri lineage dari dashboard ke sumber dan bandingkan angka di setiap simpul.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kolom harga di sumber akan diganti tipenya. Bagaimana Anda tahu apa yang terdampak?\"</b> Jawab dengan analisis dampak lewat lineage dan komunikasi ke pemilik aset hilir."
+  ],
+  "cara": [
+   {
+    "t": "Lineage satu KPI",
+    "d": null,
+    "code": "Lineage untuk KPI \"Omzet bersih\"\n\nkasir.transaksi            (sumber, PostgreSQL)\n  -> bronze.transaksi      (ingestion harian)\n    -> stg_transaksi       (dbt: bersihkan, deduplikasi)\n      -> fakta_penjualan   (dbt: + dim_toko, dim_produk)\n        -> dashboard \"Omzet Harian\"  (BI, 42 penonton)\n        -> model \"Prakiraan Stok\"    (ML)\n\nKolom omzet_bersih = transaksi.total - transaksi.diskon - retur.nilai",
+    "lang": "text"
+   },
+   {
+    "t": "Analisis dampak dengan graf ketergantungan",
+    "d": null,
+    "code": "hilir = {\n    \"kasir.transaksi\": [\"bronze.transaksi\"],\n    \"bronze.transaksi\": [\"stg_transaksi\"],\n    \"stg_transaksi\": [\"fakta_penjualan\", \"stg_retur_harian\"],\n    \"fakta_penjualan\": [\"dashboard:Omzet Harian\", \"model:Prakiraan Stok\"],\n    \"stg_retur_harian\": [\"dashboard:Retur\"],\n}\n\ndef terdampak(node, sudah=None):\n    sudah = sudah if sudah is not None else []\n    for anak in hilir.get(node, []):\n        if anak not in sudah:\n            sudah.append(anak)\n            terdampak(anak, sudah)\n    return sudah\n\nhasil = terdampak(\"kasir.transaksi\")\nprint(\"aset terdampak:\", len(hasil))\nprint([x for x in hasil if \":\" in x])",
+    "lang": "python"
+   },
+   {
+    "t": "Deskripsi di kode mengisi katalog",
+    "d": null,
+    "code": "# models/marts/schema.yml\nmodels:\n  - name: fakta_penjualan\n    description: \"Satu baris per item transaksi. KPI resmi omzet (tersertifikasi).\"\n    meta:\n      pemilik: tim-data-penjualan\n      sensitivitas: internal\n      jadwal: \"harian 02.00 WIB\"\n    columns:\n      - name: omzet_bersih\n        description: \"total - diskon - retur, dalam rupiah\"\n      - name: pelanggan_token\n        description: \"pseudonim pelanggan (HMAC), bukan identitas asli\"\n        meta: {sensitivitas: data_pribadi}",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi katalog data per tabel",
+    "h": [
+     "Atribut",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Pemilik",
+      "tim-data-penjualan"
+     ],
+     [
+      "Deskripsi",
+      "satu baris per item transaksi"
+     ],
+     [
+      "Sensitivitas",
+      "internal; kolom pelanggan_token: data pribadi"
+     ],
+     [
+      "Jadwal",
+      "harian 02.00 WIB"
+     ],
+     [
+      "Status",
+      "tersertifikasi / usang"
+     ],
+     [
+      "Lineage",
+      "hulu dan hilir sampai dashboard"
+     ]
+    ]
+   }
+  ]
+ },
+ "de-10-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek ini menggabungkan hampir semua materi track: ekstraksi <b>inkremental</b> per tanggal logis, penyimpanan Parquet berpartisi di lapisan bronze dan silver, pemuatan <b>idempoten</b>, orkestrasi Airflow dengan retry dan backfill, pemodelan skema bintang dengan dbt (termasuk dimensi SCD tipe 2 lewat snapshot), tes dbt, serta pemeriksaan kesegaran dan volume. Semua dijalankan lokal dengan Docker Compose agar siapa pun bisa mencobanya dengan satu perintah.",
+   "### Praktik terbaik di industri",
+   "Bangun ujung-ke-ujung dengan data kecil dulu, baru perbanyak fitur. Simpan semua konfigurasi di repositori, rahasia di berkas <code>.env</code> yang tidak di-commit. Tulis README yang menjelaskan arsitektur (dengan diagram), cara menjalankan, cara menguji, dan keputusan desain beserta alasannya. Buktikan idempotensi dengan menjalankan backfill dua kali dan menunjukkan jumlah baris tetap.",
+   "### Kesalahan umum dan cara men-debug",
+   "Ekstraksi memakai <code>now()</code> sehingga backfill mengambil data yang salah. Container Airflow tidak bisa menjangkau Postgres karena memakai <code>localhost</code> (di Docker Compose, pakai nama layanan sebagai host). Model dbt gagal karena urutan bergantung tidak dideklarasikan dengan <code>ref()</code>. Debug per lapis: cek jumlah baris di sumber, bronze, silver, dan gold untuk satu tanggal.",
+   "### Catatan mentor",
+   "Proyek ini adalah portofolio data engineer yang kuat. Saat presentasi, tunjukkan diagram arsitektur, demo backfill, hasil tes, dan satu cerita kegagalan yang Anda debug. Pewawancara ingin melihat keandalan, bukan jumlah alat."
+  ],
+  "cara": [
+   {
+    "t": "Ekstraksi inkremental per tanggal logis",
+    "d": null,
+    "code": "import sqlite3\nimport pandas as pd\n\nkasir = sqlite3.connect(\":memory:\")\nkasir.executescript(\"\"\"\nCREATE TABLE transaksi (id INTEGER, toko TEXT, total INTEGER, diubah_pada TEXT);\nINSERT INTO transaksi VALUES\n (1,'Medan',185000,'2026-10-01 09:12'), (2,'Bandung',92000,'2026-10-01 20:40'),\n (3,'Medan',240000,'2026-10-02 10:01'), (1,'Medan',175000,'2026-10-02 11:30');\n\"\"\")\n\ndef ekstrak(tanggal):\n    return pd.read_sql(\"SELECT * FROM transaksi WHERE date(diubah_pada) = ?\",\n                       kasir, params=(tanggal,))\n\nfor tgl in [\"2026-10-01\", \"2026-10-02\"]:\n    df = ekstrak(tgl)\n    df.to_parquet(f\"bronze_dt={tgl}.parquet\", index=False)\n    print(tgl, len(df), \"baris\")",
+    "lang": "python"
+   },
+   {
+    "t": "Silver: deduplikasi versi terakhir per id",
+    "d": null,
+    "code": "import pandas as pd\n\nbronze = pd.DataFrame({\n    \"id\": [1, 2, 3, 1],\n    \"toko\": [\"Medan\", \"Bandung\", \"Medan\", \"Medan\"],\n    \"total\": [185000, 92000, 240000, 175000],\n    \"diubah_pada\": [\"2026-10-01 09:12\", \"2026-10-01 20:40\", \"2026-10-02 10:01\", \"2026-10-02 11:30\"],\n})\nsilver = (bronze.sort_values(\"diubah_pada\")\n                .drop_duplicates(\"id\", keep=\"last\")\n                .sort_values(\"id\"))\nprint(silver.to_string(index=False))",
+    "lang": "python"
+   },
+   {
+    "t": "Model fakta dbt",
+    "d": null,
+    "code": "-- models/marts/fakta_penjualan.sql\n{{ config(materialized='incremental', unique_key='id_transaksi',\n          incremental_strategy='merge') }}\n\nSELECT\n  t.id            AS id_transaksi,\n  d.tanggal_key,\n  s.toko_key,\n  p.pelanggan_sk,                         -- versi SCD2 yang berlaku saat transaksi\n  t.total - t.diskon AS omzet_bersih\nFROM {{ ref('stg_transaksi') }} t\nJOIN {{ ref('dim_tanggal') }} d ON d.tanggal = CAST(t.dibuat_pada AS DATE)\nJOIN {{ ref('dim_toko') }} s    ON s.toko_id = t.toko_id\nJOIN {{ ref('dim_pelanggan') }} p\n  ON p.pelanggan_id = t.pelanggan_id\n AND t.dibuat_pada >= p.dbt_valid_from\n AND (t.dibuat_pada < p.dbt_valid_to OR p.dbt_valid_to IS NULL)\n{% if is_incremental() %}\nWHERE t.diubah_pada >= (SELECT MAX(diubah_pada) FROM {{ this }})\n{% endif %}",
+    "lang": "sql"
+   },
+   {
+    "t": "Bukti idempotensi: backfill dua kali",
+    "d": null,
+    "code": "# jalankan backfill 7 hari, hitung baris, lalu ulangi\nairflow backfill create --dag-id penjualan_harian --from-date 2026-10-01 --to-date 2026-10-07\nduckdb -c \"SELECT COUNT(*) FROM read_parquet('lake/silver/transaksi/*/*.parquet')\"\n# 41.250\nairflow backfill create --dag-id penjualan_harian --from-date 2026-10-01 --to-date 2026-10-07 --reprocess-behavior completed\nduckdb -c \"SELECT COUNT(*) FROM read_parquet('lake/silver/transaksi/*/*.parquet')\"\n# 41.250  <- sama: pipeline idempoten",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rubrik proyek",
+    "h": [
+     "Aspek",
+     "Cukup",
+     "Sangat baik"
+    ],
+    "r": [
+     [
+      "Ekstraksi",
+      "ambil semua data tiap malam",
+      "inkremental per tanggal logis"
+     ],
+     [
+      "Pemuatan",
+      "INSERT biasa",
+      "idempoten, terbukti dengan backfill dua kali"
+     ],
+     [
+      "Pemodelan",
+      "satu tabel besar",
+      "skema bintang + SCD tipe 2"
+     ],
+     [
+      "Kualitas",
+      "tidak ada tes",
+      "dbt tests + cek kesegaran dan volume + peringatan"
+     ],
+     [
+      "Dokumentasi",
+      "README singkat",
+      "diagram arsitektur, cara jalan, keputusan desain"
+     ]
+    ]
+   }
+  ]
+ }
+}
