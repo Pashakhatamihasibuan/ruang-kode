@@ -1,0 +1,1315 @@
+{
+ "bi-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Sistem BI biasanya punya empat lapis. <b>Sumber</b> (aplikasi kasir, ERP, CRM) menghasilkan data transaksi. <b>Warehouse</b> menyimpan data yang sudah dibersihkan dan dimodelkan sebagai fakta dan dimensi. <b>Lapisan semantik</b> (model Power BI, LookML, atau metrics layer dbt) mendefinisikan metrik sekali, misalnya \"omzet bersih\", sehingga semua laporan memakai rumus yang sama. <b>Laporan dan dashboard</b> menampilkan metrik itu kepada pemakai, dengan filter dan hak akses.",
+   "### Praktik terbaik di industri",
+   "BI analyst yang baik memperlakukan dashboard sebagai <b>produk</b>: punya pengguna, tujuan, pemilik, dan dipantau pemakaiannya. Tulis kamus metrik sebelum membuat visual. Sediakan satu sumber kebenaran untuk KPI resmi; kalau ada dua angka omzet yang berbeda, kepercayaan pada seluruh dashboard runtuh.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat dashboard berisi 30 grafik karena semua orang meminta sesuatu. Definisi metrik berbeda antar departemen (penjualan menghitung omzet kotor, keuangan menghitung bersih). Dashboard yang tidak dibuka siapa pun setelah bulan pertama. Cek statistik pemakaian di alat BI: laporan yang tidak dibuka 90 hari layak diarsipkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda BI analyst dan data analyst?\"</b> dan <b>\"Ceritakan dashboard yang pernah Anda buat dan keputusan apa yang dibantunya.\"</b> Fokus pada keputusan dan pemakai, bukan jumlah grafik."
+  ],
+  "cara": [
+   {
+    "t": "Empat lapis sistem BI",
+    "d": null,
+    "code": "Sumber       : aplikasi kasir 5 toko, toko online, file target dari keuangan\nWarehouse    : fakta_penjualan + dim_tanggal, dim_produk, dim_toko\nSemantik     : omzet_bersih = jumlah x harga x (100 - diskon) / 100\n               margin_kotor = (omzet_bersih - HPP) / omzet_bersih\nDashboard    : \"Kinerja Penjualan\" (direksi, mingguan)\n               \"Stok & Penjualan Harian\" (kepala toko, harian)",
+    "lang": "text"
+   },
+   {
+    "t": "Dari pertanyaan rutin ke dashboard",
+    "d": null,
+    "code": "Pertanyaan berulang                       Dijawab oleh\n\"Berapa omzet minggu ini vs target?\"       KPI di dashboard direksi\n\"Produk apa yang hampir habis di toko?\"    tabel stok di dashboard toko\n\"Kenapa omzet Maret naik?\"                 analisis ad-hoc (data analyst)\n\"Pelanggan mana yang akan berhenti?\"       model prediksi (data scientist)",
+    "lang": "text"
+   },
+   {
+    "t": "Melihat isi database latihan",
+    "d": null,
+    "code": "SELECT t.nama AS toko, t.kota, t.wilayah, COUNT(*) AS baris_transaksi\nFROM fakta_penjualan f\nJOIN dim_toko t ON t.toko_id = f.toko_id\nGROUP BY t.nama, t.kota, t.wilayah\nORDER BY baris_transaksi DESC;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Peran di tim data",
+    "h": [
+     "Peran",
+     "Pertanyaan khas",
+     "Hasil kerja"
+    ],
+    "r": [
+     [
+      "BI analyst",
+      "\"Bagaimana kinerja kita dibanding target?\"",
+      "model data, KPI, dashboard berulang"
+     ],
+     [
+      "Data analyst",
+      "\"Kenapa angka ini berubah?\"",
+      "analisis ad-hoc, rekomendasi"
+     ],
+     [
+      "Analytics engineer",
+      "\"Apakah tabel ini benar dan teruji?\"",
+      "model SQL/dbt, tes"
+     ],
+     [
+      "Data scientist",
+      "\"Apa yang akan terjadi?\"",
+      "model prediksi, eksperimen"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap bisnis bisa dipecah menjadi <b>pohon metrik</b>. Omzet = jumlah transaksi × nilai rata-rata transaksi; jumlah transaksi = pengunjung × tingkat konversi; dan seterusnya. Saat metrik puncak berubah, pohon ini menunjukkan cabang mana yang perlu diperiksa. Setiap fungsi bisnis mengendalikan cabang berbeda: pemasaran mempengaruhi pengunjung, tim produk mempengaruhi konversi, tim merchandising mempengaruhi nilai transaksi.",
+   "### Praktik terbaik di industri",
+   "Sebelum membuat laporan, ajukan lima pertanyaan: keputusan apa yang akan diambil, siapa pembacanya, seberapa sering, apa pembandingnya, dan tindakan apa yang dilakukan jika angkanya buruk. Pelajari laporan laba rugi sederhana perusahaan agar paham dari mana uang masuk dan keluar. Hadiri rapat bisnis untuk mendengar pertanyaan yang benar-benar muncul.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung mengerjakan permintaan \"buatkan laporan penjualan\" tanpa bertanya tujuan, lalu harus diulang tiga kali. Menyimpulkan sebab dari satu angka tanpa memeriksa penjelasan lain (omzet turun karena libur, bukan karena kampanye gagal). Jika pemakai tidak puas dengan laporan, kembali ke pertanyaan keputusan: laporan menjawab hal yang berbeda dari yang dibutuhkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara studi kasus: <b>\"Omzet turun 15% bulan ini. Apa yang Anda periksa?\"</b> Jawab dengan pohon metrik: cek definisi dan data dulu, lalu pecah menjadi transaksi × nilai rata-rata, lalu per toko, produk, dan waktu."
+  ],
+  "cara": [
+   {
+    "t": "Pohon metrik omzet",
+    "d": null,
+    "code": "Omzet bersih\n |-- Jumlah transaksi\n |    |-- Pengunjung (toko fisik + online)      <- pemasaran, lokasi\n |    '-- Konversi (pengunjung yang membeli)    <- pelayanan, stok, harga\n '-- Nilai rata-rata transaksi\n      |-- Barang per transaksi                  <- penataan, bundling\n      '-- Harga bersih per barang               <- harga, diskon",
+    "lang": "text"
+   },
+   {
+    "t": "Lima pertanyaan sebelum membuat laporan",
+    "d": null,
+    "code": "Permintaan : \"Tolong buatkan laporan penjualan.\"\n\n1. Keputusan apa?   -> menentukan alokasi stok antar toko tiap Senin\n2. Siapa pembaca?   -> manajer operasional (bukan direksi)\n3. Seberapa sering? -> mingguan\n4. Pembanding?      -> minggu lalu dan rata-rata 4 minggu\n5. Tindakan?        -> toko dengan stok > 6 minggu penjualan dikurangi kirimannya\n\nHasil: tabel penjualan per toko x produk + minggu stok tersisa, bukan dashboard 20 grafik",
+    "lang": "text"
+   },
+   {
+    "t": "Pecah omzet menjadi transaksi dan nilai rata-rata",
+    "d": null,
+    "code": "SELECT d.nama_bulan AS bulan,\n       COUNT(*) AS transaksi,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       ROUND(SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) / COUNT(*)) AS nilai_rata2\nFROM fakta_penjualan f\nJOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\nGROUP BY d.bulan, d.nama_bulan\nORDER BY d.bulan;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi bisnis dan metriknya",
+    "h": [
+     "Fungsi",
+     "Pertanyaan",
+     "Metrik contoh"
+    ],
+    "r": [
+     [
+      "Penjualan",
+      "apakah target tercapai?",
+      "omzet, pencapaian target, nilai transaksi"
+     ],
+     [
+      "Pemasaran",
+      "apakah kampanye efektif?",
+      "biaya per akuisisi, konversi, ROAS"
+     ],
+     [
+      "Operasional",
+      "apakah barang tersedia?",
+      "stok habis, perputaran stok, waktu kirim"
+     ],
+     [
+      "Keuangan",
+      "apakah kita untung?",
+      "margin kotor, arus kas, biaya per toko"
+     ],
+     [
+      "SDM",
+      "apakah tim sehat?",
+      "turnover, absensi, penjualan per karyawan"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Metrik dihitung dengan <b>agregasi</b> di atas tabel fakta: <code>SUM</code> untuk jumlah dan omzet, <code>COUNT</code> untuk transaksi, <code>COUNT(DISTINCT ...)</code> untuk pelanggan atau hari unik, dan rasio untuk konversi atau margin. Rasio harus dihitung dari <b>jumlah pembilang dibagi jumlah penyebut</b> (<code>SUM(a) / SUM(b)</code>), bukan rata-rata dari rasio per baris, karena rata-rata rasio memberi bobot sama pada transaksi kecil dan besar.",
+   "### Praktik terbaik di industri",
+   "Tulis <b>kartu metrik</b> untuk setiap KPI: nama, definisi bisnis, rumus SQL, sumber tabel, pemilik, target, dan frekuensi. Batasi KPI utama menjadi 3–5 per audiens. Pasangkan KPI dengan metrik penyeimbang (*counter metric*) agar tidak dikejar dengan cara merugikan: target omzet dipasangkan dengan margin, supaya tim tidak memberi diskon besar-besaran.",
+   "### Kesalahan umum dan cara men-debug",
+   "Rata-rata dari persentase per toko. Omzet dihitung dari harga katalog padahal ada diskon. KPI tanpa target sehingga tidak ada yang tahu angka itu bagus atau buruk. Vanity metric seperti jumlah pengikut media sosial. Jika dua laporan memberi angka berbeda, bandingkan kartu metriknya: biasanya filter atau definisinya berbeda.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda metrik dan KPI?\"</b> dan <b>\"Beri contoh vanity metric.\"</b> Tunjukkan kartu metrik yang Anda tulis; itu tanda Anda bekerja rapi."
+  ],
+  "cara": [
+   {
+    "t": "KPI dasar dalam satu query",
+    "d": null,
+    "code": "SELECT COUNT(*) AS transaksi,\n       SUM(f.jumlah) AS unit,\n       SUM(f.jumlah * f.harga) AS omzet_kotor,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       COUNT(DISTINCT f.tanggal_id) AS hari_berjualan\nFROM fakta_penjualan f;",
+    "lang": "sql"
+   },
+   {
+    "t": "Rasio yang benar: jumlah dibagi jumlah",
+    "d": null,
+    "code": "-- persentase diskon tertimbang (benar) vs rata-rata diskon per baris (menyesatkan)\nSELECT ROUND(100.0 * SUM(f.jumlah * f.harga * f.diskon_persen / 100)\n             / SUM(f.jumlah * f.harga), 2) AS diskon_tertimbang_persen,\n       ROUND(AVG(f.diskon_persen), 2) AS rata2_diskon_per_baris\nFROM fakta_penjualan f;",
+    "lang": "sql"
+   },
+   {
+    "t": "KPI per toko dengan metrik penyeimbang",
+    "d": null,
+    "code": "SELECT t.nama AS toko,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       ROUND(100.0 * SUM(f.jumlah * (f.harga * (100 - f.diskon_persen) / 100.0 - p.hpp))\n             / SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0), 1) AS margin_persen\nFROM fakta_penjualan f\nJOIN dim_toko t ON t.toko_id = f.toko_id\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY t.nama\nORDER BY omzet_bersih DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Kartu metrik",
+    "d": null,
+    "code": "Nama        : Omzet bersih\nDefinisi    : nilai penjualan setelah diskon, sebelum pajak\nRumus       : SUM(jumlah * harga * (100 - diskon_persen) / 100)\nSumber      : fakta_penjualan\nPemilik     : Kepala Penjualan\nTarget      : Rp65 juta per kuartal\nPenyeimbang : margin kotor >= 35%\nFrekuensi   : harian (dashboard), bulanan (rapat)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "KPI yang baik lawan vanity metric",
+    "h": [
+     "KPI yang baik",
+     "Vanity metric",
+     "Kenapa"
+    ],
+    "r": [
+     [
+      "pelanggan aktif bulanan",
+      "total unduhan aplikasi",
+      "unduhan tidak berarti dipakai"
+     ],
+     [
+      "konversi kunjungan ke beli",
+      "jumlah kunjungan",
+      "kunjungan bisa dibeli dengan iklan"
+     ],
+     [
+      "omzet bersih + margin",
+      "omzet kotor",
+      "diskon besar menaikkan omzet tetapi merugi"
+     ],
+     [
+      "retensi bulan ke-3",
+      "pengguna terdaftar",
+      "terdaftar tidak berarti kembali"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Window function menghitung nilai untuk setiap baris dengan melihat sekelompok baris lain (*window*) tanpa meringkasnya menjadi satu baris seperti <code>GROUP BY</code>. <code>LAG(x) OVER (ORDER BY bulan)</code> mengambil nilai dari baris sebelumnya. <code>SUM(x) OVER ()</code> dengan kurung kosong menjumlahkan seluruh hasil, sehingga kontribusi = nilai / total bisa dihitung di baris yang sama. Menambahkan <code>PARTITION BY kategori</code> mengulang perhitungan per kategori.",
+   "### Praktik terbaik di industri",
+   "Hitung agregasi dulu dalam CTE, lalu window function di atasnya, agar query mudah dibaca dan diuji. Tampilkan angka absolut di samping persentase. Untuk pertumbuhan, pilih pembanding yang adil: bulan lalu untuk tren pendek, bulan yang sama tahun lalu untuk bisnis musiman. Bedakan <b>poin persentase</b> (margin naik dari 35% ke 38% = naik 3 poin) dari <b>persen</b> (naik 8,6%).",
+   "### Kesalahan umum dan cara men-debug",
+   "Pertumbuhan dihitung dengan pembagi periode sekarang, bukan periode lalu. Pembagian dengan nol di bulan pertama. Margin dihitung dari harga sebelum diskon. Kontribusi yang totalnya bukan 100% karena filter berbeda antara pembilang dan total. Uji: jumlahkan kolom kontribusi, hasilnya harus 100.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara SQL yang sangat sering: <b>\"Hitung pertumbuhan bulan ke bulan\"</b> dan <b>\"Hitung kontribusi setiap kategori terhadap total.\"</b> Kuasai LAG dan SUM OVER sampai bisa menulisnya tanpa melihat catatan."
+  ],
+  "cara": [
+   {
+    "t": "Pertumbuhan bulan ke bulan dengan LAG",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT d.bulan, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY d.bulan\n)\nSELECT bulan, omzet,\n       LAG(omzet) OVER (ORDER BY bulan) AS bulan_lalu,\n       ROUND(100.0 * (omzet - LAG(omzet) OVER (ORDER BY bulan))\n             / NULLIF(LAG(omzet) OVER (ORDER BY bulan), 0), 1) AS tumbuh_persen\nFROM bulanan\nORDER BY bulan;",
+    "lang": "sql"
+   },
+   {
+    "t": "Margin kotor per kategori",
+    "d": null,
+    "code": "SELECT p.kategori,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       SUM(f.jumlah * p.hpp) AS hpp,\n       ROUND(100.0 * (SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0) - SUM(f.jumlah * p.hpp))\n             / SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0), 1) AS margin_persen\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY p.kategori\nORDER BY margin_persen DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Kontribusi tiap produk terhadap total",
+    "d": null,
+    "code": "WITH per_produk AS (\n  SELECT p.nama, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_produk p ON p.produk_id = f.produk_id\n  GROUP BY p.nama\n)\nSELECT nama, omzet,\n       ROUND(100.0 * omzet / SUM(omzet) OVER (), 1) AS kontribusi_persen,\n       RANK() OVER (ORDER BY omzet DESC) AS peringkat\nFROM per_produk\nORDER BY peringkat;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rumus metrik turunan",
+    "h": [
+     "Metrik",
+     "Rumus",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Pertumbuhan",
+      "(sekarang − lalu) / lalu",
+      "pembagi = periode lalu"
+     ],
+     [
+      "Margin kotor",
+      "(omzet bersih − HPP) / omzet bersih",
+      "pakai harga setelah diskon"
+     ],
+     [
+      "Kontribusi",
+      "nilai kelompok / total",
+      "jumlah semua kontribusi = 100%"
+     ],
+     [
+      "Selisih poin",
+      "persen sekarang − persen lalu",
+      "35% → 38% = +3 poin"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Analisis kohort butuh dua tanggal per pelanggan: <b>bulan kohort</b> (bulan pembelian pertama, dihitung dengan <code>MIN(tanggal)</code> per pelanggan) dan <b>bulan aktivitas</b>. Selisih keduanya menjadi \"bulan ke-0, ke-1, ke-2\". Setiap sel tabel kohort = pelanggan unik yang aktif pada bulan ke-n dibagi ukuran kohort. CLV sederhana = rata-rata nilai pesanan × frekuensi pembelian per tahun × margin × perkiraan lama bertahan (tahun), atau versi lain memakai tingkat retensi: margin per tahun × 1 / tingkat churn tahunan.",
+   "### Praktik terbaik di industri",
+   "Bandingkan CLV dengan <b>biaya akuisisi</b> (CAC); rasio CLV:CAC sekitar 3:1 sering dipakai sebagai patokan sehat. Hitung CLV per kanal akuisisi atau segmen, karena rata-rata gabungan menyembunyikan kanal yang merugi. Tampilkan tabel kohort sebagai heatmap persentase, dan baca per kolom (apakah kohort baru bertahan lebih baik daripada kohort lama?).",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai omzet, bukan margin, dalam CLV sehingga terlihat terlalu tinggi. Kohort bulan terakhir terlihat \"buruk\" padahal belum cukup waktu. Menghitung pelanggan unik dengan <code>COUNT</code> biasa. Uji: kolom bulan ke-0 harus 100% untuk semua kohort; jika tidak, definisi kohort atau join-nya salah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menghitung retensi kohort dengan SQL?\"</b> dan <b>\"Apa hubungan CLV dan CAC?\"</b> Kemampuan menulis query kohort dari nol adalah pembeda kandidat BI senior."
+  ],
+  "cara": [
+   {
+    "t": "Data pesanan pelanggan",
+    "d": null,
+    "code": "CREATE TABLE pesanan (pelanggan_id INTEGER, bulan INTEGER, nilai INTEGER);\nINSERT INTO pesanan VALUES\n (1,1,150000),(1,2,120000),(1,4,90000),\n (2,1,80000),\n (3,1,200000),(3,3,150000),\n (4,2,110000),(4,3,95000),(4,4,100000),\n (5,2,60000),\n (6,3,130000),(6,4,140000);\nSELECT pelanggan_id, MIN(bulan) AS bulan_kohort, COUNT(*) AS pesanan, SUM(nilai) AS total\nFROM pesanan GROUP BY pelanggan_id ORDER BY pelanggan_id;",
+    "lang": "sql"
+   },
+   {
+    "t": "Tabel retensi kohort",
+    "d": null,
+    "code": "CREATE TABLE pesanan (pelanggan_id INTEGER, bulan INTEGER, nilai INTEGER);\nINSERT INTO pesanan VALUES\n (1,1,150000),(1,2,120000),(1,4,90000),(2,1,80000),(3,1,200000),(3,3,150000),\n (4,2,110000),(4,3,95000),(4,4,100000),(5,2,60000),(6,3,130000),(6,4,140000);\nWITH kohort AS (\n  SELECT pelanggan_id, MIN(bulan) AS bulan_kohort FROM pesanan GROUP BY pelanggan_id\n),\naktivitas AS (\n  SELECT k.bulan_kohort, p.bulan - k.bulan_kohort AS bulan_ke, p.pelanggan_id\n  FROM pesanan p JOIN kohort k ON k.pelanggan_id = p.pelanggan_id\n),\nukuran AS (\n  SELECT bulan_kohort, COUNT(*) AS n FROM kohort GROUP BY bulan_kohort\n)\nSELECT a.bulan_kohort, a.bulan_ke, COUNT(DISTINCT a.pelanggan_id) AS aktif,\n       ROUND(100.0 * COUNT(DISTINCT a.pelanggan_id) / u.n) AS retensi_persen\nFROM aktivitas a JOIN ukuran u ON u.bulan_kohort = a.bulan_kohort\nGROUP BY a.bulan_kohort, a.bulan_ke, u.n\nORDER BY a.bulan_kohort, a.bulan_ke;",
+    "lang": "sql"
+   },
+   {
+    "t": "Hitung CLV sederhana",
+    "d": null,
+    "code": "Rata-rata nilai pesanan     : Rp118.000\nFrekuensi per tahun         : 4,2 pesanan\nMargin kotor                : 38%\nLama bertahan rata-rata     : 2,5 tahun\n\nCLV = 118.000 x 4,2 x 0,38 x 2,5 = Rp470.820 (keuntungan kotor per pelanggan)\nCAC = biaya iklan Rp45 juta / 300 pelanggan baru = Rp150.000\nCLV : CAC = 3,1 : 1  -> sehat; batas aman biaya akuisisi sekitar Rp157.000",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Membaca tabel kohort",
+    "h": [
+     "Arah baca",
+     "Pertanyaan yang dijawab"
+    ],
+    "r": [
+     [
+      "Baris (satu kohort)",
+      "bagaimana kohort Januari bertahan dari bulan ke bulan?"
+     ],
+     [
+      "Kolom (bulan ke-n sama)",
+      "apakah kohort baru bertahan lebih baik dari kohort lama?"
+     ],
+     [
+      "Diagonal (bulan kalender sama)",
+      "apakah ada kejadian di bulan tertentu yang mempengaruhi semua kohort?"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-2-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Leading indicator dibuktikan dengan melihat apakah perubahannya <b>mendahului</b> lagging indicator di data historis. Caranya: geser deret leading beberapa periode ke belakang (lag 1, 2, 3 minggu) lalu hitung korelasinya dengan deret lagging. Jika korelasi paling kuat muncul pada lag 2 minggu, indikator itu memberi peringatan sekitar dua minggu lebih awal. Korelasi tetap bukan bukti sebab-akibat, tetapi cukup untuk dipakai sebagai alarm, lalu diuji dengan eksperimen.",
+   "### Praktik terbaik di industri",
+   "Pilih leading indicator yang bisa <b>dipengaruhi tim</b> (jumlah kunjungan sales, pelanggan yang tidak login 14 hari, stok di bawah batas). Pasangkan satu lagging dengan dua sampai tiga leading di dashboard. Tinjau ulang setiap kuartal apakah hubungan itu masih berlaku.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memilih indikator yang terdengar masuk akal tanpa dicek dengan data. Leading indicator yang tidak bisa ditindaklanjuti (cuaca). Menargetkan leading indicator sampai tim memanipulasinya (jumlah panggilan sales naik tetapi kualitasnya turun). Jika leading dan lagging tidak lagi bergerak bersama, cari perubahan proses atau definisi di periode itu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Beri contoh leading dan lagging indicator untuk churn.\"</b> Jawab dengan pasangan konkret dan cara membuktikannya."
+  ],
+  "cara": [
+   {
+    "t": "Pasangan lagging dan leading",
+    "d": null,
+    "code": "Tujuan                Lagging (hasil)        Leading (peringatan dini)\nPelanggan bertahan    churn bulanan          tidak login 14 hari, tiket keluhan terbuka\nOmzet toko            omzet bulanan          pengunjung harian, stok habis, konversi\nPembayaran tepat      piutang macet          keterlambatan pertama, limit hampir penuh\nKepuasan pelanggan    rating bulanan         waktu respons CS, pengiriman terlambat",
+    "lang": "text"
+   },
+   {
+    "t": "Buktikan dengan korelasi bergeser (lag)",
+    "d": null,
+    "code": "import pandas as pd\n\nminggu = pd.DataFrame({\n    \"tidak_login_14h\": [120, 135, 150, 180, 210, 205, 190, 170, 160, 150, 140, 135],\n    \"churn\":           [30, 32, 33, 36, 38, 47, 51, 52, 46, 44, 39, 38],\n})\nfor lag in range(0, 4):\n    r = minggu[\"churn\"].corr(minggu[\"tidak_login_14h\"].shift(lag))\n    print(f\"lag {lag} minggu: korelasi {r:.2f}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Indikator operasional di database latihan: unit per hari",
+    "d": null,
+    "code": "SELECT d.bulan,\n       SUM(f.jumlah) AS unit,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       ROUND(1.0 * SUM(f.jumlah) / COUNT(DISTINCT f.tanggal_id), 1) AS unit_per_hari\nFROM fakta_penjualan f\nJOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\nGROUP BY d.bulan\nORDER BY d.bulan;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lagging lawan leading",
+    "h": [
+     "Aspek",
+     "Lagging",
+     "Leading"
+    ],
+    "r": [
+     [
+      "Waktu",
+      "setelah kejadian",
+      "sebelum kejadian"
+     ],
+     [
+      "Kepastian",
+      "tinggi",
+      "lebih rendah, perlu dibuktikan"
+     ],
+     [
+      "Bisa diubah?",
+      "tidak, sudah terjadi",
+      "ya, memberi waktu bertindak"
+     ],
+     [
+      "Contoh",
+      "omzet, churn, laba",
+      "kunjungan, keluhan, stok habis"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-3-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Selang kepercayaan untuk proporsi (misalnya konversi) dihitung dari <b>galat baku</b> = √(p × (1 − p) / n). Selang 95% ≈ p ± 1,96 × galat baku. Makin besar sampel n, makin sempit selangnya. Untuk membandingkan dua proporsi (konversi varian A dan B), uji z dua proporsi atau uji chi-square menghitung seberapa mungkin selisih sebesar itu muncul jika sebenarnya tidak ada perbedaan; peluang itulah p-value.",
+   "### Praktik terbaik di industri",
+   "Tentukan ukuran sampel dan durasi uji <b>sebelum</b> melihat hasil, lalu jangan menghentikan uji lebih awal hanya karena p sudah di bawah 0,05 (*peeking* memperbesar peluang kesimpulan palsu). Laporkan besar efek dan selang kepercayaannya, bukan hanya \"signifikan\". Bedakan signifikan secara statistik dan penting secara bisnis: selisih 0,1 poin bisa signifikan dengan sampel jutaan, tetapi tidak sepadan dengan biayanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap p = 0,03 berarti \"97% yakin B lebih baik\" (salah tafsir). Menguji 20 metrik sekaligus lalu melaporkan satu yang signifikan. Sampel yang tidak acak (hanya pelanggan yang membuka email). Jika hasil uji terlihat terlalu bagus, cek apakah pembagian pengguna ke grup benar-benar acak dan seimbang (*sample ratio mismatch*).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan p-value kepada manajer non-teknis.\"</b> dan <b>\"Apa itu selang kepercayaan 95%?\"</b> Latih penjelasan satu kalimat tanpa rumus."
+  ],
+  "cara": [
+   {
+    "t": "Selang kepercayaan konversi",
+    "d": null,
+    "code": "import math\n\npembeli, pengunjung = 516, 4000\np = pembeli / pengunjung\ngalat = math.sqrt(p * (1 - p) / pengunjung)\nbawah, atas = p - 1.96 * galat, p + 1.96 * galat\nprint(f\"konversi {p:.1%} (95%: {bawah:.1%} sampai {atas:.1%})\")",
+    "lang": "python"
+   },
+   {
+    "t": "Ukuran sampel mempengaruhi lebar selang",
+    "d": null,
+    "code": "import math\n\np = 0.129\nfor n in [400, 4_000, 40_000]:\n    lebar = 1.96 * math.sqrt(p * (1 - p) / n)\n    print(f\"n = {n:>6}: {p:.1%} ± {lebar:.1%}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Uji A/B dua proporsi",
+    "d": null,
+    "code": "from scipy.stats import chi2_contingency\n\n# varian A: halaman lama, varian B: tombol beli lebih besar\na_beli, a_total = 516, 4000\nb_beli, b_total = 588, 4000\ntabel = [[a_beli, a_total - a_beli], [b_beli, b_total - b_beli]]\n_, p_value, _, _ = chi2_contingency(tabel)\nselisih = b_beli / b_total - a_beli / a_total\nprint(f\"A {a_beli / a_total:.1%} | B {b_beli / b_total:.1%} | selisih {selisih * 100:+.1f} poin\")\nprint(f\"p-value = {p_value:.3f}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Rata-rata dan sebaran dengan statistics",
+    "d": null,
+    "code": "import statistics\n\nnilai_transaksi = [85000, 120000, 64000, 230000, 95000, 110000, 78000, 150000]\nrata = statistics.mean(nilai_transaksi)\nsd = statistics.stdev(nilai_transaksi)\ngalat = sd / len(nilai_transaksi) ** 0.5\nprint(f\"rata-rata Rp{rata:,.0f}, simpangan baku Rp{sd:,.0f}\")\nprint(f\"perkiraan kasar 95%: Rp{rata - 2 * galat:,.0f} sampai Rp{rata + 2 * galat:,.0f}\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Istilah inferensial",
+    "h": [
+     "Istilah",
+     "Arti sederhana"
+    ],
+    "r": [
+     [
+      "Populasi / sampel",
+      "semua yang ingin diketahui / bagian yang diamati"
+     ],
+     [
+      "Galat baku",
+      "seberapa besar perkiraan bisa meleset karena sampel"
+     ],
+     [
+      "Selang kepercayaan 95%",
+      "rentang yang dengan prosedur ini memuat nilai sebenarnya 95% dari waktu"
+     ],
+     [
+      "p-value",
+      "peluang melihat selisih sebesar ini jika sebenarnya tidak ada beda"
+     ],
+     [
+      "Signifikan",
+      "p di bawah ambang yang ditetapkan sebelumnya (misalnya 0,05)"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-3-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Deret waktu bisa diuraikan menjadi tiga komponen: <b>tren</b> (arah jangka panjang), <b>musiman</b> (pola berulang dengan periode tetap, misalnya mingguan atau menjelang Lebaran), dan <b>sisa</b> (acak). Rata-rata bergerak 3 bulan menghaluskan sisa dan sebagian musiman. Klausa <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> menentukan bingkai window: baris ini dan dua baris sebelumnya. Peramalan naif musiman memakai nilai periode yang sama tahun lalu dikali faktor pertumbuhan.",
+   "### Praktik terbaik di industri",
+   "Bandingkan year-over-year untuk bisnis musiman, dan tandai hari libur atau kampanye di grafik. Ukur akurasi ramalan di data yang belum dipakai (misalnya latih sampai Maret, uji April–Juni) dengan MAPE (rata-rata persentase galat absolut). Sajikan ramalan sebagai rentang, bukan satu angka. Mulai dari metode sederhana dan pindah ke model (ETS, ARIMA, Prophet) hanya jika akurasinya jelas lebih baik.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membandingkan Desember dengan November lalu menyimpulkan \"pertumbuhan luar biasa\". Rata-rata bergerak di awal deret yang hanya berisi satu atau dua nilai tetapi tetap ditampilkan seolah lengkap. Ramalan dinilai dengan data yang sama yang dipakai membuatnya. Cek dengan memplot ramalan di atas data aktual periode uji.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menghitung moving average di SQL?\"</b> dan <b>\"Bagaimana Anda mengevaluasi ramalan?\"</b> Sebut ROWS BETWEEN, pembanding YoY, dan MAPE pada data uji."
+  ],
+  "cara": [
+   {
+    "t": "Rata-rata bergerak 3 bulan",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT d.bulan, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY d.bulan\n)\nSELECT bulan, omzet,\n       ROUND(AVG(omzet) OVER (ORDER BY bulan ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)) AS ma3,\n       COUNT(*) OVER (ORDER BY bulan ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS isi_window\nFROM bulanan\nORDER BY bulan;",
+    "lang": "sql"
+   },
+   {
+    "t": "Pola hari dalam minggu",
+    "d": null,
+    "code": "SELECT d.hari,\n       COUNT(DISTINCT d.tanggal_id) AS jumlah_hari,\n       ROUND(1.0 * SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100)\n             / COUNT(DISTINCT d.tanggal_id)) AS omzet_per_hari\nFROM fakta_penjualan f\nJOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\nGROUP BY d.hari\nORDER BY omzet_per_hari DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Ramalan naif musiman dan MAPE",
+    "d": null,
+    "code": "tahun_lalu = {\"Jul\": 19.8, \"Agu\": 21.0, \"Sep\": 20.1}   # juta rupiah, 2025\npertumbuhan = 1.08                                      # tren YoY semester 1\naktual = {\"Jul\": 22.0, \"Agu\": 22.1, \"Sep\": 22.4}\n\ngalat = []\nfor bulan, nilai in tahun_lalu.items():\n    ramal = nilai * pertumbuhan\n    galat.append(abs(aktual[bulan] - ramal) / aktual[bulan])\n    print(f\"{bulan}: ramalan {ramal:.1f} juta, aktual {aktual[bulan]} juta\")\nprint(f\"MAPE = {sum(galat) / len(galat):.1%}\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bingkai window di SQL",
+    "h": [
+     "Klausa",
+     "Arti"
+    ],
+    "r": [
+     [
+      "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW",
+      "baris ini + 2 sebelumnya (MA 3 periode)"
+     ],
+     [
+      "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+      "dari awal sampai baris ini (kumulatif)"
+     ],
+     [
+      "ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING",
+      "rata-rata terpusat 3 periode"
+     ]
+    ]
+   },
+   {
+    "c": "Metode peramalan",
+    "h": [
+     "Metode",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Naif musiman",
+      "pembanding dasar, bisnis sangat musiman"
+     ],
+     [
+      "Rata-rata bergerak",
+      "data tanpa tren kuat"
+     ],
+     [
+      "ETS (exponential smoothing)",
+      "tren + musiman, bawaan Power BI dan Tableau"
+     ],
+     [
+      "ARIMA, Prophet",
+      "deret panjang, banyak faktor musiman"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Query skema bintang mengikuti pola tetap: mulai dari tabel fakta, JOIN ke dimensi yang dibutuhkan untuk filter atau pengelompokan, lalu agregasi angka di fakta. Karena dimensi kecil dan fakta besar, mesin kueri dan alat BI bisa memfilter dimensi dulu lalu hanya membaca baris fakta yang cocok. Relasi selalu <b>satu ke banyak</b>: satu baris dim_toko berhubungan dengan banyak baris fakta. Jika JOIN menghasilkan lebih banyak baris dari fakta, berarti ada kunci dimensi yang ganda (*fan-out*).",
+   "### Praktik terbaik di industri",
+   "Ikuti empat langkah Kimball: pilih proses bisnis, tentukan <b>grain</b>, pilih dimensi, lalu pilih fakta (angka). Pakai <b>surrogate key</b> (bilangan bulat) di dimensi. Sediakan dimensi tanggal lengkap (hari, minggu, bulan, kuartal, hari libur) agar analisis waktu tidak bergantung pada fungsi tanggal. Bedakan fakta <b>aditif</b> (jumlah, omzet: boleh dijumlah di semua dimensi), <b>semi-aditif</b> (saldo stok: tidak boleh dijumlah lintas waktu), dan <b>non-aditif</b> (persentase: harus dihitung ulang).",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur grain di satu fakta (baris transaksi dan baris total harian). Menjumlahkan saldo stok sepanjang bulan. Fan-out karena dimensi punya baris ganda. Uji: <code>COUNT(*)</code> fakta sebelum dan sesudah JOIN harus sama; setiap kunci di fakta harus ada di dimensi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu grain?\"</b>, <b>\"Beda skema bintang dan snowflake?\"</b>, dan <b>\"Apa itu fakta semi-aditif?\"</b> Gambar skema bintang di papan dalam 2 menit adalah keterampilan yang sering diuji."
+  ],
+  "cara": [
+   {
+    "t": "Tentukan grain dan periksa fan-out",
+    "d": null,
+    "code": "SELECT\n  (SELECT COUNT(*) FROM fakta_penjualan) AS baris_fakta,\n  (SELECT COUNT(*) FROM fakta_penjualan f\n     JOIN dim_produk p ON p.produk_id = f.produk_id\n     JOIN dim_toko t ON t.toko_id = f.toko_id\n     JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id) AS baris_setelah_join;",
+    "lang": "sql"
+   },
+   {
+    "t": "Query bintang: fakta di tengah, dimensi untuk konteks",
+    "d": null,
+    "code": "SELECT t.wilayah, d.kuartal, p.kategori,\n       SUM(f.jumlah) AS unit,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih\nFROM fakta_penjualan f\nJOIN dim_toko t    ON t.toko_id = f.toko_id\nJOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\nJOIN dim_produk p  ON p.produk_id = f.produk_id\nWHERE t.wilayah = 'Jawa'\nGROUP BY t.wilayah, d.kuartal, p.kategori\nORDER BY d.kuartal, omzet_bersih DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Bintang lawan snowflake",
+    "d": null,
+    "code": "Bintang (dimensi didenormalisasi)      Snowflake (dimensi dinormalisasi)\ndim_toko                               dim_toko\n  toko_id, nama, kota, wilayah           toko_id, nama, kota_id\n                                       dim_kota\n                                         kota_id, kota, wilayah_id\n                                       dim_wilayah\n                                         wilayah_id, wilayah\n1 JOIN untuk wilayah                   3 JOIN untuk wilayah\nLebih cepat dan mudah untuk BI         Hemat ruang, lebih rumit",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis fakta",
+    "h": [
+     "Jenis",
+     "Boleh dijumlah",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Aditif",
+      "di semua dimensi",
+      "unit, omzet, HPP"
+     ],
+     [
+      "Semi-aditif",
+      "tidak lintas waktu",
+      "saldo stok, saldo rekening"
+     ],
+     [
+      "Non-aditif",
+      "tidak, hitung ulang dari komponennya",
+      "margin %, harga rata-rata"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap dimensi kualitas punya bentuk query khasnya. <b>Kelengkapan</b>: hitung nilai NULL. <b>Keunikan</b>: <code>GROUP BY kunci HAVING COUNT(*) &gt; 1</code>. <b>Validitas</b>: nilai di luar rentang atau daftar yang boleh. <b>Konsistensi/integritas referensial</b>: <code>LEFT JOIN</code> ke dimensi lalu cari yang tidak punya pasangan. <b>Ketepatan waktu</b>: tanggal data terbaru dibanding sekarang. <b>Akurasi</b>: cocokkan total dengan sumber lain yang dipercaya (misalnya laporan keuangan). Query yang mengembalikan baris berarti ada masalah; hasil kosong berarti lulus.",
+   "### Praktik terbaik di industri",
+   "Kumpulkan pemeriksaan dalam satu query ringkas yang menghasilkan tabel \"nama cek, jumlah masalah\", jalankan setiap kali data diperbarui, dan hentikan pembaruan dashboard jika ada cek kritis gagal. Rekonsiliasi angka penting dengan tim keuangan setiap bulan. Tampilkan tanggal pembaruan terakhir di setiap dashboard.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya mengecek data saat ada keluhan. <code>INNER JOIN</code> yang diam-diam membuang transaksi tanpa produk sehingga omzet terlihat lebih kecil. Menganggap NULL sama dengan 0. Saat angka dashboard berbeda dengan keuangan, rekonsiliasi bertahap: total keseluruhan, lalu per bulan, per toko, sampai ketemu sel yang berbeda.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda memastikan data dashboard benar?\"</b> Jawab dengan dimensi kualitas, contoh query cek, otomatisasi, dan rekonsiliasi dengan sumber resmi."
+  ],
+  "cara": [
+   {
+    "t": "Integritas referensial: fakta tanpa pasangan dimensi",
+    "d": null,
+    "code": "SELECT 'produk tidak dikenal' AS cek, COUNT(*) AS masalah\nFROM fakta_penjualan f LEFT JOIN dim_produk p ON p.produk_id = f.produk_id\nWHERE p.produk_id IS NULL\nUNION ALL\nSELECT 'toko tidak dikenal', COUNT(*)\nFROM fakta_penjualan f LEFT JOIN dim_toko t ON t.toko_id = f.toko_id\nWHERE t.toko_id IS NULL\nUNION ALL\nSELECT 'tanggal tidak dikenal', COUNT(*)\nFROM fakta_penjualan f LEFT JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\nWHERE d.tanggal_id IS NULL;",
+    "lang": "sql"
+   },
+   {
+    "t": "Keunikan, kelengkapan, dan validitas",
+    "d": null,
+    "code": "SELECT 'id ganda' AS cek, COUNT(*) AS masalah\nFROM (SELECT id FROM fakta_penjualan GROUP BY id HAVING COUNT(*) > 1) g\nUNION ALL\nSELECT 'jumlah kosong atau <= 0', COUNT(*) FROM fakta_penjualan WHERE jumlah IS NULL OR jumlah <= 0\nUNION ALL\nSELECT 'diskon di luar 0-50%', COUNT(*) FROM fakta_penjualan WHERE diskon_persen < 0 OR diskon_persen > 50\nUNION ALL\nSELECT 'harga jual di bawah HPP', COUNT(*)\nFROM fakta_penjualan f JOIN dim_produk p ON p.produk_id = f.produk_id\nWHERE f.harga * (100 - f.diskon_persen) / 100 < p.hpp;",
+    "lang": "sql"
+   },
+   {
+    "t": "Ketepatan waktu dan rekonsiliasi",
+    "d": null,
+    "code": "SELECT MAX(d.tanggal) AS data_terbaru,\n       COUNT(DISTINCT d.tanggal) AS hari_terisi,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih_dashboard\nFROM fakta_penjualan f\nJOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id;\n-- bandingkan omzet_bersih_dashboard dengan laporan keuangan semester 1",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Enam dimensi kualitas data",
+    "h": [
+     "Dimensi",
+     "Pertanyaan",
+     "Contoh cek"
+    ],
+    "r": [
+     [
+      "Kelengkapan",
+      "ada yang kosong?",
+      "jumlah IS NULL"
+     ],
+     [
+      "Keunikan",
+      "ada yang ganda?",
+      "id HAVING COUNT(*) > 1"
+     ],
+     [
+      "Validitas",
+      "nilai masuk akal?",
+      "diskon 0–50%, jumlah > 0"
+     ],
+     [
+      "Konsistensi",
+      "cocok antartabel?",
+      "fakta tanpa dimensi"
+     ],
+     [
+      "Ketepatan waktu",
+      "cukup baru?",
+      "MAX(tanggal) = kemarin"
+     ],
+     [
+      "Akurasi",
+      "sesuai kenyataan?",
+      "rekonsiliasi dengan keuangan"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dalam pola ELT dengan dbt, setiap model adalah berkas SELECT. dbt membaca <code>{{ ref('nama_model') }}</code> untuk mengetahui urutan pembangunan, mengganti ref dengan nama tabel sebenarnya, lalu menjalankan <code>CREATE TABLE AS SELECT</code> atau <code>CREATE VIEW</code> di warehouse. <code>{{ source('kasir', 'transaksi') }}</code> menunjuk tabel mentah. Dari semua ref dan source, dbt menggambar <b>lineage</b> dan menjalankan tes yang didefinisikan di berkas YAML.",
+   "### Praktik terbaik di industri",
+   "Susun model berlapis: <b>staging</b> (satu model per tabel sumber: ganti nama kolom, ubah tipe), <b>intermediate</b> (gabungan dan logika), <b>marts</b> (fakta dan dimensi untuk BI). Setiap model punya deskripsi dan tes minimal <code>not_null</code> dan <code>unique</code> pada kunci. BI analyst sebaiknya bisa membaca model dbt agar paham asal angka di dashboard.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis nama tabel langsung, bukan <code>ref()</code>, sehingga dbt tidak tahu urutannya dan lineage putus. Logika bisnis yang sama ditulis ulang di beberapa model. Transformasi rumit dilakukan di alat BI sehingga tidak bisa dipakai ulang. Saat model gagal, buka SQL hasil kompilasi di folder <code>target/compiled</code> dan jalankan langsung di warehouse.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda ETL dan ELT?\"</b>, <b>\"Apa manfaat dbt?\"</b>, dan <b>\"Bagaimana Anda tahu dari mana sebuah angka berasal?\"</b> Sebut lapisan model, ref, tes, dan lineage."
+  ],
+  "cara": [
+   {
+    "t": "Model staging dari sumber mentah",
+    "d": null,
+    "code": "-- models/staging/stg_penjualan.sql\nSELECT\n  id                         AS id_penjualan,\n  CAST(tanggal AS DATE)      AS tanggal,\n  id_produk                  AS produk_id,\n  id_toko                    AS toko_id,\n  qty                        AS jumlah,\n  harga_satuan               AS harga,\n  COALESCE(diskon, 0)        AS diskon_persen\nFROM {{ source('kasir', 'penjualan') }}\nWHERE status <> 'batal' ",
+    "lang": "sql"
+   },
+   {
+    "t": "Model fakta merujuk model lain dengan ref",
+    "d": null,
+    "code": "-- models/marts/fakta_penjualan.sql\nSELECT\n  s.id_penjualan AS id,\n  d.tanggal_id,\n  s.produk_id,\n  s.toko_id,\n  s.jumlah,\n  s.harga,\n  s.diskon_persen\nFROM {{ ref('stg_penjualan') }} s\nJOIN {{ ref('dim_tanggal') }} d ON d.tanggal = s.tanggal",
+    "lang": "sql"
+   },
+   {
+    "t": "Tes dan dokumentasi di YAML",
+    "d": null,
+    "code": "# models/marts/schema.yml\nmodels:\n  - name: fakta_penjualan\n    description: \"Satu baris = satu produk dalam satu transaksi di satu toko\"\n    columns:\n      - name: id\n        tests: [unique, not_null]\n      - name: produk_id\n        tests:\n          - relationships: {to: ref('dim_produk'), field: produk_id}\n      - name: diskon_persen\n        tests:\n          - dbt_utils.accepted_range: {min_value: 0, max_value: 50}",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Warehouse, lake, ETL, ELT",
+    "h": [
+     "Istilah",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Warehouse",
+      "data terstruktur siap analisis",
+      "BigQuery, Snowflake, Redshift"
+     ],
+     [
+      "Lake",
+      "data mentah murah, semua format",
+      "S3, GCS, Azure Data Lake"
+     ],
+     [
+      "ETL",
+      "ubah dulu, baru muat",
+      "SSIS, Informatica"
+     ],
+     [
+      "ELT",
+      "muat mentah, ubah di warehouse",
+      "Fivetran/Airbyte + dbt"
+     ]
+    ]
+   },
+   {
+    "c": "Lapisan model dbt",
+    "h": [
+     "Lapisan",
+     "Isi",
+     "Dipakai oleh"
+    ],
+    "r": [
+     [
+      "staging",
+      "satu model per tabel sumber, nama dan tipe rapi",
+      "model lain"
+     ],
+     [
+      "intermediate",
+      "gabungan, logika bisnis",
+      "marts"
+     ],
+     [
+      "marts",
+      "fakta dan dimensi siap BI",
+      "dashboard, analis"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-5-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Window function dievaluasi <b>setelah</b> <code>GROUP BY</code> dan <code>HAVING</code>, tetapi sebelum <code>ORDER BY</code> akhir. Karena itu running total bulanan ditulis sebagai agregasi dulu (CTE berisi omzet per bulan), lalu <code>SUM(omzet) OVER (ORDER BY bulan)</code> di atasnya. Tanpa bingkai eksplisit, <code>SUM ... OVER (ORDER BY ...)</code> memakai bingkai dari awal sampai baris saat ini. Menambahkan <code>PARTITION BY toko</code> membuat running total yang mulai ulang untuk setiap toko.",
+   "### Praktik terbaik di industri",
+   "Sajikan running total bersama target kumulatif agar pembaca langsung tahu apakah sudah di jalur (*on track*). Gunakan year-to-date (YTD) untuk rapat bulanan. Saat menampilkan persen perubahan, sertakan nilai absolut bulan lalu. Uji hasil window function dengan menghitung satu baris secara manual.",
+   "### Kesalahan umum dan cara men-debug",
+   "Window function di dalam <code>WHERE</code> (tidak boleh; bungkus dengan CTE lalu filter di luar). Lupa <code>ORDER BY</code> di dalam <code>OVER</code>, sehingga running total menjadi total keseluruhan. Bulan yang tidak punya transaksi hilang dari hasil sehingga LAG membandingkan dengan bulan yang salah; gabungkan dengan dimensi tanggal agar semua bulan ada.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Hitung running total omzet per toko\"</b> dan <b>\"Bagaimana memfilter hasil window function?\"</b> Jawaban kedua: dengan CTE atau subquery, karena WHERE dievaluasi sebelum window."
+  ],
+  "cara": [
+   {
+    "t": "Running total per toko dengan PARTITION BY",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT t.nama AS toko, d.bulan,\n         SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_toko t ON t.toko_id = f.toko_id\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY t.nama, d.bulan\n)\nSELECT toko, bulan, omzet,\n       SUM(omzet) OVER (PARTITION BY toko ORDER BY bulan) AS kumulatif_toko\nFROM bulanan\nWHERE toko IN ('Toko Sudirman', 'Online')\nORDER BY toko, bulan;",
+    "lang": "sql"
+   },
+   {
+    "t": "Kumulatif dibanding target",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT d.bulan, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY d.bulan\n)\nSELECT bulan, omzet,\n       SUM(omzet) OVER (ORDER BY bulan) AS kumulatif,\n       bulan * 20000000 AS target_kumulatif,\n       CASE WHEN SUM(omzet) OVER (ORDER BY bulan) >= bulan * 20000000\n            THEN 'di jalur' ELSE 'tertinggal' END AS status\nFROM bulanan\nORDER BY bulan;",
+    "lang": "sql"
+   },
+   {
+    "t": "Filter hasil window dengan CTE",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT d.bulan, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY d.bulan\n),\ndengan_ubah AS (\n  SELECT bulan, omzet,\n         ROUND(100.0 * (omzet - LAG(omzet) OVER (ORDER BY bulan))\n               / NULLIF(LAG(omzet) OVER (ORDER BY bulan), 0), 1) AS ubah_persen\n  FROM bulanan\n)\nSELECT * FROM dengan_ubah\nWHERE ubah_persen < 0          -- hanya bulan yang turun\nORDER BY bulan;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Window function untuk laporan",
+    "h": [
+     "Fungsi",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "SUM(x) OVER (ORDER BY t)",
+      "running total"
+     ],
+     [
+      "SUM(x) OVER (PARTITION BY g ORDER BY t)",
+      "running total per kelompok"
+     ],
+     [
+      "LAG(x) / LEAD(x)",
+      "nilai periode sebelum / sesudah"
+     ],
+     [
+      "SUM(x) OVER ()",
+      "total keseluruhan di setiap baris"
+     ],
+     [
+      "RANK() / ROW_NUMBER()",
+      "peringkat"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Mata membaca layar dalam pola <b>F</b> atau <b>Z</b>: mulai dari kiri atas, menyapu ke kanan, lalu turun. Pembaca dashboard memutuskan dalam 5 detik apakah ada yang perlu diperhatikan. Karena itu hierarki visual diatur dengan ukuran (KPI besar), posisi (atas kiri), dan warna (aksen hanya untuk pengecualian). Filter dan slicer mengubah <b>konteks</b> semua visual sekaligus, jadi letakkan di tempat yang konsisten (atas atau kiri).",
+   "### Praktik terbaik di industri",
+   "Rancang dengan sketsa kertas atau wireframe sebelum membuka alat BI, dan validasi dengan pemakai. Struktur tiga tingkat: <b>ringkasan</b> (KPI + pembanding), <b>tren</b> (garis waktu), <b>rincian</b> (tabel atau grafik per segmen). Tambahkan tanggal pembaruan, definisi metrik (tooltip atau halaman info), dan pemilik dashboard. Jaga waktu muat di bawah beberapa detik; dashboard lambat tidak dibuka.",
+   "### Kesalahan umum dan cara men-debug",
+   "Dashboard satu ukuran untuk semua orang. Terlalu banyak filter sehingga pemakai tersesat. KPI tanpa pembanding. Grafik dengan label kecil yang tidak terbaca di ponsel. Uji dengan 3 pemakai nyata: minta mereka menjawab 3 pertanyaan dengan dashboard, catat waktu dan kebingungan mereka.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda merancang dashboard untuk direksi?\"</b> Jawab dengan proses: wawancara kebutuhan, sketsa, validasi, bangun, uji, pantau pemakaian."
+  ],
+  "cara": [
+   {
+    "t": "Wireframe dashboard direksi",
+    "d": null,
+    "code": "+----------------------------------------------------------------+\n| Kinerja Penjualan Semester 1 2024    [Wilayah v] [Kategori v]  |\n| Diperbarui: 1 Jul 2024 06.00                                    |\n+---------------+---------------+---------------+----------------+\n| Omzet bersih  | Margin kotor  | Transaksi     | Nilai rata2    |\n| Rp122,4 jt    | 36,5%         | 272           | Rp450 rb       |\n| +2% vs target | vs target 37% | +4% vs S2 '23 | +2%            |\n+---------------+---------------+---------------+----------------+\n| Tren omzet bulanan + rata-rata bergerak 3 bulan                |\n+-------------------------------+--------------------------------+\n| Omzet per toko (bar terurut)  | Margin per kategori            |\n+-------------------------------+--------------------------------+",
+    "lang": "text"
+   },
+   {
+    "t": "Angka KPI untuk kartu atas",
+    "d": null,
+    "code": "SELECT SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet_bersih,\n       ROUND(100.0 * SUM(f.jumlah * (f.harga * (100 - f.diskon_persen) / 100.0 - p.hpp))\n             / SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0), 1) AS margin_persen,\n       COUNT(*) AS transaksi,\n       ROUND(SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) / COUNT(*)) AS nilai_rata2\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id;",
+    "lang": "sql"
+   },
+   {
+    "t": "Uji dashboard dengan pemakai",
+    "d": null,
+    "code": "Tugas uji (Kepala Penjualan, 10 menit)\n1. \"Apakah omzet semester ini di atas target?\"         waktu: 4 dtk   OK\n2. \"Toko mana yang marginnya paling rendah?\"           waktu: 40 dtk  BINGUNG\n   -> margin per toko tidak ada; tambahkan kolom margin di grafik toko\n3. \"Bulan apa omzet turun dan berapa?\"                 waktu: 12 dtk  OK\nTindak lanjut: tambah margin per toko, perbesar label bulan di versi ponsel",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Struktur dashboard",
+    "h": [
+     "Bagian",
+     "Isi",
+     "Posisi"
+    ],
+    "r": [
+     [
+      "Judul + konteks",
+      "nama, periode, waktu pembaruan, filter",
+      "paling atas"
+     ],
+     [
+      "Ringkasan",
+      "3–5 KPI dengan pembanding",
+      "atas, kiri ke kanan"
+     ],
+     [
+      "Tren",
+      "garis waktu KPI utama",
+      "tengah"
+     ],
+     [
+      "Rincian",
+      "per segmen: toko, produk, wilayah",
+      "bawah"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Grafik batang dibaca dari <b>panjang</b> batang, jadi sumbu yang tidak mulai dari nol melebih-lebihkan selisih: batang 105 tampak dua kali batang 100 jika sumbu dimulai dari 95. Grafik garis dibaca dari <b>kemiringan</b>, sehingga sumbunya boleh tidak mulai dari nol asalkan jelas. Sumbu ganda membuat dua garis tampak berhubungan hanya karena skala yang dipilih. Rasio bohong (*lie factor*) = besar efek di grafik / besar efek di data; idealnya 1.",
+   "### Praktik terbaik di industri",
+   "Judul grafik adalah <b>kesimpulan</b> (\"Online menyumbang 28% omzet, naik dari 19%\"), subjudul menjelaskan apa yang diukur. Sorot satu hal dengan warna aksen, sisanya abu-abu. Tambahkan anotasi untuk kejadian penting (kampanye, libur). Struktur cerita: konteks, temuan, implikasi, rekomendasi. Sesuaikan detail dengan audiens.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memilih periode yang menyembunyikan penurunan. Grafik 3D dan pie dengan banyak irisan. Persentase tanpa jumlah absolut. Tiga temuan sama pentingnya di satu slide sehingga tidak ada yang diingat. Uji grafik: tutupi judul, tanyakan ke rekan apa kesimpulannya; jika berbeda dari judul, ubah grafiknya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Tunjukkan contoh grafik menyesatkan dan cara memperbaikinya.\"</b> dan <b>\"Bagaimana menyampaikan kabar buruk dengan data?\"</b> Kejujuran visual membangun kepercayaan jangka panjang."
+  ],
+  "cara": [
+   {
+    "t": "Hitung lie factor sumbu terpotong",
+    "d": null,
+    "code": "Data       : omzet bersih Mei Rp22,06 jt, Juni Rp21,09 jt  (turun 4,4%)\nSumbu Y    : dimulai dari Rp20,5 jt\nTinggi bar : Mei 1,56 satuan, Juni 0,59 satuan          (tampak turun 62%)\nLie factor : 62 / 4,4 = 14   -> sangat menyesatkan\nPerbaikan  : bar mulai dari 0, atau pakai grafik garis dengan label persen",
+    "lang": "text"
+   },
+   {
+    "t": "Data untuk satu temuan utama",
+    "d": null,
+    "code": "SELECT t.nama AS toko,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet,\n       ROUND(100.0 * SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100)\n             / SUM(SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100)) OVER (), 1) AS porsi_persen\nFROM fakta_penjualan f\nJOIN dim_toko t ON t.toko_id = f.toko_id\nGROUP BY t.nama\nORDER BY omzet DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Cerita empat bagian",
+    "d": null,
+    "code": "Konteks     : Omzet bersih semester 1 Rp122,4 jt (target Rp120 jt), margin 36,5%.\nTemuan      : Minuman menyumbang 75% omzet tetapi marginnya terendah (35,6%);\n              diskon Madu Hutan dan Kopi Gayo = 70% dari seluruh nilai diskon.\nImplikasi   : Margin keseluruhan tertahan di bawah target 37% selama Minuman\n              terus didiskon.\nRekomendasi : Batasi diskon dua produk itu ke toko dengan stok berlebih; uji 4 minggu\n              dan pantau margin Minuman per minggu.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Grafik menyesatkan dan perbaikannya",
+    "h": [
+     "Masalah",
+     "Akibat",
+     "Perbaikan"
+    ],
+    "r": [
+     [
+      "Sumbu bar tidak dari nol",
+      "selisih tampak berlipat",
+      "mulai dari nol atau pakai garis"
+     ],
+     [
+      "Sumbu ganda",
+      "hubungan semu",
+      "dua grafik terpisah atau indeks 100"
+     ],
+     [
+      "Pie 9 irisan, 3D",
+      "sulit dibandingkan",
+      "bar terurut"
+     ],
+     [
+      "Periode dipilih-pilih",
+      "tren palsu",
+      "periode standar + pembanding"
+     ],
+     [
+      "Persen tanpa angka",
+      "\"naik 200%\" dari 1 ke 3",
+      "tampilkan nilai absolut"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-6-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Mata menangkap <b>perbedaan warna dan ukuran</b> sebelum membaca teks (*pre-attentive attributes*). Karena itu satu batang berwarna aksen di antara batang abu-abu langsung terlihat. Sekitar 8% laki-laki memiliki buta warna merah-hijau, sehingga pasangan merah/hijau tanpa ikon atau teks tidak terbaca oleh mereka. Palet <b>sekuensial</b> (terang ke gelap) untuk nilai yang naik, <b>divergen</b> (dua warna dengan tengah netral) untuk nilai di sekitar titik tengah seperti selisih terhadap target, dan <b>kategorikal</b> untuk kelompok tanpa urutan.",
+   "### Praktik terbaik di industri",
+   "Buat tema warna perusahaan sekali (berkas tema Power BI, atau tema Tableau) dan pakai di semua dashboard. Format angka dengan pemisah ribuan dan satuan yang konsisten (Rp1,2 M, 37,6%). Urutkan kategori dari besar ke kecil kecuali ada urutan alami. Pakai angka tabular rata kanan di tabel. Cek kontras teks dan uji dengan simulator buta warna.",
+   "### Kesalahan umum dan cara men-debug",
+   "Setiap kategori diberi warna cerah berbeda sehingga tidak ada yang menonjol. Merah dipakai untuk kategori biasa sehingga pembaca mengira itu buruk. Angka 118596500 tanpa pemisah. Desimal tidak konsisten (37,62% di satu kartu, 38% di kartu lain). Tinjau dashboard dalam mode abu-abu: jika pesan utama hilang, Anda terlalu bergantung pada warna.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda memilih warna untuk dashboard?\"</b> Sebut warna netral plus satu aksen, makna konsisten, aksesibilitas buta warna, dan jenis palet."
+  ],
+  "cara": [
+   {
+    "t": "Urutkan dan format untuk dibaca cepat",
+    "d": null,
+    "code": "SELECT p.nama AS produk,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet,\n       ROUND(SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) / 1000000.0, 1) AS omzet_juta\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY p.nama\nORDER BY omzet DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Selisih terhadap target untuk palet divergen",
+    "d": null,
+    "code": "WITH bulanan AS (\n  SELECT d.bulan, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id\n  GROUP BY d.bulan\n)\nSELECT bulan, omzet,\n       ROUND(100.0 * (omzet - 20000000) / 20000000, 1) AS selisih_target_persen,\n       CASE WHEN omzet >= 20000000 THEN '▲ di atas target' ELSE '▼ di bawah target' END AS status\nFROM bulanan\nORDER BY bulan;",
+    "lang": "sql"
+   },
+   {
+    "t": "Aturan warna dashboard",
+    "d": null,
+    "code": "Netral   : #9AA0A6  data biasa, gridline, label sekunder\nAksen    : #1F6FEB  satu hal yang ingin disorot\nBaik     : #1A7F37  selalu dengan ikon ▲ atau teks \"di atas target\"\nBuruk    : #CF222E  selalu dengan ikon ▼ atau teks \"di bawah target\"\nSekuens  : #DCEBFB -> #0B3D91  untuk heatmap nilai naik\nDivergen : #CF222E <- #F2F2F2 -> #1A7F37  untuk selisih terhadap target",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis palet warna",
+    "h": [
+     "Palet",
+     "Dipakai untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Sekuensial",
+      "nilai naik dari rendah ke tinggi",
+      "heatmap omzet per toko × bulan"
+     ],
+     [
+      "Divergen",
+      "nilai di sekitar titik tengah",
+      "selisih terhadap target"
+     ],
+     [
+      "Kategorikal",
+      "kelompok tanpa urutan",
+      "wilayah, kanal (maksimal 5–6 warna)"
+     ],
+     [
+      "Netral + aksen",
+      "menyorot satu hal",
+      "satu toko yang tertinggal"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di Power BI, <b>measure</b> dihitung saat visual ditampilkan, dalam <b>konteks filter</b> yang berlaku (slicer, baris tabel, sumbu grafik). <code>CALCULATE</code> mengubah konteks filter itu, misalnya menghitung omzet tahun lalu dengan <code>SAMEPERIODLASTYEAR</code>. <b>Calculated column</b> dihitung sekali per baris saat data dimuat dan disimpan di model. Tableau memakai *calculated field* dan *LOD expression* (FIXED, INCLUDE, EXCLUDE) untuk mengatur tingkat agregasi. Looker mendefinisikan metrik di <b>LookML</b> sehingga setiap eksplorasi memakai definisi yang sama.",
+   "### Praktik terbaik di industri",
+   "Bangun model bintang di Power BI (relasi satu ke banyak dari dimensi ke fakta, arah filter tunggal), tandai tabel tanggal sebagai *date table*, dan simpan measure di satu tabel khusus. Pakai <code>DIVIDE</code> agar pembagian dengan nol aman. Beri nama measure yang jelas dan deskripsi. Gunakan *row-level security* untuk membatasi data per peran. Simpan berkas proyek (format PBIP) di Git bila memungkinkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Margin dibuat sebagai calculated column lalu dirata-rata, hasilnya salah. Relasi dua arah yang membuat angka ambigu. Tabel tanggal tidak ditandai sehingga fungsi time intelligence gagal. Model berisi tabel datar raksasa alih-alih skema bintang. Debug measure dengan menampilkannya di tabel bersama komponennya (pembilang dan penyebut) per baris.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara Power BI: <b>\"Apa beda measure dan calculated column?\"</b>, <b>\"Apa fungsi CALCULATE?\"</b>, dan <b>\"Bagaimana menghitung YoY di DAX?\"</b> Sertifikasi PL-300 menguji topik-topik ini."
+  ],
+  "cara": [
+   {
+    "t": "Measure dasar di DAX",
+    "d": null,
+    "code": "Omzet Bersih =\nSUMX (\n    'fakta_penjualan',\n    'fakta_penjualan'[jumlah] * 'fakta_penjualan'[harga] * ( 100 - 'fakta_penjualan'[diskon_persen] ) / 100\n)\n\nHPP = SUMX ( 'fakta_penjualan', 'fakta_penjualan'[jumlah] * RELATED ( 'dim_produk'[hpp] ) )\n\nMargin % = DIVIDE ( [Omzet Bersih] - [HPP], [Omzet Bersih] )",
+    "lang": "text"
+   },
+   {
+    "t": "Mengubah konteks dengan CALCULATE",
+    "d": null,
+    "code": "Omzet Online =\nCALCULATE ( [Omzet Bersih], 'dim_toko'[wilayah] = \"Online\" )\n\nOmzet Tahun Lalu =\nCALCULATE ( [Omzet Bersih], SAMEPERIODLASTYEAR ( 'dim_tanggal'[tanggal] ) )\n\nTumbuh YoY % = DIVIDE ( [Omzet Bersih] - [Omzet Tahun Lalu], [Omzet Tahun Lalu] )\n\nOmzet YTD = TOTALYTD ( [Omzet Bersih], 'dim_tanggal'[tanggal] )",
+    "lang": "text"
+   },
+   {
+    "t": "Padanan SQL dari measure Margin %",
+    "d": null,
+    "code": "SELECT t.wilayah,\n       ROUND(100.0 * (SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0) - SUM(f.jumlah * p.hpp))\n             / NULLIF(SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0), 0), 1) AS margin_persen\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id\nJOIN dim_toko t ON t.toko_id = f.toko_id\nGROUP BY t.wilayah\nORDER BY margin_persen DESC;",
+    "lang": "text"
+   },
+   {
+    "t": "Definisi yang sama di LookML",
+    "d": null,
+    "code": "view: fakta_penjualan {\n  sql_table_name: gold.fakta_penjualan ;;\n  dimension: diskon_persen { type: number }\n  measure: omzet_bersih {\n    type: sum\n    sql: ${TABLE}.jumlah * ${TABLE}.harga * (100 - ${TABLE}.diskon_persen) / 100 ;;\n    value_format_name: decimal_0\n  }\n}",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Measure lawan calculated column",
+    "h": [
+     "Aspek",
+     "Measure",
+     "Calculated column"
+    ],
+    "r": [
+     [
+      "Dihitung",
+      "saat visual ditampilkan",
+      "saat data dimuat, per baris"
+     ],
+     [
+      "Mengikuti filter",
+      "ya",
+      "tidak (nilai tetap per baris)"
+     ],
+     [
+      "Disimpan",
+      "tidak, hanya rumus",
+      "ya, menambah ukuran model"
+     ],
+     [
+      "Cocok untuk",
+      "omzet, margin %, YoY",
+      "kategori harga, umur produk"
+     ]
+    ]
+   },
+   {
+    "c": "Perbandingan alat BI",
+    "h": [
+     "Alat",
+     "Bahasa rumus",
+     "Kekuatan"
+    ],
+    "r": [
+     [
+      "Power BI",
+      "DAX, Power Query (M)",
+      "integrasi Microsoft 365, harga terjangkau"
+     ],
+     [
+      "Tableau",
+      "calculated field, LOD",
+      "eksplorasi visual fleksibel"
+     ],
+     [
+      "Looker",
+      "LookML",
+      "lapisan semantik terpusat di Git"
+     ],
+     [
+      "Looker Studio, Metabase",
+      "rumus sederhana / SQL",
+      "gratis atau murah, cepat dipakai"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Row-level security</b> (RLS) bekerja dengan menambahkan filter otomatis berdasarkan identitas pengguna: saat Kepala Toko Dago membuka dashboard, semua query diberi tambahan <code>WHERE toko = 'Toko Dago'</code>. Di warehouse, RLS bisa dibuat dengan view yang menggabungkan tabel hak akses, atau fitur bawaan seperti *row access policy*. Agregasi melindungi privasi hanya jika kelompoknya cukup besar; kelompok kecil (misalnya 2 orang di satu segmen) bisa membuka identitas, sehingga dipakai <b>ambang minimum</b> (misalnya sembunyikan sel dengan kurang dari 10 orang).",
+   "### Praktik terbaik di industri",
+   "Terapkan prinsip UU PDP: minimalisasi data (dashboard tidak butuh nama dan nomor HP), pembatasan tujuan, dan retensi terbatas. Klasifikasikan setiap kolom di model BI. Gunakan akun layanan dengan hak minimum untuk koneksi dashboard. Audit siapa yang mengekspor data mentah. Untuk metrik yang mempengaruhi orang (penilaian kinerja, skor kredit), periksa dampaknya per kelompok untuk mencari bias.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tabel pelanggan lengkap dengan nomor HP di dashboard yang dibagikan ke seluruh perusahaan. RLS diuji dengan akun admin sehingga terlihat semua data dan dianggap benar. Ekspor ke Excel dibiarkan terbuka untuk semua. Uji RLS dengan fitur \"lihat sebagai peran\" (View as) untuk setiap peran.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda membatasi akses data per wilayah di dashboard?\"</b> dan <b>\"Apa kewajiban perusahaan menurut UU PDP?\"</b> Sebut RLS, minimalisasi, dan ambang minimum agregasi."
+  ],
+  "cara": [
+   {
+    "t": "Tabel hak akses dan view RLS",
+    "d": null,
+    "code": "CREATE TABLE akses_toko (email TEXT, toko_id INTEGER);\nINSERT INTO akses_toko VALUES\n ('kepala.dago@contoh.id', 2), ('kepala.kesawan@contoh.id', 4), ('manajer.jawa@contoh.id', 1),\n ('manajer.jawa@contoh.id', 2), ('manajer.jawa@contoh.id', 3);\n\n-- di warehouse sungguhan, email diambil dari SESSION_USER(); di sini disimulasikan\nSELECT a.email, t.nama AS toko,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\nFROM fakta_penjualan f\nJOIN akses_toko a ON a.toko_id = f.toko_id\nJOIN dim_toko t ON t.toko_id = f.toko_id\nWHERE a.email = 'manajer.jawa@contoh.id'\nGROUP BY a.email, t.nama\nORDER BY omzet DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Ambang minimum agar agregasi tidak membuka identitas",
+    "d": null,
+    "code": "CREATE TABLE survei (segmen TEXT, kota TEXT, skor INTEGER);\nINSERT INTO survei VALUES\n ('karyawan','Jakarta',4),('karyawan','Jakarta',5),('karyawan','Jakarta',3),('karyawan','Jakarta',4),\n ('karyawan','Jakarta',5),('karyawan','Jakarta',4),('karyawan','Jakarta',2),('karyawan','Jakarta',4),\n ('karyawan','Jakarta',5),('karyawan','Jakarta',3),('direksi','Medan',2),('direksi','Medan',3);\nSELECT segmen, kota, COUNT(*) AS responden,\n       CASE WHEN COUNT(*) >= 10 THEN ROUND(AVG(skor), 1) ELSE NULL END AS skor_rata2\nFROM survei\nGROUP BY segmen, kota;",
+    "lang": "sql"
+   },
+   {
+    "t": "Klasifikasi kolom di model BI",
+    "d": null,
+    "code": "Kolom                Kelas                   Di dashboard?\nnama_pelanggan       data pribadi            tidak\nno_hp                data pribadi            tidak (atau masking 0812****7890)\nkota                 internal                ya\nomzet, margin        rahasia perusahaan      ya, dengan RLS per wilayah\nagama, kesehatan     data pribadi spesifik   tidak pernah tanpa dasar hukum khusus",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Prinsip UU PDP untuk BI",
+    "h": [
+     "Prinsip",
+     "Praktik di dashboard"
+    ],
+    "r": [
+     [
+      "Minimalisasi",
+      "tampilkan agregat, bukan data individu"
+     ],
+     [
+      "Pembatasan tujuan",
+      "data dipakai sesuai tujuan pengumpulan"
+     ],
+     [
+      "Keamanan",
+      "RLS, hak minimum, audit ekspor"
+     ],
+     [
+      "Retensi terbatas",
+      "hapus data rinci setelah masa simpan"
+     ],
+     [
+      "Hak subjek data",
+      "proses untuk permintaan akses dan hapus"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Perekrut BI menilai tiga hal: <b>teknis</b> (SQL, model data, alat BI), <b>bisnis</b> (memahami metrik dan mengajukan pertanyaan yang tepat), dan <b>komunikasi</b> (menjelaskan temuan dengan jelas). Portofolio yang baik membuktikan ketiganya dalam satu cerita proyek. Tes SQL biasanya 30–60 menit dengan 3–5 soal bertingkat: agregasi dasar, JOIN, lalu window function.",
+   "### Praktik terbaik di industri",
+   "Setiap proyek portofolio punya README: pertanyaan bisnis, data, model (diagram skema bintang), dashboard (tautan publik dan tangkapan layar), temuan, dan rekomendasi. Pakai data publik Indonesia bila bisa (BPS, Satu Data, data terbuka pemda) agar relevan. Untuk wawancara studi kasus, pakai kerangka: klarifikasi pertanyaan, cek data, pecah metrik, hipotesis, rekomendasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Portofolio berisi dashboard cantik tanpa pertanyaan bisnis. Menyalin proyek tutorial populer tanpa modifikasi. Langsung menulis SQL di tes tanpa bertanya grain tabel. Menjawab studi kasus dengan langsung menebak penyebab. Latihan: rekam diri Anda menjelaskan satu dashboard dalam 3 menit, lalu dengarkan ulang.",
+   "### Catatan mentor",
+   "Siapkan tiga cerita STAR (situasi, tugas, aksi, hasil) dari proyek Anda, masing-masing dengan angka dampak. Sertifikasi membantu lolos penyaringan awal, tetapi portofolio dan cara berpikir yang menentukan hasil wawancara."
+  ],
+  "cara": [
+   {
+    "t": "Soal tes SQL tingkat 1: agregasi",
+    "d": null,
+    "code": "-- \"Tampilkan 3 produk dengan unit terjual terbanyak.\"\nSELECT p.nama, SUM(f.jumlah) AS unit\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY p.nama\nORDER BY unit DESC\nLIMIT 3;",
+    "lang": "sql"
+   },
+   {
+    "t": "Soal tes SQL tingkat 3: peringkat per kelompok",
+    "d": null,
+    "code": "-- \"Untuk setiap toko, tampilkan produk dengan omzet tertinggi.\"\nWITH per_toko_produk AS (\n  SELECT t.nama AS toko, p.nama AS produk,\n         SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f\n  JOIN dim_toko t ON t.toko_id = f.toko_id\n  JOIN dim_produk p ON p.produk_id = f.produk_id\n  GROUP BY t.nama, p.nama\n),\nberperingkat AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY toko ORDER BY omzet DESC) AS urut\n  FROM per_toko_produk\n)\nSELECT toko, produk, omzet FROM berperingkat WHERE urut = 1 ORDER BY omzet DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Kerangka jawaban studi kasus",
+    "d": null,
+    "code": "Soal: \"Omzet bulan ini turun 15%. Apa yang Anda lakukan?\"\n\n1. Klarifikasi : dibanding apa (bulan lalu / tahun lalu)? omzet kotor atau bersih?\n2. Cek data    : apakah data lengkap? ada toko yang belum mengirim data?\n3. Pecah       : transaksi x nilai rata-rata; per toko, kategori, kanal, hari\n4. Hipotesis   : stok habis? harga naik? kompetitor? libur? perubahan aplikasi?\n5. Uji         : cari segmen yang menjelaskan sebagian besar penurunan\n6. Rekomendasi : tindakan + metrik yang dipantau + kapan ditinjau",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi portofolio BI",
+    "h": [
+     "Bagian",
+     "Bukti untuk perekrut"
+    ],
+    "r": [
+     [
+      "Pertanyaan bisnis",
+      "Anda mulai dari keputusan, bukan alat"
+     ],
+     [
+      "Model data",
+      "paham fakta, dimensi, grain"
+     ],
+     [
+      "Query SQL",
+      "kemampuan teknis yang bisa diperiksa"
+     ],
+     [
+      "Dashboard publik",
+      "desain dan alat BI"
+     ],
+     [
+      "Temuan + rekomendasi",
+      "kemampuan bercerita dengan data"
+     ]
+    ]
+   }
+  ]
+ },
+ "bi-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek ini memakai database latihan yang sama dengan seluruh jalur: fakta penjualan semester 1 2024 untuk 5 toko dan 6 produk. Alurnya meniru kerja BI analyst sungguhan: tulis <b>definisi metrik</b> dulu, cek <b>kualitas data</b>, hitung setiap metrik dengan SQL, rancang dashboard satu halaman, lalu tulis ringkasan dan rekomendasi. Semua query di bawah bisa dijalankan di sandbox SQL.",
+   "### Praktik terbaik di industri",
+   "Simpan setiap metrik sebagai query bernama (atau model dbt) yang bisa dirujuk ulang. Validasi angka utama dengan dua cara (misalnya total per toko dijumlah harus sama dengan total keseluruhan). Batasi dashboard pada empat KPI dan tiga visual utama. Ringkasan untuk manajemen maksimal lima kalimat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung membuat visual tanpa definisi metrik, lalu angka berubah-ubah. Margin dihitung dari harga sebelum diskon. Dashboard berisi semua yang bisa dihitung. Rekomendasi tanpa angka dampak. Jika total per toko tidak sama dengan total keseluruhan, cek JOIN yang membuang baris atau menggandakannya.",
+   "### Catatan mentor",
+   "Presentasikan proyek seperti rapat sungguhan: mulai dari kesimpulan, tunjukkan dua bukti, tawarkan rekomendasi, lalu buka dashboard untuk tanya jawab. Proyek ini layak masuk portofolio dengan tautan Tableau Public atau Power BI."
+  ],
+  "cara": [
+   {
+    "t": "Definisi metrik dan cek kualitas",
+    "d": null,
+    "code": "SELECT 'baris fakta' AS cek, COUNT(*) AS nilai FROM fakta_penjualan\nUNION ALL\nSELECT 'fakta tanpa produk', COUNT(*) FROM fakta_penjualan f\n  LEFT JOIN dim_produk p ON p.produk_id = f.produk_id WHERE p.produk_id IS NULL\nUNION ALL\nSELECT 'diskon di luar 0-50', COUNT(*) FROM fakta_penjualan WHERE diskon_persen NOT BETWEEN 0 AND 50\nUNION ALL\nSELECT 'bulan terisi', COUNT(DISTINCT d.bulan) FROM fakta_penjualan f\n  JOIN dim_tanggal d ON d.tanggal_id = f.tanggal_id;",
+    "lang": "sql"
+   },
+   {
+    "t": "Matriks toko × kategori dengan margin",
+    "d": null,
+    "code": "SELECT t.nama AS toko, p.kategori,\n       SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet,\n       ROUND(100.0 * SUM(f.jumlah * (f.harga * (100 - f.diskon_persen) / 100.0 - p.hpp))\n             / SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100.0), 1) AS margin_persen\nFROM fakta_penjualan f\nJOIN dim_toko t ON t.toko_id = f.toko_id\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY t.nama, p.kategori\nORDER BY t.nama, omzet DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Di mana margin tergerus diskon",
+    "d": null,
+    "code": "SELECT p.nama AS produk,\n       SUM(f.jumlah * f.harga * f.diskon_persen / 100) AS nilai_diskon,\n       ROUND(100.0 * SUM(f.jumlah * f.harga * f.diskon_persen / 100)\n             / SUM(SUM(f.jumlah * f.harga * f.diskon_persen / 100)) OVER (), 1) AS porsi_diskon_persen,\n       SUM(CASE WHEN f.diskon_persen > 0 THEN 1 ELSE 0 END) AS transaksi_berdiskon\nFROM fakta_penjualan f\nJOIN dim_produk p ON p.produk_id = f.produk_id\nGROUP BY p.nama\nORDER BY nilai_diskon DESC;",
+    "lang": "sql"
+   },
+   {
+    "t": "Validasi: total per toko sama dengan total keseluruhan",
+    "d": null,
+    "code": "WITH per_toko AS (\n  SELECT f.toko_id, SUM(f.jumlah * f.harga * (100 - f.diskon_persen) / 100) AS omzet\n  FROM fakta_penjualan f GROUP BY f.toko_id\n)\nSELECT (SELECT SUM(omzet) FROM per_toko) AS jumlah_per_toko,\n       (SELECT SUM(jumlah * harga * (100 - diskon_persen) / 100) FROM fakta_penjualan) AS total,\n       CASE WHEN (SELECT SUM(omzet) FROM per_toko)\n               = (SELECT SUM(jumlah * harga * (100 - diskon_persen) / 100) FROM fakta_penjualan)\n            THEN 'cocok' ELSE 'BEDA, periksa JOIN' END AS hasil;",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rubrik proyek dashboard",
+    "h": [
+     "Aspek",
+     "Cukup",
+     "Sangat baik"
+    ],
+    "r": [
+     [
+      "Metrik",
+      "dihitung di alat BI",
+      "definisi tertulis + query SQL per metrik"
+     ],
+     [
+      "Kualitas data",
+      "tidak dicek",
+      "cek integritas, validitas, dan rekonsiliasi total"
+     ],
+     [
+      "Dashboard",
+      "banyak grafik",
+      "4 KPI + pembanding, tren, rincian, versi ponsel"
+     ],
+     [
+      "Cerita",
+      "deskripsi grafik",
+      "konteks, temuan, implikasi, rekomendasi dengan angka"
+     ]
+    ]
+   }
+  ]
+ }
+}
