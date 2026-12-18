@@ -136,7 +136,7 @@ export default async function LessonPage({ params }: P) {
   const mod = t.mods[l.mi];
   const tasks = l.tasks ?? (l.task ? [l.task] : []);
   const isLastInMod = l.li === mod.lessons.length - 1;
-  const vizLesson = l.viz ? { fc: l.fc, vq: l.vq, vj: l.vj, t: l.title } : {};
+  const vizLesson = l.viz ? { fc: l.fc, vq: l.vq, vj: l.vj, xl: l.xl, xlp: l.xlp, xld: l.xld, t: l.title } : {};
   const ld = {
     "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "id", isAccessibleForFree: true,
     learningResourceType: "Pelajaran", educationalLevel: mod.lvl || undefined, url: `${SITE_URL}/belajar/${tk}/${slug}`,
