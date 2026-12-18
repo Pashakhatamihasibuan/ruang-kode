@@ -1,0 +1,1337 @@
+{
+ "ds-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Design system bekerja seperti <b>kontrak</b> antara desain dan kode. Desainer memakai komponen dari pustaka Figma, developer memakai komponen dengan nama dan properti yang sama di kode, dan keduanya merujuk <b>token</b> yang sama (misalnya <code>color.action.primary</code>). Saat token diubah di satu tempat, perubahan mengalir ke semua layar. Pustaka komponen saja hanya menyediakan potongan UI; design system menambahkan prinsip, pedoman pemakaian, aksesibilitas, proses kontribusi, dan versi.",
+   "Atomic design adalah cara berpikir, bukan struktur folder wajib. Banyak tim memakai tiga lapis saja: <b>fondasi</b> (token, ikon, tipografi), <b>komponen</b> (tombol, input, kartu), dan <b>pola</b> (formulir login, daftar transaksi, halaman kosong).",
+   "### Praktik terbaik di industri",
+   "Mulai dari masalah nyata tim, bukan dari daftar komponen design system terkenal. Pakai nama yang sama di Figma, kode, dan dokumentasi. Tentukan pemilik (tim inti atau orang yang diberi waktu khusus). Pelajari sistem terbuka seperti Material Design, Carbon, Polaris, dan Primer untuk melihat cara mereka menulis pedoman, bukan untuk menyalin tampilannya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyebut file Figma berisi tombol sebagai design system padahal belum ada token, dokumentasi, dan versi di kode. Membuat komponen terlalu spesifik (\"TombolBayarHalamanCheckout\") sehingga tidak bisa dipakai ulang. Nama berbeda di desain dan kode (\"Primary Button\" lawan <code>BtnMain</code>). Cara memeriksa: ambil satu layar, lalu hitung berapa elemen yang berasal dari sistem dan berapa yang dibuat lokal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda design system dan UI kit?\"</b> dan <b>\"Jelaskan atomic design dengan contoh.\"</b> Jawaban yang kuat menyebut bahwa design system adalah produk internal dengan pengguna (desainer dan developer), dokumentasi, dan proses rilis."
+  ],
+  "cara": [
+   {
+    "t": "Lapisan design system dari kecil ke besar",
+    "d": null,
+    "code": "Fondasi    : warna, tipografi, jarak, radius, bayangan, ikon, motion\n               -> disimpan sebagai token\nAtom       : Label, Ikon, Input, Tombol\nMolekul    : Kolom isian = Label + Input + Teks bantuan + Pesan error\nOrganisme  : Formulir setoran = beberapa Kolom isian + Tombol\nTemplate   : Tata letak halaman setoran (tanpa data nyata)\nHalaman    : Template + data nyata (\"Setor Rp150.000 ke Celengan Liburan\")",
+    "lang": "text"
+   },
+   {
+    "t": "Design system lawan pustaka komponen",
+    "d": null,
+    "code": "Pustaka komponen (UI kit)        Design system\n------------------------------   ------------------------------------\nKumpulan komponen siap pakai     Komponen + token + prinsip + pedoman\nFokus: tampilan                  Fokus: keputusan dan cara memakai\nSering hanya di Figma            Sama di Figma, kode, dan dokumentasi\nTanpa versi dan proses           Ada versi, changelog, kontribusi\nContoh: kit tombol di Figma      Contoh: Material, Carbon, Polaris",
+    "lang": "text"
+   },
+   {
+    "t": "Satu perubahan, mengalir ke semua layar",
+    "d": null,
+    "code": "Keputusan  : warna aksi utama diganti dari teal-700 ke teal-800\nDiubah di  : 1 token  (color.action.primary)\nTerdampak  : Tombol utama, tautan, tab aktif, checkbox tercentang\nLayar      : 42 layar ikut berubah tanpa disentuh satu per satu\nTanpa DS   : developer mencari kode warna di 120 berkas CSS",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Istilah design system",
+    "h": [
+     "Istilah",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Token",
+      "keputusan desain yang diberi nama",
+      "space.200 = 16px"
+     ],
+     [
+      "Komponen",
+      "potongan UI yang dipakai ulang",
+      "Button, TextField"
+     ],
+     [
+      "Varian",
+      "bentuk lain komponen yang sama",
+      "primary, secondary, danger"
+     ],
+     [
+      "State",
+      "kondisi komponen",
+      "hover, fokus, nonaktif, memuat"
+     ],
+     [
+      "Pola",
+      "gabungan komponen untuk tugas tertentu",
+      "formulir login, empty state"
+     ],
+     [
+      "Pedoman",
+      "aturan kapan dan bagaimana memakai",
+      "maksimal satu tombol utama per layar"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kebutuhan design system muncul dari <b>biaya inkonsistensi</b> yang menumpuk. Setiap variasi kecil (warna biru ke-14, tombol versi ke-3) harus dirancang, dikodekan, diuji, dan dirawat terpisah. Saat tim bertambah, jumlah keputusan kecil yang diulang ikut bertambah, dan pengguna merasakan produk yang tidak konsisten. Design system mengubah keputusan berulang itu menjadi keputusan sekali yang dipakai bersama.",
+   "### Praktik terbaik di industri",
+   "Ukur masalahnya dulu sebelum mengusulkan design system: jumlah variasi warna, waktu yang dipakai untuk membangun komponen yang sudah ada, dan jumlah bug tampilan. Hitung perkiraan penghematan dalam jam kerja agar manajemen mudah memutuskan. Untuk tim kecil, mulai dari token dan 5 komponen paling sering dipakai; untuk perusahaan dengan banyak produk, pertimbangkan tim inti khusus.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membangun design system besar untuk produk yang belum menemukan bentuknya, sehingga harus dibongkar berkali-kali. Mengusulkan proyek tanpa angka sehingga dianggap \"proyek desainer\". Menyalin Material Design utuh lalu kesulitan menyesuaikan merek. Jika usulan ditolak, kembali ke data: tunjukkan satu fitur yang lambat dibangun karena tidak ada komponen bersama.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda meyakinkan manajemen untuk berinvestasi di design system?\"</b> Jawab dengan angka audit, perkiraan jam kerja yang dihemat, dan rencana pilot kecil yang hasilnya bisa diukur."
+  ],
+  "cara": [
+   {
+    "t": "Hitung biaya inkonsistensi",
+    "d": null,
+    "code": "Temuan audit aplikasi \"Celengan\" (3 tim, 9 developer)\n  Varian tombol utama   : 3     -> 3x kode, 3x pengujian\n  Komponen modal        : 4     -> rata-rata 2 hari/bangun ulang\n  Bug tampilan per rilis: 11    -> 60% karena gaya tidak seragam\n\nPerkiraan waktu terbuang per bulan\n  Bangun ulang komponen : 4 komponen x 2 hari  = 8 hari\n  Perbaiki bug tampilan : 11 bug x 0,5 hari    = 5,5 hari\n  Total                 : 13,5 hari kerja (~0,7 orang penuh)",
+    "lang": "text"
+   },
+   {
+    "t": "Tanda tim siap atau belum siap",
+    "d": null,
+    "code": "Siap                                   Belum perlu\n------------------------------------   ------------------------------------\n> 1 produk atau > 2 tim UI             1 produk, 1-2 orang\nVariasi gaya terus bertambah           Desain masih berubah total tiap bulan\nFitur sama dibangun ulang berkali-kali Belum ada pengguna nyata\nAda orang yang bisa merawat            Tidak ada waktu untuk merawat",
+    "lang": "text"
+   },
+   {
+    "t": "Usulan satu halaman untuk manajemen",
+    "d": null,
+    "code": "Masalah : 13,5 hari kerja/bulan terbuang untuk membangun ulang dan\n          memperbaiki tampilan yang tidak seragam.\nUsulan  : design system mini (token + 5 komponen inti) dalam 8 minggu,\n          dipilot di halaman Setoran.\nBiaya   : 1 desainer + 1 developer, 50% waktu selama 8 minggu.\nUkuran  : waktu bangun fitur, jumlah bug tampilan, % layar memakai\n          komponen sistem. Ditinjau ulang setelah pilot.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Manfaat dan biaya design system",
+    "h": [
+     "Manfaat",
+     "Biaya"
+    ],
+    "r": [
+     [
+      "Konsistensi tampilan dan perilaku",
+      "Waktu membangun fondasi di awal"
+     ],
+     [
+      "Fitur baru lebih cepat dibangun",
+      "Perawatan terus-menerus (bukan proyek sekali jadi)"
+     ],
+     [
+      "Aksesibilitas diperbaiki sekali untuk semua",
+      "Proses kontribusi dan tinjauan"
+     ],
+     [
+      "Onboarding anggota baru lebih cepat",
+      "Risiko terlalu kaku bila tata kelola buruk"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Audit visual mengubah kesan \"tampilan kita berantakan\" menjadi <b>data</b>. Caranya: kumpulkan semua contoh setiap jenis elemen (tombol, input, warna, ukuran huruf, ikon, bayangan) dari seluruh layar, kelompokkan yang mirip, lalu hitung. Untuk kode, warna dan ukuran huruf bisa dihitung otomatis dengan alat seperti CSS Stats atau dengan mencari nilai unik di berkas CSS. Hasilnya menjadi daftar kandidat token dan komponen.",
+   "### Praktik terbaik di industri",
+   "Libatkan developer sejak audit agar daftar komponen sesuai dengan kode yang ada. Wawancarai 5–8 pengguna sistem (desainer dan developer) untuk tahu masalah terbesar mereka. Pilih pilot yang <b>terlihat</b> tetapi <b>tidak terlalu berisiko</b>, misalnya halaman profil atau pengaturan. Tulis kriteria sukses pilot sebelum mulai (misalnya \"waktu bangun halaman turun 30%\").",
+   "### Kesalahan umum dan cara men-debug",
+   "Audit hanya di Figma padahal yang dipakai pengguna adalah kode produksi yang sering berbeda. Langsung menyeragamkan semua variasi tanpa bertanya kenapa variasi itu ada (kadang ada alasan bisnis). Pilot di fitur paling kritis (checkout) sehingga satu masalah kecil membuat proyek dihentikan. Jika hasil audit membingungkan, kelompokkan dulu per kategori dan urutkan menurut frekuensi pemakaian.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda memulai design system di produk yang sudah berjalan?\"</b> Jawaban yang baik: audit, prioritas berdasarkan frekuensi, pilot dengan kriteria sukses, lalu perluas bertahap."
+  ],
+  "cara": [
+   {
+    "t": "Lembar audit visual",
+    "d": null,
+    "code": "Kategori       Ditemukan   Kandidat baku   Catatan\n-------------  ---------   -------------   ---------------------------------\nWarna biru     14          3               600 aksi, 700 hover, 100 latar\nUkuran huruf   11          6               skala 1,25: 12,14,16,20,25,31\nTombol         9 gaya      3 varian        primary, secondary, danger\nRadius         7           3               4, 8, 16\nBayangan       6           2               kartu, modal\nIkon           3 gaya      1               garis 1,75px, grid 24",
+    "lang": "text"
+   },
+   {
+    "t": "Prioritaskan komponen menurut frekuensi",
+    "d": null,
+    "code": "Komponen      Muncul di layar   Variasi   Prioritas\n------------  ---------------   -------   ---------\nTombol        42 / 45           9         1\nInput teks    30 / 45           5         2\nKartu         28 / 45           6         3\nModal         12 / 45           4         4\nTabel         5 / 45            2         nanti",
+    "lang": "text"
+   },
+   {
+    "t": "Rencana pilot dengan kriteria sukses",
+    "d": null,
+    "code": "Pilot      : halaman Profil (6 layar, risiko rendah, sering dikunjungi)\nLama       : 3 minggu\nKomponen   : Tombol, Input teks, Kartu + token warna, huruf, jarak\nUkuran     : - waktu bangun layar baru (target turun 30%)\n             - jumlah gaya lokal di halaman Profil (target 0)\n             - umpan balik 6 desainer & developer (target >= 4 dari 5)\nKeputusan  : lanjut ke halaman Setoran bila 2 dari 3 target tercapai",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga cara memulai",
+    "h": [
+     "Pendekatan",
+     "Cocok untuk",
+     "Risiko"
+    ],
+    "r": [
+     [
+      "Dari nol",
+      "produk baru",
+      "tidak teruji di layar nyata"
+     ],
+     [
+      "Dari desain yang ada",
+      "produk berjalan",
+      "membawa kebiasaan lama"
+     ],
+     [
+      "Mengadopsi sistem terbuka",
+      "tim kecil, waktu sempit",
+      "sulit menyesuaikan merek"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Prinsip desain berfungsi sebagai <b>alat pemutus</b> saat ada dua pilihan yang sama-sama masuk akal. Prinsip yang berguna punya sisi yang dikorbankan, misalnya \"jelas lebih dulu, baru indah\" berarti kita rela memakai label yang panjang demi kejelasan. Tone of voice bekerja dengan cara yang sama untuk kata-kata: suara produk tetap sama, tetapi nadanya menyesuaikan situasi (merayakan target tercapai lawan menyampaikan transaksi gagal).",
+   "### Praktik terbaik di industri",
+   "Batasi 3–5 prinsip, masing-masing dengan contoh \"lakukan\" dan \"hindari\". Uji prinsip dengan kasus nyata: apakah prinsip ini membantu memutuskan desain minggu lalu? Buat pedoman microcopy dengan daftar kata baku (\"Setor\", bukan bergantian \"Tabung\", \"Simpan\", \"Masukkan\"), sapaan yang konsisten (kamu atau Anda), dan pola pesan error: apa yang terjadi, kenapa, dan apa yang bisa dilakukan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Prinsip terlalu umum (\"sederhana\", \"indah\") sehingga tidak pernah dipakai memutuskan apa pun. Nada lucu di pesan error transaksi uang. Kata yang sama punya arti berbeda di dua layar. Untuk menguji, minta dua desainer memakai prinsip untuk memilih antara dua desain: jika jawabannya berbeda, prinsipnya belum cukup jelas.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Beri contoh prinsip desain yang membantu Anda memutuskan.\"</b> dan <b>\"Bagaimana menulis pesan error yang baik?\"</b> Bawa contoh sebelum-sesudah microcopy dari portofolio Anda."
+  ],
+  "cara": [
+   {
+    "t": "Prinsip yang bisa dipakai memutuskan",
+    "d": null,
+    "code": "Prinsip                          Artinya kita rela...\n-------------------------------  ---------------------------------------\n1. Uang orang itu serius         memakai angka pasti, bukan \"sekitar\"\n2. Jelas lebih dulu, baru indah  label panjang daripada ikon misterius\n3. Satu langkah, satu keputusan  menambah layar daripada memadatkan",
+    "lang": "text"
+   },
+   {
+    "t": "Satu suara, nada berbeda",
+    "d": null,
+    "code": "Situasi              Nada         Contoh\n-------------------  -----------  --------------------------------------\nTarget tercapai      merayakan    \"Celengan Liburan penuh! Saatnya\n                                   rencanakan perjalananmu.\"\nSetoran berhasil     ringkas      \"Rp150.000 masuk ke Celengan Liburan.\"\nTransaksi gagal      tenang,      \"Setoran belum berhasil karena saldo\n                     jelas         kurang. Isi saldo atau ubah nominal.\"\nAkun terkunci        serius       \"Akun dikunci sementara setelah 5 kali\n                                   salah PIN. Coba lagi dalam 30 menit.\"",
+    "lang": "text"
+   },
+   {
+    "t": "Pola pesan error dan kata baku",
+    "d": null,
+    "code": "Pesan error = apa yang terjadi + kenapa + apa yang bisa dilakukan\n\nBuruk : \"Error 402. Gagal.\"\nBaik  : \"Setoran belum berhasil karena saldo kurang.\n         Isi saldo atau ubah nominal.\"\n\nKata baku\n  Pakai \"Setor\"        bukan  Tabung / Simpan / Masukkan\n  Pakai \"Celengan\"     bukan  Pot / Kantong / Wadah\n  Sapaan \"kamu\"        di semua layar, termasuk email",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pedoman microcopy",
+    "h": [
+     "Elemen",
+     "Aturan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Tombol",
+      "kata kerja spesifik",
+      "Setor sekarang, bukan OK"
+     ],
+     [
+      "Judul",
+      "jelaskan tujuan layar",
+      "Atur target celengan"
+     ],
+     [
+      "Error",
+      "apa, kenapa, solusi",
+      "Nominal minimal Rp10.000. Ubah nominal."
+     ],
+     [
+      "Empty state",
+      "jelaskan dan ajak bertindak",
+      "Belum ada celengan. Buat celengan pertama."
+     ],
+     [
+      "Konfirmasi hapus",
+      "sebut akibatnya",
+      "Hapus celengan? Riwayat setoran ikut terhapus."
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ikon yang konsisten dibangun di atas <b>grid</b> yang sama (misalnya 24×24 dengan area aman 2px), tebal garis yang sama, dan sudut yang sama. Di kode, ikon SVG memakai <code>currentColor</code> sehingga warnanya mengikuti teks di sekitarnya, dan ukurannya diatur lewat token. Motion juga dibakukan: <b>durasi</b> (cepat untuk umpan balik kecil, lebih lama untuk perpindahan besar) dan <b>easing</b> (kurva percepatan). <code>prefers-reduced-motion</code> adalah media query yang aktif saat pengguna meminta animasi dikurangi di pengaturan sistem operasinya.",
+   "### Praktik terbaik di industri",
+   "Pakai satu set ikon (misalnya Lucide, Material Symbols, atau buatan sendiri) dan jangan mencampur gaya. Ikon tanpa teks wajib punya label untuk pembaca layar. Motion sebaiknya punya tujuan: menunjukkan asal dan tujuan elemen, memberi umpan balik, atau menarik perhatian pada perubahan. Durasi umum: 100–150 ms untuk umpan balik kecil, 200–300 ms untuk panel dan modal.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur ikon garis dan ikon isi di satu layar. Ikon diwarnai dengan kode warna tetap sehingga tidak ikut berubah di mode gelap. Animasi lebih dari 500 ms yang membuat aplikasi terasa lambat. Mengabaikan <code>prefers-reduced-motion</code>. Untuk menguji, aktifkan \"Kurangi gerakan\" di pengaturan sistem lalu periksa apakah animasi besar berhenti.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda memastikan ikon konsisten di seluruh produk?\"</b> dan <b>\"Kapan animasi membantu, kapan mengganggu?\"</b> Sebut grid ikon, satu sumber pustaka, token durasi, dan aksesibilitas gerak."
+  ],
+  "cara": [
+   {
+    "t": "Token ukuran ikon dan motion",
+    "d": null,
+    "code": ":root {\n  --icon-size-sm: 16px;\n  --icon-size-md: 24px;\n  --icon-stroke: 1.75;\n\n  --motion-duration-fast: 120ms;    /* umpan balik kecil: hover, tekan */\n  --motion-duration-base: 220ms;    /* panel, modal */\n  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Ikon mengikuti warna teks",
+    "d": null,
+    "code": ".ikon {\n  width: var(--icon-size-md);\n  height: var(--icon-size-md);\n  stroke: currentColor;              /* ikut warna teks induknya */\n  stroke-width: var(--icon-stroke);\n  fill: none;\n  flex-shrink: 0;\n}\n.tautan-bahaya { color: #B42318; }   /* ikon di dalamnya ikut merah */",
+    "lang": "css"
+   },
+   {
+    "t": "Hormati pengguna yang meminta gerak dikurangi",
+    "d": null,
+    "code": ".panel {\n  transition: transform var(--motion-duration-base) var(--motion-easing-standard);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .panel {\n    transition-duration: 1ms;        /* tetap berpindah, tanpa animasi panjang */\n  }\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pedoman motion",
+    "h": [
+     "Jenis gerak",
+     "Durasi",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Umpan balik kecil",
+      "100–150 ms",
+      "hover, tombol ditekan"
+     ],
+     [
+      "Elemen masuk/keluar",
+      "200–300 ms",
+      "modal, panel samping, toast"
+     ],
+     [
+      "Perpindahan halaman",
+      "300–400 ms",
+      "transisi layar di aplikasi mobile"
+     ],
+     [
+      "Gerak dikurangi",
+      "≈ 0 ms atau fade",
+      "saat prefers-reduced-motion: reduce"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Token tiga lapis bekerja dengan <b>alias</b>: token semantik tidak menyimpan nilai, tetapi menunjuk ke token primitif dengan sintaks <code>{teal.700}</code>. Alat seperti Style Dictionary <b>menyelesaikan</b> alias itu saat membangun, lalu menulis nilai akhirnya ke CSS, Android, atau iOS. Karena komponen hanya memakai token semantik, mengganti merek atau tema cukup dengan mengubah ke mana alias menunjuk.",
+   "Dalam format DTCG, setiap token adalah objek dengan <code>$value</code> dan biasanya <code>$type</code> (<code>color</code>, <code>dimension</code>, <code>fontFamily</code>, <code>duration</code>, dan lainnya). <code>$type</code> bisa ditulis di grup agar diwariskan ke semua token di dalamnya.",
+   "### Praktik terbaik di industri",
+   "Nama primitif menggambarkan <b>nilai</b> (<code>teal.700</code>), nama semantik menggambarkan <b>peran</b> (<code>color.action.primary</code>), nama token komponen menggambarkan <b>tempat</b> (<code>button.primary.bg</code>). Pola nama umum: kategori.peran.varian.state, misalnya <code>color.text.muted</code> atau <code>color.action.primary.hover</code>. Komponen tidak boleh merujuk primitif langsung. Tambahkan <code>$description</code> untuk token yang perannya tidak jelas dari nama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama semantik yang menyebut nilai (<code>color.blue-button</code>), sehingga salah saat merek berganti warna. Alias melingkar (A menunjuk B, B menunjuk A). Alias ke token yang tidak ada karena salah ketik. Terlalu banyak token komponen sehingga sulit dirawat. Jalankan alat build token: biasanya ia melaporkan alias yang tidak terselesaikan beserta nama tokennya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda token primitif dan semantik?\"</b> dan <b>\"Bagaimana token membantu mode gelap atau multi-brand?\"</b> Tunjukkan contoh satu token semantik yang menunjuk primitif berbeda di dua tema."
+  ],
+  "cara": [
+   {
+    "t": "Lapis 1: primitif menyimpan nilai",
+    "d": null,
+    "code": "{\n  \"teal\": {\n    \"$type\": \"color\",\n    \"700\": { \"$value\": \"#0F766E\" },\n    \"300\": { \"$value\": \"#5EEAD4\" }\n  },\n  \"gray\": {\n    \"$type\": \"color\",\n    \"50\":  { \"$value\": \"#F6F7F5\" },\n    \"900\": { \"$value\": \"#1C1B19\" }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Lapis 2: semantik menunjuk primitif dengan alias",
+    "d": null,
+    "code": "{\n  \"color\": {\n    \"$type\": \"color\",\n    \"bg\":     { \"$value\": \"{gray.50}\" },\n    \"text\":   { \"default\": { \"$value\": \"{gray.900}\" } },\n    \"action\": {\n      \"primary\": {\n        \"$value\": \"{teal.700}\",\n        \"$description\": \"Warna tombol utama, tautan, dan elemen aktif\"\n      }\n    }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Lapis 3: token komponen dan hasil akhirnya di CSS",
+    "d": null,
+    "code": "/* button.primary.bg -> {color.action.primary} -> {teal.700} */\n:root {\n  --teal-700: #0F766E;\n  --color-action-primary: var(--teal-700);\n  --button-primary-bg: var(--color-action-primary);\n}\n.btn-primary { background: var(--button-primary-bg); }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga lapis token",
+    "h": [
+     "Lapis",
+     "Nama menggambarkan",
+     "Contoh",
+     "Dipakai oleh"
+    ],
+    "r": [
+     [
+      "Primitif",
+      "nilai",
+      "teal.700 = #0F766E",
+      "token semantik"
+     ],
+     [
+      "Semantik",
+      "peran",
+      "color.action.primary",
+      "komponen"
+     ],
+     [
+      "Komponen",
+      "tempat di komponen",
+      "button.primary.bg",
+      "satu komponen"
+     ]
+    ]
+   },
+   {
+    "c": "Tipe token DTCG yang sering dipakai",
+    "h": [
+     "$type",
+     "Contoh $value"
+    ],
+    "r": [
+     [
+      "color",
+      "#0F766E (format 2025.10: objek colorSpace, components, hex)"
+     ],
+     [
+      "dimension",
+      "16px (format 2025.10: value 16, unit px)"
+     ],
+     [
+      "fontFamily",
+      "[\"Inter\", \"sans-serif\"]"
+     ],
+     [
+      "fontWeight",
+      "600"
+     ],
+     [
+      "duration",
+      "200ms (format 2025.10: value 200, unit ms)"
+     ],
+     [
+      "cubicBezier",
+      "[0.2, 0, 0, 1]"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Rasio kontras WCAG dihitung dari <b>luminans relatif</b> kedua warna: (L terang + 0,05) / (L gelap + 0,05). Luminans dihitung dari nilai merah, hijau, dan biru setelah dikoreksi gamma, dengan bobot berbeda karena mata lebih peka terhadap hijau. Hasilnya dari 1:1 (warna sama) sampai 21:1 (hitam di atas putih). Warna fungsional (sukses, peringatan, bahaya, info) biasanya punya beberapa tingkat: latar terang, garis, ikon, dan teks, masing-masing dengan kontras yang dicek.",
+   "### Praktik terbaik di industri",
+   "Simpan <b>pasangan</b> warna yang sudah dicek, bukan warna lepas: misalnya <code>color.danger.text</code> di atas <code>color.danger.bg</code> dengan rasio tercatat. Target WCAG 2.2 AA: teks normal 4,5:1, teks besar (≥ 24px atau ≥ 18,66px tebal) 3:1, komponen UI dan grafik 3:1. Tampilkan rasio kontras di dokumentasi token. Uji juga dengan simulasi buta warna.",
+   "### Kesalahan umum dan cara men-debug",
+   "Teks abu-abu muda di atas putih yang terlihat elegan tetapi rasionya 2,8:1. Warna kuning peringatan sebagai teks di atas putih. Status hanya dibedakan dengan warna (merah/hijau) tanpa ikon atau teks. Mengecek kontras di Figma tetapi di kode warna diberi opasitas sehingga hasilnya berbeda. Pakai alat cek kontras di DevTools browser atau plugin Figma, dan cek warna akhir yang tampil.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Berapa rasio kontras minimal untuk teks?\"</b> dan <b>\"Bagaimana Anda menyampaikan status tanpa bergantung pada warna?\"</b> Menghafal 4,5:1 dan 3:1 adalah dasar; yang membedakan adalah kebiasaan mencatat pasangan warna di sistem."
+  ],
+  "cara": [
+   {
+    "t": "Hitung kontras langkah demi langkah",
+    "d": null,
+    "code": "Teks #0F766E di atas latar #FFFFFF\n\n1. Ubah ke 0-1      : R=15/255=0,059  G=118/255=0,463  B=110/255=0,431\n2. Koreksi gamma    : R=0,005  G=0,181  B=0,156\n3. Luminans         : 0,2126*R + 0,7152*G + 0,0722*B = 0,142\n4. Putih            : luminans = 1,0\n5. Rasio            : (1,0 + 0,05) / (0,142 + 0,05) = 5,47 : 1\nHasil               : lulus AA teks normal (>= 4,5)",
+    "lang": "text"
+   },
+   {
+    "t": "Pasangan warna fungsional yang sudah dicek",
+    "d": null,
+    "code": "Peran       Teks / Latar            Rasio    AA teks normal\n----------  ----------------------  -------  --------------\nBahaya      #B42318 / #FFFFFF       6,6:1    lulus\nBahaya      #B42318 / #FEF3F2       6,1:1    lulus\nPeringatan  #B54708 / #FFFAEB       5,2:1    lulus\nPeringatan  #FDB022 / #FFFFFF       1,8:1    GAGAL (pakai hanya untuk ikon besar + teks gelap)\nSukses      #067647 / #ECFDF3       5,4:1    lulus",
+    "lang": "text"
+   },
+   {
+    "t": "Jangan andalkan warna saja",
+    "d": null,
+    "code": "Buruk : saldo merah = minus, saldo hijau = plus\n\nBaik  : [ikon panah turun] -Rp50.000  (teks \"keluar\")\n        [ikon panah naik]  +Rp150.000 (teks \"masuk\")\n\nGrafik: garis target putus-putus, garis realisasi utuh,\n        label langsung di ujung garis, bukan hanya legenda warna",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Syarat kontras WCAG 2.2",
+    "h": [
+     "Elemen",
+     "AA",
+     "AAA"
+    ],
+    "r": [
+     [
+      "Teks normal",
+      "4,5:1",
+      "7:1"
+     ],
+     [
+      "Teks besar (≥ 24px, atau ≥ 18,66px tebal)",
+      "3:1",
+      "4,5:1"
+     ],
+     [
+      "Komponen UI dan garis fokus",
+      "3:1",
+      "–"
+     ],
+     [
+      "Grafik dan ikon informatif",
+      "3:1",
+      "–"
+     ],
+     [
+      "Teks pada elemen nonaktif",
+      "tidak disyaratkan",
+      "–"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Skala tipografi modular mengalikan ukuran dasar dengan rasio tetap: 16 × 1,25 = 20, × 1,25 = 25, dan seterusnya. Rasio kecil (1,125–1,2) cocok untuk aplikasi padat; rasio besar (1,333–1,5) cocok untuk situs bacaan. <code>rem</code> dihitung dari ukuran huruf akar (bawaannya 16px), sehingga ikut membesar saat pengguna menaikkan ukuran huruf di browser. <code>clamp(min, ideal, maks)</code> membuat ukuran tumbuh mulus mengikuti lebar layar tanpa melewati batas.",
+   "Skala jarak 4/8 dipilih karena mudah dibagi dan cocok dengan kepadatan layar umum (1x, 1,5x, 2x, 3x), sehingga garis tetap tajam.",
+   "### Praktik terbaik di industri",
+   "Tetapkan token tipografi sebagai <b>gaya lengkap</b> (ukuran, line-height, tebal, jarak huruf), misalnya <code>text.body.md</code>, bukan hanya ukuran. Line-height mengecil untuk judul besar (1,2) dan lebih lega untuk teks isi (1,5). Batasi lebar teks isi dengan <code>max-width: 65ch</code>. Pakai angka tabular (<code>font-variant-numeric: tabular-nums</code>) untuk tabel dan nominal uang agar angka sejajar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Ukuran huruf dalam <code>px</code> di seluruh situs sehingga pengaturan ukuran huruf pengguna diabaikan. Jarak \"kira-kira\" seperti 13px dan 18px yang tidak ada di skala. Judul terlalu banyak tingkat (tujuh ukuran berbeda di satu halaman). Untuk menguji, naikkan ukuran huruf browser ke 200% dan periksa apakah teks terpotong atau tumpang tindih.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memakai rem daripada px?\"</b> dan <b>\"Bagaimana Anda menentukan skala tipografi?\"</b> Tunjukkan bahwa keputusan Anda berasal dari rasio dan kebutuhan keterbacaan, bukan selera."
+  ],
+  "cara": [
+   {
+    "t": "Bangun skala dengan rasio 1,25",
+    "d": null,
+    "code": ":root {\n  --font-size-100: 0.8rem;    /* 12.8px keterangan */\n  --font-size-200: 1rem;      /* 16px   teks isi */\n  --font-size-300: 1.25rem;   /* 20px   subjudul */\n  --font-size-400: 1.563rem;  /* 25px   judul bagian */\n  --font-size-500: 1.953rem;  /* 31px   judul halaman */\n  --font-size-600: clamp(1.953rem, 1.5rem + 2vw, 2.441rem); /* hero */\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Token gaya teks lengkap",
+    "d": null,
+    "code": ":root {\n  --line-height-tight: 1.2;\n  --line-height-body: 1.5;\n}\n.text-body-md {\n  font-size: var(--font-size-200);\n  line-height: var(--line-height-body);\n  max-width: 65ch;\n}\n.text-heading-lg {\n  font-size: var(--font-size-500);\n  line-height: var(--line-height-tight);\n  font-weight: 700;\n  letter-spacing: -0.01em;\n}\n.nominal { font-variant-numeric: tabular-nums; }",
+    "lang": "css"
+   },
+   {
+    "t": "Skala jarak 4/8 dipakai di komponen",
+    "d": null,
+    "code": ":root {\n  --space-050: 4px;\n  --space-100: 8px;\n  --space-150: 12px;\n  --space-200: 16px;\n  --space-300: 24px;\n  --space-400: 32px;\n}\n.kartu {\n  padding: var(--space-300);\n  display: grid;\n  gap: var(--space-100);\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rasio skala tipografi",
+    "h": [
+     "Rasio",
+     "Nama",
+     "16px menjadi",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "1,125",
+      "major second",
+      "18 → 20 → 23",
+      "dashboard padat"
+     ],
+     [
+      "1,2",
+      "minor third",
+      "19 → 23 → 28",
+      "aplikasi umum"
+     ],
+     [
+      "1,25",
+      "major third",
+      "20 → 25 → 31",
+      "aplikasi dan situs"
+     ],
+     [
+      "1,333",
+      "perfect fourth",
+      "21 → 28 → 38",
+      "situs konten, blog"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-4-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Variabel CSS (custom property) dihitung <b>saat dipakai</b>, bukan saat ditulis. Jadi ketika atribut <code>data-theme=\"dark\"</code> dipasang di elemen <code>&lt;html&gt;</code>, semua <code>var(--color-bg)</code> di bawahnya langsung membaca nilai baru dari blok <code>[data-theme=dark]</code>, dan browser menggambar ulang. Media query <code>prefers-color-scheme: dark</code> membaca pengaturan sistem operasi pengguna. Fungsi <code>light-dark(terang, gelap)</code> memilih salah satu dari dua nilai berdasarkan properti <code>color-scheme</code>, dan sudah didukung semua browser utama sejak 2024.",
+   "### Praktik terbaik di industri",
+   "Ikuti pengaturan sistem secara bawaan, lalu beri pilihan manual (Terang, Gelap, Ikuti sistem) yang disimpan. Pasang <code>color-scheme: light dark</code> agar scrollbar dan kontrol form bawaan ikut gelap. Di mode gelap, pakai abu-abu gelap (sekitar #121212–#1E1E1E) untuk latar, tunjukkan kedalaman dengan permukaan yang <b>lebih terang</b> (bukan bayangan), turunkan saturasi warna aksen, dan cek ulang semua pasangan kontras.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hitam murni dengan teks putih murni yang menyilaukan. Komponen memakai warna primitif langsung sehingga tidak ikut berganti. Gambar logo gelap yang hilang di latar gelap. Tema berkedip putih sesaat ketika halaman dimuat karena tema baru dipasang setelah CSS tampil. Debug dengan DevTools: fitur \"Emulate CSS prefers-color-scheme\" di panel Rendering, lalu cari elemen yang warnanya tidak berubah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda merancang mode gelap di design system?\"</b> Jawaban kuat: hanya token semantik yang diganti, komponen tidak disentuh, kontras dicek ulang, dan ada pilihan ikuti sistem."
+  ],
+  "cara": [
+   {
+    "t": "Tema gelap hanya mengganti token semantik",
+    "d": null,
+    "code": ":root {\n  color-scheme: light dark;\n  --color-bg: #F6F7F5;\n  --color-surface: #FFFFFF;\n  --color-text: #1C1B19;\n  --color-action: #0F766E;\n}\n[data-theme=dark] {\n  --color-bg: #121413;\n  --color-surface: #1D201F;      /* permukaan lebih terang = lebih \"tinggi\" */\n  --color-text: #ECEDEA;\n  --color-action: #5EEAD4;       /* aksen lebih terang agar kontras cukup */\n}\nbody { background: var(--color-bg); color: var(--color-text); }",
+    "lang": "css"
+   },
+   {
+    "t": "Ikuti pengaturan sistem bila pengguna belum memilih",
+    "d": null,
+    "code": "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=light]) {\n    --color-bg: #121413;\n    --color-surface: #1D201F;\n    --color-text: #ECEDEA;\n    --color-action: #5EEAD4;\n  }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Cara singkat dengan light-dark()",
+    "d": null,
+    "code": ":root { color-scheme: light dark; }\n[data-theme=light] { color-scheme: light; }\n[data-theme=dark]  { color-scheme: dark; }\n\n:root {\n  --color-bg:      light-dark(#F6F7F5, #121413);\n  --color-surface: light-dark(#FFFFFF, #1D201F);\n  --color-text:    light-dark(#1C1B19, #ECEDEA);\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penyesuaian di mode gelap",
+    "h": [
+     "Aspek",
+     "Mode terang",
+     "Mode gelap"
+    ],
+    "r": [
+     [
+      "Latar",
+      "abu-abu sangat muda",
+      "abu-abu sangat gelap, bukan #000"
+     ],
+     [
+      "Kedalaman",
+      "bayangan",
+      "permukaan lebih terang"
+     ],
+     [
+      "Warna aksen",
+      "tingkat 600–700",
+      "tingkat 200–300, saturasi lebih rendah"
+     ],
+     [
+      "Teks isi",
+      "hampir hitam",
+      "hampir putih (sekitar 87% terang)"
+     ],
+     [
+      "Gambar dan logo",
+      "versi standar",
+      "versi terang atau latar transparan dicek"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-4-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Berkas token DTCG adalah <b>satu sumber kebenaran</b>. Alat build seperti Style Dictionary membacanya, menyelesaikan alias, lalu menjalankan <b>transformasi</b> (misalnya mengubah warna ke format Android atau <code>dimension</code> ke <code>rem</code>) dan menulis <b>output</b> untuk setiap platform: variabel CSS, berkas Kotlin atau XML untuk Android, Swift untuk iOS. Tokens Studio dan Figma Variables menyinkronkan berkas yang sama ke Figma, sehingga desainer dan developer memakai nilai identik.",
+   "Spesifikasi DTCG versi stabil pertama (<b>2025.10</b>) memakai <code>$value</code> berbentuk objek untuk beberapa tipe: warna <code>{colorSpace, components, hex}</code> dan dimensi <code>{value, unit}</code>. Banyak berkas lama masih memakai bentuk teks seperti <code>\"#2563EB\"</code> dan <code>\"16px\"</code>; alat modern umumnya membaca keduanya.",
+   "### Praktik terbaik di industri",
+   "Simpan berkas token di repositori Git dengan pull request dan tinjauan, sama seperti kode. Bangun output secara otomatis di CI dan terbitkan sebagai paket (misalnya npm) dengan versi. Pisahkan berkas per tema atau brand (<code>tokens-dasar.json</code>, <code>tokens-gelap.json</code>). Jangan pernah menyunting output yang dihasilkan secara manual.",
+   "### Kesalahan umum dan cara men-debug",
+   "Desainer mengubah token di Figma tetapi tidak disinkronkan ke Git, sehingga desain dan kode berbeda. Mencampur bentuk lama dan baru tanpa sadar alat yang dipakai belum mendukung salah satunya. Menyunting CSS hasil build lalu hilang saat build berikutnya. Jika nilai di aplikasi berbeda dengan Figma, telusuri: nilai di berkas token, hasil build, lalu versi paket yang dipakai aplikasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menjaga token Figma dan kode tetap sama?\"</b> Jawab dengan alur: satu berkas DTCG di Git, sinkron ke Figma, build otomatis ke tiap platform, rilis berversi."
+  ],
+  "cara": [
+   {
+    "t": "Satu token dalam format DTCG 2025.10",
+    "d": null,
+    "code": "{\n  \"color\": {\n    \"blue\": {\n      \"600\": {\n        \"$type\": \"color\",\n        \"$value\": {\n          \"colorSpace\": \"srgb\",\n          \"components\": [0.145, 0.388, 0.922],\n          \"hex\": \"#2563EB\"\n        }\n      }\n    }\n  },\n  \"space\": {\n    \"200\": { \"$type\": \"dimension\", \"$value\": { \"value\": 16, \"unit\": \"px\" } }\n  },\n  \"motion\": {\n    \"fast\": { \"$type\": \"duration\", \"$value\": { \"value\": 120, \"unit\": \"ms\" } }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Alur dari satu berkas ke banyak platform",
+    "d": null,
+    "code": "tokens.json (Git, ditinjau lewat pull request)\n   |\n   |-- sinkron --> Figma Variables / Tokens Studio  (desainer)\n   |\n   '-- build di CI (Style Dictionary)\n          |-- web     : tokens.css   --color-blue-600: #2563eb;\n          |-- android : colors.xml   <color name=\"color_blue_600\">#FF2563EB</color>\n          '-- ios     : Tokens.swift static let colorBlue600 = UIColor(...)\n   |\n   '-- rilis paket @celengan/tokens v2.3.0",
+    "lang": "text"
+   },
+   {
+    "t": "Hasil build untuk web",
+    "d": null,
+    "code": "/* Dihasilkan otomatis dari tokens.json. Jangan disunting manual. */\n:root {\n  --color-blue-600: #2563eb;\n  --space-200: 1rem;\n  --motion-fast: 120ms;\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat token",
+    "h": [
+     "Alat",
+     "Peran"
+    ],
+    "r": [
+     [
+      "Figma Variables",
+      "menyimpan token di Figma, dengan mode (tema/brand)"
+     ],
+     [
+      "Tokens Studio",
+      "plugin Figma; sinkron token dengan repositori Git"
+     ],
+     [
+      "Style Dictionary",
+      "membangun token menjadi output tiap platform"
+     ],
+     [
+      "CI (misalnya GitHub Actions)",
+      "build dan rilis paket token otomatis"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Browser menerapkan state tombol lewat <b>pseudo-class</b>: <code>:hover</code> (kursor di atas), <code>:active</code> (sedang ditekan), <code>:focus-visible</code> (fokus yang perlu terlihat, biasanya dari keyboard), dan <code>:disabled</code>. Berbeda dengan <code>:focus</code>, <code>:focus-visible</code> tidak menampilkan cincin fokus saat tombol diklik dengan mouse, tetapi menampilkannya saat dicapai dengan Tab. <code>aria-busy=\"true\"</code> memberi tahu pembaca layar bahwa elemen sedang memuat.",
+   "### Praktik terbaik di industri",
+   "Gunakan elemen <code>&lt;button&gt;</code> asli agar keyboard, fokus, dan pembaca layar bekerja tanpa usaha tambahan. Buat varian dengan <b>kelas pengubah</b> (<code>btn btn-primary btn-sm</code>) yang merujuk token komponen. Tinggi tombol minimal 44px untuk sentuh (WCAG 2.2 AA mensyaratkan target minimal 24×24px, dan 44px adalah praktik yang lebih aman). Saat memuat, pertahankan lebar tombol dan labelnya agar tata letak tidak melompat. Batasi satu tombol utama per layar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>&lt;div&gt;</code> sebagai tombol sehingga tidak bisa difokus dan tidak merespons Enter. Menghapus outline dengan <code>outline: none</code> tanpa pengganti. Tombol nonaktif tanpa penjelasan kenapa. Warna hover hanya sedikit berbeda sehingga tidak terlihat. Uji dengan menekan Tab di seluruh halaman: setiap tombol harus terlihat jelas saat difokus.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"State apa saja yang harus dimiliki tombol?\"</b> dan <b>\"Apa beda :focus dan :focus-visible?\"</b> Desainer yang menyerahkan desain tombol tanpa state fokus dan memuat dianggap belum lengkap."
+  ],
+  "cara": [
+   {
+    "t": "Dasar tombol dari token",
+    "d": null,
+    "code": ":root {\n  --button-radius: 8px;\n  --button-height-md: 44px;\n  --button-primary-bg: #0F766E;\n  --button-primary-bg-hover: #115E59;\n  --button-primary-text: #FFFFFF;\n}\n.btn {\n  min-height: var(--button-height-md);\n  padding: 0 20px;\n  border: 0;\n  border-radius: var(--button-radius);\n  font: 600 1rem/1 system-ui, sans-serif;\n  cursor: pointer;\n}\n.btn-primary { background: var(--button-primary-bg); color: var(--button-primary-text); }",
+    "lang": "css"
+   },
+   {
+    "t": "Semua state dalam satu tempat",
+    "d": null,
+    "code": ".btn-primary:hover    { background: var(--button-primary-bg-hover); }\n.btn-primary:active   { transform: translateY(1px); }\n.btn:focus-visible    { outline: 3px solid #1C1B19; outline-offset: 2px; }\n.btn:disabled         { opacity: 0.5; cursor: not-allowed; }\n.btn[aria-busy=true]  { cursor: progress; }",
+    "lang": "css"
+   },
+   {
+    "t": "Varian dan ukuran dengan kelas pengubah",
+    "d": null,
+    "code": "<button class=\"btn btn-primary\" type=\"button\">Setor sekarang</button>\n<button class=\"btn btn-secondary\" type=\"button\">Batal</button>\n<button class=\"btn btn-danger btn-sm\" type=\"button\">Hapus celengan</button>\n<button class=\"btn btn-primary\" type=\"button\" aria-busy=\"true\" disabled>\n  Menyimpan...\n</button>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "State tombol",
+    "h": [
+     "State",
+     "Pemicu",
+     "Tampilan umum"
+    ],
+    "r": [
+     [
+      "Default",
+      "–",
+      "warna token utama"
+     ],
+     [
+      "Hover",
+      ":hover",
+      "sedikit lebih gelap"
+     ],
+     [
+      "Fokus",
+      ":focus-visible",
+      "outline 2–3px yang kontras 3:1"
+     ],
+     [
+      "Ditekan",
+      ":active",
+      "lebih gelap atau turun 1px"
+     ],
+     [
+      "Nonaktif",
+      ":disabled",
+      "redup, tidak bisa diklik, ada penjelasan di dekatnya"
+     ],
+     [
+      "Memuat",
+      "aria-busy=\"true\"",
+      "indikator + label, lebar tetap"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hubungan <code>&lt;label for=\"id\"&gt;</code> dengan <code>&lt;input id=\"id\"&gt;</code> membuat pembaca layar menyebut label saat input difokus, dan mengklik label ikut memfokuskan input. <code>aria-describedby</code> menautkan teks bantuan atau pesan error, sehingga isinya dibacakan setelah label. <code>aria-invalid=\"true\"</code> memberi tahu bahwa nilai saat ini salah. Checkbox dan radio asli sudah membawa status tercentang; untuk komponen switch buatan sendiri, pakai <code>role=\"switch\"</code> dengan <code>aria-checked</code>.",
+   "### Praktik terbaik di industri",
+   "Label selalu terlihat di atas kolom, placeholder hanya contoh format. Tampilkan error setelah pengguna selesai mengisi (saat keluar dari kolom atau saat kirim), bukan setiap ketikan. Pesan error di dekat kolomnya, dengan ikon dan teks, bukan hanya garis merah. Kelompokkan radio dengan <code>&lt;fieldset&gt;</code> dan <code>&lt;legend&gt;</code>. Pakai <code>inputmode</code> dan <code>autocomplete</code> yang tepat agar keyboard ponsel dan isi otomatis membantu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Placeholder dipakai sebagai label sehingga hilang saat mengetik. Pesan error tidak ditautkan ke input sehingga pembaca layar diam. Radio tanpa <code>name</code> yang sama sehingga bisa dipilih semua. Kolom wajib hanya ditandai warna. Uji dengan pembaca layar (NVDA, VoiceOver) dan dengan alat otomatis seperti axe DevTools; alat otomatis hanya menangkap sebagian masalah, jadi tetap uji manual dengan keyboard.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa saja anatomi kolom isian yang baik?\"</b> Sebut label, input, teks bantuan, pesan error, status (default, fokus, error, nonaktif), dan penautan ARIA."
+  ],
+  "cara": [
+   {
+    "t": "Kolom isian lengkap dengan teks bantuan",
+    "d": null,
+    "code": "<div class=\"field\">\n  <label for=\"nominal\">Nominal setoran</label>\n  <input id=\"nominal\" name=\"nominal\" inputmode=\"numeric\" autocomplete=\"off\"\n         aria-describedby=\"nominal-bantuan\">\n  <p id=\"nominal-bantuan\" class=\"bantuan\">Minimal Rp10.000</p>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "State error yang terbaca pembaca layar",
+    "d": null,
+    "code": "<div class=\"field field-error\">\n  <label for=\"nominal2\">Nominal setoran</label>\n  <input id=\"nominal2\" name=\"nominal\" inputmode=\"numeric\" value=\"5000\"\n         aria-invalid=\"true\" aria-describedby=\"nominal2-error\">\n  <p id=\"nominal2-error\" class=\"error\">\n    <span aria-hidden=\"true\">⚠</span> Nominal minimal Rp10.000. Ubah nominal.\n  </p>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Radio dalam fieldset dan switch",
+    "d": null,
+    "code": "<fieldset>\n  <legend>Frekuensi setoran</legend>\n  <label><input type=\"radio\" name=\"frekuensi\" value=\"harian\"> Harian</label>\n  <label><input type=\"radio\" name=\"frekuensi\" value=\"mingguan\" checked> Mingguan</label>\n  <label><input type=\"radio\" name=\"frekuensi\" value=\"bulanan\"> Bulanan</label>\n</fieldset>\n\n<button type=\"button\" class=\"switch\" role=\"switch\" aria-checked=\"true\">\n  Setor otomatis\n</button>",
+    "lang": "html"
+   },
+   {
+    "t": "Dialog konfirmasi dengan elemen bawaan",
+    "d": null,
+    "code": "<dialog id=\"konfirmasi\" aria-labelledby=\"judul-konfirmasi\">\n  <h2 id=\"judul-konfirmasi\">Hapus Celengan Liburan?</h2>\n  <p>Riwayat 24 setoran ikut terhapus.</p>\n  <form method=\"dialog\">\n    <button value=\"batal\" class=\"btn btn-secondary\">Batal</button>\n    <button value=\"hapus\" class=\"btn btn-danger\">Hapus celengan</button>\n  </form>\n</dialog>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Anatomi kolom isian",
+    "h": [
+     "Bagian",
+     "Wajib?",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Label",
+      "ya",
+      "terlihat, singkat, di atas kolom"
+     ],
+     [
+      "Input",
+      "ya",
+      "tipe, inputmode, autocomplete tepat"
+     ],
+     [
+      "Teks bantuan",
+      "opsional",
+      "ditautkan dengan aria-describedby"
+     ],
+     [
+      "Pesan error",
+      "saat salah",
+      "ikon + teks + solusi, aria-invalid"
+     ],
+     [
+      "Penanda wajib/opsional",
+      "disarankan",
+      "tandai yang lebih sedikit, dengan teks"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pembaca layar hanya membacakan bagian halaman yang sedang difokus. Agar pesan yang muncul tiba-tiba (toast, error) tetap terdengar, dipakai <b>live region</b>: <code>role=\"status\"</code> (sopan, dibacakan setelah pembaca layar selesai bicara) dan <code>role=\"alert\"</code> (tegas, menyela). Elemen <code>&lt;dialog&gt;</code> yang dibuka dengan <code>showModal()</code> otomatis membuat halaman di belakangnya tidak bisa diakses (inert), menjebak fokus di dalamnya, dan bisa ditutup dengan Esc.",
+   "### Praktik terbaik di industri",
+   "Pilih komponen menurut <b>tingkat gangguan</b> yang pantas: toast untuk konfirmasi ringan, banner untuk informasi yang berlaku di seluruh halaman, inline untuk error di dekat penyebabnya, dan modal hanya untuk keputusan yang harus diambil sekarang. Toast jangan berisi tindakan penting dan beri waktu cukup (minimal 5 detik, atau berhenti saat disorot). Setelah modal ditutup, kembalikan fokus ke tombol yang membukanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Modal untuk pesan \"Berhasil disimpan\" yang memaksa pengguna menekan OK. Toast berisi tombol \"Urungkan\" yang hilang sebelum bisa dicapai keyboard. Semua pesan memakai <code>role=\"alert\"</code> sehingga pembaca layar terus menyela. Modal bertumpuk di atas modal. Uji dengan keyboard: buka modal, tekan Tab berulang (fokus tidak boleh keluar), tekan Esc, lalu periksa ke mana fokus kembali.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai toast, banner, dan modal?\"</b> Jawab dengan tingkat gangguan dan contoh. Menunjukkan pohon keputusan di dokumentasi adalah tanda design system yang matang."
+  ],
+  "cara": [
+   {
+    "t": "Toast dan banner dengan live region",
+    "d": null,
+    "code": "<!-- Toast: konfirmasi ringan, dibacakan dengan sopan -->\n<div class=\"toast\" role=\"status\">Rp150.000 masuk ke Celengan Liburan.</div>\n\n<!-- Banner: berlaku untuk seluruh halaman, tetap tampil -->\n<div class=\"banner banner-peringatan\" role=\"status\">\n  Setor otomatis berhenti karena kartu kedaluwarsa.\n  <a href=\"/pengaturan/kartu\">Perbarui kartu</a>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Error yang menyela karena mendesak",
+    "d": null,
+    "code": "<div class=\"banner banner-bahaya\" role=\"alert\">\n  Koneksi terputus. Setoran belum terkirim, kami akan mencoba lagi\n  saat koneksi kembali.\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Pohon keputusan memilih komponen",
+    "d": null,
+    "code": "Apakah pengguna HARUS memutuskan sebelum lanjut?\n  ya  -> Modal (dialog)                 \"Hapus celengan?\"\n  tidak\n   Apakah pesannya tentang satu kolom atau bagian?\n     ya  -> Pesan inline                 \"Nominal minimal Rp10.000\"\n     tidak\n      Apakah pesan tetap berlaku sampai masalah selesai?\n        ya  -> Banner                    \"Kartu kedaluwarsa\"\n        tidak -> Toast                   \"Alamat disimpan\"",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Komponen umpan balik",
+    "h": [
+     "Komponen",
+     "Gangguan",
+     "Hilang sendiri?",
+     "Peran ARIA"
+    ],
+    "r": [
+     [
+      "Toast",
+      "rendah",
+      "ya, ≥ 5 detik",
+      "status"
+     ],
+     [
+      "Inline",
+      "rendah",
+      "saat diperbaiki",
+      "ditautkan aria-describedby"
+     ],
+     [
+      "Banner",
+      "sedang",
+      "tidak, saat masalah selesai",
+      "status atau alert"
+     ],
+     [
+      "Modal",
+      "tinggi",
+      "tidak, pengguna menutup",
+      "dialog"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dokumentasi design system biasanya punya dua sisi yang saling terhubung. Sisi <b>desain</b> (situs dokumentasi atau halaman Figma) menjelaskan kapan dan bagaimana memakai komponen. Sisi <b>kode</b> (katalog seperti Storybook) menampilkan setiap komponen dalam semua state sebagai *story* yang bisa dicoba, lengkap dengan properti dan contoh kode. Story yang sama sering dipakai untuk uji visual otomatis (membandingkan tangkapan layar) dan uji aksesibilitas otomatis.",
+   "### Praktik terbaik di industri",
+   "Setiap halaman komponen punya struktur yang sama: deskripsi satu kalimat, contoh langsung, kapan dipakai, kapan tidak (dengan alternatifnya), anatomi, varian dan state, contoh benar/salah, aksesibilitas, dan properti kode. Tulis dengan bahasa pengguna sistem, beri contoh nyata dari produk, dan tautkan halaman Figma dengan story di katalog kode. Tampilkan status komponen (stabil, beta, usang).",
+   "### Kesalahan umum dan cara men-debug",
+   "Dokumentasi hanya berisi gambar komponen tanpa pedoman. Dokumentasi tidak diperbarui sehingga berbeda dengan kode. Contoh salah tanpa penjelasan kenapa salah. Uji dokumentasi dengan anggota baru: minta mereka membangun satu layar hanya dengan dokumentasi, dan catat setiap pertanyaan yang mereka ajukan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa isi dokumentasi komponen yang baik?\"</b> Sebut kapan dipakai dan tidak, anatomi, state, contoh benar/salah, aksesibilitas, dan sinkronisasi dengan kode."
+  ],
+  "cara": [
+   {
+    "t": "Halaman dokumentasi komponen",
+    "d": null,
+    "code": "Button                                   Status: stabil · v3.2\nMemicu aksi di halaman ini (simpan, setor, bayar).\n\nKapan dipakai   : aksi di halaman ini\nKapan tidak     : pindah halaman -> pakai Link\n                  banyak aksi setara -> pakai Menu\nAnatomi         : [ikon opsional] Label [indikator memuat]\nVarian          : primary (maks 1 per layar), secondary, danger\nState           : default, hover, fokus, ditekan, nonaktif, memuat\nAksesibilitas   : elemen <button>, fokus terlihat 3px, target >= 44px\nFigma           : Komponen / Button      Kode: Storybook > Button",
+    "lang": "text"
+   },
+   {
+    "t": "Contoh benar dan salah dengan alasannya",
+    "d": null,
+    "code": "BENAR  [Setor sekarang]  [Batal]\n       satu tombol utama, label kata kerja spesifik\n\nSALAH  [OK]  [Lanjut]  [Kirim]   (ketiganya primary)\n       tiga tombol utama: pengguna tidak tahu mana yang penting\n\nSALAH  [Klik di sini]\n       label tidak menjelaskan aksi; pembaca layar hanya mendengar \"klik di sini\"",
+    "lang": "text"
+   },
+   {
+    "t": "Daftar story di katalog kode",
+    "d": null,
+    "code": "Storybook > Komponen > Button\n  Primary            default, hover, fokus, ditekan\n  Secondary          default, hover, fokus\n  Danger             default, dengan konfirmasi\n  Ukuran             sm, md, lg\n  Memuat             label tetap, lebar tetap\n  Nonaktif           dengan teks penjelasan di dekatnya\n  Mode gelap         semua varian\nSetiap story: uji visual otomatis + uji aksesibilitas otomatis",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Struktur halaman komponen",
+    "h": [
+     "Bagian",
+     "Menjawab"
+    ],
+    "r": [
+     [
+      "Deskripsi",
+      "ini komponen apa?"
+     ],
+     [
+      "Kapan dipakai / tidak",
+      "apakah ini komponen yang tepat?"
+     ],
+     [
+      "Anatomi",
+      "bagian apa saja yang ada?"
+     ],
+     [
+      "Varian dan state",
+      "bentuk apa saja yang tersedia?"
+     ],
+     [
+      "Benar / salah",
+      "bagaimana memakainya dengan baik?"
+     ],
+     [
+      "Aksesibilitas",
+      "keyboard, ARIA, kontras"
+     ],
+     [
+      "Properti kode",
+      "bagaimana memakainya di kode?"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Semantic versioning memberi arti pada nomor versi MAJOR.MINOR.PATCH. <b>PATCH</b> (3.2.1) memperbaiki bug tanpa mengubah cara pakai. <b>MINOR</b> (3.3.0) menambah fitur yang tidak merusak pemakaian lama. <b>MAJOR</b> (4.0.0) membawa perubahan yang <b>merusak</b> (*breaking change*), sehingga tim produk harus mengubah kodenya. Dengan aturan ini, tim produk bisa memperbarui PATCH dan MINOR dengan aman, dan menjadwalkan MAJOR.",
+   "### Praktik terbaik di industri",
+   "Tulis CHANGELOG untuk setiap rilis, dikelompokkan menjadi tambahan, perbaikan, dan perubahan merusak, plus panduan migrasi. Tandai komponen yang akan dihapus sebagai <b>usang</b> (*deprecated*) minimal satu versi MINOR sebelum dihapus di MAJOR berikutnya. Proses kontribusi yang jelas: usulan, tinjauan tim inti, desain dan kode, dokumentasi, rilis. Ukur adopsi secara rutin.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengganti nama properti di rilis PATCH sehingga aplikasi rusak setelah pembaruan otomatis. Rilis MAJOR terlalu sering sehingga tim produk berhenti memperbarui. Tidak ada jalur kontribusi sehingga tim produk membuat komponen lokal sendiri. Jika adopsi rendah, wawancarai tim produk: komponen apa yang hilang, dan kenapa mereka membuat versi sendiri?",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda merilis perubahan yang merusak di design system?\"</b> dan <b>\"Bagaimana mengukur keberhasilan design system?\"</b> Sebut deprecation bertahap, panduan migrasi, dan metrik adopsi."
+  ],
+  "cara": [
+   {
+    "t": "CHANGELOG yang berguna",
+    "d": null,
+    "code": "CHANGELOG\n\n3.0.0  BREAKING  Button: prop \"type\" diganti \"variant\"\n                 Migrasi: type=\"main\" -> variant=\"primary\"\n                 Komponen Alert dihapus (usang sejak 2.6.0), pakai Banner\n2.6.0  feat      Komponen Banner baru\n                 Alert ditandai usang, akan dihapus di 3.0.0\n2.5.1  fix       TextField: pesan error kini dibacakan pembaca layar",
+    "lang": "text"
+   },
+   {
+    "t": "Menentukan jenis rilis",
+    "d": null,
+    "code": "Perubahan                                          Jenis\n-------------------------------------------------  -----\nWarna fokus Button kurang kontras, diperbaiki      PATCH\nTambah ukuran \"lg\" pada Button                     MINOR\nTambah komponen Banner                             MINOR\nGanti nama prop \"type\" menjadi \"variant\"           MAJOR\nHapus komponen Alert                               MAJOR",
+    "lang": "text"
+   },
+   {
+    "t": "Alur kontribusi dan metrik adopsi",
+    "d": null,
+    "code": "Kontribusi\n1. Usulan    : masalah, layar contoh, komponen yang sudah dicoba\n2. Tinjauan  : tim inti cek apakah dibutuhkan >= 2 tim\n3. Bangun    : desain + kode + dokumentasi + uji aksesibilitas\n4. Rilis     : versi MINOR, diumumkan di kanal tim\n\nMetrik adopsi (per kuartal)\n- % layar yang memakai komponen sistem          : 62% -> target 80%\n- jumlah komponen lokal yang meniru sistem      : 17  -> target < 5\n- versi rata-rata yang dipakai tim produk       : 2,4 (terbaru 3.0)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Semantic versioning",
+    "h": [
+     "Bagian",
+     "Naik saat",
+     "Aman diperbarui otomatis?"
+    ],
+    "r": [
+     [
+      "MAJOR",
+      "ada perubahan yang merusak",
+      "tidak, butuh migrasi"
+     ],
+     [
+      "MINOR",
+      "fitur baru yang kompatibel",
+      "ya"
+     ],
+     [
+      "PATCH",
+      "perbaikan bug yang kompatibel",
+      "ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aksesibilitas di design system bekerja seperti <b>warisan</b>: perilaku keyboard, atribut ARIA, kontras, dan ukuran target dibangun di komponen, lalu diwarisi oleh setiap layar yang memakainya. WCAG 2.2 (Oktober 2023) menambah kriteria baru, di antaranya <b>2.4.11 Focus Not Obscured</b> (elemen yang difokus tidak tertutup header lengket atau banner), <b>2.5.7 Dragging Movements</b> (aksi seret harus punya alternatif tanpa seret), <b>2.5.8 Target Size Minimum</b> (target minimal 24×24px), <b>3.3.7 Redundant Entry</b> (jangan minta data yang sama dua kali), dan <b>3.3.8 Accessible Authentication</b> (login tanpa tes kognitif seperti mengingat atau menyalin kode tanpa bantuan).",
+   "### Praktik terbaik di industri",
+   "Tulis bagian aksesibilitas di setiap halaman komponen: perilaku keyboard, peran dan atribut ARIA, kontras setiap state, dan hal yang tetap menjadi tanggung jawab tim produk (misalnya menulis label yang jelas). Jalankan uji otomatis di setiap story, lalu uji manual dengan keyboard dan pembaca layar sebelum rilis. Libatkan pengguna disabilitas dalam pengujian bila memungkinkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap lulus uji otomatis berarti aksesibel (alat otomatis hanya menangkap sebagian masalah). Header lengket menutupi elemen yang difokus. Komponen urutkan dengan seret tanpa tombol naik/turun. Uji: navigasi seluruh alur dengan keyboard, perbesar 200%, aktifkan pembaca layar, dan cek target sentuh di ponsel.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Sebutkan kriteria baru di WCAG 2.2.\"</b> dan <b>\"Kenapa design system tempat terbaik untuk aksesibilitas?\"</b> Menyebut kriteria spesifik dengan contoh komponen menunjukkan pemahaman nyata."
+  ],
+  "cara": [
+   {
+    "t": "Bagian aksesibilitas dokumentasi komponen",
+    "d": null,
+    "code": "Komponen: Tombol\n\nKeyboard     Tab untuk fokus, Enter / Spasi untuk menekan\nFokus        outline 3px, kontras >= 3:1, tidak tertutup header (2.4.11)\nTarget       tinggi 44px (minimal WCAG 24x24, 2.5.8)\nARIA         elemen <button>; saat memuat aria-busy=\"true\"\nKontras      label 5,5:1 di semua state kecuali nonaktif\nTim produk   tetap wajib: label kata kerja yang jelas, ikon-saja diberi label",
+    "lang": "text"
+   },
+   {
+    "t": "Mencegah fokus tertutup header lengket",
+    "d": null,
+    "code": ".header-lengket {\n  position: sticky;\n  top: 0;\n  height: 64px;\n}\nhtml {\n  scroll-padding-top: 80px;   /* elemen yang difokus tidak berhenti di bawah header */\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Alternatif untuk aksi seret",
+    "d": null,
+    "code": "<ul class=\"urutan-celengan\">\n  <li>\n    Celengan Liburan\n    <button type=\"button\" aria-label=\"Naikkan Celengan Liburan\">▲</button>\n    <button type=\"button\" aria-label=\"Turunkan Celengan Liburan\">▼</button>\n  </li>\n</ul>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kriteria baru WCAG 2.2 untuk komponen",
+    "h": [
+     "Kriteria",
+     "Tingkat",
+     "Dampak ke komponen"
+    ],
+    "r": [
+     [
+      "2.4.11 Focus Not Obscured (Minimum)",
+      "AA",
+      "header lengket, banner, dan toast tidak menutupi fokus"
+     ],
+     [
+      "2.5.7 Dragging Movements",
+      "AA",
+      "daftar urut, slider: ada alternatif klik"
+     ],
+     [
+      "2.5.8 Target Size (Minimum)",
+      "AA",
+      "target sentuh minimal 24×24px"
+     ],
+     [
+      "3.3.7 Redundant Entry",
+      "A",
+      "formulir mengisi otomatis data yang sudah diberikan"
+     ],
+     [
+      "3.3.8 Accessible Authentication (Minimum)",
+      "AA",
+      "izinkan tempel kata sandi dan pengelola sandi"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek ini meniru cara tim nyata membangun design system di produk yang sudah berjalan: <b>audit</b> untuk mengukur masalah, <b>token</b> tiga lapis sebagai fondasi, <b>komponen</b> dengan semua state, <b>mode gelap</b> sebagai bukti bahwa token bekerja, <b>dokumentasi</b> agar orang lain bisa memakainya, dan <b>rilis</b> berversi. Bukti keberhasilan adalah angka sebelum-sesudah dari audit dan hasil pilot.",
+   "### Praktik terbaik di industri",
+   "Kerjakan bertahap dan rilis kecil: v0.1 token, v0.2 Button dan TextField, dan seterusnya sampai v1.0.0. Uji kontras setiap pasangan token di kedua tema. Simpan berkas token, CSS, dan dokumentasi di satu repositori. Di portofolio, ceritakan keputusan dan untung-ruginya, bukan hanya hasil akhirnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung membangun 20 komponen sebelum token stabil. Mode gelap dibuat dengan menyalin semua CSS. Dokumentasi ditulis di akhir dan terburu-buru. Jika komponen tidak ikut berganti tema, cari nilai warna mentah di CSS komponen: seharusnya hanya ada <code>var(--...)</code>.",
+   "### Catatan mentor",
+   "Presentasikan proyek dengan urutan: masalah (angka audit), keputusan token, contoh komponen dengan state, bukti mode gelap, dokumentasi, dan hasil pilot. Pewawancara design system ingin melihat cara berpikir sistem dan kemampuan kolaborasi dengan developer."
+  ],
+  "cara": [
+   {
+    "t": "Laporan audit sebelum-sesudah",
+    "d": null,
+    "code": "Aspek              Sebelum   Sesudah v1.0.0\n-----------------  -------   --------------\nWarna unik         31        12 primitif, 14 semantik\nUkuran huruf       11        6 (skala 1,25)\nVarian tombol      9         3 varian x 3 ukuran\nPasangan kontras   7 gagal   0 gagal (AA)\nKomponen modal     4 versi   1 (dialog)",
+    "lang": "text"
+   },
+   {
+    "t": "Token semantik untuk dua tema",
+    "d": null,
+    "code": "{\n  \"color\": {\n    \"$type\": \"color\",\n    \"bg\":      { \"$value\": \"{gray.50}\" },\n    \"surface\": { \"$value\": \"{gray.0}\" },\n    \"text\":    { \"default\": { \"$value\": \"{gray.900}\" }, \"muted\": { \"$value\": \"{gray.600}\" } },\n    \"action\":  { \"primary\": { \"$value\": \"{teal.700}\" } },\n    \"danger\":  { \"text\": { \"$value\": \"{red.700}\" }, \"bg\": { \"$value\": \"{red.50}\" } }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Struktur repositori proyek",
+    "d": null,
+    "code": "celengan-ds/\n  tokens/\n    primitif.json\n    semantik-terang.json\n    semantik-gelap.json\n  css/\n    tokens.css          (hasil build, jangan disunting)\n    button.css  text-field.css  checkbox.css  modal.css  toast.css\n  docs/\n    button.md  text-field.md  ...  (kapan dipakai, state, a11y)\n  CHANGELOG.md\n  README.md             (cara pakai, cara kontribusi)",
+    "lang": "text"
+   },
+   {
+    "t": "Rencana rilis bertahap",
+    "d": null,
+    "code": "v0.1.0  token primitif + semantik terang\nv0.2.0  Button, TextField + dokumentasi\nv0.3.0  Checkbox, Modal, Toast\nv0.4.0  token semantik gelap + uji kontras kedua tema\nv0.5.0  pilot di layar Setoran, catat masukan\nv1.0.0  perbaikan dari pilot, API komponen dianggap stabil",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Daftar periksa sebelum v1.0.0",
+    "h": [
+     "Area",
+     "Kriteria"
+    ],
+    "r": [
+     [
+      "Token",
+      "tidak ada nilai mentah di CSS komponen"
+     ],
+     [
+      "Kontras",
+      "semua pasangan teks lulus AA di kedua tema"
+     ],
+     [
+      "Keyboard",
+      "semua komponen bisa dipakai tanpa mouse"
+     ],
+     [
+      "Dokumentasi",
+      "setiap komponen: kapan dipakai, state, a11y"
+     ],
+     [
+      "Rilis",
+      "CHANGELOG terisi, versi semantik benar"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Studi kasus ini memakai struktur token yang sama dengan pelajaran sebelumnya, tetapi dalam format DTCG 2025.10 lengkap. Papan fondasi di Figma adalah tampilan visual dari berkas <code>tokens.json</code>: setiap kotak warna, ukuran huruf, dan jarak di papan punya nama token yang sama persis. Saat berkas diimpor ke Figma Variables, setiap grup menjadi koleksi, dan berkas tema gelap menjadi <b>mode</b> kedua dari koleksi yang sama.",
+   "### Praktik terbaik di industri",
+   "Bandingkan papan fondasi dengan berkas token satu per satu sebelum menyerahkan ke developer. Tuliskan rasio kontras langsung di kartu warna. Beri nama variabel Figma persis seperti token (memakai garis miring untuk grup, misalnya <code>color/action/primary</code>) agar developer bisa mencocokkan tanpa tebak-tebakan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama di papan berbeda dengan berkas token (\"Primary Brown\" lawan <code>color.brand.primer</code>). Mengimpor tema gelap sebagai koleksi baru, bukan mode, sehingga komponen tidak bisa berganti tema. Alias tidak tersambung setelah impor karena urutan impor salah: impor primitif dulu, baru semantik.",
+   "### Catatan mentor",
+   "Latihan: buka berkas unduhan, ubah satu token primitif, impor ulang, lalu amati semua komponen yang ikut berubah. Ini cara tercepat memahami kekuatan alias token."
+  ],
+  "cara": [
+   {
+    "t": "Token warna dan motion DTCG 2025.10",
+    "d": null,
+    "code": "{\n  \"color\": {\n    \"brand\": {\n      \"primer\": {\n        \"$type\": \"color\",\n        \"$value\": { \"colorSpace\": \"srgb\", \"components\": [0.541, 0.294, 0.165], \"hex\": \"#8A4B2A\" }\n      }\n    },\n    \"action\": {\n      \"primary\": { \"$type\": \"color\", \"$value\": \"{color.brand.primer}\" }\n    }\n  },\n  \"motion\": {\n    \"duration\": { \"base\": { \"$type\": \"duration\", \"$value\": { \"value\": 200, \"unit\": \"ms\" } } },\n    \"easing\":   { \"standard\": { \"$type\": \"cubicBezier\", \"$value\": [0.2, 0, 0, 1] } }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Langkah impor ke Figma",
+    "d": null,
+    "code": "1. Impor primitif (color.brand, color.neutral)        -> koleksi \"Primitif\"\n2. Impor semantik terang                               -> koleksi \"Semantik\", mode \"Terang\"\n3. Tambah mode \"Gelap\" di koleksi Semantik, impor tokens-gaya-gelap.json\n4. Pasang variabel semantik ke komponen (bukan primitif)\n5. Ganti mode frame ke \"Gelap\" -> semua komponen ikut berganti",
+    "lang": "text"
+   },
+   {
+    "t": "Cocokkan papan dengan berkas token",
+    "d": null,
+    "code": "Kartu di papan            Token                    Nilai     Kontras di putih\n------------------------  -----------------------  --------  -------------\nAksi utama                color.action.primary     #8A4B2A   6,7:1\nTeks utama                color.text.default       #231A15   17,1:1\nTeks sekunder             color.text.muted         #6B5B52   6,5:1\nJarak dasar               space.100                8px       -",
+    "lang": "text"
+   }
+  ]
+ },
+ "ds-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di Figma, <b>Component Set</b> mengumpulkan semua varian satu komponen, dan setiap varian dibedakan lewat <b>properti</b> (misalnya <code>Variant = primary</code>, <code>State = hover</code>, <code>Size = md</code>). Developer membaca properti ini sebagai prop di kode. <b>Redline</b> adalah anotasi jarak, ukuran, dan token pada layar nyata, sehingga developer tidak perlu mengukur sendiri. Mode Dev di Figma menampilkan nama variabel yang dipakai, bukan hanya nilai mentah.",
+   "### Praktik terbaik di industri",
+   "Samakan nama properti Figma dengan nama prop di kode. Tampilkan matriks lengkap varian × state agar tidak ada kombinasi yang terlupa. Di redline, tulis <b>token</b>, bukan angka (\"space.300\", bukan \"24\"). Sertakan catatan implementasi: perilaku responsif, batas teks panjang, state kosong, dan state memuat. Daftar aset menyebut format ekspor (SVG untuk ikon, WebP/PNG 2x untuk foto).",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya mendesain state default lalu developer menebak sisanya. Redline berisi angka yang tidak ada di skala jarak. Properti Figma bernama \"Property 1\". Teks contoh selalu pendek sehingga tata letak rusak dengan nama panjang. Sebelum handoff, jalankan sesi tinjauan bersama developer selama 30 menit dan catat setiap pertanyaan sebagai perbaikan dokumentasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang Anda siapkan untuk handoff ke developer?\"</b> Jawab dengan Component Set berproperti, matriks state, redline bertoken, catatan implementasi, dan daftar aset."
+  ],
+  "cara": [
+   {
+    "t": "Properti Component Set yang cocok dengan kode",
+    "d": null,
+    "code": "Figma: Button (Component Set)\n  Variant : primary | secondary | ghost | danger | link\n  Size    : sm | md | lg\n  State   : default | hover | focus | pressed | disabled | loading\n  Icon    : none | leading | trailing\n\nKode  : <Button variant=\"primary\" size=\"md\" icon=\"leading\">\n          Setor sekarang\n        </Button>\n        (state hover, focus, pressed diatur browser; disabled dan\n         loading menjadi prop)",
+    "lang": "text"
+   },
+   {
+    "t": "Matriks varian dan state",
+    "d": null,
+    "code": "              default  hover  focus  pressed  disabled  loading\nprimary         ✓        ✓      ✓       ✓        ✓         ✓\nsecondary       ✓        ✓      ✓       ✓        ✓         ✓\nghost           ✓        ✓      ✓       ✓        ✓         -\ndanger          ✓        ✓      ✓       ✓        ✓         ✓\nlink            ✓        ✓      ✓       -        ✓         -\nTotal: 27 kombinasi didesain; \"-\" ditulis alasannya di dokumentasi",
+    "lang": "text"
+   },
+   {
+    "t": "Catatan redline layar Beranda",
+    "d": null,
+    "code": "Kartu saldo        padding space.300, radius radius.lg, gap space.100\nNominal            text.display.md, angka tabular, maksimal 15 digit\nTombol Setor       Button primary md, lebar penuh di < 600px\nArea aman          padding bawah env(safe-area-inset-bottom) + space.200\nFokus              tidak tertutup navigasi bawah (WCAG 2.4.11)\nTeks panjang       nama celengan maks 2 baris, lalu elipsis",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi paket handoff",
+    "h": [
+     "Bagian",
+     "Isi"
+    ],
+    "r": [
+     [
+      "Komponen",
+      "Component Set dengan properti yang sama dengan prop kode"
+     ],
+     [
+      "State",
+      "matriks varian × state lengkap"
+     ],
+     [
+      "Redline",
+      "jarak dan ukuran dalam token"
+     ],
+     [
+      "Catatan implementasi",
+      "responsif, teks panjang, area aman, fokus"
+     ],
+     [
+      "Daftar aset",
+      "nama berkas, format, ukuran ekspor"
+     ]
+    ]
+   }
+  ]
+ },
+ "ds-8-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Design system multi-brand memakai <b>satu set komponen</b> dan <b>beberapa set token semantik</b>. Nama token semantik sama di semua brand (<code>color.action.primary</code>), tetapi alias-nya menunjuk primitif yang berbeda: hijau untuk Nusa Pay, oranye untuk Nusa Mart. Di Figma, ini diwujudkan dengan satu koleksi Variables yang punya tiga mode. Di kode, setiap brand mendapat berkas CSS token sendiri atau atribut seperti <code>data-brand=\"pay\"</code>.",
+   "### Praktik terbaik di industri",
+   "Tentukan bagian mana yang <b>boleh</b> berbeda antar brand (warna, huruf, radius, ilustrasi) dan mana yang <b>harus</b> sama (struktur komponen, perilaku, aksesibilitas, jarak). Cek kontras setiap brand terpisah, karena warna merek yang berbeda punya kontras berbeda. Gabungkan dengan mode terang/gelap secara terpisah: dimensi brand dan dimensi tema adalah dua koleksi, bukan enam tema yang disalin.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat komponen terpisah untuk tiap brand (\"ButtonPay\", \"ButtonMart\"), sehingga perbaikan bug harus dilakukan tiga kali. Brand dengan warna kuning terang gagal kontras di tombol. Nama token menyebut brand (<code>color.pay-green</code>). Uji: ganti mode brand di satu frame Figma, dan pastikan tidak ada elemen yang tetap memakai warna brand lain.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda merancang design system untuk beberapa brand?\"</b> Jawab dengan satu komponen, token semantik bersama, mode per brand, dan batas yang jelas antara yang boleh dan tidak boleh berbeda."
+  ],
+  "cara": [
+   {
+    "t": "Satu token semantik, tiga brand",
+    "d": null,
+    "code": "{\n  \"color\": {\n    \"action\": {\n      \"primary\": {\n        \"$type\": \"color\",\n        \"$value\": \"{brand.primer.600}\",\n        \"$description\": \"Nilai brand.primer berbeda per brand\"\n      }\n    }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Primitif per brand",
+    "d": null,
+    "code": "Brand        brand.primer.600   Huruf judul        radius.md\n-----------  -----------------  -----------------  ---------\nNusa Group   #1D4ED8 (biru)     Plus Jakarta Sans  8px\nNusa Pay     #047857 (hijau)    Plus Jakarta Sans  12px\nNusa Mart    #C2410C (oranye)   Nunito             16px",
+    "lang": "text"
+   },
+   {
+    "t": "Brand dan tema di kode sebagai dua dimensi",
+    "d": null,
+    "code": "[data-brand=group] { --brand-primer-600: #1D4ED8; --radius-md: 8px; }\n[data-brand=pay]   { --brand-primer-600: #047857; --radius-md: 12px; }\n[data-brand=mart]  { --brand-primer-600: #C2410C; --radius-md: 16px; }\n\n:root { --color-action-primary: var(--brand-primer-600); }\n\n.btn-primary {\n  background: var(--color-action-primary);\n  border-radius: var(--radius-md);\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Yang boleh dan tidak boleh berbeda antar brand",
+    "h": [
+     "Boleh berbeda",
+     "Harus sama"
+    ],
+    "r": [
+     [
+      "warna primitif merek",
+      "nama token semantik"
+     ],
+     [
+      "huruf judul",
+      "struktur dan properti komponen"
+     ],
+     [
+      "radius dan bayangan",
+      "perilaku keyboard dan ARIA"
+     ],
+     [
+      "ilustrasi dan ikon merek",
+      "skala jarak dan grid"
+     ],
+     [
+      "nada suara (sedikit)",
+      "syarat kontras WCAG"
+     ]
+    ]
+   }
+  ]
+ }
+}
