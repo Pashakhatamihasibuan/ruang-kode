@@ -1,0 +1,570 @@
+{
+ "kmp-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kotlin punya beberapa <i>backend</i> kompiler. Kode yang sama bisa dikompilasi menjadi bytecode JVM untuk Android dan server, menjadi kode mesin native lewat LLVM untuk iOS dan macOS (Kotlin/Native), serta menjadi JavaScript atau WebAssembly untuk web. Karena itu satu fungsi Kotlin biasa, misalnya menghitung diskon, bisa berjalan di semua platform tanpa diubah.",
+   "Di iOS, hasil kompilasinya adalah sebuah <i>framework</i> yang dipanggil dari Swift seperti library biasa. Tidak ada mesin virtual atau jembatan JavaScript yang berjalan di belakang, sehingga performanya setara kode native.",
+   "### Praktik terbaik di industri",
+   "Mulai dari yang paling menguntungkan dan paling aman dibagi: model data, validasi, aturan bisnis, dan pemanggilan API. Biarkan tampilan tetap native dulu bila tim iOS sudah ada. Banyak perusahaan mengadopsi KMP bertahap, satu modul demi satu modul, di dalam aplikasi yang sudah berjalan, bukan menulis ulang dari nol.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap KMP sama dengan Flutter lalu berharap semua layar otomatis dibagi. Lupa bahwa build iOS tetap membutuhkan Mac dan Xcode. Memakai library yang hanya mendukung JVM (misalnya Retrofit atau Gson) di kode bersama, sehingga build iOS gagal. Jika build iOS gagal tetapi Android lancar, periksa dulu apakah ada library khusus JVM yang ikut terpakai.",
+   "### Catatan mentor",
+   "Posisi \"Mobile Engineer KMP\" makin sering muncul di lowongan, biasanya untuk developer Android yang mau naik level. Pertanyaan wawancara: <b>\"Apa beda KMP dengan Flutter?\"</b> Jawab: Flutter membagi seluruh UI dengan mesin render sendiri dan bahasa Dart, sedangkan KMP fokus membagi logika dengan Kotlin dan membiarkan UI native, atau ikut membaginya dengan Compose Multiplatform bila diinginkan."
+  ],
+  "cara": [
+   {
+    "t": "Satu fungsi, banyak platform",
+    "d": "Logika biasa tanpa ketergantungan platform bisa dipakai di mana saja.",
+    "code": "// fungsi Kotlin murni, tidak memakai API Android atau iOS\nfun hargaSetelahDiskon(harga: Int, persen: Int): Int {\n    require(persen in 0..100) { \"Persen harus 0..100\" }\n    return harga - harga * persen / 100\n}\n\n// dipakai sama persis di Android, iOS, desktop, dan server\nprintln(hargaSetelahDiskon(200_000, 15))  // 170000",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Ke mana kode Kotlin dikompilasi",
+    "d": null,
+    "code": "Kode Kotlin bersama\n   ├─ Kotlin/JVM    → bytecode   → Android, server, desktop\n   ├─ Kotlin/Native → kode mesin → iOS, macOS (framework untuk Swift)\n   └─ Kotlin/Wasm   → WebAssembly → browser",
+    "lang": "text"
+   },
+   {
+    "t": "Apa yang biasanya dibagi",
+    "d": null,
+    "code": "Dibagi (kode bersama)        Tetap per platform\n- model data                  - izin kamera, notifikasi\n- validasi formulir           - integrasi pembayaran native\n- aturan bisnis, perhitungan  - widget layar beranda\n- pemanggilan API, cache      - UI (bila tim memilih native)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "KMP dibanding pendekatan lain",
+    "h": [
+     "Pendekatan",
+     "Yang dibagi",
+     "UI"
+    ],
+    "r": [
+     [
+      "Native terpisah",
+      "Tidak ada",
+      "Native, ditulis dua kali"
+     ],
+     [
+      "Kotlin Multiplatform",
+      "Logika (dan opsional UI)",
+      "Native atau Compose Multiplatform"
+     ],
+     [
+      "Flutter",
+      "Logika dan UI",
+      "Mesin render Flutter"
+     ],
+     [
+      "React Native",
+      "Logika dan UI",
+      "Komponen native lewat JavaScript"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap <i>source set</i> adalah folder kode dengan target tertentu. Kompiler menggabungkan <code>commonMain</code> dengan <code>androidMain</code> saat membangun Android, dan <code>commonMain</code> dengan <code>iosMain</code> saat membangun iOS. Kode di <code>commonMain</code> hanya boleh memakai API yang ada di semua target, jadi <code>android.os.Build</code> atau <code>UIDevice</code> tidak bisa dipanggil langsung di sana.",
+   "<code>expect</code> adalah janji: \"fungsi ini ada, tetapi isinya disediakan tiap platform\". Kompiler memeriksa bahwa setiap target punya <code>actual</code> yang cocok. Jika satu target lupa, build gagal dengan pesan <i>expected declaration has no actual</i>.",
+   "### Praktik terbaik di industri",
+   "Buat <code>expect</code> sekecil mungkin, cukup satu fungsi atau satu interface tipis. Banyak tim lebih suka interface biasa di <code>commonMain</code> lalu implementasinya disuntikkan dari platform, karena lebih mudah di-<i>mock</i> saat tes. Taruh tes logika di <code>commonTest</code> agar berjalan di semua target sekaligus.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh file di folder yang salah (misalnya <code>src/main</code> gaya Android lama) sehingga kode tidak terbaca. Nama paket <code>expect</code> dan <code>actual</code> berbeda, sehingga kompiler menganggapnya dua deklarasi. Jika IDE menandai merah padahal build lancar, coba <i>Sync Gradle</i> ulang dan pastikan plugin Kotlin Multiplatform terpasang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai expect/actual dan kapan memakai interface?\"</b> Jawab: expect/actual cocok untuk hal kecil yang pasti beda per platform, seperti nama perangkat atau pembuat UUID. Interface lebih fleksibel untuk layanan besar karena bisa diganti versi palsu saat tes."
+  ],
+  "cara": [
+   {
+    "t": "Peta folder proyek",
+    "d": null,
+    "code": "shared/\n └─ src/\n     ├─ commonMain/kotlin/   ← kode bersama (semua platform)\n     ├─ commonTest/kotlin/   ← tes kode bersama\n     ├─ androidMain/kotlin/  ← khusus Android\n     └─ iosMain/kotlin/      ← khusus iOS\nandroidApp/  ← aplikasi Android yang memakai shared\niosApp/      ← proyek Xcode yang memakai shared",
+    "lang": "text"
+   },
+   {
+    "t": "expect/actual untuk UUID",
+    "d": "Setiap platform punya cara sendiri membuat UUID.",
+    "code": "// commonMain\nexpect fun buatId(): String\n\n// androidMain\nactual fun buatId(): String = java.util.UUID.randomUUID().toString()\n\n// iosMain\nimport platform.Foundation.NSUUID\nactual fun buatId(): String = NSUUID().UUIDString()",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Alternatif: interface yang disuntikkan",
+    "d": "Lebih mudah diuji karena bisa diganti versi palsu.",
+    "code": "// commonMain\ninterface Penyimpanan {\n    fun simpan(kunci: String, nilai: String)\n    fun ambil(kunci: String): String?\n}\n\nclass SesiPengguna(private val simpan: Penyimpanan) {\n    fun login(token: String) = simpan.simpan(\"token\", token)\n    fun sudahLogin() = simpan.ambil(\"token\") != null\n}\n\n// commonTest: versi palsu untuk tes\nclass PenyimpananPalsu : Penyimpanan {\n    private val isi = mutableMapOf<String, String>()\n    override fun simpan(kunci: String, nilai: String) { isi[kunci] = nilai }\n    override fun ambil(kunci: String) = isi[kunci]\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Source set dan isinya",
+    "h": [
+     "Source set",
+     "Boleh memakai",
+     "Contoh isi"
+    ],
+    "r": [
+     [
+      "commonMain",
+      "Kotlin standar dan library multiplatform",
+      "Model, repository, aturan bisnis"
+     ],
+     [
+      "androidMain",
+      "API Android dan library JVM",
+      "actual untuk Android, Context"
+     ],
+     [
+      "iosMain",
+      "API Apple (platform.*)",
+      "actual untuk iOS, NSUUID"
+     ],
+     [
+      "commonTest",
+      "kotlin.test",
+      "Tes logika bersama"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ktor Client memisahkan API dari <i>engine</i>. Kode <code>client.get(...)</code> sama di semua platform, sedangkan engine yang benar-benar mengirim permintaan berbeda: OkHttp di Android dan Darwin (NSURLSession) di iOS. Engine dipilih otomatis dari dependensi yang ada di tiap source set.",
+   "kotlinx.serialization bekerja saat kompilasi, bukan lewat <i>reflection</i>. Plugin kompiler membuat <i>serializer</i> untuk setiap class bertanda <code>@Serializable</code>. Inilah alasan library ini jalan di iOS, sementara Gson yang bergantung pada reflection JVM tidak bisa.",
+   "### Praktik terbaik di industri",
+   "Buat satu <code>HttpClient</code> untuk seluruh aplikasi dan pakai ulang, karena membuatnya mahal. Selalu aktifkan <code>ignoreUnknownKeys = true</code> agar aplikasi tidak <i>crash</i> ketika backend menambah field baru. Pisahkan class DTO (bentuk JSON dari API) dari model yang dipakai UI, sehingga perubahan API tidak merembet ke seluruh aplikasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa memasang plugin <code>kotlinx-serialization</code> di Gradle, sehingga muncul error <i>Serializer for class not found</i>. Memanggil fungsi <code>suspend</code> di luar coroutine. Tidak menangani error jaringan, sehingga aplikasi tertutup saat sinyal hilang. Aktifkan plugin <code>Logging</code> milik Ktor saat debug untuk melihat permintaan dan respons mentah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa tidak memakai Retrofit di KMP?\"</b> Jawab: Retrofit dan Gson bergantung pada JVM dan reflection, sehingga tidak bisa dikompilasi ke iOS. Ktor dan kotlinx.serialization dirancang multiplatform sejak awal."
+  ],
+  "cara": [
+   {
+    "t": "Model data dengan nama field berbeda",
+    "d": "@SerialName memetakan nama JSON ke nama properti Kotlin.",
+    "code": "@Serializable\ndata class ProdukDto(\n    val id: Int,\n    @SerialName(\"product_name\") val nama: String,\n    val harga: Int,\n    val diskon: Int = 0,   // nilai bawaan bila field tidak ada di JSON\n)\n\nval json = Json { ignoreUnknownKeys = true }\nval p = json.decodeFromString<ProdukDto>(\n    \"\"\"{\"id\":1,\"product_name\":\"Kopi\",\"harga\":25000,\"stok\":9}\"\"\"\n)\nprintln(p)  // ProdukDto(id=1, nama=Kopi, harga=25000, diskon=0)",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menangani error jaringan",
+    "d": "Bungkus hasil agar UI tahu apakah berhasil atau gagal.",
+    "code": "class ProdukApi(private val client: HttpClient) {\n    suspend fun semua(): Result<List<ProdukDto>> = runCatching {\n        client.get(\"https://api.contoh.id/produk\").body()\n    }\n}\n\n// pemakaian\nval hasil = api.semua()\nhasil.onSuccess { daftar -> println(\"Dapat ${daftar.size} produk\") }\n     .onFailure { e -> println(\"Gagal memuat: ${e.message}\") }",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Engine per platform",
+    "d": null,
+    "code": "commonMain  : ktor-client-core, ktor-client-content-negotiation,\n              ktor-serialization-kotlinx-json\nandroidMain : ktor-client-okhttp\niosMain     : ktor-client-darwin",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Library multiplatform yang umum",
+    "h": [
+     "Kebutuhan",
+     "Library KMP",
+     "Padanan khusus Android"
+    ],
+    "r": [
+     [
+      "HTTP",
+      "Ktor Client",
+      "Retrofit"
+     ],
+     [
+      "JSON",
+      "kotlinx.serialization",
+      "Gson, Moshi"
+     ],
+     [
+      "Tanggal dan waktu",
+      "kotlinx-datetime",
+      "java.time"
+     ],
+     [
+      "Asinkron",
+      "kotlinx.coroutines",
+      "kotlinx.coroutines"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Compose Multiplatform memakai <i>runtime</i> Compose yang sama dengan Jetpack Compose, tetapi menggambar dengan Skia (lewat Skiko) di iOS, desktop, dan web. Di Android ia memakai Jetpack Compose asli. Artinya tombol di iOS digambar oleh Compose, bukan komponen UIKit, meski perilaku seperti gulir dan teks sudah disesuaikan agar terasa native.",
+   "<code>ComposeUIViewController</code> membungkus fungsi <code>@Composable</code> menjadi <code>UIViewController</code>, sehingga bisa ditaruh di dalam aplikasi SwiftUI atau UIKit. Resource seperti gambar dan teks disimpan di <code>composeResources</code> lalu diakses lewat class <code>Res</code> yang dibuat otomatis.",
+   "### Praktik terbaik di industri",
+   "Buat komponen kecil yang menerima data dan <i>callback</i> sebagai parameter, lalu simpan state di tingkat layar. Pakai <code>MaterialTheme</code> dengan warna merek sendiri agar tampilan konsisten. Untuk bagian yang sangat khas platform, seperti peta atau pemutar video, sisipkan view native lewat <code>UIKitView</code> atau <code>AndroidView</code> alih-alih memaksakan versi Compose.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh <code>mutableStateOf</code> tanpa <code>remember</code>, sehingga nilai kembali ke awal setiap kali tampilan digambar ulang. Memakai resource Android (<code>R.drawable</code>) di kode bersama. Jika layar iOS tampak kosong, periksa apakah <code>MainViewController</code> benar-benar dipanggil dari Swift dan tidak ada exception saat start.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu recomposition?\"</b> Jawab: proses Compose memanggil ulang fungsi composable yang membaca state yang berubah, lalu memperbarui hanya bagian layar yang terdampak."
+  ],
+  "cara": [
+   {
+    "t": "Komponen yang bisa dipakai ulang",
+    "d": "Data dan aksi masuk lewat parameter.",
+    "code": "@Composable\nfun KartuProduk(nama: String, harga: Int, onBeli: () -> Unit) {\n    Card(Modifier.fillMaxWidth().padding(8.dp)) {\n        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {\n            Column(Modifier.weight(1f)) {\n                Text(nama, style = MaterialTheme.typography.titleMedium)\n                Text(\"Rp $harga\")\n            }\n            Button(onClick = onBeli) { Text(\"Beli\") }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "State di tingkat layar",
+    "d": "remember menjaga nilai selama layar tampil.",
+    "code": "@Composable\nfun LayarKeranjang() {\n    var jumlah by remember { mutableStateOf(0) }\n    Column(Modifier.padding(24.dp)) {\n        Text(\"Di keranjang: $jumlah barang\")\n        KartuProduk(\"Kopi Susu\", 25000, onBeli = { jumlah++ })\n        KartuProduk(\"Roti Bakar\", 18000, onBeli = { jumlah++ })\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menampilkan Compose di iOS",
+    "d": "Pintu masuk dari sisi iOS.",
+    "code": "// composeApp/src/iosMain/kotlin/MainViewController.kt\nfun MainViewController() = ComposeUIViewController { LayarKeranjang() }\n\n// gambar dari composeResources/drawable/logo.png\nImage(painterResource(Res.drawable.logo), contentDescription = \"Logo\")",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jetpack Compose dibanding Compose Multiplatform",
+    "h": [
+     "Aspek",
+     "Jetpack Compose",
+     "Compose Multiplatform"
+    ],
+    "r": [
+     [
+      "Platform",
+      "Android",
+      "Android, iOS, desktop, web"
+     ],
+     [
+      "Pembuat",
+      "Google",
+      "JetBrains (di atas Jetpack Compose)"
+     ],
+     [
+      "Resource",
+      "R.drawable, R.string",
+      "Res.drawable, Res.string"
+     ],
+     [
+      "Penggambar",
+      "Android Canvas",
+      "Skia di iOS, desktop, web"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Wizard hanya membuat kerangka proyek Gradle. File <code>build.gradle.kts</code> di modul bersama mendaftarkan target (<code>androidTarget()</code>, <code>iosArm64()</code>, <code>iosSimulatorArm64()</code>), lalu Gradle membuat tugas build untuk masing-masing. Untuk iOS, Gradle mengompilasi kode menjadi framework yang dipanggil Xcode lewat skrip build di proyek <code>iosApp</code>.",
+   "Build pertama terasa lama karena Gradle mengunduh dependensi dan Kotlin/Native mengunduh <i>toolchain</i> LLVM. Build berikutnya jauh lebih cepat berkat cache.",
+   "### Praktik terbaik di industri",
+   "Simpan versi library di <i>version catalog</i> (<code>gradle/libs.versions.toml</code>) agar mudah diperbarui serentak. Jalankan <code>kdoctor</code> saat menyiapkan laptop baru. Di CI, jalankan <code>./gradlew allTests</code> pada setiap pull request, dan build iOS di runner macOS.",
+   "### Kesalahan umum dan cara men-debug",
+   "Versi JDK terlalu lama, Xcode belum pernah dibuka sehingga lisensinya belum disetujui, atau CocoaPods belum terpasang padahal proyek memakainya. Jika build iOS gagal tanpa pesan jelas, jalankan tugas Gradle-nya dari terminal dengan <code>--info</code> untuk melihat log lengkap.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apakah developer Windows bisa ikut proyek KMP?\"</b> Jawab: bisa untuk kode bersama, Android, dan desktop. Untuk build dan menjalankan aplikasi iOS tetap dibutuhkan Mac."
+  ],
+  "cara": [
+   {
+    "t": "Daftar target di Gradle",
+    "d": null,
+    "code": "// shared/build.gradle.kts\nkotlin {\n    androidTarget()\n    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->\n        target.binaries.framework { baseName = \"Shared\" }\n    }\n    sourceSets {\n        commonMain.dependencies {\n            implementation(libs.ktor.client.core)\n            implementation(libs.kotlinx.coroutines.core)\n        }\n        androidMain.dependencies { implementation(libs.ktor.client.okhttp) }\n        iosMain.dependencies { implementation(libs.ktor.client.darwin) }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Version catalog",
+    "d": null,
+    "code": "# gradle/libs.versions.toml\n[versions]\nktor = \"3.0.0\"\n\n[libraries]\nktor-client-core = { module = \"io.ktor:ktor-client-core\", version.ref = \"ktor\" }\nktor-client-okhttp = { module = \"io.ktor:ktor-client-okhttp\", version.ref = \"ktor\" }\nktor-client-darwin = { module = \"io.ktor:ktor-client-darwin\", version.ref = \"ktor\" }",
+    "lang": "text"
+   },
+   {
+    "t": "Perintah Gradle yang sering dipakai",
+    "d": null,
+    "code": "./gradlew :composeApp:assembleDebug    # build APK\n./gradlew :shared:allTests             # tes di semua target\n./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --info   # build framework iOS dengan log\n./gradlew --stop                       # hentikan daemon bila macet",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kebutuhan alat",
+    "h": [
+     "Alat",
+     "Untuk apa",
+     "Wajib?"
+    ],
+    "r": [
+     [
+      "JDK 17+",
+      "Menjalankan Gradle",
+      "Ya"
+     ],
+     [
+      "Android Studio / IntelliJ IDEA",
+      "Menulis kode dan menjalankan Android",
+      "Ya"
+     ],
+     [
+      "Xcode di Mac",
+      "Build dan menjalankan iOS",
+      "Hanya untuk iOS"
+     ],
+     [
+      "kdoctor",
+      "Memeriksa lingkungan",
+      "Opsional"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Koin menyimpan daftar \"resep\" pembuatan objek. Saat sebuah class meminta <code>get()</code>, Koin mencari resep untuk tipe itu, membuat dependensinya lebih dulu, lalu mengembalikan objeknya. Semua terjadi saat aplikasi berjalan, tanpa <i>code generation</i>, sehingga mudah dipakai di semua target.",
+   "<code>single</code> menyimpan objek setelah dibuat pertama kali, <code>factory</code> membuat objek baru di setiap permintaan, dan <code>viewModel</code> mengikat umur objek ke layar sehingga ViewModel dibuang saat layar ditutup.",
+   "### Praktik terbaik di industri",
+   "Pisahkan module per lapisan (data, domain, UI) agar mudah dirawat. Gunakan <i>constructor injection</i>, yaitu dependensi masuk lewat parameter konstruktor, supaya class bisa diuji tanpa Koin. Jalankan <code>checkModules</code> atau <code>verify()</code> di tes agar resep yang hilang ketahuan sebelum rilis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error <i>No definition found for class</i> berarti resep untuk tipe itu belum didaftarkan atau module-nya belum dimuat. Memakai <code>factory</code> untuk HttpClient sehingga dibuat berkali-kali. Menyimpan Context Android di <code>single</code> bersama bisa menyebabkan kebocoran memori.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa manfaat dependency injection?\"</b> Jawab: class tidak membuat dependensinya sendiri, sehingga bisa diganti versi palsu saat tes dan mudah ditukar implementasinya tanpa mengubah class pemakai."
+  ],
+  "cara": [
+   {
+    "t": "ViewModel dengan constructor injection",
+    "d": null,
+    "code": "class ProdukViewModel(private val repo: ProdukRepository) : ViewModel() {\n    var daftar by mutableStateOf<List<Produk>>(emptyList())\n        private set\n\n    fun muat() = viewModelScope.launch {\n        daftar = repo.semua()\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Module per lapisan",
+    "d": null,
+    "code": "val modulData = module {\n    single { buatClient() }                  // satu untuk seluruh aplikasi\n    single { ProdukRepository(get()) }\n}\nval modulUi = module {\n    viewModel { ProdukViewModel(get()) }     // umur mengikuti layar\n    factory { FormatRupiah() }               // baru setiap diminta\n}\n\nfun mulaiKoin() = startKoin { modules(modulData, modulUi) }",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Memakai di layar dan di tes",
+    "d": null,
+    "code": "@Composable\nfun LayarProduk(vm: ProdukViewModel = koinViewModel()) {\n    LaunchedEffect(Unit) { vm.muat() }\n    Column { vm.daftar.forEach { Text(it.nama) } }\n}\n\n// tes: tanpa Koin, cukup kirim repository palsu\nval vm = ProdukViewModel(RepositoryPalsu())",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis definisi Koin",
+    "h": [
+     "Definisi",
+     "Umur objek",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "single",
+      "Satu untuk seluruh aplikasi",
+      "HttpClient, database, repository"
+     ],
+     [
+      "factory",
+      "Baru setiap diminta",
+      "Formatter, use case ringan"
+     ],
+     [
+      "viewModel",
+      "Selama layar hidup",
+      "ViewModel"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "SQLDelight membaca file <code>.sq</code> saat build, memeriksa SQL-nya terhadap skema tabel, lalu membuat class Kotlin bertipe aman. Jika kolom salah ketik, build gagal, bukan aplikasi yang crash saat dipakai. Di tiap platform ia memakai <i>driver</i> berbeda: <code>AndroidSqliteDriver</code> di Android dan <code>NativeSqliteDriver</code> di iOS, keduanya berbasis SQLite.",
+   "Room versi KMP bekerja sebaliknya: kamu menulis class <code>@Entity</code> dan interface <code>@Dao</code>, lalu KSP membuat kode SQLite-nya.",
+   "### Praktik terbaik di industri",
+   "Jadikan database sebagai <i>single source of truth</i>: UI selalu membaca dari database, sedangkan data dari API hanya ditulis ke database. Pakai query yang mengembalikan Flow agar UI otomatis diperbarui. Simpan file migrasi (<code>1.sqm</code>, <code>2.sqm</code>) untuk setiap perubahan skema agar data pengguna lama tidak hilang.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah tabel tanpa migrasi sehingga aplikasi crash setelah update. Menjalankan query berat di thread utama. Jika data tidak muncul, buka database di Android Studio lewat <i>App Inspection</i> untuk melihat isinya langsung.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu offline-first?\"</b> Jawab: aplikasi tetap bisa menampilkan dan menyimpan data tanpa internet karena membaca dari database lokal, lalu menyinkronkan dengan server saat koneksi kembali."
+  ],
+  "cara": [
+   {
+    "t": "Skema dan query di file .sq",
+    "d": null,
+    "code": "-- shared/src/commonMain/sqldelight/id/toko/Produk.sq\nCREATE TABLE produk (\n  id INTEGER NOT NULL PRIMARY KEY,\n  nama TEXT NOT NULL,\n  harga INTEGER NOT NULL\n);\n\nsemua:\nSELECT * FROM produk ORDER BY nama;\n\ncariMurah:\nSELECT * FROM produk WHERE harga <= ?;\n\nsimpan:\nINSERT OR REPLACE INTO produk(id, nama, harga) VALUES (?, ?, ?);",
+    "lang": "sql"
+   },
+   {
+    "t": "Driver per platform",
+    "d": null,
+    "code": "// commonMain\nexpect class PembuatDriver { fun buat(): SqlDriver }\n\n// androidMain\nactual class PembuatDriver(private val context: Context) {\n    actual fun buat(): SqlDriver = AndroidSqliteDriver(TokoDb.Schema, context, \"toko.db\")\n}\n\n// iosMain\nactual class PembuatDriver {\n    actual fun buat(): SqlDriver = NativeSqliteDriver(TokoDb.Schema, \"toko.db\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Repository: database sebagai sumber kebenaran",
+    "d": null,
+    "code": "class ProdukRepository(db: TokoDb, private val api: ProdukApi) {\n    private val q = db.produkQueries\n\n    val semua: Flow<List<Produk>> =\n        q.semua().asFlow().mapToList(Dispatchers.IO)\n\n    suspend fun segarkan() {\n        api.semua().onSuccess { daftar ->\n            q.transaction { daftar.forEach { q.simpan(it.id.toLong(), it.nama, it.harga.toLong()) } }\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "SQLDelight dibanding Room KMP",
+    "h": [
+     "Aspek",
+     "SQLDelight",
+     "Room KMP"
+    ],
+    "r": [
+     [
+      "Yang ditulis",
+      "SQL di file .sq",
+      "Class @Entity dan @Dao"
+     ],
+     [
+      "Pembuat kode",
+      "Plugin Gradle SQLDelight",
+      "KSP"
+     ],
+     [
+      "Cocok untuk",
+      "Tim yang nyaman dengan SQL",
+      "Tim yang sudah memakai Room di Android"
+     ],
+     [
+      "Hasil query",
+      "Fungsi bertipe aman, bisa Flow",
+      "Fungsi DAO, bisa Flow"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-3-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kotlin/Native membuat <i>header</i> Objective-C untuk framework, dan Swift membacanya. Karena itu beberapa fitur Kotlin terlihat berbeda di Swift: <code>suspend fun</code> menjadi fungsi dengan <i>completion handler</i>, sealed class menjadi class biasa tanpa <code>switch</code> lengkap, dan generik pada interface bisa hilang. SKIE menambah lapisan Swift di atas header itu sehingga suspend menjadi <code>async</code>, Flow menjadi <code>AsyncSequence</code>, dan sealed class bisa di-<code>switch</code>.",
+   "### Praktik terbaik di industri",
+   "Rancang API bersama yang ramah Swift: gunakan nama yang jelas, hindari <i>default argument</i> yang tidak terlihat di Swift, dan sediakan fungsi pembungkus sederhana untuk Swift. Tim iOS sebaiknya ikut meninjau API kode bersama agar terasa wajar dipakai dari Swift.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil kode Kotlin yang mengakses state bersama dari banyak thread tanpa perlindungan. Lupa membatalkan pengumpulan Flow saat view hilang sehingga terjadi kebocoran. Jika nama class di Swift tidak ditemukan, buka file header framework (<code>Shared.h</code>) untuk melihat nama persisnya, karena Kotlin bisa menambah awalan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Flow Kotlin dipakai di SwiftUI?\"</b> Jawab: dengan SKIE, Flow menjadi AsyncSequence yang dikumpulkan dengan <code>for await</code> di dalam <code>.task</code>. Tanpa SKIE, biasanya dibuat pembungkus dengan callback."
+  ],
+  "cara": [
+   {
+    "t": "API Kotlin yang ramah Swift",
+    "d": null,
+    "code": "// commonMain\nsealed class Status {\n    data object Memuat : Status()\n    data class Berhasil(val kurs: Double) : Status()\n    data class Gagal(val pesan: String) : Status()\n}\n\nclass LayananKurs {\n    suspend fun ambil(): Status = try {\n        Status.Berhasil(15800.0)\n    } catch (e: Exception) {\n        Status.Gagal(e.message ?: \"Tidak diketahui\")\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Memakainya di SwiftUI dengan SKIE",
+    "d": null,
+    "code": "import SwiftUI\nimport Shared\n\nstruct KursView: View {\n    @State private var teks = \"Memuat...\"\n    let layanan = LayananKurs()\n\n    var body: some View {\n        Text(teks)\n            .task {\n                switch onEnum(of: try? await layanan.ambil()) {\n                case .berhasil(let b): teks = \"Rp \\(b.kurs)\"\n                case .gagal(let g):    teks = g.pesan\n                default:               teks = \"Memuat...\"\n                }\n            }\n    }\n}",
+    "lang": "swift"
+   },
+   {
+    "t": "Tampilan Kotlin di Swift, tanpa dan dengan SKIE",
+    "d": null,
+    "code": "Kotlin                    Tanpa SKIE                 Dengan SKIE\nsuspend fun ambil()   →   ambil(completionHandler:)  →  try await ambil()\nFlow<T>               →   objek Kotlin biasa         →  AsyncSequence\nsealed class          →   class biasa                →  enum lewat onEnum(of:)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan menghubungkan Kotlin dan Swift",
+    "h": [
+     "Cara",
+     "Kelebihan",
+     "Kekurangan"
+    ],
+    "r": [
+     [
+      "Header bawaan",
+      "Tanpa alat tambahan",
+      "suspend dan Flow kurang nyaman"
+     ],
+     [
+      "SKIE",
+      "async/await, AsyncSequence, enum",
+      "Plugin tambahan di build"
+     ],
+     [
+      "Pembungkus manual",
+      "Kendali penuh",
+      "Banyak kode tambahan"
+     ]
+    ]
+   }
+  ]
+ },
+ "kmp-3-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Alur data proyek ini satu arah. Layar membaca <code>StateFlow</code> dari ViewModel, ViewModel membaca Flow dari repository, dan repository membaca dari database SQLDelight. Tombol segarkan memicu repository mengambil data baru lewat Ktor lalu menulisnya ke database, dan perubahan itu mengalir kembali ke layar secara otomatis.",
+   "### Praktik terbaik di industri",
+   "Pisahkan proyek menjadi lapisan data, domain, dan UI. Tulis tes untuk repository di <code>commonTest</code> dengan API palsu, karena di sanalah logika paling penting. Tampilkan tiga keadaan dengan jelas: memuat, berhasil, dan gagal, serta waktu terakhir data diperbarui agar pengguna tahu data mungkin lama saat offline.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyegarkan data setiap kali layar digambar ulang sehingga API dipanggil berulang. Menampilkan layar kosong saat offline padahal database punya data. Jika data tidak berubah setelah segarkan, periksa apakah query <code>semua</code> benar-benar dikembalikan sebagai Flow, bukan dibaca sekali.",
+   "### Catatan mentor",
+   "Proyek ini layak masuk portofolio. Tulis README berisi diagram arsitektur, tangkapan layar Android dan iOS, serta alasan memilih setiap library. Pertanyaan wawancara: <b>\"Kenapa UI tidak langsung membaca dari API?\"</b> Jawab: agar ada satu sumber kebenaran, data tetap tampil saat offline, dan UI tidak perlu tahu dari mana data berasal."
+  ],
+  "cara": [
+   {
+    "t": "Tes repository di commonTest",
+    "d": null,
+    "code": "class KursRepositoryTest {\n    @Test\n    fun segarkanMenyimpanDataKeDatabase() = runTest {\n        val repo = KursRepository(dbUji(), ApiPalsu(listOf(Kurs(\"USD\", 15800.0))))\n        repo.segarkan()\n        assertEquals(\"USD\", repo.semua.first().first().kode)\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Tiga keadaan layar",
+    "d": null,
+    "code": "@Composable\nfun LayarKurs(vm: KursViewModel = koinViewModel()) {\n    val daftar by vm.daftar.collectAsState()\n    Column(Modifier.padding(16.dp)) {\n        vm.pesan?.let { Text(it, color = MaterialTheme.colorScheme.error) }\n        if (daftar.isEmpty()) Text(\"Belum ada data. Tarik untuk menyegarkan.\")\n        daftar.forEach { Text(\"${it.kode}: Rp ${it.nilai}\") }\n        Button(onClick = { vm.segarkan() }) { Text(\"Segarkan\") }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Arsitektur proyek",
+    "d": null,
+    "code": "UI (Compose)  ──baca StateFlow──▶  KursViewModel\n                                      │ baca Flow\n                                      ▼\n                                KursRepository ──segarkan──▶ KursApi (Ktor)\n                                      │ tulis/baca\n                                      ▼\n                                 TokoDb (SQLDelight)",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lapisan dan tanggung jawab",
+    "h": [
+     "Lapisan",
+     "Isi",
+     "Diuji dengan"
+    ],
+    "r": [
+     [
+      "UI",
+      "Composable, ViewModel",
+      "Tes UI / preview"
+     ],
+     [
+      "Data",
+      "Repository, API, database",
+      "commonTest dengan API palsu"
+     ],
+     [
+      "Model",
+      "Data class Kurs",
+      "Tes unit sederhana"
+     ]
+    ]
+   }
+  ]
+ }
+}
