@@ -1,0 +1,1253 @@
+{
+ "git-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Git menyimpan proyekmu sebagai rangkaian <b>snapshot</b> (potret), bukan daftar perubahan. Setiap kali kamu membuat commit, Git memotret semua berkas yang dilacak. Berkas yang tidak berubah tidak disalin ulang; Git cukup menunjuk ke isi yang sama, sehingga riwayat ribuan commit tetap hemat ruang.",
+   "Semua riwayat itu tinggal di folder tersembunyi <code>.git</code> di dalam proyek. Karena riwayat ada di laptopmu sendiri, perintah seperti melihat log atau membandingkan versi berjalan instan dan tetap bisa dipakai tanpa internet. Server seperti GitHub hanyalah salinan lain dari riwayat yang sama.",
+   "<code>git config</code> menyimpan pengaturan di tiga tingkat: <code>--system</code> untuk semua pengguna komputer, <code>--global</code> untuk akunmu (berkas <code>~/.gitconfig</code>), dan <code>--local</code> untuk satu repositori (berkas <code>.git/config</code>). Tingkat yang lebih dekat menang, jadi kamu bisa memakai email kantor di satu proyek tanpa mengubah pengaturan global.",
+   "### Praktik terbaik di industri",
+   "Atur nama dan email sebelum commit pertama, karena keduanya tertulis permanen di setiap commit. Pakai email yang sama dengan akun GitHub-mu agar commit tersambung ke profil, atau pakai alamat <code>noreply</code> dari GitHub jika tidak ingin email pribadi terlihat publik.",
+   "Set <code>init.defaultBranch main</code> agar repositori baru memakai nama cabang <code>main</code>, sama seperti GitHub. Pasang juga editor yang kamu kuasai lewat <code>core.editor</code>, karena Git akan membukanya saat menulis pesan commit panjang.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"git: command not found\"</i> berarti Git belum terpasang atau belum ada di PATH; tutup lalu buka lagi terminal setelah instalasi. <i>\"Author identity unknown\"</i> muncul saat commit pertama jika <code>user.name</code> dan <code>user.email</code> belum diatur.",
+   "Jika commit tercatat dengan email yang salah, cek asal pengaturannya dengan <code>git config --show-origin user.email</code>. Perintah ini menunjukkan berkas mana yang menang, sehingga kamu tahu harus mengubah tingkat global atau lokal.",
+   "### Catatan mentor",
+   "Hampir semua lowongan developer, data analyst, dan DevOps mencantumkan Git. Di minggu pertama kerja, kamu akan langsung diminta meng-clone repositori dan membuat pull request. Pertanyaan wawancara klasik: <b>\"Apa beda Git dan GitHub?\"</b> Jawab: Git adalah alat version control yang berjalan di komputermu; GitHub adalah layanan hosting repositori Git dengan fitur kolaborasi seperti pull request, issue, dan Actions."
+  ],
+  "cara": [
+   {
+    "t": "Cek instalasi dan atur identitas",
+    "d": "Jalankan sekali di komputer baru. Ganti nama dan email dengan milikmu.",
+    "code": "git --version\n# git version 2.5x.x (angka pastinya tergantung instalasi)\n\ngit config --global user.name \"Sari Wulandari\"\ngit config --global user.email \"sari@contoh.id\"\ngit config --global init.defaultBranch main\ngit config --global core.editor \"code --wait\"   # VS Code sebagai editor",
+    "lang": "bash"
+   },
+   {
+    "t": "Membaca pengaturan dan asalnya",
+    "d": "--show-origin menunjukkan berkas tempat setiap nilai disimpan.",
+    "code": "git config --global --list\n# user.name=Sari Wulandari\n# user.email=sari@contoh.id\n# init.defaultbranch=main\n# core.editor=code --wait\n\ngit config user.email\n# sari@contoh.id\n\ngit config --show-origin user.name\n# file:/home/sari/.gitconfig    Sari Wulandari",
+    "lang": "bash"
+   },
+   {
+    "t": "Alias untuk perintah yang sering dipakai",
+    "d": "Alias membuat perintah panjang lebih singkat. Kamu akan memakai st dan lg di pelajaran berikutnya.",
+    "code": "git config --global alias.st \"status -sb\"\ngit config --global alias.lg \"log --oneline --graph --decorate\"\n\ngit config --global --get-regexp alias\n# alias.st status -sb\n# alias.lg log --oneline --graph --decorate",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga tingkat pengaturan git config",
+    "h": [
+     "Tingkat",
+     "Lokasi berkas",
+     "Berlaku untuk"
+    ],
+    "r": [
+     [
+      "<code>--system</code>",
+      "<code>/etc/gitconfig</code>",
+      "Semua pengguna di komputer"
+     ],
+     [
+      "<code>--global</code>",
+      "<code>~/.gitconfig</code>",
+      "Semua repositori milik akunmu"
+     ],
+     [
+      "<code>--local</code>",
+      "<code>.git/config</code>",
+      "Satu repositori saja (paling menang)"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>git status</code> membandingkan tiga hal sekaligus: commit terakhir (<code>HEAD</code>), isi <b>staging area</b> (di Git disebut juga <i>index</i>, disimpan di berkas <code>.git/index</code>), dan berkas di folder kerjamu. Perbedaan HEAD dengan index muncul sebagai <i>Changes to be committed</i>; perbedaan index dengan folder kerja muncul sebagai <i>Changes not staged for commit</i>; berkas yang belum pernah dilacak muncul sebagai <i>Untracked files</i>.",
+   "Untuk mempercepat, Git mencatat ukuran dan waktu ubah setiap berkas di index. Berkas yang ukuran dan waktunya sama dianggap tidak berubah tanpa perlu dibaca ulang, sehingga <code>git status</code> tetap cepat di proyek dengan puluhan ribu berkas.",
+   "### Praktik terbaik di industri",
+   "Developer berpengalaman menjalankan <code>git status</code> sebelum dan sesudah hampir setiap perintah. Format ringkas <code>git status -sb</code> (alias <code>git st</code> dari pelajaran sebelumnya) menampilkan satu baris per berkas plus nama cabang, cocok untuk dipakai berkali-kali dalam sehari.",
+   "Baca saran di dalam keluaran <code>git status</code>. Git sudah menuliskan perintah untuk langkah berikutnya, misalnya cara mengeluarkan berkas dari staging. Banyak pemula panik padahal jawabannya tertulis di layar.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"fatal: not a git repository\"</i> berarti kamu berada di folder yang bukan repositori. Cek posisi dengan <code>pwd</code> dan pindah ke folder proyek. Jika folder kosong yang kamu harapkan tidak muncul di status, itu wajar: Git hanya melacak berkas, bukan folder kosong.",
+   "Jika ratusan berkas tiba-tiba muncul sebagai <i>modified</i> tanpa kamu ubah, penyebabnya biasanya perbedaan akhir baris (CRLF di Windows dan LF di Linux/macOS) atau perubahan izin berkas. Kasus akhir baris dibahas lewat berkas <code>.gitattributes</code> di pelajaran .gitignore.",
+   "### Catatan mentor",
+   "Membaca <code>git status</code> dengan lancar adalah tanda pertama seseorang nyaman dengan Git. Saat pair programming, mentor sering meminta junior membaca status dengan suara keras. Pertanyaan wawancara: <b>\"Apa itu staging area dan kenapa Git memakainya?\"</b> Jawab: area persiapan untuk memilih perubahan mana yang masuk commit berikutnya, sehingga satu commit bisa berisi satu tujuan saja walaupun kamu mengubah banyak berkas."
+  ],
+  "cara": [
+   {
+    "t": "Status lengkap: tiga kelompok berkas",
+    "d": "Contoh repositori Toko Nusantara dengan berkas di tiga keadaan berbeda.",
+    "code": "git status\n# On branch main\n# Changes to be committed:\n#   (use \"git restore --staged <file>...\" to unstage)\n#         modified:   index.html\n#\n# Changes not staged for commit:\n#   (use \"git add <file>...\" to update what will be committed)\n#   (use \"git restore <file>...\" to discard changes in working directory)\n#         modified:   gaya.css\n#\n# Untracked files:\n#   (use \"git add <file>...\" to include in what will be committed)\n#         logo.svg",
+    "lang": "bash"
+   },
+   {
+    "t": "Status ringkas dan cara membaca kodenya",
+    "d": "Kolom kiri = staging area, kolom kanan = folder kerja.",
+    "code": "git status -sb\n# ## main\n#  M gaya.css       M di kanan: berubah, belum di-stage\n# M  index.html     M di kiri: sudah di-stage\n# ?? logo.svg       ??: belum dilacak",
+    "lang": "bash"
+   },
+   {
+    "t": "Melihat berkas yang diabaikan",
+    "d": "Berguna untuk memastikan berkas rahasia memang tidak ikut terlacak.",
+    "code": "git status --ignored -s\n#  M gaya.css\n# M  index.html\n# ?? logo.svg\n# !! .env           !!: diabaikan oleh .gitignore",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kode di git status -s",
+    "h": [
+     "Kode",
+     "Arti",
+     "Langkah berikutnya"
+    ],
+    "r": [
+     [
+      "<code>M </code> (kiri)",
+      "Berubah dan sudah di-stage",
+      "Siap di-commit"
+     ],
+     [
+      "<code> M</code> (kanan)",
+      "Berubah, belum di-stage",
+      "<code>git add</code> atau buang perubahan"
+     ],
+     [
+      "<code>A </code>",
+      "Berkas baru yang sudah di-stage",
+      "Siap di-commit"
+     ],
+     [
+      "<code>??</code>",
+      "Belum dilacak",
+      "<code>git add</code> atau masukkan ke .gitignore"
+     ],
+     [
+      "<code>!!</code>",
+      "Diabaikan (hanya dengan <code>--ignored</code>)",
+      "Tidak perlu apa-apa"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat <code>git add</code> dijalankan, Git mengompres isi berkas, menghitung hash SHA-1 dari isinya, lalu menyimpannya sebagai objek <b>blob</b> di <code>.git/objects</code>. Index dicatat menunjuk ke blob itu. Saat <code>git commit</code>, Git membuat objek <b>tree</b> (daftar nama berkas dan blob-nya) dan objek <b>commit</b> yang berisi tree, penulis, waktu, pesan, serta hash commit induknya.",
+   "Karena hash dihitung dari isi, dua berkas dengan isi persis sama hanya disimpan sekali, dan perubahan sekecil apa pun pada riwayat lama akan mengubah semua hash setelahnya. Inilah yang membuat riwayat Git sulit dipalsukan. Cabang <code>main</code> sendiri hanyalah berkas kecil berisi hash commit terakhir.",
+   "### Praktik terbaik di industri",
+   "Buat commit kecil dengan satu tujuan: satu perbaikan bug, satu fitur kecil, atau satu perapian. Commit kecil mudah direview, mudah dibatalkan, dan mudah dicari penyebab bug-nya. Gunakan <code>git add -p</code> untuk memilih potongan perubahan jika dalam satu berkas ada dua pekerjaan berbeda.",
+   "Format <b>Conventional Commits</b> dipakai luas: <code>jenis: ringkasan</code> dengan jenis seperti <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>style</code>, <code>refactor</code>, <code>test</code>, <code>chore</code>. Baris ringkasan sebaiknya di bawah 50 karakter dan memakai kalimat perintah, misalnya <code>fix: total keranjang saat jumlah 0</code>. Penjelasan panjang ditulis di badan pesan setelah satu baris kosong.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menjalankan <code>git init</code> di folder rumah (home) membuat semua berkasmu terlacak; jika itu terjadi, hapus folder <code>.git</code> yang salah tempat. <i>\"nothing added to commit but untracked files present\"</i> berarti kamu lupa <code>git add</code>. Hindari <code>git add .</code> tanpa melihat <code>git status</code> lebih dulu, karena berkas rahasia atau folder besar bisa ikut masuk.",
+   "Lupa menambah satu berkas atau salah ketik pesan di commit terakhir? Selama belum dibagikan ke orang lain, perbaiki dengan <code>git commit --amend</code>. Amend mengganti commit terakhir dengan commit baru (hash-nya berubah).",
+   "### Catatan mentor",
+   "Reviewer membaca riwayat commit-mu sebelum membaca kodenya. Pesan seperti <code>update</code> atau <code>fix bug</code> membuat reviewer kesal dan membuat riwayat tidak berguna saat mencari penyebab masalah. Pertanyaan wawancara: <b>\"Apa yang terjadi saat kamu menjalankan git commit?\"</b> Jawab dengan alur blob, tree, dan commit di atas: isi berkas disimpan sebagai blob, struktur folder sebagai tree, lalu commit menunjuk ke tree dan ke commit induknya."
+  ],
+  "cara": [
+   {
+    "t": "Commit pertama Toko Nusantara",
+    "d": "Ikuti dari folder kosong. Hash di komputermu akan berbeda.",
+    "code": "mkdir toko-nusantara && cd toko-nusantara\ngit init\n# Initialized empty Git repository in .../toko-nusantara/.git/\n\necho \"<h1>Toko Nusantara</h1>\" > index.html\necho \"h1 { color: #b4532a; }\" > gaya.css\ngit add index.html gaya.css\ngit status -s\n# A  gaya.css\n# A  index.html\n\ngit commit -m \"feat: halaman awal toko\"\n# [main (root-commit) 3f9a1c2] feat: halaman awal toko\n#  2 files changed, 2 insertions(+)",
+    "lang": "bash"
+   },
+   {
+    "t": "Pesan commit dengan judul dan badan",
+    "d": "Setiap -m menjadi satu paragraf: yang pertama judul, berikutnya badan pesan.",
+    "code": "echo \"<p>Kopi Gayo Rp85.000</p>\" >> index.html\ngit add index.html\ngit commit -m \"feat: tampilkan produk pertama\" -m \"Harga ditulis manual dulu; nanti diambil dari data produk.\"\n# [main 6a5b1e0] feat: tampilkan produk pertama\n#  1 file changed, 1 insertion(+)\n# Cara melihat pesan lengkapnya dibahas di pelajaran log dan diff.",
+    "lang": "bash"
+   },
+   {
+    "t": "Memperbaiki commit terakhir dengan --amend",
+    "d": "Lupa menambah berkas? Masukkan ke staging lalu amend. Jangan amend commit yang sudah dibagikan.",
+    "code": "echo \"<p>Gratis ongkir di atas Rp200.000</p>\" > promo.html\ngit add promo.html\ngit commit --amend --no-edit     # tambahkan ke commit terakhir, pesan tetap\n# [main f40ba08] feat: tampilkan produk pertama\n#  Date: ...\n#  2 files changed, 2 insertions(+)\n#  create mode 100644 promo.html\n# hash berubah (6a5b1e0 menjadi f40ba08): commit lama diganti commit baru\n\ngit status -s                    # bersih, promo.html sudah ikut tersimpan",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis pesan Conventional Commits",
+    "h": [
+     "Jenis",
+     "Dipakai untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>feat</code>",
+      "Fitur baru",
+      "<code>feat: filter harga produk</code>"
+     ],
+     [
+      "<code>fix</code>",
+      "Perbaikan bug",
+      "<code>fix: total salah saat jumlah 0</code>"
+     ],
+     [
+      "<code>docs</code>",
+      "Dokumentasi",
+      "<code>docs: cara menjalankan di README</code>"
+     ],
+     [
+      "<code>style</code>",
+      "Format kode tanpa ubah perilaku",
+      "<code>style: rapikan indentasi gaya.css</code>"
+     ],
+     [
+      "<code>refactor</code>",
+      "Ubah struktur kode tanpa ubah perilaku",
+      "<code>refactor: pisah fungsi hitung ongkir</code>"
+     ],
+     [
+      "<code>test</code>",
+      "Menambah atau memperbaiki tes",
+      "<code>test: kasus keranjang kosong</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>git log</code> berjalan mundur dari commit yang ditunjuk <code>HEAD</code>, mengikuti penunjuk ke commit induk satu per satu. Karena itu commit terbaru selalu tampil paling atas. <code>HEAD~1</code> berarti induk dari HEAD, <code>HEAD~2</code> induk dari induknya, dan seterusnya.",
+   "<code>git diff</code> tidak menyimpan diff apa pun; Git menghitungnya saat itu juga dengan membandingkan dua snapshot. Tanpa argumen, ia membandingkan folder kerja dengan staging area. Dengan <code>--staged</code>, staging area dengan HEAD. Dengan dua commit, misalnya <code>git diff HEAD~2 HEAD</code>, isi kedua snapshot itu.",
+   "### Praktik terbaik di industri",
+   "Jadikan <code>git diff --staged</code> ritual sebelum commit: baca setiap baris yang akan disimpan. Kebiasaan ini menangkap <code>console.log</code> yang tertinggal, kunci API, atau perubahan yang tidak disengaja. Untuk menelusuri kapan sebuah teks muncul atau hilang, pakai <code>git log -S \"teks\"</code>; untuk riwayat satu berkas, <code>git log -p -- nama-berkas</code>.",
+   "<code>git blame berkas</code> menampilkan commit dan penulis terakhir untuk setiap baris. Pakai untuk memahami <i>kenapa</i> sebuah baris ditulis (baca pesan commit-nya), bukan untuk menyalahkan orang.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>git diff</code> kosong padahal kamu yakin sudah mengubah berkas? Kemungkinan perubahannya sudah di-stage; coba <code>git diff --staged</code>. Keluaran log yang panjang dibuka di <i>pager</i>: gulir dengan panah atau spasi, cari dengan <code>/teks</code>, dan keluar dengan menekan <code>q</code>.",
+   "Nama berkas yang mirip nama cabang bisa membingungkan Git. Pisahkan dengan <code>--</code>: semua yang setelah <code>--</code> dianggap nama berkas, misalnya <code>git log -- main.js</code>.",
+   "### Catatan mentor",
+   "Kemampuan membaca riwayat membedakan developer yang menebak dari yang menyelidiki. Saat ada bug di produksi, langkah pertama tim senior adalah melihat apa yang berubah sejak rilis terakhir. Pertanyaan wawancara: <b>\"Apa beda git diff dan git diff --staged?\"</b> Jawab: yang pertama menunjukkan perubahan yang belum di-stage, yang kedua menunjukkan perubahan yang sudah di-stage dan akan masuk commit berikutnya."
+  ],
+  "cara": [
+   {
+    "t": "Membaca riwayat dengan berbagai format",
+    "d": "Repositori contoh punya tiga commit.",
+    "code": "git log --oneline\n# a71be04 (HEAD -> main) style: warna tombol beli\n# 5c2d9e1 feat: daftar produk\n# 3f9a1c2 feat: halaman awal toko\n\ngit log --format=\"%h %an %ar %s\" -2\n# a71be04 Sari Wulandari 2 minutes ago style: warna tombol beli\n# 5c2d9e1 Sari Wulandari 5 minutes ago feat: daftar produk\n\ngit log --stat -1        # berkas yang diubah commit terakhir",
+    "lang": "bash"
+   },
+   {
+    "t": "Diff sebelum dan sesudah staging",
+    "d": "Biasakan membaca diff --staged sebelum commit.",
+    "code": "sed -i \"s/#2563eb/#b4532a/\" gaya.css     # ubah warna tombol (atau lewat editor)\ngit diff\n# diff --git a/gaya.css b/gaya.css\n# @@ -1,3 +1,3 @@\n#  .tombol {\n# -  background: #2563eb;\n# +  background: #b4532a;\n#  }\n\ngit add gaya.css\ngit diff                 # kosong: perubahan sudah di-stage\ngit diff --staged --stat\n#  gaya.css | 2 +-\n#  1 file changed, 1 insertion(+), 1 deletion(-)",
+    "lang": "bash"
+   },
+   {
+    "t": "Menyelidiki: show, log -S, dan blame",
+    "d": "Cari kapan kata Kopi Gayo pertama kali ditambahkan dan siapa yang menulis setiap baris.",
+    "code": "git show HEAD~1 --stat      # isi commit sebelum terakhir\n\ngit log -S \"Kopi Gayo\" --oneline\n# 5c2d9e1 feat: daftar produk\n\ngit blame -s index.html\n# ^3f9a1c2 1) <h1>Toko Nusantara</h1>   ^ = commit pertama\n# 5c2d9e1a 2) <p>Kopi Gayo Rp85.000</p>",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah membaca riwayat",
+    "h": [
+     "Perintah",
+     "Menampilkan"
+    ],
+    "r": [
+     [
+      "<code>git log --oneline --graph</code>",
+      "Riwayat satu baris per commit dengan gambar cabang"
+     ],
+     [
+      "<code>git log -p -- berkas</code>",
+      "Riwayat dan isi perubahan untuk satu berkas"
+     ],
+     [
+      "<code>git log -S \"teks\"</code>",
+      "Commit yang menambah atau menghapus teks itu"
+     ],
+     [
+      "<code>git diff</code>",
+      "Folder kerja dibanding staging area"
+     ],
+     [
+      "<code>git diff --staged</code>",
+      "Staging area dibanding commit terakhir"
+     ],
+     [
+      "<code>git show HASH</code>",
+      "Pesan dan isi perubahan satu commit"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat menghitung status, Git mencocokkan setiap berkas yang belum dilacak dengan pola di <code>.gitignore</code>. Pola dibaca dari atas ke bawah dan <b>aturan terakhir yang cocok menang</b>, itulah sebabnya pengecualian <code>!</code> ditulis setelah pola umumnya. Garis miring di akhir (<code>dist/</code>) berarti hanya folder; garis miring di awal (<code>/config.js</code>) berarti hanya di akar proyek; <code>**</code> cocok dengan folder sedalam apa pun.",
+   "<code>.gitignore</code> hanya berlaku untuk berkas yang <b>belum dilacak</b>. Berkas yang sudah pernah di-commit tetap dilacak sampai kamu mengeluarkannya dari index dengan <code>git rm --cached</code>. Selain <code>.gitignore</code> yang ikut di-commit, ada <code>.git/info/exclude</code> untuk pengabaian pribadi di satu repositori dan <code>core.excludesFile</code> untuk pengabaian global di komputermu.",
+   "### Praktik terbaik di industri",
+   "Buat <code>.gitignore</code> sebelum commit pertama. Mulai dari templat resmi di github.com/github/gitignore sesuai bahasa yang dipakai, lalu tambahkan kebutuhan proyek. Simpan berkas editor dan sistem operasi (<code>.DS_Store</code>, <code>.idea/</code>) di pengabaian global milikmu sendiri agar <code>.gitignore</code> proyek tetap bersih.",
+   "Untuk konfigurasi rahasia, commit berkas contoh <code>.env.example</code> berisi nama variabel tanpa nilai asli, dan abaikan <code>.env</code>. Rekan baru tinggal menyalin contoh itu. Tambahkan juga <code>.gitattributes</code> dengan <code>* text=auto</code> agar akhir baris konsisten di Windows, macOS, dan Linux.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pola tidak bekerja? Jalankan <code>git check-ignore -v nama-berkas</code>. Perintah ini menunjukkan berkas <code>.gitignore</code>, nomor baris, dan pola yang cocok; jika tidak ada keluaran, berarti tidak ada pola yang cocok atau berkasnya sudah dilacak. Kesalahan klasik lain: mengabaikan folder dengan <code>folder/</code> lalu mencoba mengecualikan satu berkas di dalamnya dengan <code>!folder/a.txt</code>. Itu tidak bisa, karena Git tidak masuk ke folder yang diabaikan; abaikan isinya dengan <code>folder/*</code> lalu tulis pengecualiannya.",
+   "Kunci rahasia terlanjur di-commit dan di-push? Menghapusnya di commit berikutnya <b>tidak cukup</b> karena kunci masih ada di riwayat. Langkah pertama adalah mencabut dan mengganti kunci di layanan penyedianya, baru kemudian membersihkan riwayat jika perlu.",
+   "### Catatan mentor",
+   "Reviewer langsung curiga melihat <code>node_modules/</code> atau <code>.env</code> di pull request. Repositori portofolio yang bersih adalah tanda profesional. Pertanyaan wawancara: <b>\"Berkas sudah di-commit, lalu ditambahkan ke .gitignore, tapi tetap muncul. Kenapa?\"</b> Jawab: <code>.gitignore</code> hanya untuk berkas yang belum dilacak; keluarkan dari index dengan <code>git rm --cached berkas</code> lalu commit."
+  ],
+  "cara": [
+   {
+    "t": "Berkas .gitignore untuk proyek web",
+    "d": "Simpan di akar proyek dengan nama .gitignore lalu commit.",
+    "code": "# dependensi dan hasil build\nnode_modules/\ndist/\n\n# rahasia: jangan pernah di-commit\n.env\n.env.*\n!.env.example\n\n# log, kecuali log contoh di folder docs\n*.log\n!docs/contoh.log",
+    "lang": "text"
+   },
+   {
+    "t": "Memeriksa pola dengan check-ignore",
+    "d": "-v menunjukkan baris mana yang membuat berkas diabaikan.",
+    "code": "git check-ignore -v .env dist/app.js .env.example\n# .gitignore:6:.env       .env\n# .gitignore:3:dist/      dist/app.js\n# .gitignore:8:!.env.example      .env.example\n\ngit status -s\n# ?? .env.example\n# ?? .gitignore",
+    "lang": "bash"
+   },
+   {
+    "t": "Berhenti melacak berkas yang terlanjur di-commit",
+    "d": "--cached hanya mengeluarkan dari Git; berkasnya tetap ada di laptopmu.",
+    "code": "git rm --cached kasir.log\n# rm 'kasir.log'\ngit commit -m \"chore: berhenti melacak berkas log\"\n\ngit status -s           # kasir.log tidak muncul lagi\nls kasir.log            # berkasnya masih ada di folder\n# kasir.log",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pola .gitignore yang sering dipakai",
+    "h": [
+     "Pola",
+     "Cocok dengan"
+    ],
+    "r": [
+     [
+      "<code>*.log</code>",
+      "Semua berkas berakhiran .log di folder mana pun"
+     ],
+     [
+      "<code>dist/</code>",
+      "Folder bernama dist beserta isinya"
+     ],
+     [
+      "<code>/config.js</code>",
+      "config.js hanya di akar proyek"
+     ],
+     [
+      "<code>docs/**/*.pdf</code>",
+      "Semua PDF di dalam docs, sedalam apa pun"
+     ],
+     [
+      "<code>!.env.example</code>",
+      "Pengecualian: tetap dilacak walau cocok pola sebelumnya"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-2-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap perintah pembatalan bekerja di tempat yang berbeda. <code>git restore berkas</code> menyalin isi dari staging area ke folder kerja. <code>git restore --staged berkas</code> menyalin isi dari HEAD ke staging area. <code>git reset</code> memindahkan <b>penunjuk cabang</b> ke commit lain: <code>--soft</code> hanya memindahkan penunjuk, <code>--mixed</code> (bawaan) juga mengosongkan staging, dan <code>--hard</code> juga menimpa folder kerja.",
+   "Commit yang \"hilang\" karena reset sebenarnya masih ada di <code>.git/objects</code>. Git mencatat setiap perpindahan HEAD di <b>reflog</b> selama sekitar 90 hari, sehingga hampir semua kesalahan bisa dipulihkan. <code>git revert</code> bekerja dengan cara lain: ia membuat commit baru yang membalik isi commit lama, jadi riwayat tidak ditulis ulang.",
+   "### Praktik terbaik di industri",
+   "Aturannya sederhana: commit yang <b>belum dibagikan</b> boleh diubah dengan reset atau amend; commit yang <b>sudah dibagikan</b> ke orang lain dibatalkan dengan <code>git revert</code>. Sebelum menjalankan <code>reset --hard</code>, pastikan tidak ada pekerjaan yang belum di-commit, karena perubahan yang belum pernah di-commit tidak tercatat di reflog dan benar-benar hilang.",
+   "Tim profesional membatalkan rilis yang bermasalah dengan revert lalu memperbaiki dengan tenang, bukan buru-buru menulis ulang riwayat di cabang <code>main</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Panik setelah <code>git reset --hard</code> ke commit yang salah? Jalankan <code>git reflog</code>, cari baris sebelum reset, lalu <code>git reset --hard HEAD@{1}</code> (atau hash dari reflog). Saat revert sebuah commit menghasilkan konflik karena baris yang sama sudah diubah lagi, selesaikan konfliknya seperti merge biasa lalu lanjutkan dengan <code>git revert --continue</code>.",
+   "Bingung memilih perintah? Tanyakan: apakah perubahan ini sudah di-commit, dan apakah commit-nya sudah dibagikan? Tabel di bawah menjawab kombinasi itu.",
+   "### Catatan mentor",
+   "Rasa aman memakai Git datang dari tahu bahwa hampir semua hal bisa dibatalkan. Banyak engineer senior pernah menyelamatkan pekerjaan rekan dengan reflog. Pertanyaan wawancara favorit: <b>\"Apa beda git reset dan git revert?\"</b> Jawab: reset memindahkan penunjuk cabang dan menulis ulang riwayat, cocok untuk commit lokal; revert menambah commit pembalik tanpa menulis ulang riwayat, aman untuk commit yang sudah dibagikan."
+  ],
+  "cara": [
+   {
+    "t": "Membuang editan dan mengeluarkan dari staging",
+    "d": "Dua situasi sebelum commit. restore tanpa --staged menghapus editan, jadi pastikan kamu memang tidak membutuhkannya.",
+    "code": "echo \"/* coba-coba */\" >> gaya.css\ngit restore gaya.css               # editan gaya.css dibuang\n\necho \"<p>Diskon 10%</p>\" >> index.html\ngit add index.html\ngit restore --staged index.html    # keluar dari staging, editan tetap ada\ngit status -s\n#  M index.html",
+    "lang": "bash"
+   },
+   {
+    "t": "Tiga mode reset dan penyelamatan dengan reflog",
+    "d": "Ikuti berurutan. Reflog mencatat posisi HEAD sebelum setiap perpindahan.",
+    "code": "git commit -qam \"feat: banner diskon\"\ngit reset --soft HEAD~1      # commit batal, perubahan tetap di staging\ngit status -s\n# M  index.html\n\ngit commit -qm \"feat: banner diskon\"\ngit reset --hard HEAD~1      # commit dan perubahannya hilang dari cabang\ngit reflog -3\n# a71be04 HEAD@{0}: reset: moving to HEAD~1\n# 8c1d2e9 HEAD@{1}: commit: feat: banner diskon\n# ...\ngit reset --hard HEAD@{1}    # kembali ke commit banner diskon\ngit log --oneline -1\n# 8c1d2e9 (HEAD -> main) feat: banner diskon",
+    "lang": "bash"
+   },
+   {
+    "t": "Membatalkan commit yang sudah dibagikan dengan revert",
+    "d": "Revert menambah commit pembalik; riwayat lama tetap utuh.",
+    "code": "git revert --no-edit HEAD\n# [main 9d0e3f7] Revert \"feat: banner diskon\"\n#  1 file changed, 1 deletion(-)\n\ngit log --oneline -3\n# 9d0e3f7 (HEAD -> main) Revert \"feat: banner diskon\"\n# 8c1d2e9 feat: banner diskon\n# a71be04 style: warna tombol beli",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih perintah pembatalan",
+    "h": [
+     "Situasi",
+     "Perintah",
+     "Riwayat ditulis ulang?"
+    ],
+    "r": [
+     [
+      "Editan belum di-stage",
+      "<code>git restore berkas</code>",
+      "Tidak"
+     ],
+     [
+      "Sudah di-stage, belum commit",
+      "<code>git restore --staged berkas</code>",
+      "Tidak"
+     ],
+     [
+      "Commit lokal, belum dibagikan",
+      "<code>git reset --soft HEAD~1</code>",
+      "Ya"
+     ],
+     [
+      "Commit sudah dibagikan",
+      "<code>git revert HASH</code>",
+      "Tidak, menambah commit"
+     ],
+     [
+      "Salah reset",
+      "<code>git reflog</code> lalu <code>git reset --hard HEAD@{n}</code>",
+      "Ya, memulihkan"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-2-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tag disimpan di <code>.git/refs/tags/</code>. <b>Lightweight tag</b> hanyalah nama yang menunjuk langsung ke commit. <b>Annotated tag</b> (<code>-a</code>) adalah objek tersendiri yang menyimpan nama pembuat, tanggal, dan pesan, lalu menunjuk ke commit. Berbeda dengan cabang yang bergerak maju setiap ada commit baru, tag tetap di tempatnya.",
+   "<code>git describe</code> menghitung jarak commit sekarang dari tag terdekat, misalnya <code>v1.4.0-3-g8c1d2e9</code> berarti tiga commit setelah v1.4.0 di commit 8c1d2e9. Banyak proyek memakai keluaran ini sebagai nomor versi build otomatis.",
+   "### Praktik terbaik di industri",
+   "Pakai annotated tag untuk rilis dan awali dengan <code>v</code> (<code>v1.4.0</code>), konvensi yang dikenali GitHub dan banyak alat. Ikuti <b>Semantic Versioning</b>: naikkan MAYOR untuk perubahan yang merusak kompatibilitas, MINOR untuk fitur baru yang kompatibel, PATCH untuk perbaikan bug. Saat MINOR naik, PATCH kembali ke 0; saat MAYOR naik, keduanya kembali ke 0.",
+   "Jangan pernah memindahkan tag rilis yang sudah dibagikan; buat versi baru saja. Simpan catatan perubahan di <code>CHANGELOG.md</code> atau di halaman Releases GitHub. Tag tidak ikut terkirim ke server secara otomatis; cara mengirimnya dibahas di pelajaran Remote, push & pull.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"fatal: tag 'v1.4.0' already exists\"</i> berarti nama itu sudah dipakai; cek dengan <code>git tag --list</code>. Lupa memberi tag saat rilis? Tag bisa dipasang ke commit lama dengan menyebut hash-nya. Salah membuat tag lokal yang belum dibagikan? Hapus dengan <code>git tag -d nama</code>.",
+   "<code>git describe</code> gagal dengan <i>\"No annotated tags can describe\"</i> jika repositori hanya punya lightweight tag; tambahkan opsi <code>--tags</code> atau buat annotated tag.",
+   "### Catatan mentor",
+   "Library dan aplikasi yang serius selalu punya riwayat rilis yang rapi. Recruiter yang membuka repositori portofoliomu dan menemukan Releases dengan catatan perubahan akan menilai kamu terbiasa bekerja seperti di tim produk. Pertanyaan wawancara: <b>\"Versi 2.3.1 ditambah fitur baru yang kompatibel. Versi berikutnya berapa?\"</b> Jawab: 2.4.0."
+  ],
+  "cara": [
+   {
+    "t": "Membuat annotated tag dan melihat isinya",
+    "d": "Tandai commit terakhir sebagai rilis v1.0.0.",
+    "code": "git tag -a v1.0.0 -m \"Rilis pertama: katalog dan keranjang\"\ngit tag --list\n# v1.0.0\n\ngit show v1.0.0 --no-patch\n# tag v1.0.0\n# Tagger: Sari Wulandari <sari@contoh.id>\n# Date:   ...\n#\n# Rilis pertama: katalog dan keranjang\n#\n# commit a71be04...",
+    "lang": "bash"
+   },
+   {
+    "t": "Memberi tag ke commit lama dan menghapus tag",
+    "d": "Hash diambil dari git log --oneline.",
+    "code": "git log --oneline\n# a71be04 (HEAD -> main, tag: v1.0.0) style: warna tombol beli\n# 5c2d9e1 feat: daftar produk\n# 3f9a1c2 feat: halaman awal toko\n\ngit tag -a v0.1.0 -m \"Prototipe halaman awal\" 3f9a1c2\ngit tag -a v1.O.0 -m \"salah ketik\"       # huruf O, bukan angka 0\ngit tag -d v1.O.0\n# Deleted tag 'v1.O.0' (was ...)",
+    "lang": "bash"
+   },
+   {
+    "t": "Versi build otomatis dengan describe",
+    "d": "Setelah ada commit baru, describe menghitung jaraknya dari tag terakhir.",
+    "code": "echo \"<p>Filter harga</p>\" >> index.html\ngit commit -qam \"feat: filter harga\"\ngit describe\n# v1.0.0-1-g6b0f3d2\n\ngit tag -a v1.1.0 -m \"Fitur filter harga\"\ngit describe\n# v1.1.0",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Semantic Versioning untuk Toko Nusantara",
+    "h": [
+     "Perubahan",
+     "Dari",
+     "Ke",
+     "Bagian yang naik"
+    ],
+    "r": [
+     [
+      "Perbaikan total keranjang",
+      "1.3.2",
+      "1.3.3",
+      "PATCH"
+     ],
+     [
+      "Fitur filter harga",
+      "1.3.3",
+      "1.4.0",
+      "MINOR"
+     ],
+     [
+      "Format API /pesanan diubah",
+      "1.4.0",
+      "2.0.0",
+      "MAYOR"
+     ],
+     [
+      "Prototipe, API belum stabil",
+      "0.x.y",
+      "0.x.y",
+      "Bebas berubah"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Cabang di Git hanyalah berkas kecil di <code>.git/refs/heads/</code> yang berisi satu hash commit. Membuat cabang baru berarti menulis berkas 41 byte, itulah sebabnya membuat cabang di Git sangat cepat. <code>HEAD</code> adalah penunjuk ke cabang yang sedang aktif; saat kamu commit, cabang yang ditunjuk HEAD maju ke commit baru.",
+   "Saat merge, Git mencari <b>merge base</b>, yaitu commit leluhur terakhir yang dimiliki kedua cabang. Jika cabang tujuan belum bergerak sejak merge base, Git cukup menggeser penunjuknya (<b>fast-forward</b>). Jika keduanya punya commit baru, Git melakukan <i>three-way merge</i>: membandingkan merge base dengan ujung kedua cabang, lalu membuat merge commit yang punya dua induk.",
+   "### Praktik terbaik di industri",
+   "Jaga <code>main</code> selalu dalam keadaan siap rilis dan kerjakan setiap tugas di cabang sendiri dengan nama yang jelas, misalnya <code>fitur/keranjang</code> atau <code>perbaikan/total-nol</code>. Cabang yang hidup singkat (satu sampai tiga hari) jauh lebih mudah digabung daripada cabang yang dibiarkan berminggu-minggu.",
+   "Beberapa tim memakai <code>git merge --no-ff</code> agar setiap fitur tetap terlihat sebagai satu kelompok di riwayat walaupun bisa fast-forward. Setelah digabung, hapus cabangnya dengan <code>git branch -d</code> supaya daftar cabang tetap rapi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa pindah cabang dan commit langsung di <code>main</code>? Selama belum dibagikan, buat cabang di posisi sekarang (<code>git branch fitur/x</code>), lalu kembalikan <code>main</code> dengan <code>git reset --hard HEAD~1</code>; commit-nya aman di cabang baru. <i>\"error: Your local changes would be overwritten by checkout\"</i> muncul saat pindah cabang dengan editan yang bertabrakan; commit dulu atau simpan sementara dengan stash (pelajaran Stash & rebase).",
+   "<code>git branch -d</code> menolak menghapus cabang yang belum digabung (<i>\"not fully merged\"</i>). Itu pengaman, bukan error. Pakai <code>-D</code> hanya jika kamu yakin pekerjaannya memang dibuang.",
+   "### Catatan mentor",
+   "Di tim mana pun, kamu tidak akan diizinkan commit langsung ke <code>main</code>. Semua pekerjaan masuk lewat cabang dan pull request. Pertanyaan wawancara: <b>\"Apa itu fast-forward merge dan kapan Git membuat merge commit?\"</b> Jawab: fast-forward terjadi saat cabang tujuan tidak punya commit baru sejak cabang fitur dibuat, sehingga penunjuknya cukup digeser; merge commit dibuat saat kedua cabang sama-sama punya commit baru."
+  ],
+  "cara": [
+   {
+    "t": "Membuat cabang dan melihat posisinya",
+    "d": "switch -c membuat cabang sekaligus pindah ke sana. branch -v menunjukkan commit terakhir tiap cabang.",
+    "code": "git switch -c fitur/keranjang\n# Switched to a new branch 'fitur/keranjang'\necho \"<button>Tambah ke keranjang</button>\" >> index.html\ngit commit -qam \"feat: tombol tambah ke keranjang\"\n\ngit branch -v\n# * fitur/keranjang 7e1a2b3 feat: tombol tambah ke keranjang\n#   main            a71be04 style: warna tombol beli",
+    "lang": "bash"
+   },
+   {
+    "t": "Fast-forward merge",
+    "d": "main belum bergerak sejak cabang dibuat, jadi Git cukup menggeser penunjuk.",
+    "code": "git switch main\ngit merge fitur/keranjang\n# Updating a71be04..7e1a2b3\n# Fast-forward\n#  index.html | 1 +\n#  1 file changed, 1 insertion(+)\n\ngit branch -d fitur/keranjang\n# Deleted branch fitur/keranjang (was 7e1a2b3).",
+    "lang": "bash"
+   },
+   {
+    "t": "Merge commit saat kedua cabang bergerak",
+    "d": "Cabang ongkir mengubah berkas lain, sementara main juga mendapat commit baru.",
+    "code": "git switch -c fitur/ongkir\necho \"<p>Ongkir Rp15.000</p>\" > ongkir.html\ngit add ongkir.html && git commit -qm \"feat: halaman ongkir\"\n\ngit switch main\necho \"footer { padding: 1rem; }\" >> gaya.css\ngit commit -qam \"style: jarak footer\"\n\ngit merge --no-edit fitur/ongkir\ngit log --oneline --graph -4\n# *   c9d8e7f (HEAD -> main) Merge branch 'fitur/ongkir'\n# |\\\n# | * 4b5c6d7 (fitur/ongkir) feat: halaman ongkir\n# * | 2a3b4c5 style: jarak footer\n# |/\n# * 7e1a2b3 feat: tombol tambah ke keranjang",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah cabang sehari-hari",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>git switch -c nama</code>",
+      "Buat cabang baru dan pindah ke sana"
+     ],
+     [
+      "<code>git switch nama</code>",
+      "Pindah ke cabang yang sudah ada"
+     ],
+     [
+      "<code>git branch -v</code>",
+      "Daftar cabang dengan commit terakhirnya"
+     ],
+     [
+      "<code>git branch --merged</code>",
+      "Cabang yang sudah digabung ke cabang aktif"
+     ],
+     [
+      "<code>git merge nama</code>",
+      "Gabungkan cabang nama ke cabang aktif"
+     ],
+     [
+      "<code>git branch -d nama</code>",
+      "Hapus cabang yang sudah digabung"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat three-way merge, Git membandingkan setiap potongan berkas di kedua cabang dengan versi di merge base. Jika hanya satu sisi yang mengubah sebuah potongan, Git mengambil perubahan itu otomatis. Jika <b>kedua sisi mengubah baris yang sama</b> dengan cara berbeda, Git berhenti, menulis kedua versi ke berkas dengan penanda konflik, dan menandai berkas itu <i>unmerged</i> di index.",
+   "Selama konflik, Git menyimpan tiga versi berkas di index: versi leluhur (stage 1), versi cabangmu (stage 2, <i>ours</i>), dan versi cabang yang digabung (stage 3, <i>theirs</i>). Saat kamu menjalankan <code>git add</code> pada berkas yang sudah dibereskan, ketiganya diganti satu versi final.",
+   "### Praktik terbaik di industri",
+   "Aktifkan gaya penanda <code>zdiff3</code> (<code>git config --global merge.conflictStyle zdiff3</code>). Gaya ini menampilkan juga versi leluhur di antara <code>|||||||</code> dan <code>=======</code>, sehingga kamu bisa melihat apa yang diubah masing-masing pihak, bukan hanya hasil akhirnya. Editor seperti VS Code menampilkan tombol <i>Accept Current</i>, <i>Accept Incoming</i>, dan <i>Accept Both</i> untuk mempercepat.",
+   "Setelah membereskan konflik, <b>jalankan aplikasi atau tesnya</b> sebelum commit. Berkas tanpa penanda konflik belum tentu benar. Jika konflik menyangkut kode orang lain, tanyakan langsung kepada penulisnya daripada menebak.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kesalahan paling sering adalah ikut meng-commit penanda <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> atau <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Cari sisa penanda dengan <code>git diff --check</code> sebelum commit. Jika konflik terasa kacau, batalkan seluruh proses dengan <code>git merge --abort</code>; repositori kembali seperti sebelum merge.",
+   "Untuk berkas yang pasti ingin diambil utuh dari salah satu sisi, misalnya berkas hasil build, pakai <code>git checkout --ours berkas</code> atau <code>git checkout --theirs berkas</code>, lalu <code>git add</code>.",
+   "### Catatan mentor",
+   "Konflik adalah bagian normal kerja tim, bukan tanda gagal. Yang dinilai adalah ketenanganmu menyelesaikannya. Pertanyaan wawancara: <b>\"Bagaimana kamu menyelesaikan konflik merge?\"</b> Jawab dengan langkah: baca kedua versi, putuskan hasil yang benar (bertanya bila perlu), hapus penanda, uji, lalu <code>git add</code> dan commit. Tambahkan bahwa cabang pendek dan sering menarik perubahan terbaru mengurangi konflik."
+  ],
+  "cara": [
+   {
+    "t": "Membuat konflik dan membaca penandanya",
+    "d": "Dua cabang mengubah teks tombol yang sama. Gaya zdiff3 menampilkan juga versi asal.",
+    "code": "git config --global merge.conflictStyle zdiff3\necho \"<button>Beli</button>\" > tombol.html\ngit add tombol.html && git commit -qm \"feat: tombol beli\"\n\ngit switch -c fitur/teks-tombol\necho \"<button>Tambah ke keranjang</button>\" > tombol.html\ngit commit -qam \"feat: teks tombol lebih jelas\"\ngit switch main\necho \"<button>Beli sekarang</button>\" > tombol.html\ngit commit -qam \"feat: tombol beli sekarang\"\n\ngit merge fitur/teks-tombol || true\n# CONFLICT (content): Merge conflict in tombol.html\ncat tombol.html\n# <<<<<<< HEAD\n# <button>Beli sekarang</button>\n# ||||||| 8f2e1d0\n# <button>Beli</button>\n# =======\n# <button>Tambah ke keranjang</button>\n# >>>>>>> fitur/teks-tombol",
+    "lang": "bash"
+   },
+   {
+    "t": "Membereskan konflik lalu menyelesaikan merge",
+    "d": "Tulis versi final, cek sisa penanda, lalu add dan commit.",
+    "code": "git status -s\n# UU tombol.html\n\necho \"<button>Tambah ke keranjang</button>\" > tombol.html\ngit diff --check          # tidak ada keluaran = tidak ada sisa penanda\ngit add tombol.html\ngit commit --no-edit\ngit log --oneline -1\n# 3c4d5e6 (HEAD -> main) Merge branch 'fitur/teks-tombol'",
+    "lang": "bash"
+   },
+   {
+    "t": "Mundur atau memilih satu sisi",
+    "d": "merge --abort membatalkan semuanya; checkout --theirs mengambil versi cabang yang digabung.",
+    "code": "git switch -c fitur/harga\necho \"Rp90.000\" > harga.txt && git add harga.txt && git commit -qm \"harga baru\"\ngit switch main\necho \"Rp85.000\" > harga.txt && git add harga.txt && git commit -qm \"harga lama\"\n\ngit merge fitur/harga || true\ngit merge --abort         # kembali seperti sebelum merge\ngit status -s             # bersih\n\ngit merge fitur/harga || true\ngit checkout --theirs harga.txt\ngit add harga.txt && git commit -qm \"merge: pakai harga dari fitur/harga\"\ncat harga.txt\n# Rp90.000",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian penanda konflik (gaya zdiff3)",
+    "h": [
+     "Penanda",
+     "Isi di bawahnya"
+    ],
+    "r": [
+     [
+      "<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code>",
+      "Versi cabang aktifmu (ours)"
+     ],
+     [
+      "<code>||||||| hash</code>",
+      "Versi asal di merge base"
+     ],
+     [
+      "<code>=======</code>",
+      "Pemisah"
+     ],
+     [
+      "<code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; nama-cabang</code>",
+      "Akhir versi cabang yang digabung (theirs)"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>git stash</code> membuat commit khusus yang menyimpan isi staging dan folder kerja, menaruhnya di tumpukan <code>refs/stash</code>, lalu mengembalikan folder kerja ke HEAD. <code>stash pop</code> menerapkan stash teratas lalu menghapusnya; <code>stash apply</code> menerapkan tanpa menghapus. Berkas yang belum dilacak tidak ikut kecuali kamu menambah <code>-u</code>.",
+   "<code>git rebase main</code> mengambil commit-commit di cabangmu yang belum ada di <code>main</code>, lalu menerapkannya ulang satu per satu di atas ujung <code>main</code>. Isi perubahannya sama, tetapi induknya berbeda, sehingga setiap commit mendapat <b>hash baru</b>. Commit lama tidak langsung hilang dan masih bisa ditemukan lewat reflog.",
+   "### Praktik terbaik di industri",
+   "Beri pesan pada stash (<code>git stash push -m \"setengah jadi: form ongkir\"</code>) dan jangan biarkan stash menumpuk; stash yang terlupa adalah pekerjaan yang hilang. Untuk pekerjaan lebih dari sehari, lebih baik commit ke cabang sendiri.",
+   "Rebase cabang fiturmu ke <code>main</code> terbaru sebelum membuka pull request agar riwayat lurus dan konflik diselesaikan olehmu, bukan reviewer. Rapikan commit kecil seperti \"perbaiki typo\" dengan <code>git commit --fixup</code> lalu <code>git rebase -i --autosquash</code>. Aturan emas tetap berlaku: <b>jangan rebase commit yang sudah dipakai orang lain</b>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Rebase berhenti karena konflik? Selesaikan seperti konflik merge, <code>git add</code> berkasnya, lalu <code>git rebase --continue</code>. Jika keadaan makin kacau, <code>git rebase --abort</code> mengembalikan cabang ke posisi sebelum rebase. Saat rebase, arti <i>ours</i> dan <i>theirs</i> terbalik dibanding merge: <i>ours</i> adalah <code>main</code>, <i>theirs</i> adalah commit-mu.",
+   "<code>stash pop</code> yang konflik tidak menghapus stash-nya; setelah konflik beres, hapus manual dengan <code>git stash drop</code>. Hasil rebase ternyata salah? Cari posisi sebelum rebase dengan <code>git reflog</code> lalu <code>git reset --hard</code> ke sana.",
+   "### Catatan mentor",
+   "Di banyak perusahaan, pull request harus bisa digabung tanpa konflik dan riwayatnya rapi, jadi rebase adalah keterampilan harian. Pertanyaan wawancara populer: <b>\"Merge atau rebase, mana yang lebih baik?\"</b> Jawaban matang: keduanya alat. Rebase untuk merapikan cabang pribadi sebelum dibagikan; merge untuk menggabungkan pekerjaan yang sudah dibagikan tanpa menulis ulang riwayat."
+  ],
+  "cara": [
+   {
+    "t": "Stash saat harus pindah pekerjaan mendadak",
+    "d": "-u ikut menyimpan berkas baru yang belum dilacak.",
+    "code": "git switch -c fitur/ongkir\necho \"<form>ongkir</form>\" > ongkir.html\necho \"/* ongkir */\" >> gaya.css\ngit stash push -u -m \"setengah jadi: form ongkir\"\ngit status -s              # bersih, aman pindah cabang\ngit stash list\n# stash@{0}: On fitur/ongkir: setengah jadi: form ongkir\n\ngit switch main            # ... perbaiki bug mendesak, commit ...\ngit switch fitur/ongkir\ngit stash pop\ngit status -s\n#  M gaya.css\n# ?? ongkir.html",
+    "lang": "bash"
+   },
+   {
+    "t": "Rebase cabang fitur ke main terbaru",
+    "d": "Selama kamu bekerja, main mendapat commit baru. Rebase membuat riwayat lurus.",
+    "code": "git add . && git commit -qm \"feat: form ongkir\"\ngit switch main\necho \"<footer>Toko Nusantara</footer>\" >> index.html\ngit commit -qam \"feat: footer\"\n\ngit switch fitur/ongkir\ngit rebase main\n# Successfully rebased and updated refs/heads/fitur/ongkir.\ngit log --oneline --graph -3\n# * 5e6f7a8 (HEAD -> fitur/ongkir) feat: form ongkir\n# * 1b2c3d4 (main) feat: footer\n# * a71be04 style: warna tombol beli",
+    "lang": "bash"
+   },
+   {
+    "t": "Merapikan commit dengan fixup dan autosquash",
+    "d": "Commit perbaikan kecil digabung otomatis ke commit yang diperbaikinya. Di terminal biasa, -i membuka editor berisi daftar langkah; simpan tanpa mengubah apa pun.",
+    "code": "echo \"<label>Kota tujuan</label>\" >> ongkir.html\ngit commit -qam \"feat: label kota tujuan\"\nsed -i \"s/tujuan/tujuan:/\" ongkir.html\ngit commit -qa --fixup HEAD\ngit log --oneline -2\n# 9a8b7c6 (HEAD -> fitur/ongkir) fixup! feat: label kota tujuan\n# 6d5e4f3 feat: label kota tujuan\n\ngit rebase -i --autosquash main\ngit log --oneline -2\n# 2c3d4e5 (HEAD -> fitur/ongkir) feat: label kota tujuan\n# 5e6f7a8 feat: form ongkir",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Merge dibanding rebase",
+    "h": [
+     "Aspek",
+     "Merge",
+     "Rebase"
+    ],
+    "r": [
+     [
+      "Riwayat",
+      "Bercabang, ada merge commit",
+      "Lurus"
+     ],
+     [
+      "Hash commit lama",
+      "Tetap",
+      "Berubah (commit dibuat ulang)"
+     ],
+     [
+      "Aman untuk commit yang sudah dibagikan",
+      "Ya",
+      "Tidak"
+     ],
+     [
+      "Konflik diselesaikan",
+      "Sekali di merge commit",
+      "Per commit yang diterapkan ulang"
+     ],
+     [
+      "Cocok untuk",
+      "Menggabung ke cabang bersama",
+      "Merapikan cabang pribadi"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-3-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Strategi cabang adalah kesepakatan tim, bukan fitur Git. Git hanya menyediakan cabang dan merge; tim memutuskan cabang mana yang boleh dirilis, berapa lama cabang boleh hidup, dan bagaimana pekerjaan digabung. Semakin lama cabang terpisah dari <code>main</code>, semakin besar perbedaan yang menumpuk dan semakin sulit konfliknya.",
+   "Di <b>trunk-based development</b>, fitur yang belum selesai tetap boleh digabung ke <code>main</code> karena disembunyikan di balik <b>feature flag</b>: sebuah pengaturan yang menentukan apakah kode baru dijalankan. Kode sudah ada di produksi, tetapi pengguna belum melihatnya sampai flag dinyalakan.",
+   "### Praktik terbaik di industri",
+   "Mulailah dengan <b>GitHub Flow</b>: <code>main</code> selalu siap rilis, setiap pekerjaan di cabang pendek, digabung lewat pull request yang sudah direview dan lulus tes. Ini dipakai sebagian besar startup dan tim aplikasi web. Tim yang rilis berkali-kali sehari dengan tes otomatis yang kuat bergerak ke trunk-based development.",
+   "Sepakati pola nama cabang, misalnya <code>fitur/</code>, <code>perbaikan/</code>, <code>docs/</code>, plus nomor issue jika ada (<code>perbaikan/42-total-nol</code>). Tuliskan kesepakatan ini di <code>CONTRIBUTING.md</code> agar anggota baru langsung tahu aturannya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kesalahan paling umum adalah cabang fitur raksasa yang hidup berminggu-minggu lalu konflik di mana-mana saat digabung. Pecah pekerjaan menjadi potongan kecil yang masing-masing bisa digabung, dan gabungkan <code>main</code> terbaru ke cabangmu secara rutin.",
+   "Memakai Git Flow (cabang <code>develop</code>, <code>release/*</code>, <code>hotfix/*</code>) untuk aplikasi web yang dirilis terus-menerus biasanya hanya menambah beban. Git Flow masih masuk akal untuk produk berversi seperti aplikasi desktop atau library yang mendukung beberapa versi sekaligus.",
+   "### Catatan mentor",
+   "Saat bergabung ke tim baru, tanyakan strategi cabangnya di hari pertama dan baca <code>CONTRIBUTING.md</code>. Pertanyaan wawancara: <b>\"Bagaimana cara menggabungkan fitur yang belum selesai ke main tanpa mengganggu pengguna?\"</b> Jawab: pakai feature flag, sehingga kode tergabung lebih awal, konflik kecil, dan fitur dinyalakan saat siap."
+  ],
+  "cara": [
+   {
+    "t": "GitHub Flow di komputer lokal",
+    "d": "Satu pekerjaan, satu cabang pendek. Bagian push dan pull request dibahas di modul berikutnya.",
+    "code": "git switch main\ngit switch -c fitur/filter-harga\necho \"<input type=number placeholder=\\\"Harga minimum\\\">\" >> index.html\ngit commit -qam \"feat: filter harga minimum\"\necho \"<!-- tes: harga 0 tetap tampil -->\" >> index.html\ngit commit -qam \"test: catatan kasus harga 0\"\n\n# setelah direview rekan:\ngit switch main\ngit merge --no-ff --no-edit fitur/filter-harga\ngit branch -d fitur/filter-harga\ngit log --oneline --graph -4",
+    "lang": "bash"
+   },
+   {
+    "t": "Feature flag untuk trunk-based development",
+    "d": "Simpan sebagai config/flags.json. Kode baru sudah ada di main tetapi baru aktif saat nilainya true.",
+    "code": "{\n  \"checkoutBaru\": false,\n  \"filterHarga\": true,\n  \"pembayaranQris\": false\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Hotfix ala Git Flow untuk produk berversi",
+    "d": "Perbaikan dibuat dari tag rilis, diberi tag baru, lalu digabung ke main agar tidak hilang.",
+    "code": "git tag -a v1.0.0 -m \"Rilis 1.0.0\"\necho \"<p>Fitur baru belum rilis</p>\" >> index.html\ngit commit -qam \"feat: fitur baru (belum rilis)\"\n\ngit switch -c hotfix/1.0.1 v1.0.0\nsed -i \"s/#2563eb/#1d4ed8/\" gaya.css\ngit commit -qam \"fix: kontras warna tombol\"\ngit tag -a v1.0.1 -m \"Perbaikan kontras\"\n\ngit switch main\ngit merge --no-edit hotfix/1.0.1\ngit branch -d hotfix/1.0.1",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga strategi cabang",
+    "h": [
+     "Strategi",
+     "Umur cabang",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "GitHub Flow",
+      "Beberapa hari",
+      "Kebanyakan aplikasi web dan tim kecil"
+     ],
+     [
+      "Trunk-based",
+      "Maksimal 1 sampai 2 hari + feature flag",
+      "Tim yang rilis berkali-kali sehari"
+     ],
+     [
+      "Git Flow",
+      "Panjang (develop, release, hotfix)",
+      "Produk berversi: desktop, library"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Remote hanyalah nama untuk alamat repositori lain, disimpan di <code>.git/config</code>. Saat <code>git fetch</code>, Git mengunduh commit yang belum kamu punya lalu memperbarui <b>remote-tracking branch</b> seperti <code>origin/main</code>, yaitu salinan baca-saja posisi cabang di server. Cabang lokal <code>main</code> tidak disentuh sampai kamu menggabungkannya.",
+   "<code>git pull</code> adalah <code>git fetch</code> lalu merge (atau rebase, jika diatur) <code>origin/main</code> ke cabang aktif. <code>git push</code> mengirim commit ke server dan hanya diterima jika server bisa fast-forward; jika ada commit di server yang belum kamu punya, push ditolak agar pekerjaan orang lain tidak tertimpa.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>kunci SSH</b> untuk autentikasi agar tidak perlu memasukkan token berulang kali. Atur <code>git config --global pull.rebase true</code> supaya <code>git pull</code> merapikan commit lokalmu di atas commit terbaru tanpa merge commit yang tidak perlu. Jalankan <code>git fetch</code> lalu bandingkan <code>main..origin/main</code> untuk melihat apa yang akan masuk sebelum menariknya.",
+   "Jika harus menimpa cabang pribadi di server setelah rebase, gunakan <code>git push --force-with-lease</code>, bukan <code>--force</code>. Opsi ini menolak push jika ternyata ada commit orang lain yang belum kamu lihat. Jangan pernah force push ke <code>main</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"rejected ... (fetch first)\"</i> berarti server punya commit baru; jalankan <code>git pull</code> lalu push lagi. <i>\"Permission denied (publickey)\"</i> berarti kunci SSH belum ditambahkan ke akun GitHub; uji dengan <code>ssh -T git@github.com</code>. <i>\"fatal: The current branch has no upstream branch\"</i> muncul saat push cabang baru pertama kali; pakai <code>git push -u origin nama-cabang</code> sekali.",
+   "Tag tidak ikut terkirim dengan <code>git push</code> biasa. Kirim satu tag dengan <code>git push origin v1.1.0</code>, atau semua annotated tag yang terhubung dengan commit yang di-push lewat <code>git push --follow-tags</code>.",
+   "### Catatan mentor",
+   "Hari pertama di kantor biasanya dimulai dengan <code>git clone</code>. Developer yang memahami <code>origin/main</code> tidak akan bingung kenapa cabangnya \"tertinggal\". Pertanyaan wawancara: <b>\"Apa beda git fetch dan git pull?\"</b> Jawab: fetch hanya mengunduh dan memperbarui <code>origin/main</code> tanpa mengubah cabangmu; pull melakukan fetch lalu langsung menggabungkannya ke cabang aktif."
+  ],
+  "cara": [
+   {
+    "t": "Membuat kunci SSH dan menghubungkan remote",
+    "d": "Jalankan sekali per laptop, lalu tempel isi kunci publik di GitHub: Settings, SSH and GPG keys, New SSH key.",
+    "code": "ssh-keygen -t ed25519 -C \"sari@contoh.id\"\ncat ~/.ssh/id_ed25519.pub        # salin ke GitHub\nssh -T git@github.com\n# Hi sariw! You've successfully authenticated, ...\n\ngit remote add origin git@github.com:sariw/toko-nusantara.git\ngit remote -v\n# origin  git@github.com:sariw/toko-nusantara.git (fetch)\n# origin  git@github.com:sariw/toko-nusantara.git (push)\ngit push -u origin main\ngit push origin v1.0.0           # tag dikirim terpisah",
+    "lang": "bash"
+   },
+   {
+    "t": "Melihat perubahan rekan sebelum menariknya",
+    "d": "Rekan (Budi) sudah push satu commit ke main. fetch tidak mengubah cabangmu.",
+    "code": "git fetch\ngit status -sb\n# ## main...origin/main [behind 1]\ngit log --oneline main..origin/main\n# e02f7aa docs: cara menjalankan proyek\n\ngit config --global pull.rebase true\ngit pull\ngit log --oneline -1\n# e02f7aa (HEAD -> main, origin/main) docs: cara menjalankan proyek",
+    "lang": "bash"
+   },
+   {
+    "t": "Push ditolak lalu diselesaikan",
+    "d": "Kamu dan rekan sama-sama commit. Push-mu ditolak, pull --rebase menaruh commit-mu di atas commit rekan.",
+    "code": "echo \"<p>Promo akhir pekan</p>\" >> index.html\ngit commit -qam \"feat: banner promo\"\ngit push || true\n# ! [rejected]        main -> main (fetch first)\n\ngit pull --rebase\ngit push\ngit log --oneline -2\n# 7c8d9e0 (HEAD -> main, origin/main) feat: banner promo\n# 4f5a6b7 fix: ejaan judul",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah kerja dengan remote",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>git clone URL</code>",
+      "Unduh repositori lengkap beserta riwayatnya"
+     ],
+     [
+      "<code>git fetch</code>",
+      "Unduh commit baru, perbarui origin/main saja"
+     ],
+     [
+      "<code>git pull</code>",
+      "fetch lalu gabungkan ke cabang aktif"
+     ],
+     [
+      "<code>git push -u origin cabang</code>",
+      "Kirim cabang baru dan hubungkan upstream-nya"
+     ],
+     [
+      "<code>git push --force-with-lease</code>",
+      "Timpa cabang pribadi dengan aman setelah rebase"
+     ],
+     [
+      "<code>git push origin v1.0.0</code>",
+      "Kirim satu tag"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Fork adalah salinan repositori di akun GitHub-mu, lengkap dengan riwayatnya; GitHub mengingat hubungan fork itu dengan repositori asal. Di laptop, kamu biasanya punya dua remote: <code>origin</code> (fork-mu, bisa push) dan <code>upstream</code> (repositori asal, hanya baca).",
+   "Pull request bukan fitur Git, melainkan fitur GitHub. PR membandingkan cabang sumber dengan cabang tujuan, menampilkan diff-nya, dan menjalankan pemeriksaan otomatis. Setiap commit baru yang kamu push ke cabang sumber otomatis ikut masuk ke PR yang sama.",
+   "### Praktik terbaik di industri",
+   "Satu PR, satu tujuan. PR di bawah sekitar 400 baris direview jauh lebih teliti daripada PR raksasa. Isi deskripsi dengan apa yang berubah, kenapa, cara mengujinya, dan tangkapan layar untuk perubahan tampilan. Buka PR sebagai <b>draft</b> jika masih ingin masukan awal.",
+   "Saat mereview, beri komentar yang spesifik dan sopan, bedakan saran wajib dan opsional (misalnya awali dengan <code>nit:</code> untuk hal kecil). Saat direview, tanggapi setiap komentar, push perbaikan sebagai commit baru agar reviewer melihat apa yang berubah, dan jangan tersinggung: yang direview adalah kodenya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Bekerja langsung di cabang <code>main</code> milik fork membuat fork sulit diselaraskan dengan upstream. Selalu buat cabang baru untuk setiap kontribusi. Jika PR berstatus <i>This branch has conflicts</i>, ambil perubahan terbaru dari upstream, rebase cabangmu, selesaikan konflik, lalu push dengan <code>--force-with-lease</code>.",
+   "Lupa mengirim perubahan setelah review? Ingat bahwa PR hanya melihat cabang di server; commit lokal belum terlihat sampai di-push.",
+   "### Catatan mentor",
+   "Kontribusi open source yang digabung adalah salah satu bukti portofolio paling kuat. Mulailah dari issue berlabel <code>good first issue</code>. Pertanyaan wawancara: <b>\"Apa yang membuat pull request mudah direview?\"</b> Jawab: kecil dan fokus, judul jelas, deskripsi menjelaskan apa, kenapa, dan cara uji, tes ikut diperbarui, dan pemeriksaan otomatis lulus."
+  ],
+  "cara": [
+   {
+    "t": "Menyiapkan fork: origin dan upstream",
+    "d": "Klik Fork di GitHub lebih dulu, lalu clone fork milikmu.",
+    "code": "git clone git@github.com:sariw/kamus-daerah.git\ncd kamus-daerah\ngit remote add upstream https://github.com/komunitas/kamus-daerah.git\ngit remote -v\n# origin    git@github.com:sariw/kamus-daerah.git (fetch)\n# origin    git@github.com:sariw/kamus-daerah.git (push)\n# upstream  https://github.com/komunitas/kamus-daerah.git (fetch)\n# upstream  https://github.com/komunitas/kamus-daerah.git (push)\n\ngit switch -c tambah-bahasa-sunda\necho \"wilujeng = selamat\" >> sunda.txt\ngit add sunda.txt && git commit -qm \"feat: kosakata bahasa Sunda\"\ngit push -u origin tambah-bahasa-sunda",
+    "lang": "bash"
+   },
+   {
+    "t": "Membuka PR dan memperbarui setelah review dengan GitHub CLI",
+    "d": "gh adalah GitHub CLI; login sekali dengan gh auth login. Membuka PR juga bisa lewat tombol Compare & pull request di GitHub.",
+    "code": "gh pr create --repo komunitas/kamus-daerah --base main \\\n  --title \"feat: kosakata bahasa Sunda\" \\\n  --body \"Menambah 120 kosakata. Diuji dengan membuka halaman kamus lokal.\"\n\n# reviewer minta perbaikan ejaan:\nsed -i \"s/wilujeng/wilujeng sumping/\" sunda.txt\ngit commit -qam \"fix: ejaan sapaan\"\ngit push                    # PR otomatis diperbarui\ngh pr checks                # status pemeriksaan otomatis",
+    "lang": "bash"
+   },
+   {
+    "t": "Menyelaraskan cabang dengan upstream",
+    "d": "Lakukan saat PR tertinggal atau berkonflik dengan main di proyek asal.",
+    "code": "git fetch upstream\ngit rebase upstream/main\ngit push --force-with-lease   # aman: hanya cabang PR milikmu",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Anatomi deskripsi pull request yang baik",
+    "h": [
+     "Bagian",
+     "Isi"
+    ],
+    "r": [
+     [
+      "Judul",
+      "Ringkas dengan format commit: <code>feat: kosakata bahasa Sunda</code>"
+     ],
+     [
+      "Apa",
+      "Daftar perubahan utama"
+     ],
+     [
+      "Kenapa",
+      "Masalah yang diselesaikan, tautan ke issue"
+     ],
+     [
+      "Cara uji",
+      "Langkah yang bisa diulang reviewer"
+     ],
+     [
+      "Tangkapan layar",
+      "Wajib untuk perubahan tampilan"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Issue, label, dan Projects disimpan di GitHub, bukan di repositori Git. Karena itu semuanya tidak ikut ter-clone. Yang ikut di repositori adalah <b>templat</b>: berkas di <code>.github/ISSUE_TEMPLATE/</code> yang membuat GitHub menampilkan formulir terstruktur saat seseorang membuka issue baru.",
+   "Saat PR yang deskripsinya berisi kata kunci seperti <code>Closes #42</code> digabung ke cabang default, GitHub otomatis menutup issue nomor 42 dan menautkan keduanya. Menyebut <code>#42</code> tanpa kata kunci hanya membuat tautan tanpa menutup issue.",
+   "### Praktik terbaik di industri",
+   "Issue bug yang baik berisi langkah mereproduksi, hasil yang diharapkan, hasil yang terjadi, dan lingkungan (browser, sistem operasi, versi). Templat formulir memaksa pelapor mengisi semuanya. Satu issue untuk satu masalah; jangan menumpuk beberapa bug dalam satu issue.",
+   "Pakai label yang konsisten: jenis (<code>bug</code>, <code>fitur</code>, <code>docs</code>), prioritas (<code>prioritas-tinggi</code>), dan status khusus seperti <code>good first issue</code> untuk kontributor baru. Kelompokkan issue ke <b>milestone</b> untuk satu rilis dan pantau progresnya di papan Projects.",
+   "### Kesalahan umum dan cara men-debug",
+   "Issue tidak tertutup otomatis? Pastikan kata kuncinya ada di deskripsi PR atau pesan commit, nomornya benar, dan PR digabung ke cabang default (biasanya <code>main</code>). Kata kunci di PR yang menuju cabang lain tidak menutup issue.",
+   "Templat formulir tidak muncul? Pastikan berkasnya berekstensi <code>.yml</code> di folder <code>.github/ISSUE_TEMPLATE/</code> pada cabang default, dan YAML-nya valid. Satu spasi indentasi yang salah membuat GitHub mengabaikan templat itu.",
+   "### Catatan mentor",
+   "Repositori portofolio dengan issue tertata, label, dan PR yang menutup issue terlihat seperti proyek tim sungguhan. Recruiter membaca ini sebagai tanda kamu siap bekerja dengan alur kerja profesional. Pertanyaan wawancara: <b>\"Bagaimana kamu menulis laporan bug yang baik?\"</b> Jawab dengan empat bagian: langkah reproduksi, hasil yang diharapkan, hasil yang terjadi, dan lingkungan."
+  ],
+  "cara": [
+   {
+    "t": "Templat formulir laporan bug",
+    "d": "Simpan sebagai .github/ISSUE_TEMPLATE/bug.yml di cabang main.",
+    "code": "name: Laporan bug\ndescription: Laporkan perilaku yang salah di Toko Nusantara\nlabels: [\"bug\"]\nbody:\n  - type: textarea\n    id: langkah\n    attributes:\n      label: Langkah mereproduksi\n      placeholder: \"1. Tambah Kopi Gayo ke keranjang\\n2. Ubah jumlah menjadi 0\"\n    validations:\n      required: true\n  - type: input\n    id: diharapkan\n    attributes:\n      label: Hasil yang diharapkan\n    validations:\n      required: true\n  - type: input\n    id: terjadi\n    attributes:\n      label: Hasil yang terjadi\n    validations:\n      required: true\n  - type: dropdown\n    id: browser\n    attributes:\n      label: Browser\n      options: [Chrome, Firefox, Safari, Lainnya]",
+    "lang": "yaml"
+   },
+   {
+    "t": "Membuat issue dan label lewat GitHub CLI",
+    "d": "Semua ini juga bisa lewat tab Issues dan Labels di GitHub.",
+    "code": "gh label create prioritas-tinggi --color B60205 --description \"Kerjakan minggu ini\"\ngh issue create \\\n  --title \"Total keranjang salah saat jumlah produk 0\" \\\n  --body \"Langkah: tambah Kopi Gayo, ubah jumlah ke 0. Diharapkan Rp0, terjadi Rp85.000.\" \\\n  --label bug --label prioritas-tinggi\n# https://github.com/sariw/toko-nusantara/issues/42\n\ngh issue list --label bug",
+    "lang": "bash"
+   },
+   {
+    "t": "Menutup issue otomatis dari PR",
+    "d": "Tulis kata kunci di deskripsi PR. Saat PR digabung ke main, issue 42 tertutup.",
+    "code": "Judul PR: fix: hapus item berjumlah 0 dari keranjang\n\nItem dengan jumlah 0 sekarang dihapus dari keranjang,\nsehingga total dihitung ulang dengan benar.\n\nCara uji: tambah Kopi Gayo, ubah jumlah ke 0, total menjadi Rp0.\n\nCloses #42",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kata kunci penutup issue",
+    "h": [
+     "Kata kunci",
+     "Contoh",
+     "Efek saat PR digabung ke main"
+    ],
+    "r": [
+     [
+      "<code>Closes</code>",
+      "<code>Closes #42</code>",
+      "Issue 42 ditutup"
+     ],
+     [
+      "<code>Fixes</code>",
+      "<code>Fixes #42</code>",
+      "Issue 42 ditutup"
+     ],
+     [
+      "<code>Resolves</code>",
+      "<code>Resolves #42</code>",
+      "Issue 42 ditutup"
+     ],
+     [
+      "Tanpa kata kunci",
+      "<code>Terkait #42</code>",
+      "Hanya tautan, issue tetap terbuka"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "GitHub mengubah berkas <code>README.md</code> menjadi HTML memakai <b>GitHub Flavored Markdown</b> (GFM), versi Markdown yang menambah tabel, daftar centang, blok kode dengan pewarnaan sintaks, dan tautan otomatis. README di akar repositori, di folder <code>.github/</code>, atau di folder <code>docs/</code> otomatis tampil di halaman depan repositori.",
+   "Tautan relatif seperti <code>[Panduan](docs/panduan.md)</code> atau gambar <code>![Layar](docs/layar.png)</code> diarahkan GitHub ke berkas di cabang yang sedang dilihat, sehingga tetap benar saat repositori di-fork. GFM juga mengenali blok peringatan seperti <code>&gt; [!NOTE]</code> dan <code>&gt; [!WARNING]</code> yang ditampilkan dengan warna khusus.",
+   "### Praktik terbaik di industri",
+   "README yang baik menjawab berurutan: proyek ini apa (satu kalimat plus tangkapan layar atau GIF), cara memasang dan menjalankan, cara memakai, teknologi yang dipakai, cara berkontribusi, dan lisensi. Untuk portofolio, tambahkan tautan demo langsung di bagian paling atas dan ceritakan tantangan teknis yang kamu selesaikan.",
+   "Lengkapi repositori dengan berkas pendukung: <code>LICENSE</code> (misalnya MIT), <code>CONTRIBUTING.md</code> berisi aturan cabang dan pesan commit, serta <code>CHANGELOG.md</code> untuk catatan rilis. Buat juga README profil di repositori yang namanya sama dengan username-mu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Blok kode tanpa nama bahasa tidak diwarnai; tulis bahasanya setelah tiga backtick, misalnya <code> </code>`<code>bash </code>. Tabel berantakan biasanya karena baris pemisah <code>|---|</code> kurang atau jumlah kolom tiap baris berbeda. Gambar tidak muncul? Periksa huruf besar-kecil nama berkas, karena GitHub membedakan <code>Layar.png</code> dan <code>layar.png</code>.",
+   "Pratinjau sebelum commit dengan tab <i>Preview</i> di editor GitHub atau dengan pratinjau Markdown di VS Code (Ctrl+Shift+V) agar kesalahan format tidak masuk riwayat.",
+   "### Catatan mentor",
+   "Recruiter rata-rata hanya membaca README dalam beberapa puluh detik, jadi README adalah <i>landing page</i> proyekmu. Repositori tanpa README hampir pasti dilewati. Pertanyaan wawancara: <b>\"Ceritakan salah satu proyekmu.\"</b> README yang rapi membantumu menjawab, karena isinya sama: masalah, solusi, teknologi, dan apa yang kamu pelajari."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka README proyek portofolio",
+    "d": "Simpan sebagai README.md di akar repositori.",
+    "code": "# Toko Nusantara\n\nToko online untuk produk UMKM: katalog, keranjang, dan checkout.\n**Demo:** https://sariw.github.io/toko-nusantara\n\n![Tangkapan layar halaman katalog](docs/layar.png)\n\n## Fitur\n- [x] Pencarian dan filter harga\n- [x] Keranjang tersimpan di perangkat\n- [ ] Pembayaran QRIS (sedang dikerjakan)\n\n## Menjalankan di komputer\n```bash\ngit clone https://github.com/sariw/toko-nusantara.git\ncd toko-nusantara\nnpm install\nnpm run dev\n```\n\n## Teknologi\n| Bagian | Alat |\n|---|---|\n| Tampilan | HTML, CSS, JavaScript |\n| Deploy | GitHub Pages + Actions |\n\n> [!NOTE]\n> Data produk masih contoh, bukan data toko sungguhan.\n\nLisensi: [MIT](LICENSE)",
+    "lang": "markdown"
+   },
+   {
+    "t": "Panduan kontribusi singkat",
+    "d": "Simpan sebagai CONTRIBUTING.md. GitHub menautkannya otomatis saat orang membuka issue atau PR.",
+    "code": "# Cara berkontribusi\n\n1. Buat issue dulu untuk fitur besar agar bisa didiskusikan.\n2. Buat cabang dari `main`: `fitur/nama-singkat` atau `perbaikan/nomor-issue`.\n3. Pesan commit memakai format `jenis: ringkasan`, misalnya `fix: total keranjang`.\n4. Buka pull request, isi bagian *Apa*, *Kenapa*, dan *Cara uji*.\n5. Pastikan pemeriksaan otomatis lulus sebelum meminta review.",
+    "lang": "markdown"
+   },
+   {
+    "t": "README profil GitHub",
+    "d": "Buat repositori publik bernama sama dengan username-mu (misalnya sariw/sariw), lalu isi README.md-nya.",
+    "code": "## Halo, saya Sari 👋\n\nFront-end developer dari Medan, sedang mendalami aksesibilitas web.\n\n- 🔭 Sedang membangun **Toko Nusantara**, toko online untuk UMKM\n- 🌱 Sedang belajar TypeScript dan pengujian otomatis\n- 📫 Hubungi saya: sari@contoh.id\n\n**Proyek pilihan**\n| Proyek | Ringkasan |\n|---|---|\n| [toko-nusantara](https://github.com/sariw/toko-nusantara) | Katalog dan keranjang, deploy otomatis |\n| [kamus-daerah](https://github.com/komunitas/kamus-daerah) | Kontributor kosakata bahasa Sunda |",
+    "lang": "markdown"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Sintaks Markdown yang paling sering dipakai",
+    "h": [
+     "Tujuan",
+     "Tulis",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Judul",
+      "<code>## Fitur</code>",
+      "Jumlah # = tingkat judul"
+     ],
+     [
+      "Tebal",
+      "<code>**penting**</code>",
+      ""
+     ],
+     [
+      "Tautan",
+      "<code>[Demo](https://...)</code>",
+      "Tautan relatif juga boleh"
+     ],
+     [
+      "Gambar",
+      "<code>![teks alt](docs/layar.png)</code>",
+      "Teks alt untuk pembaca layar"
+     ],
+     [
+      "Daftar centang",
+      "<code>- [x] selesai</code>",
+      "Khusus GFM"
+     ],
+     [
+      "Blok kode",
+      "Tiga backtick + nama bahasa",
+      "Diwarnai sesuai bahasa"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "GitHub Actions membaca berkas YAML di <code>.github/workflows/</code>. Setiap <b>workflow</b> dipicu oleh peristiwa (<code>on:</code>) seperti push atau pull request. Workflow berisi satu atau lebih <b>job</b>; setiap job berjalan di mesin virtual baru (<i>runner</i>) yang dipilih dengan <code>runs-on</code>, lalu menjalankan <b>steps</b> berurutan. Step bisa berupa perintah shell (<code>run</code>) atau action siap pakai (<code>uses</code>).",
+   "Karena runner selalu dimulai dari mesin kosong, langkah pertama hampir selalu <code>actions/checkout</code> untuk mengambil kode repositorimu. Job berjalan paralel kecuali diberi <code>needs</code>, dan hasil antar-job dipindahkan lewat <i>artifact</i>. GitHub Pages bisa diterbitkan langsung dari artifact hasil build lewat action resmi <code>upload-pages-artifact</code> dan <code>deploy-pages</code>.",
+   "### Praktik terbaik di industri",
+   "Jalankan tes di setiap pull request dan jadikan pemeriksaan itu syarat merge. Kunci versi action ke versi mayor resmi (misalnya <code>actions/checkout@v7</code>) atau, di proyek yang ketat keamanannya, ke hash commit lengkap. Beri izin minimum dengan blok <code>permissions:</code> dan pakai <code>concurrency</code> agar deploy lama dibatalkan ketika ada push baru.",
+   "Percepat workflow dengan cache dependensi (<code>cache: npm</code> di <code>actions/setup-node</code>) dan matrix untuk menguji beberapa versi sekaligus. Untuk Pages, atur sumber di Settings, Pages, Source: <b>GitHub Actions</b>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Workflow tidak jalan sama sekali? Pastikan berkasnya di <code>.github/workflows/</code> dengan ekstensi <code>.yml</code>, ada di cabang yang di-push, dan indentasi YAML memakai spasi, bukan tab. Pakai alat <b>actionlint</b> untuk memeriksa sintaks sebelum push.",
+   "Step gagal? Buka tab Actions, klik job yang merah, dan baca log step pertama yang gagal dari bawah. Error <i>\"Resource not accessible by integration\"</i> berarti <code>permissions</code> kurang. Deploy Pages gagal dengan pesan izin? Pastikan job punya <code>pages: write</code> dan <code>id-token: write</code>, dan sumber Pages sudah diatur ke GitHub Actions.",
+   "### Catatan mentor",
+   "CI/CD tercantum di hampir semua lowongan developer modern. Portofolio dengan badge tes hijau dan deploy otomatis menunjukkan kamu paham alur kerja tim profesional. Pertanyaan wawancara: <b>\"Apa itu CI dan CD?\"</b> Jawab: Continuous Integration menjalankan build dan tes otomatis setiap ada perubahan; Continuous Delivery/Deployment membawa perubahan yang lulus tes ke lingkungan rilis secara otomatis."
+  ],
+  "cara": [
+   {
+    "t": "Workflow tes di setiap pull request",
+    "d": "Simpan sebagai .github/workflows/tes.yml. Matrix menguji dua versi Node sekaligus.",
+    "code": "name: Tes\non:\n  pull_request:\n  push:\n    branches: [main]\n\npermissions:\n  contents: read\n\njobs:\n  tes:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        node: [22, 24]\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: ${{ matrix.node }}\n          cache: npm\n      - run: npm ci\n      - run: npm test",
+    "lang": "yaml"
+   },
+   {
+    "t": "Deploy situs ke GitHub Pages",
+    "d": "Simpan sebagai .github/workflows/pages.yml. Folder dist berisi hasil npm run build.",
+    "code": "name: Deploy Pages\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\nconcurrency:\n  group: pages\n  cancel-in-progress: true\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n          cache: npm\n      - run: npm ci\n      - run: npm run build\n      - uses: actions/configure-pages@v6\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: dist\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5",
+    "lang": "yaml"
+   },
+   {
+    "t": "Memeriksa workflow sebelum push",
+    "d": "actionlint menangkap salah ketik, indentasi, dan ekspresi ${{ }} yang keliru. Pasang lewat Homebrew, Go, atau unduhan rilisnya.",
+    "code": "actionlint .github/workflows/tes.yml .github/workflows/pages.yml\n# (tanpa keluaran = tidak ada masalah)\n\ngit add .github/workflows\ngit commit -m \"ci: tes otomatis dan deploy Pages\"\ngit push\n# buka tab Actions di GitHub untuk melihat jalannya workflow",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kosakata GitHub Actions",
+    "h": [
+     "Istilah",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Workflow",
+      "Satu berkas YAML berisi otomatisasi",
+      "<code>.github/workflows/tes.yml</code>"
+     ],
+     [
+      "Event",
+      "Pemicu workflow",
+      "<code>push</code>, <code>pull_request</code>, <code>workflow_dispatch</code>"
+     ],
+     [
+      "Job",
+      "Kumpulan step di satu runner",
+      "<code>tes</code>, <code>build</code>, <code>deploy</code>"
+     ],
+     [
+      "Step",
+      "Satu perintah atau action",
+      "<code>run: npm test</code>"
+     ],
+     [
+      "Action",
+      "Langkah siap pakai",
+      "<code>actions/checkout@v7</code>"
+     ],
+     [
+      "Runner",
+      "Mesin yang menjalankan job",
+      "<code>ubuntu-latest</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aturan cabang (<b>rulesets</b> atau <i>branch protection</i>) diperiksa oleh server GitHub setiap ada push atau merge ke cabang yang dilindungi. Push langsung ke <code>main</code> ditolak jika aturan mewajibkan pull request, dan tombol merge terkunci sampai syarat terpenuhi: jumlah persetujuan, status pemeriksaan otomatis, atau persetujuan dari pemilik kode.",
+   "<b>Secrets</b> dienkripsi di GitHub dan hanya dibuka di runner saat workflow berjalan; nilainya disamarkan menjadi <code>***</code> di log. Secara bawaan, workflow dari pull request yang berasal dari fork tidak mendapat akses ke secrets, sehingga orang luar tidak bisa mencurinya lewat PR. <code>GITHUB_TOKEN</code> adalah token sementara yang dibuat otomatis untuk setiap workflow dan izinnya diatur lewat <code>permissions</code>.",
+   "### Praktik terbaik di industri",
+   "Lindungi <code>main</code>: wajib pull request, minimal satu persetujuan, pemeriksaan tes wajib lulus, dan larang force push. Tambahkan berkas <code>CODEOWNERS</code> agar perubahan di bagian sensitif otomatis meminta review dari orang yang tepat.",
+   "Aktifkan <b>secret scanning</b> dengan <i>push protection</i> agar push yang berisi token ditolak sebelum masuk riwayat, dan <b>Dependabot</b> untuk PR otomatis saat dependensi punya celah keamanan. Tandatangani commit (misalnya dengan kunci SSH) agar GitHub menampilkan label <i>Verified</i>. Batasi <code>permissions</code> di setiap workflow sesuai kebutuhan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis token langsung di workflow atau kode adalah kebocoran, bahkan di repositori privat. Jika terlanjur, cabut token itu di layanan asalnya sekarang juga; menghapus commit tidak cukup karena salinan riwayat mungkin sudah tersebar.",
+   "Push ditolak dengan pesan <i>\"protected branch hook declined\"</i> atau <i>\"Changes must be made through a pull request\"</i>? Itu aturan cabang bekerja dengan benar; buat cabang dan buka PR. Workflow gagal karena secret kosong? Periksa ejaan nama secret (huruf besar-kecil) dan apakah PR berasal dari fork.",
+   "### Catatan mentor",
+   "Keamanan rantai pasok perangkat lunak (<i>supply chain security</i>) kini jadi perhatian besar perusahaan. Junior yang terbiasa memakai secrets, CODEOWNERS, dan Dependabot cepat dipercaya. Pertanyaan wawancara: <b>\"Kunci API tidak sengaja ter-push ke GitHub publik. Apa yang kamu lakukan?\"</b> Jawab berurutan: cabut dan ganti kunci, periksa log pemakaiannya, hapus dari kode dan pindahkan ke secrets, lalu bersihkan riwayat bila perlu."
+  ],
+  "cara": [
+   {
+    "t": "Workflow yang memakai secret dengan izin minimum",
+    "d": "Simpan nilai di Settings, Secrets and variables, Actions dengan nama ONGKIR_API_KEY.",
+    "code": "name: Cek tarif ongkir\non:\n  schedule:\n    - cron: \"0 1 * * *\"     # setiap hari pukul 08.00 WIB\n\npermissions:\n  contents: read\n\njobs:\n  cek:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - run: ./skrip/cek-ongkir.sh\n        env:\n          ONGKIR_API_KEY: ${{ secrets.ONGKIR_API_KEY }}",
+    "lang": "yaml"
+   },
+   {
+    "t": "CODEOWNERS dan Dependabot",
+    "d": "Simpan sebagai .github/CODEOWNERS dan .github/dependabot.yml. Baris CODEOWNERS yang lebih bawah menang.",
+    "code": "# .github/CODEOWNERS\n*                    @sariw\n/.github/            @sariw @budi-dev\n/src/pembayaran/     @tim-pembayaran\n\n# .github/dependabot.yml\nversion: 2\nupdates:\n  - package-ecosystem: npm\n    directory: \"/\"\n    schedule:\n      interval: weekly\n  - package-ecosystem: github-actions\n    directory: \"/\"\n    schedule:\n      interval: weekly",
+    "lang": "text"
+   },
+   {
+    "t": "Menandatangani commit dengan kunci SSH",
+    "d": "Pakai kunci SSH dari pelajaran Remote. Tambahkan kunci yang sama di GitHub sebagai Signing Key agar muncul label Verified.",
+    "code": "git config --global gpg.format ssh\ngit config --global user.signingkey ~/.ssh/id_ed25519.pub\ngit config --global commit.gpgsign true\ngit config --global tag.gpgsign true\n\ngit commit -m \"fix: validasi kode pos\"\ngit log --show-signature -1     # menampilkan status tanda tangan",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Aturan cabang main yang disarankan",
+    "h": [
+     "Aturan",
+     "Mencegah"
+    ],
+    "r": [
+     [
+      "Wajib pull request + 1 persetujuan",
+      "Kode masuk tanpa dibaca orang lain"
+     ],
+     [
+      "Wajib status check Tes lulus",
+      "Kode rusak masuk ke main"
+     ],
+     [
+      "Wajib review CODEOWNERS",
+      "Bagian sensitif diubah tanpa pemiliknya"
+     ],
+     [
+      "Larang force push dan hapus cabang",
+      "Riwayat main ditulis ulang"
+     ],
+     [
+      "Push protection secret scanning",
+      "Token ikut ter-push"
+     ]
+    ]
+   }
+  ]
+ },
+ "git-5-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>git bisect</code> melakukan <b>pencarian biner</b> di riwayat. Kamu memberi satu commit yang buruk dan satu yang baik; Git memilih commit di tengah dan memindahkan folder kerja ke sana. Setiap jawaban <code>good</code> atau <code>bad</code> membuang separuh kandidat. Untuk 1.000 commit hanya butuh sekitar 10 langkah, karena 2^10 = 1.024.",
+   "Dengan <code>git bisect run perintah</code>, Git menjalankan perintah itu di setiap langkah dan membaca <b>exit code</b>-nya: 0 berarti baik, 1 sampai 127 (kecuali 125) berarti buruk, dan 125 berarti commit itu dilewati karena tidak bisa diuji. Selama bisect, HEAD berada dalam keadaan <i>detached</i> (tidak di cabang mana pun), dan <code>git bisect reset</code> mengembalikanmu ke cabang semula.",
+   "### Praktik terbaik di industri",
+   "Bisect paling efektif jika setiap commit kecil dan bisa di-build, alasan lain untuk commit kecil yang rapi. Tulis skrip atau tes kecil yang mereproduksi bug, lalu biarkan <code>git bisect run</code> bekerja otomatis. Simpan catatan dengan <code>git bisect log</code> untuk dilampirkan di issue.",
+   "Setelah commit penyebab ditemukan, baca diff-nya dengan <code>git show</code>, tulis tes yang gagal karena bug itu, perbaiki, lalu sebutkan hash commit penyebab di pesan commit perbaikan agar riwayatnya tersambung.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>git bisect reset</code> membuat kamu tertinggal di HEAD yang terlepas dan bingung kenapa commit baru \"hilang\". Salah menandai satu langkah membuat hasil akhir salah; lihat <code>git bisect log</code>, perbaiki, lalu ulangi dengan <code>git bisect replay</code>.",
+   "Skrip uji yang gagal karena alasan lain (misalnya dependensi belum terpasang) akan dianggap bug. Pastikan skrip hanya mengembalikan gagal untuk bug yang dicari, dan pakai exit code 125 untuk commit yang tidak bisa diuji.",
+   "### Catatan mentor",
+   "Bisect adalah salah satu perintah yang membuat junior terlihat seperti senior. Saat bug regresi muncul di rapat tim, menawarkan \"saya bisect sebentar\" langsung menunjukkan kemampuan menyelidiki secara sistematis. Pertanyaan wawancara: <b>\"Fitur berjalan di rilis lalu, sekarang rusak, dan ada 200 commit di antaranya. Bagaimana mencarinya?\"</b> Jawab: <code>git bisect</code> dengan rilis lalu sebagai good dan HEAD sebagai bad, idealnya otomatis dengan <code>git bisect run</code>."
+  ],
+  "cara": [
+   {
+    "t": "Bisect manual: tandai good dan bad",
+    "d": "Ada 7 commit setelah rilis v1.0.0, dan salah satunya membuat total tidak lagi ditambah ongkir. Setiap baris grep meniru pengecekanmu: jika rumus masih memuat + ongkir, tandai good; jika tidak, bad.",
+    "code": "git bisect start\ngit bisect bad                 # commit sekarang rusak\ngit bisect good v1.0.0         # rilis ini masih benar\n# Bisecting: 3 revisions left to test after this (roughly 2 steps)\n\ngrep -q \"+ ongkir\" kasir.sh && git bisect good || git bisect bad\ngrep -q \"+ ongkir\" kasir.sh && git bisect good || git bisect bad\ngrep -q \"+ ongkir\" kasir.sh && git bisect good || git bisect bad\n# 5d6e7f8... is the first bad commit\n# ...\n#     refactor: rapikan rumus total\n\ngit bisect reset               # kembali ke cabang semula",
+    "lang": "bash"
+   },
+   {
+    "t": "Bisect otomatis dengan skrip uji",
+    "d": "Skrip keluar 0 jika total benar dan 1 jika salah. Git menjalankannya di setiap langkah.",
+    "code": "cat > uji-total.sh <<'SKRIP'\n#!/bin/sh\nhasil=$(sh kasir.sh 85000 15000)\n[ \"$hasil\" = \"100000\" ]\nSKRIP\nchmod +x uji-total.sh\n\ngit bisect start HEAD v1.0.0   # bad dulu, lalu good\ngit bisect run ./uji-total.sh\n# running './uji-total.sh'\n# ...\n# 5d6e7f8 is the first bad commit\ngit bisect reset",
+    "lang": "bash"
+   },
+   {
+    "t": "Mencatat sesi dan mengulanginya",
+    "d": "bisect log disimpan untuk dilampirkan di issue; replay mengulang sesi yang sama, misalnya untuk rekan yang ingin memeriksa hasilmu.",
+    "code": "git bisect start HEAD v1.0.0\ngit bisect run ./uji-total.sh > /dev/null\ngit bisect log > bisect.log\ngrep \"first bad\" bisect.log\n# # first bad commit: [5d6e7f8...] refactor: rapikan rumus total\ngit bisect reset\n\ngit bisect replay bisect.log   # ulangi sesi dari catatan\ngit bisect reset",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah git bisect",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>git bisect start [bad] [good]</code>",
+      "Mulai sesi, boleh langsung menyebut batasnya"
+     ],
+     [
+      "<code>git bisect good</code> / <code>bad</code>",
+      "Tandai commit yang sedang diuji"
+     ],
+     [
+      "<code>git bisect skip</code>",
+      "Lewati commit yang tidak bisa diuji"
+     ],
+     [
+      "<code>git bisect run skrip</code>",
+      "Uji otomatis memakai exit code skrip"
+     ],
+     [
+      "<code>git bisect log</code>",
+      "Catatan semua langkah sesi ini"
+     ],
+     [
+      "<code>git bisect reset</code>",
+      "Selesai dan kembali ke cabang semula"
+     ]
+    ]
+   }
+  ]
+ }
+}
