@@ -1,0 +1,826 @@
+{
+ "go-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Go adalah bahasa yang <b>dikompilasi</b>. Perintah <code>go build</code> mengubah semua kode dan pustaka yang dipakai menjadi satu berkas program untuk sistem operasi tertentu, tanpa perlu memasang runtime lain di server. <code>go run main.go</code> sebenarnya melakukan hal yang sama di folder sementara lalu langsung menjalankannya, sehingga terasa seperti bahasa skrip.",
+   "Setiap berkas Go diawali <code>package</code>. Paket bernama <code>main</code> dengan fungsi <code>main()</code> adalah titik masuk program. <code>go.mod</code> mencatat nama modul dan versi Go yang dipakai, mirip <code>package.json</code> di JavaScript.",
+   "### Praktik terbaik di industri",
+   "Selalu mulai proyek dengan <code>go mod init github.com/namamu/proyek</code> agar nama modul sama dengan alamat repositori. Biarkan <code>gofmt</code> (atau <code>go fmt ./...</code>) merapikan kode; di komunitas Go tidak ada perdebatan gaya karena semua orang memakai format yang sama. Jalankan <code>go vet ./...</code> sebelum commit untuk menangkap kesalahan umum seperti format <code>Printf</code> yang tidak cocok.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"go: cannot find main module\"* berarti kamu belum menjalankan <code>go mod init</code> atau berada di folder yang salah. *\"imported and not used\"* muncul jika ada <code>import</code> yang tidak dipakai; hapus atau pakai paketnya. Kurung kurawal pembuka <code>{</code> wajib berada di baris yang sama dengan <code>func main()</code>; jika dipindah ke baris baru, kompilasi gagal.",
+   "### Catatan mentor",
+   "Go dipakai untuk backend, layanan cloud, dan alat DevOps seperti Docker, Kubernetes, dan Terraform. Pertanyaan wawancara pembuka: <b>\"Kenapa memilih Go untuk backend?\"</b> Jawaban yang baik: kompilasi cepat, satu berkas program yang mudah di-deploy, konkurensi bawaan dengan goroutine, dan bahasa yang kecil sehingga tim mudah membaca kode satu sama lain."
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek dan menjalankannya",
+    "d": null,
+    "code": "mkdir tokoku && cd tokoku\ngo mod init github.com/rina/tokoku\n# tulis main.go, lalu:\ngo run .\ngo build -o tokoku .\n./tokoku",
+    "lang": "bash"
+   },
+   {
+    "t": "Mencetak beberapa baris dan nilai",
+    "d": "Println memberi spasi di antara nilai dan baris baru di akhir.",
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Toko Nusantara\")\n\tfmt.Println(\"Stok kopi:\", 12, \"bungkus\")\n\tfmt.Print(\"Tanpa baris baru, \")\n\tfmt.Print(\"lanjut di baris yang sama\\n\")\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Alat bawaan yang dipakai setiap hari",
+    "d": null,
+    "code": "go fmt ./...      # rapikan format semua berkas\ngo vet ./...      # cari kesalahan yang lolos kompilasi\ngo build ./...    # pastikan semua paket bisa dikompilasi\ngo version        # cek versi Go",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah go yang paling sering dipakai",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>go mod init &lt;nama&gt;</code>",
+      "membuat modul baru (berkas <code>go.mod</code>)"
+     ],
+     [
+      "<code>go run .</code>",
+      "kompilasi lalu langsung jalankan"
+     ],
+     [
+      "<code>go build</code>",
+      "membuat berkas program"
+     ],
+     [
+      "<code>go fmt ./...</code>",
+      "merapikan format kode"
+     ],
+     [
+      "<code>go vet ./...</code>",
+      "memeriksa kesalahan umum"
+     ],
+     [
+      "<code>go get &lt;paket&gt;</code>",
+      "menambah dependensi"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Go bertipe <b>statis</b>: setiap variabel punya tipe yang tetap sejak kompilasi. <code>stok := 10</code> tidak membuat variabel tanpa tipe; compiler melihat nilai <code>10</code> lalu menetapkan tipe <code>int</code>. Variabel yang dibuat tanpa nilai awal otomatis berisi <b>nilai nol</b> (*zero value*): <code>0</code> untuk angka, <code>\"\"</code> untuk string, <code>false</code> untuk bool. Karena itu di Go tidak ada variabel yang berisi sampah memori.",
+   "<code>int</code> berukuran 64 bit di komputer modern. <code>string</code> adalah urutan byte yang tidak bisa diubah; huruf seperti <code>é</code> atau emoji memakai lebih dari satu byte, sehingga <code>len(\"é\")</code> bernilai 2.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>:=</code> di dalam fungsi dan <code>var</code> untuk variabel tingkat paket atau saat butuh nilai nol. Untuk uang, simpan dalam satuan terkecil sebagai <code>int</code> (rupiah, atau sen untuk dolar), bukan <code>float64</code>, karena desimal biner tidak tepat. Kelompokkan konstanta dengan <code>const ( ... )</code>. Nama variabel di Go cenderung pendek dan jelas: <code>n</code>, <code>harga</code>, <code>totalBayar</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"declared and not used\"*: hapus variabel yang tidak dipakai. *\"mismatched types int and float64\"*: konversi eksplisit dengan <code>float64(stok)</code>. <code>:=</code> di blok dalam membuat variabel <b>baru</b> yang menutupi variabel luar (*shadowing*), sehingga nilai luar tidak berubah. Pakai <code>%T</code> di <code>Printf</code> untuk melihat tipe sebenarnya saat ragu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara yang sering muncul: <b>\"Apa itu zero value di Go?\"</b> dan **\"Apa beda <code>var</code> dan <code>:=</code>?\"** Tambahkan bahwa zero value membuat struct dan map bisa langsung dipakai dengan aman, dan itu salah satu prinsip desain Go."
+  ],
+  "cara": [
+   {
+    "t": "Zero value dan inferensi tipe",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar stok int\n\tvar nama string\n\tvar aktif bool\n\tfmt.Printf(\"stok=%d nama=%q aktif=%t\\n\", stok, nama, aktif)\n\n\tharga := 85000\n\trating := 4.8\n\tfmt.Printf(\"harga bertipe %T, rating bertipe %T\\n\", harga, rating)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Konversi tipe dan uang dalam int",
+    "d": "Hasil bagi int dibulatkan ke bawah; konversi ke float64 hanya untuk tampilan persentase.",
+    "code": "package main\n\nimport \"fmt\"\n\nconst ppnPersen = 11\n\nfunc main() {\n\tharga := 85000\n\tjumlah := 3\n\tsubtotal := harga * jumlah\n\tppn := subtotal * ppnPersen / 100\n\tfmt.Println(\"Subtotal:\", subtotal)\n\tfmt.Println(\"PPN:\", ppn)\n\tfmt.Println(\"Total:\", subtotal+ppn)\n\n\tterjual, stokAwal := 18, 40\n\tpersen := float64(terjual) / float64(stokAwal) * 100\n\tfmt.Printf(\"Terjual %.1f%% dari stok\\n\", persen)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Membaca input dari keyboard",
+    "d": "Masukan contoh: 3. fmt.Scan berhenti di spasi atau Enter.",
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar jumlah int\n\tfmt.Print(\"Jumlah kopi: \")\n\t_, err := fmt.Scan(&jumlah)\n\tif err != nil {\n\t\tfmt.Println(\"Input harus angka\")\n\t\treturn\n\t}\n\tfmt.Println(\"\\nTotal: Rp\", jumlah*85000)\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penanda format fmt.Printf",
+    "h": [
+     "Penanda",
+     "Untuk",
+     "Contoh hasil"
+    ],
+    "r": [
+     [
+      "<code>%d</code>",
+      "bilangan bulat",
+      "<code>85000</code>"
+     ],
+     [
+      "<code>%.2f</code>",
+      "desimal 2 angka",
+      "<code>4.80</code>"
+     ],
+     [
+      "<code>%s</code> / <code>%q</code>",
+      "string / string berkutip",
+      "<code>kopi</code> / <code>\"kopi\"</code>"
+     ],
+     [
+      "<code>%t</code>",
+      "bool",
+      "<code>true</code>"
+     ],
+     [
+      "<code>%v</code> / <code>%+v</code>",
+      "nilai apa pun / dengan nama field",
+      "<code>{Kopi 85000}</code>"
+     ],
+     [
+      "<code>%T</code>",
+      "tipe nilai",
+      "<code>int</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Go sengaja hanya punya satu kata kunci perulangan, <code>for</code>, yang bisa ditulis dalam tiga bentuk. <code>for i, x := range daftar</code> membuat salinan setiap elemen ke variabel <code>x</code>; sejak Go 1.22, variabel <code>i</code> dan <code>x</code> dibuat baru di setiap putaran sehingga aman dipakai di closure. <code>switch</code> dievaluasi dari atas ke bawah dan berhenti di kasus pertama yang cocok, tanpa <code>break</code>.",
+   "<code>if</code> bisa punya pernyataan pendek sebelum kondisi: <code>if sisa := stok - pesan; sisa &lt; 0 { ... }</code>. Variabel <code>sisa</code> hanya hidup di dalam <code>if</code> itu, sehingga scope tetap kecil.",
+   "### Praktik terbaik di industri",
+   "Gaya Go menyukai <b>early return</b>: tangani kasus salah lebih dulu lalu <code>return</code> atau <code>continue</code>, sehingga jalur utama tidak bersarang dalam. Pakai <code>switch</code> tanpa ekspresi (<code>switch { case x &gt; 10: ... }</code>) untuk menggantikan rantai <code>if else</code> panjang. Sejak Go 1.22, <code>for i := range 5</code> menghitung 0 sampai 4 tanpa menulis tiga bagian.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis kurung di kondisi (<code>if (x &gt; 3)</code>) tetap jalan, tetapi <code>gofmt</code> akan menghapusnya; yang wajib adalah kurung kurawal. Lupa bahwa <code>x</code> di <code>range</code> adalah salinan, sehingga mengubah <code>x</code> tidak mengubah isi slice; ubah lewat indeks <code>daftar[i]</code>. Perulangan tak berujung (<code>for { }</code>) tanpa <code>break</code> membuat program menggantung; tekan Ctrl+C lalu cek kondisi keluarnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menulis while di Go?\"</b> (jawab: <code>for kondisi { }</code>) dan **\"Apa yang dilakukan <code>fallthrough</code>?\"** (memaksa lanjut ke kasus berikutnya, jarang dipakai). Latihan klasik seperti FizzBuzz sering diminta di tahap awal untuk melihat kerapian logika."
+  ],
+  "cara": [
+   {
+    "t": "Tiga bentuk for",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 3; i++ {\n\t\tfmt.Println(\"Bentuk klasik, putaran\", i)\n\t}\n\n\tsaldo := 100000\n\tfor saldo >= 30000 {\n\t\tsaldo -= 30000\n\t\tfmt.Println(\"Beli teh, sisa saldo\", saldo)\n\t}\n\n\tkota := []string{\"Medan\", \"Jakarta\", \"Makassar\"}\n\tfor i, k := range kota {\n\t\tfmt.Println(i, k)\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "switch tanpa ekspresi dan early continue",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tnilai := []int{92, 78, -5, 65, 40}\n\tfor _, n := range nilai {\n\t\tif n < 0 || n > 100 {\n\t\t\tfmt.Println(n, \"-> data tidak valid, dilewati\")\n\t\t\tcontinue\n\t\t}\n\t\tswitch {\n\t\tcase n >= 85:\n\t\t\tfmt.Println(n, \"-> A\")\n\t\tcase n >= 70:\n\t\t\tfmt.Println(n, \"-> B\")\n\t\tcase n >= 55:\n\t\t\tfmt.Println(n, \"-> C\")\n\t\tdefault:\n\t\t\tfmt.Println(n, \"-> perlu remedial\")\n\t\t}\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "if dengan pernyataan pendek",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tstok := 5\n\tpesanan := []int{2, 4, 1}\n\tfor _, p := range pesanan {\n\t\tif sisa := stok - p; sisa < 0 {\n\t\t\tfmt.Println(\"Pesanan\", p, \"ditolak, stok tinggal\", stok)\n\t\t} else {\n\t\t\tstok = sisa\n\t\t\tfmt.Println(\"Pesanan\", p, \"diproses, sisa\", stok)\n\t\t}\n\t}\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk perulangan di Go",
+    "h": [
+     "Bentuk",
+     "Setara dengan"
+    ],
+    "r": [
+     [
+      "<code>for i := 0; i &lt; n; i++ { }</code>",
+      "for klasik"
+     ],
+     [
+      "<code>for kondisi { }</code>",
+      "while"
+     ],
+     [
+      "<code>for { }</code>",
+      "perulangan tanpa akhir (keluar dengan <code>break</code>)"
+     ],
+     [
+      "<code>for i, x := range s { }</code>",
+      "foreach dengan indeks"
+     ],
+     [
+      "<code>for i := range 5 { }</code>",
+      "hitung 0 sampai 4 (Go 1.22+)"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat fungsi dipanggil, Go <b>menyalin</b> setiap argumen ke parameter. Mengubah parameter di dalam fungsi tidak mengubah variabel pemanggil. Nilai kembali ganda seperti <code>(int, error)</code> dikembalikan sekaligus, bukan dibungkus objek. <code>error</code> sendiri hanyalah interface kecil berisi method <code>Error() string</code>, dan <code>nil</code> berarti tidak ada error.",
+   "Fungsi di Go adalah nilai: bisa disimpan di variabel, dikirim sebagai argumen, dan dibuat tanpa nama (*closure*) yang mengingat variabel di sekitarnya.",
+   "### Praktik terbaik di industri",
+   "Error selalu menjadi nilai kembali <b>terakhir</b>. Periksa error langsung setelah pemanggilan dengan <code>if err != nil { return ..., err }</code> dan jangan abaikan dengan <code>_</code> kecuali kamu yakin. Pesan error ditulis huruf kecil tanpa titik di akhir (<code>\"jumlah orang harus lebih dari 0\"</code>) karena sering digabung dengan pesan lain. Fungsi pendek dengan satu tugas lebih mudah diuji.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa memeriksa <code>err</code> lalu memakai hasil yang bernilai nol, sehingga bug muncul jauh dari penyebabnya. Memakai named return (<code>func f() (total int, err error)</code>) lalu <code>return</code> kosong di fungsi panjang membuat kode sulit dibaca. *\"missing return\"* berarti ada jalur kode yang tidak mengembalikan nilai; tambahkan <code>return</code> di akhir.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Go tidak memakai exception?\"</b> Jawab: error sebagai nilai memaksa penanganan yang eksplisit dan terlihat di kode, sehingga jalur gagal tidak tersembunyi. Pewawancara juga sering meminta kamu menulis fungsi kecil dengan validasi input dan nilai error."
+  ],
+  "cara": [
+   {
+    "t": "Banyak nilai kembali dan pemeriksaan error",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc bagiTagihan(total, orang int) (int, error) {\n\tif orang <= 0 {\n\t\treturn 0, errors.New(\"jumlah orang harus lebih dari 0\")\n\t}\n\treturn total / orang, nil\n}\n\nfunc main() {\n\tper, err := bagiTagihan(255000, 3)\n\tif err != nil {\n\t\tfmt.Println(\"Gagal:\", err)\n\t\treturn\n\t}\n\tfmt.Println(\"Per orang:\", per)\n\n\tif _, err := bagiTagihan(100000, 0); err != nil {\n\t\tfmt.Println(\"Gagal:\", err)\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Argumen disalin, bukan dipinjam",
+    "d": "Fungsi tambahDiskon mengubah salinannya sendiri; variabel di main tetap.",
+    "code": "package main\n\nimport \"fmt\"\n\nfunc tambahDiskon(harga int) int {\n\tharga = harga * 90 / 100\n\treturn harga\n}\n\nfunc main() {\n\tharga := 100000\n\tbaru := tambahDiskon(harga)\n\tfmt.Println(\"Harga asli:\", harga)\n\tfmt.Println(\"Setelah diskon:\", baru)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Fungsi sebagai nilai dan closure",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc buatPenghitung(awal int) func() int {\n\tn := awal\n\treturn func() int {\n\t\tn++\n\t\treturn n\n\t}\n}\n\nfunc terapkan(harga int, aturan func(int) int) int {\n\treturn aturan(harga)\n}\n\nfunc main() {\n\tnomorAntre := buatPenghitung(100)\n\tfmt.Println(nomorAntre(), nomorAntre(), nomorAntre())\n\n\tpotong5rb := func(h int) int { return h - 5000 }\n\tfmt.Println(terapkan(85000, potong5rb))\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk deklarasi fungsi",
+    "h": [
+     "Bentuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "satu hasil",
+      "<code>func luas(p, l int) int</code>"
+     ],
+     [
+      "hasil dan error",
+      "<code>func bagi(a, b int) (int, error)</code>"
+     ],
+     [
+      "variadik",
+      "<code>func total(harga ...int) int</code>"
+     ],
+     [
+      "fungsi sebagai parameter",
+      "<code>func terapkan(h int, f func(int) int) int</code>"
+     ],
+     [
+      "exported (huruf besar)",
+      "<code>func HitungPajak(n int) int</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Slice adalah struktur kecil berisi tiga hal: pointer ke array di belakangnya, panjang (<code>len</code>), dan kapasitas (<code>cap</code>). Saat <code>append</code> melebihi kapasitas, Go membuat array baru yang lebih besar (sekitar dua kali untuk slice kecil), menyalin isinya, lalu mengembalikan slice baru. Karena itu hasil <code>append</code> harus selalu disimpan: <code>s = append(s, x)</code>.",
+   "Map adalah *hash table*: kunci diubah menjadi angka hash untuk menemukan tempat nilainya dengan cepat, rata-rata O(1). Urutan <code>range</code> pada map sengaja diacak setiap kali agar programmer tidak bergantung pada urutan.",
+   "### Praktik terbaik di industri",
+   "Jika jumlah elemen sudah diketahui, siapkan kapasitas dengan <code>make([]T, 0, n)</code> agar tidak ada penyalinan berulang. Pakai paket <code>slices</code> dan <code>maps</code> (Go 1.21+) untuk operasi umum: <code>slices.Sort</code>, <code>slices.Contains</code>, <code>slices.Sorted(maps.Keys(m))</code>. Selalu baca map dengan pola <code>nilai, ada := m[k]</code> saat nilai nol punya arti.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis ke map yang belum dibuat (<code>var m map[string]int; m[\"a\"] = 1</code>) menyebabkan *panic: assignment to entry in nil map*; buat dengan <code>make</code> atau literal. Dua slice hasil potongan <code>s[1:3]</code> berbagi array yang sama, sehingga mengubah satu bisa mengubah yang lain. Indeks di luar panjang memicu *panic: index out of range*; cek <code>len</code> sebelum mengakses.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara yang hampir pasti: <b>\"Apa beda array dan slice di Go?\"</b> dan <b>\"Apa yang terjadi saat append melebihi kapasitas?\"</b> Gambarkan tiga bagian slice (pointer, len, cap) di papan tulis; itu menunjukkan pemahaman, bukan hafalan."
+  ],
+  "cara": [
+   {
+    "t": "len, cap, dan append",
+    "d": "Perhatikan kapasitas bertambah saat penuh, dan hasil append selalu disimpan kembali.",
+    "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar pesanan []string\n\tfor _, p := range []string{\"kopi\", \"teh\", \"roti\", \"susu\", \"jus\"} {\n\t\tpesanan = append(pesanan, p)\n\t\tfmt.Printf(\"len=%d cap=%d %v\\n\", len(pesanan), cap(pesanan), pesanan)\n\t}\n\n\tsiap := make([]int, 0, 100)\n\tfmt.Println(\"disiapkan:\", len(siap), cap(siap))\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Menghitung dengan map lalu mengurutkan kunci",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\nfunc main() {\n\tpesanan := []string{\"kopi\", \"teh\", \"kopi\", \"roti\", \"kopi\", \"teh\"}\n\tjumlah := map[string]int{}\n\tfor _, p := range pesanan {\n\t\tjumlah[p]++\n\t}\n\n\tfor _, nama := range slices.Sorted(maps.Keys(jumlah)) {\n\t\tfmt.Println(nama, jumlah[nama])\n\t}\n\n\tif n, ada := jumlah[\"susu\"]; !ada {\n\t\tfmt.Println(\"susu belum pernah dipesan, nilai nol:\", n)\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Potongan slice berbagi memori",
+    "d": "Contoh ini memperlihatkan bug yang sering terjadi, lalu cara aman dengan slices.Clone.",
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n)\n\nfunc main() {\n\tharga := []int{10000, 20000, 30000, 40000}\n\tpromo := harga[1:3]\n\tpromo[0] = 1\n\tfmt.Println(\"harga ikut berubah:\", harga)\n\n\tharga = []int{10000, 20000, 30000, 40000}\n\taman := slices.Clone(harga[1:3])\n\taman[0] = 1\n\tfmt.Println(\"harga tetap:\", harga, \"salinan:\", aman)\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operasi slice dan map",
+    "h": [
+     "Operasi",
+     "Slice",
+     "Map"
+    ],
+    "r": [
+     [
+      "buat",
+      "<code>make([]int, 0, n)</code>",
+      "<code>make(map[string]int)</code>"
+     ],
+     [
+      "tambah / ubah",
+      "<code>s = append(s, x)</code>",
+      "<code>m[k] = v</code>"
+     ],
+     [
+      "baca aman",
+      "cek <code>i &lt; len(s)</code>",
+      "<code>v, ada := m[k]</code>"
+     ],
+     [
+      "hapus",
+      "<code>slices.Delete(s, i, i+1)</code>",
+      "<code>delete(m, k)</code>"
+     ],
+     [
+      "panjang",
+      "<code>len(s)</code>",
+      "<code>len(m)</code>"
+     ],
+     [
+      "cari",
+      "<code>slices.Contains(s, x)</code>",
+      "<code>_, ada := m[k]</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Struct disimpan sebagai satu blok memori berisi semua field-nya berurutan. Menyalin struct (<code>b := a</code>) menyalin semua field. Method dengan <b>receiver nilai</b> <code>func (p Produk) ...</code> bekerja pada salinan; method dengan <b>receiver pointer</b> <code>func (k *Keranjang) ...</code> bekerja pada data asli. Go otomatis menambahkan <code>&amp;</code> saat kamu memanggil method pointer pada variabel biasa, jadi <code>k.Tambah(p)</code> tetap bisa ditulis.",
+   "Go tidak punya pewarisan. Sebagai gantinya ada <b>embedding</b>: menaruh struct di dalam struct lain tanpa nama field, sehingga field dan method-nya bisa dipakai langsung.",
+   "### Praktik terbaik di industri",
+   "Jika satu method butuh receiver pointer, buat semua method tipe itu memakai pointer agar konsisten. Buat fungsi constructor <code>NewKeranjang(...)</code> saat struct butuh nilai awal atau validasi. Field berhuruf besar terlihat dari paket lain dan ikut diubah ke JSON; huruf kecil tersembunyi. Pakai struct tag <code>json:\"nama\"</code> untuk mengatur nama field di API.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai receiver nilai pada method yang mengubah data, sehingga perubahan hilang tanpa error. Field huruf kecil tidak muncul di hasil <code>json.Marshal</code>, membuat API mengirim <code>{}</code>. Memanggil method pada pointer <code>nil</code> menyebabkan *panic: nil pointer dereference*; cari di baris yang disebut stack trace pointer mana yang belum dibuat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai receiver pointer dibanding receiver nilai?\"</b> Jawab dengan tiga alasan: method perlu mengubah data, struct besar sehingga penyalinan mahal, dan konsistensi. Sebutkan juga bahwa Go memilih komposisi lewat embedding daripada pewarisan."
+  ],
+  "cara": [
+   {
+    "t": "Receiver nilai dan receiver pointer",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\ntype Produk struct {\n\tNama  string\n\tHarga int\n}\n\nfunc (p Produk) Label() string {\n\treturn fmt.Sprintf(\"%s (Rp%d)\", p.Nama, p.Harga)\n}\n\ntype Keranjang struct {\n\tIsi []Produk\n}\n\nfunc (k *Keranjang) Tambah(p Produk) {\n\tk.Isi = append(k.Isi, p)\n}\n\nfunc (k *Keranjang) Total() int {\n\ttotal := 0\n\tfor _, p := range k.Isi {\n\t\ttotal += p.Harga\n\t}\n\treturn total\n}\n\nfunc main() {\n\tvar k Keranjang\n\tk.Tambah(Produk{\"Kopi Gayo\", 85000})\n\tk.Tambah(Produk{Nama: \"Teh Melati\", Harga: 30000})\n\tfor _, p := range k.Isi {\n\t\tfmt.Println(p.Label())\n\t}\n\tfmt.Println(\"Total:\", k.Total())\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Constructor dengan validasi",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype Rekening struct {\n\tpemilik string\n\tsaldo   int\n}\n\nfunc NewRekening(pemilik string, setoran int) (*Rekening, error) {\n\tif setoran < 50000 {\n\t\treturn nil, errors.New(\"setoran awal minimal 50000\")\n\t}\n\treturn &Rekening{pemilik: pemilik, saldo: setoran}, nil\n}\n\nfunc (r *Rekening) Tarik(n int) error {\n\tif n > r.saldo {\n\t\treturn errors.New(\"saldo tidak cukup\")\n\t}\n\tr.saldo -= n\n\treturn nil\n}\n\nfunc main() {\n\tif _, err := NewRekening(\"Budi\", 10000); err != nil {\n\t\tfmt.Println(\"Gagal buka:\", err)\n\t}\n\tr, _ := NewRekening(\"Rina\", 1000000)\n\tfmt.Println(r.Tarik(250000), r.saldo)\n\tfmt.Println(r.Tarik(5000000), r.saldo)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Embedding dan struct tag JSON",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n)\n\ntype Waktu struct {\n\tDibuat string `json:\"dibuat\"`\n}\n\ntype Produk struct {\n\tWaktu\n\tNama  string `json:\"nama\"`\n\tHarga int    `json:\"harga\"`\n\tmodal int\n}\n\nfunc main() {\n\tp := Produk{Waktu{\"2026-12-18\"}, \"Kopi Gayo\", 85000, 60000}\n\tfmt.Println(\"Field embedding langsung:\", p.Dibuat)\n\n\tdata, _ := json.Marshal(p)\n\tfmt.Println(string(data))\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih receiver",
+    "h": [
+     "Situasi",
+     "Receiver"
+    ],
+    "r": [
+     [
+      "method mengubah field",
+      "pointer <code>*T</code>"
+     ],
+     [
+      "struct besar (banyak field)",
+      "pointer <code>*T</code>"
+     ],
+     [
+      "struct kecil yang tidak diubah",
+      "nilai <code>T</code>"
+     ],
+     [
+      "tipe lain sudah memakai pointer",
+      "pointer, demi konsistensi"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Nilai interface di Go terdiri dari dua bagian: <b>tipe konkret</b> dan <b>nilai</b> di dalamnya. Saat kamu memanggil <code>n.Kirim(...)</code>, Go melihat tipe konkret yang tersimpan lalu memanggil method milik tipe itu. Tipe memenuhi interface secara otomatis cukup dengan punya method yang sama; tidak ada kata <code>implements</code>. Karena itu kamu bisa membuat interface untuk tipe dari pustaka orang lain tanpa mengubah kodenya.",
+   "Interface kosong <code>any</code> (dulu <code>interface{}</code>) bisa menampung nilai apa pun. Untuk mengambil tipe aslinya dipakai *type assertion* <code>v, ok := x.(string)</code> atau *type switch*.",
+   "### Praktik terbaik di industri",
+   "Pegang prinsip <b>\"accept interfaces, return structs\"</b>: fungsi menerima interface sekecil mungkin, tetapi mengembalikan tipe konkret. Interface yang baik di Go biasanya hanya berisi satu atau dua method (<code>io.Reader</code>, <code>fmt.Stringer</code>), dan didefinisikan di paket yang <b>memakainya</b>, bukan yang membuat tipenya. Hindari <code>any</code> jika tipe sebenarnya bisa ditulis; sejak Go 1.18 ada generics untuk kode yang bekerja pada banyak tipe.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"does not implement (method has pointer receiver)\"*: method didefinisikan pada <code>*T</code>, jadi yang memenuhi interface adalah <code>&amp;nilai</code>, bukan <code>nilai</code>. Type assertion tanpa <code>ok</code> (<code>x.(string)</code>) menyebabkan panic jika tipenya beda; pakai bentuk dua nilai. Interface yang berisi pointer <code>nil</code> bertipe tidak sama dengan <code>nil</code>, sehingga <code>err != nil</code> bisa bernilai true secara mengejutkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Go mendukung polimorfisme tanpa class?\"</b> dan <b>\"Kenapa interface di Go sebaiknya kecil?\"</b> Contoh terkuat yang bisa kamu sebut: menukar pengirim notifikasi asli dengan versi palsu saat test, tanpa mengubah kode yang memakainya."
+  ],
+  "cara": [
+   {
+    "t": "Interface kecil dan beberapa implementasi",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\ntype Notifikasi interface {\n\tKirim(pesan string) string\n}\n\ntype Email struct{ Alamat string }\ntype WhatsApp struct{ Nomor string }\n\nfunc (e Email) Kirim(pesan string) string {\n\treturn \"email ke \" + e.Alamat + \": \" + pesan\n}\n\nfunc (w WhatsApp) Kirim(pesan string) string {\n\treturn \"WA ke \" + w.Nomor + \": \" + pesan\n}\n\nfunc umumkan(daftar []Notifikasi, pesan string) {\n\tfor _, n := range daftar {\n\t\tfmt.Println(n.Kirim(pesan))\n\t}\n}\n\nfunc main() {\n\tumumkan([]Notifikasi{\n\t\tEmail{\"rina@contoh.id\"},\n\t\tWhatsApp{\"0812-0000-0000\"},\n\t}, \"Pesanan #12 sudah dikirim\")\n}",
+    "lang": "go"
+   },
+   {
+    "t": "fmt.Stringer: interface bawaan yang paling sering dipakai",
+    "d": "Println otomatis memanggil String() jika tipe memilikinya.",
+    "code": "package main\n\nimport \"fmt\"\n\ntype Rupiah int\n\nfunc (r Rupiah) String() string {\n\ts := fmt.Sprint(int(r))\n\thasil := \"\"\n\tfor i, c := range s {\n\t\tif i > 0 && (len(s)-i)%3 == 0 {\n\t\t\thasil += \".\"\n\t\t}\n\t\thasil += string(c)\n\t}\n\treturn \"Rp\" + hasil\n}\n\nfunc main() {\n\tharga := Rupiah(1495000)\n\tfmt.Println(\"Total belanja:\", harga)\n\tfmt.Printf(\"Dengan %%v: %v, angka asli: %d\\n\", harga, harga)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Type switch untuk nilai any",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc jelaskan(x any) string {\n\tswitch v := x.(type) {\n\tcase int:\n\t\treturn fmt.Sprintf(\"bilangan bulat %d\", v)\n\tcase string:\n\t\treturn fmt.Sprintf(\"teks %q sepanjang %d byte\", v, len(v))\n\tcase fmt.Stringer:\n\t\treturn \"punya String(): \" + v.String()\n\tdefault:\n\t\treturn fmt.Sprintf(\"tipe lain %T\", v)\n\t}\n}\n\nfunc main() {\n\tfmt.Println(jelaskan(42))\n\tfmt.Println(jelaskan(\"kopi\"))\n\tfmt.Println(jelaskan(4.8))\n\n\tvar x any = \"teh\"\n\tif s, ok := x.(string); ok {\n\t\tfmt.Println(\"aman diambil:\", s)\n\t}\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Interface bawaan yang perlu dikenal",
+    "h": [
+     "Interface",
+     "Method",
+     "Dipakai di"
+    ],
+    "r": [
+     [
+      "<code>error</code>",
+      "<code>Error() string</code>",
+      "semua fungsi yang bisa gagal"
+     ],
+     [
+      "<code>fmt.Stringer</code>",
+      "<code>String() string</code>",
+      "tampilan di <code>Println</code>"
+     ],
+     [
+      "<code>io.Reader</code>",
+      "<code>Read([]byte) (int, error)</code>",
+      "file, body HTTP, jaringan"
+     ],
+     [
+      "<code>io.Writer</code>",
+      "<code>Write([]byte) (int, error)</code>",
+      "file, respons HTTP, buffer"
+     ],
+     [
+      "<code>sort.Interface</code>",
+      "<code>Len</code>, <code>Less</code>, <code>Swap</code>",
+      "pengurutan kustom (kode lama)"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Goroutine bukan thread sistem operasi. Runtime Go menjalankan ribuan goroutine di atas sedikit thread (biasanya sejumlah inti CPU) dan memindahkannya sendiri saat ada yang menunggu jaringan atau channel. Setiap goroutine mulai dengan stack kecil sekitar 2 KB yang bisa membesar, sehingga membuat satu juta goroutine masih masuk akal.",
+   "Channel tanpa buffer membuat pengirim <b>menunggu</b> sampai ada penerima, sehingga channel sekaligus menjadi alat sinkronisasi. Channel dengan buffer (<code>make(chan int, 10)</code>) hanya menunggu jika buffernya penuh. <code>sync.WaitGroup</code> menghitung goroutine yang masih bekerja, dan <code>sync.Mutex</code> mengunci data bersama agar hanya satu goroutine yang mengubahnya pada satu waktu.",
+   "### Praktik terbaik di industri",
+   "Setiap goroutine yang kamu mulai harus punya cara untuk berhenti; goroutine yang tertinggal (*goroutine leak*) memakan memori diam-diam. Pengirim yang menutup channel (<code>close(ch)</code>), bukan penerima. Batasi jumlah pekerja dengan pola *worker pool* agar tidak membanjiri database. Selalu jalankan test dengan <code>go test -race</code> untuk mendeteksi *data race*. Sejak Go 1.25, <code>wg.Go(func() { ... })</code> menggantikan pasangan <code>wg.Add(1)</code> dan <code>defer wg.Done()</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"fatal error: all goroutines are asleep - deadlock!\"* berarti semua goroutine menunggu channel yang tidak akan pernah dikirimi atau dibaca. Program selesai sebelum goroutine bekerja karena <code>main</code> tidak menunggu; pakai <code>WaitGroup</code>. Dua goroutine menambah variabel yang sama tanpa kunci menghasilkan angka acak; <code>-race</code> akan menunjukkan baris persisnya.",
+   "### Catatan mentor",
+   "Konkurensi adalah topik wawancara Go nomor satu. Siapkan jawaban untuk <b>\"Apa beda konkurensi dan paralelisme?\"</b>, <b>\"Kapan memakai channel dan kapan mutex?\"</b>, dan latihan menulis worker pool. Prinsip yang sering dikutip: *Don't communicate by sharing memory; share memory by communicating.*"
+  ],
+  "cara": [
+   {
+    "t": "Goroutine, channel, dan WaitGroup",
+    "d": "Hasil dikumpulkan lewat channel lalu diurutkan, karena goroutine selesai dalam urutan acak.",
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sort\"\n\t\"sync\"\n)\n\ntype Hasil struct {\n\tGudang string\n\tStok   int\n}\n\nfunc main() {\n\tgudang := map[string]int{\"Medan\": 120, \"Jakarta\": 340, \"Surabaya\": 210}\n\tch := make(chan Hasil, len(gudang))\n\tvar wg sync.WaitGroup\n\n\tfor nama, stok := range gudang {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tch <- Hasil{nama, stok}\n\t\t}()\n\t}\n\twg.Wait()\n\tclose(ch)\n\n\tvar semua []Hasil\n\ttotal := 0\n\tfor h := range ch {\n\t\tsemua = append(semua, h)\n\t\ttotal += h.Stok\n\t}\n\tsort.Slice(semua, func(i, j int) bool { return semua[i].Gudang < semua[j].Gudang })\n\tfmt.Println(semua, \"total\", total)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Worker pool: membatasi pekerja",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tpesanan := make(chan int)\n\thasil := make(chan string)\n\tvar wg sync.WaitGroup\n\n\tfor w := 1; w <= 3; w++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor id := range pesanan {\n\t\t\t\thasil <- fmt.Sprintf(\"pesanan %d diproses\", id)\n\t\t\t}\n\t\t}()\n\t}\n\n\tgo func() {\n\t\tfor id := 1; id <= 6; id++ {\n\t\t\tpesanan <- id\n\t\t}\n\t\tclose(pesanan)\n\t}()\n\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(hasil)\n\t}()\n\n\tn := 0\n\tfor range hasil {\n\t\tn++\n\t}\n\tfmt.Println(n, \"pesanan selesai oleh 3 pekerja\")\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Mutex untuk data bersama",
+    "d": "Tanpa Lock/Unlock, go run -race akan melaporkan data race di baris saldo += 1000.",
+    "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype Kas struct {\n\tmu    sync.Mutex\n\tsaldo int\n}\n\nfunc (k *Kas) Setor(n int) {\n\tk.mu.Lock()\n\tdefer k.mu.Unlock()\n\tk.saldo += n\n}\n\nfunc main() {\n\tvar k Kas\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < 1000; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tk.Setor(1000)\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(\"Saldo akhir:\", k.saldo)\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat konkurensi di Go",
+    "h": [
+     "Alat",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>go f()</code>",
+      "menjalankan fungsi secara bersamaan"
+     ],
+     [
+      "<code>chan T</code> tanpa buffer",
+      "kirim dan terima sekaligus bersinkron"
+     ],
+     [
+      "<code>make(chan T, n)</code>",
+      "antrean berkapasitas n"
+     ],
+     [
+      "<code>select</code>",
+      "menunggu beberapa channel sekaligus"
+     ],
+     [
+      "<code>sync.WaitGroup</code>",
+      "menunggu sekumpulan goroutine selesai"
+     ],
+     [
+      "<code>sync.Mutex</code>",
+      "mengunci data bersama"
+     ],
+     [
+      "<code>go run -race</code>",
+      "mendeteksi data race"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>defer</code> mendaftarkan pemanggilan fungsi yang akan dijalankan saat fungsi saat ini selesai, apa pun caranya: <code>return</code> biasa, <code>return</code> lebih awal, atau <code>panic</code>. Beberapa <code>defer</code> dijalankan dengan urutan terbalik (terakhir didaftarkan, pertama dijalankan), seperti tumpukan piring. Argumen untuk fungsi yang di-defer dihitung saat baris <code>defer</code> ditulis, bukan saat dijalankan.",
+   "<code>fmt.Errorf(\"...: %w\", err)</code> membungkus error asli di dalam error baru. <code>errors.Is</code> menelusuri rantai bungkusan itu untuk mencari error tertentu, dan <code>errors.As</code> mencari error dengan tipe tertentu.",
+   "### Praktik terbaik di industri",
+   "Tambahkan konteks setiap kali error naik satu tingkat (<code>\"ambil produk %s: %w\"</code>), sehingga pesan akhir menjelaskan jalurnya seperti <code>simpan pesanan: ambil produk SKU-9: produk tidak ditemukan</code>. Bandingkan error dengan <code>errors.Is</code>, jangan dengan teks pesan. <code>panic</code> hanya untuk bug yang tidak mungkin dipulihkan; untuk kegagalan biasa kembalikan <code>error</code>. Pasang <code>defer</code> tepat setelah sumber daya berhasil dibuka.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memasang <code>defer f.Close()</code> sebelum memeriksa error pembukaan, sehingga <code>Close</code> dipanggil pada nilai <code>nil</code>. Memakai <code>%v</code> alih-alih <code>%w</code>, sehingga <code>errors.Is</code> tidak lagi menemukan error asli. <code>defer</code> di dalam perulangan panjang baru dijalankan setelah fungsi selesai, sehingga ribuan file bisa terbuka bersamaan; pindahkan isi perulangan ke fungsi terpisah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa urutan eksekusi beberapa defer?\"</b>, **\"Apa beda <code>%w</code> dan <code>%v</code> di fmt.Errorf?\"<b>, dan </b>\"Kapan boleh memakai panic?\"** Tunjukkan bahwa kamu menulis pesan error yang membantu orang yang men-debug di jam 2 pagi."
+  ],
+  "cara": [
+   {
+    "t": "Urutan defer",
+    "d": null,
+    "code": "package main\n\nimport \"fmt\"\n\nfunc prosesPesanan(id int) {\n\tfmt.Println(\"buka transaksi\", id)\n\tdefer fmt.Println(\"tutup transaksi\", id)\n\tdefer fmt.Println(\"tulis log\", id)\n\n\tif id%2 == 0 {\n\t\tfmt.Println(\"pesanan genap, keluar lebih awal\")\n\t\treturn\n\t}\n\tfmt.Println(\"proses normal\")\n}\n\nfunc main() {\n\tprosesPesanan(1)\n\tfmt.Println(\"---\")\n\tprosesPesanan(2)\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Membungkus error dan memeriksanya dengan errors.Is",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrTidakDitemukan = errors.New(\"produk tidak ditemukan\")\n\nvar katalog = map[string]int{\"SKU-1\": 85000}\n\nfunc ambilHarga(sku string) (int, error) {\n\th, ada := katalog[sku]\n\tif !ada {\n\t\treturn 0, ErrTidakDitemukan\n\t}\n\treturn h, nil\n}\n\nfunc hitungPesanan(sku string, jumlah int) (int, error) {\n\th, err := ambilHarga(sku)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"hitung pesanan %s: %w\", sku, err)\n\t}\n\treturn h * jumlah, nil\n}\n\nfunc main() {\n\tfor _, sku := range []string{\"SKU-1\", \"SKU-9\"} {\n\t\ttotal, err := hitungPesanan(sku, 3)\n\t\tswitch {\n\t\tcase errors.Is(err, ErrTidakDitemukan):\n\t\t\tfmt.Println(\"Tampilkan 404 ->\", err)\n\t\tcase err != nil:\n\t\t\tfmt.Println(\"Galat lain ->\", err)\n\t\tdefault:\n\t\t\tfmt.Println(sku, \"total\", total)\n\t\t}\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Tipe error sendiri dengan errors.As",
+    "d": "Berguna saat pemanggil butuh data tambahan dari error, misalnya field mana yang salah.",
+    "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype ErrValidasi struct {\n\tField  string\n\tAlasan string\n}\n\nfunc (e *ErrValidasi) Error() string {\n\treturn e.Field + \": \" + e.Alasan\n}\n\nfunc daftar(umur int) error {\n\tif umur < 17 {\n\t\treturn &ErrValidasi{\"umur\", \"minimal 17 tahun\"}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := fmt.Errorf(\"daftar akun: %w\", daftar(15))\n\tvar ev *ErrValidasi\n\tif errors.As(err, &ev) {\n\t\tfmt.Println(\"Sorot field\", ev.Field, \"->\", ev.Alasan)\n\t}\n\tfmt.Println(\"Pesan lengkap:\", err)\n}",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat penanganan error",
+    "h": [
+     "Alat",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>errors.New(\"...\")</code>",
+      "membuat error sederhana atau sentinel"
+     ],
+     [
+      "<code>fmt.Errorf(\"...: %w\", err)</code>",
+      "membungkus dengan konteks"
+     ],
+     [
+      "<code>errors.Is(err, Target)</code>",
+      "apakah rantai berisi error tertentu"
+     ],
+     [
+      "<code>errors.As(err, &amp;v)</code>",
+      "ambil error dengan tipe tertentu"
+     ],
+     [
+      "<code>errors.Join(e1, e2)</code>",
+      "menggabung beberapa error"
+     ],
+     [
+      "<code>defer</code>",
+      "membersihkan sumber daya di akhir fungsi"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>http.ListenAndServe</code> membuka port lalu menjalankan <b>satu goroutine untuk setiap koneksi</b> yang masuk, sehingga server Go langsung bisa melayani banyak permintaan bersamaan tanpa konfigurasi. Router <code>http.ServeMux</code> mencocokkan method dan path; sejak Go 1.22 pola seperti <code>\"GET /produk/{id}\"</code> didukung, dan nilai <code>{id}</code> dibaca dengan <code>r.PathValue(\"id\")</code>.",
+   "Handler adalah fungsi <code>func(w http.ResponseWriter, r *http.Request)</code>. Kamu menulis header dulu (<code>w.Header().Set</code>, <code>w.WriteHeader</code>), lalu body. Begitu body mulai ditulis, status tidak bisa diubah lagi.",
+   "### Praktik terbaik di industri",
+   "Selalu atur batas waktu dengan <code>http.Server{ReadTimeout: ..., WriteTimeout: ...}</code>; <code>ListenAndServe</code> polos tidak punya timeout dan rentan koneksi lambat. Kembalikan JSON dengan header <code>Content-Type: application/json</code> dan kode status yang tepat (201 untuk dibuat, 400 input salah, 404 tidak ada). Karena handler berjalan bersamaan, data bersama di memori wajib dilindungi <code>sync.Mutex</code>. Uji handler dengan <code>httptest</code> tanpa membuka port sungguhan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>return</code> setelah <code>http.Error</code>, sehingga handler lanjut menulis data lain. *\"superfluous response.WriteHeader call\"* berarti status ditulis dua kali. Membaca body JSON tanpa batas ukuran; bungkus dengan <code>http.MaxBytesReader</code>. Uji cepat dari terminal dengan <code>curl -i localhost:8080/produk/1</code> untuk melihat status dan header.",
+   "### Catatan mentor",
+   "Proyek REST API adalah portofolio Go paling umum. Pertanyaan wawancara: <b>\"Bagaimana server Go menangani banyak request?\"</b> (satu goroutine per koneksi), <b>\"Bagaimana menghindari race di handler?\"</b>, dan <b>\"Kenapa memakai context di handler?\"</b> Framework seperti Gin atau Echo menambah kenyamanan, tetapi pahami <code>net/http</code> dulu."
+  ],
+  "cara": [
+   {
+    "t": "Server dengan router Go 1.22",
+    "d": "Contoh ini memanggil servernya sendiri dengan httptest supaya keluarannya terlihat tanpa browser.",
+    "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"io\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"sync\"\n)\n\ntype Produk struct {\n\tID    string `json:\"id\"`\n\tNama  string `json:\"nama\"`\n\tHarga int    `json:\"harga\"`\n}\n\ntype Toko struct {\n\tmu     sync.Mutex\n\tproduk map[string]Produk\n}\n\nfunc (t *Toko) ambil(w http.ResponseWriter, r *http.Request) {\n\tt.mu.Lock()\n\tp, ada := t.produk[r.PathValue(\"id\")]\n\tt.mu.Unlock()\n\tif !ada {\n\t\thttp.Error(w, \"produk tidak ditemukan\", http.StatusNotFound)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tjson.NewEncoder(w).Encode(p)\n}\n\nfunc main() {\n\ttoko := &Toko{produk: map[string]Produk{\"1\": {\"1\", \"Kopi Gayo\", 85000}}}\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /produk/{id}\", toko.ambil)\n\n\tsrv := httptest.NewServer(mux)\n\tdefer srv.Close()\n\n\tfor _, id := range []string{\"1\", \"9\"} {\n\t\tres, err := http.Get(srv.URL + \"/produk/\" + id)\n\t\tif err != nil {\n\t\t\tfmt.Println(err)\n\t\t\treturn\n\t\t}\n\t\tbody, _ := io.ReadAll(res.Body)\n\t\tres.Body.Close()\n\t\tfmt.Print(res.StatusCode, \" \", string(body))\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Menerima JSON dengan POST dan validasi",
+    "d": null,
+    "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"io\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\ntype PesananBaru struct {\n\tProduk string `json:\"produk\"`\n\tJumlah int    `json:\"jumlah\"`\n}\n\nfunc buatPesanan(w http.ResponseWriter, r *http.Request) {\n\tr.Body = http.MaxBytesReader(w, r.Body, 1<<20)\n\tvar in PesananBaru\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil {\n\t\thttp.Error(w, \"JSON tidak valid\", http.StatusBadRequest)\n\t\treturn\n\t}\n\tif in.Jumlah <= 0 {\n\t\thttp.Error(w, \"jumlah harus lebih dari 0\", http.StatusBadRequest)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tw.WriteHeader(http.StatusCreated)\n\tjson.NewEncoder(w).Encode(map[string]any{\"status\": \"dibuat\", \"pesanan\": in})\n}\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /pesanan\", buatPesanan)\n\tsrv := httptest.NewServer(mux)\n\tdefer srv.Close()\n\n\tfor _, body := range []string{`{\"produk\":\"kopi\",\"jumlah\":3}`, `{\"produk\":\"kopi\",\"jumlah\":0}`} {\n\t\tres, err := http.Post(srv.URL+\"/pesanan\", \"application/json\", strings.NewReader(body))\n\t\tif err != nil {\n\t\t\tfmt.Println(err)\n\t\t\treturn\n\t\t}\n\t\tb, _ := io.ReadAll(res.Body)\n\t\tres.Body.Close()\n\t\tfmt.Print(res.StatusCode, \" \", string(b))\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Menjalankan server sungguhan dengan timeout",
+    "d": "Simpan sebagai main.go, jalankan go run ., lalu coba dengan curl dari terminal lain.",
+    "code": "package main\n\nimport (\n\t\"log\"\n\t\"net/http\"\n\t\"time\"\n)\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /sehat\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.Write([]byte(\"ok\\n\"))\n\t})\n\n\tsrv := &http.Server{\n\t\tAddr:         \":8080\",\n\t\tHandler:      mux,\n\t\tReadTimeout:  5 * time.Second,\n\t\tWriteTimeout: 10 * time.Second,\n\t}\n\tlog.Println(\"server jalan di http://localhost:8080\")\n\tlog.Fatal(srv.ListenAndServe())\n}\n\n// di terminal lain:\n// curl -i http://localhost:8080/sehat",
+    "lang": "go"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kode status HTTP yang paling sering dipakai",
+    "h": [
+     "Kode",
+     "Konstanta Go",
+     "Kapan"
+    ],
+    "r": [
+     [
+      "200",
+      "<code>http.StatusOK</code>",
+      "berhasil membaca"
+     ],
+     [
+      "201",
+      "<code>http.StatusCreated</code>",
+      "data baru dibuat"
+     ],
+     [
+      "400",
+      "<code>http.StatusBadRequest</code>",
+      "input salah"
+     ],
+     [
+      "401 / 403",
+      "<code>StatusUnauthorized</code> / <code>StatusForbidden</code>",
+      "belum login / tidak berhak"
+     ],
+     [
+      "404",
+      "<code>http.StatusNotFound</code>",
+      "data tidak ada"
+     ],
+     [
+      "500",
+      "<code>http.StatusInternalServerError</code>",
+      "galat di server"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>go test</code> mencari berkas berakhiran <code>_test.go</code>, mengompilasinya bersama paket yang diuji, lalu menjalankan setiap fungsi <code>TestXxx(t *testing.T)</code>. <code>t.Errorf</code> mencatat kegagalan tetapi lanjut; <code>t.Fatalf</code> menghentikan test itu. <code>t.Run(nama, func...)</code> membuat subtest, sehingga setiap baris di tabel kasus muncul dengan namanya sendiri di laporan.",
+   "Fungsi <code>BenchmarkXxx(b *testing.B)</code> mengukur kecepatan dengan menjalankan kode berulang kali, dan <code>go test -cover</code> menghitung persentase baris yang tersentuh test.",
+   "### Praktik terbaik di industri",
+   "Gunakan <b>table-driven test</b>: slice berisi nama, masukan, dan harapan, lalu satu perulangan dengan <code>t.Run</code>. Tulis pesan gagal dengan pola <code>dapat X, harap Y</code> agar penyebabnya langsung terlihat. Uji handler HTTP dengan <code>httptest.NewRecorder</code>. Di CI jalankan <code>go test -race -cover ./...</code>. Ganti ketergantungan luar (database, API pembayaran) dengan interface kecil dan implementasi palsu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama fungsi <code>Testongkir</code> (huruf kecil setelah Test) tidak dikenali; harus <code>TestOngkir</code>. Test yang bergantung pada urutan map atau jam sekarang hasilnya berubah-ubah (*flaky*). Hasil test di-cache; jika ingin memaksa jalan ulang, pakai <code>go test -count=1 ./...</code>. Jalankan satu test saja dengan <code>go test -run TestOngkir/Medan -v</code>.",
+   "### Catatan mentor",
+   "Di perusahaan yang memakai Go, PR tanpa test hampir pasti ditolak. Pertanyaan wawancara: <b>\"Apa itu table-driven test?\"</b> dan <b>\"Bagaimana menguji kode yang memanggil database?\"</b> Jawab yang kedua dengan interface dari materi interface dan implementasi palsu di test."
+  ],
+  "cara": [
+   {
+    "t": "Kode yang akan diuji",
+    "d": "Simpan sebagai ongkir.go di paket toko.",
+    "code": "package toko\n\nimport \"errors\"\n\nvar ErrKotaTidakDilayani = errors.New(\"kota tidak dilayani\")\n\nfunc Ongkir(beratKg int, kota string) (int, error) {\n\ttarif := map[string]int{\"Jakarta\": 9000, \"Medan\": 15000}\n\tdasar, ada := tarif[kota]\n\tif !ada {\n\t\treturn 0, ErrKotaTidakDilayani\n\t}\n\tif beratKg < 1 {\n\t\tberatKg = 1\n\t}\n\treturn dasar * beratKg, nil\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Table-driven test dengan subtest",
+    "d": "Simpan sebagai ongkir_test.go di folder yang sama, lalu jalankan go test -v ./...",
+    "code": "package toko\n\nimport (\n\t\"errors\"\n\t\"testing\"\n)\n\nfunc TestOngkir(t *testing.T) {\n\tkasus := []struct {\n\t\tnama    string\n\t\tberat   int\n\t\tkota    string\n\t\tharap   int\n\t\tharapEr error\n\t}{\n\t\t{\"Jakarta 2 kg\", 2, \"Jakarta\", 18000, nil},\n\t\t{\"Medan 1 kg\", 1, \"Medan\", 15000, nil},\n\t\t{\"berat 0 dibulatkan 1\", 0, \"Jakarta\", 9000, nil},\n\t\t{\"kota tidak dilayani\", 1, \"Ambon\", 0, ErrKotaTidakDilayani},\n\t}\n\tfor _, k := range kasus {\n\t\tt.Run(k.nama, func(t *testing.T) {\n\t\t\tdapat, err := Ongkir(k.berat, k.kota)\n\t\t\tif !errors.Is(err, k.harapEr) {\n\t\t\t\tt.Fatalf(\"error: dapat %v, harap %v\", err, k.harapEr)\n\t\t\t}\n\t\t\tif dapat != k.harap {\n\t\t\t\tt.Errorf(\"dapat %d, harap %d\", dapat, k.harap)\n\t\t\t}\n\t\t})\n\t}\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Perintah test yang dipakai di tim",
+    "d": null,
+    "code": "go test ./...                     # semua paket\ngo test -v -run TestOngkir ./...  # satu test, dengan detail\ngo test -race -cover ./...        # deteksi race dan cakupan\ngo test -count=1 ./...            # abaikan cache\ngo test -bench=. ./...            # jalankan benchmark",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method testing.T yang sering dipakai",
+    "h": [
+     "Method",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>t.Errorf(...)</code>",
+      "catat gagal, lanjutkan test"
+     ],
+     [
+      "<code>t.Fatalf(...)</code>",
+      "catat gagal, hentikan test ini"
+     ],
+     [
+      "<code>t.Run(nama, f)</code>",
+      "membuat subtest"
+     ],
+     [
+      "<code>t.Helper()</code>",
+      "baris gagal ditunjuk di pemanggil fungsi bantu"
+     ],
+     [
+      "<code>t.Cleanup(f)</code>",
+      "bersihkan setelah test selesai"
+     ],
+     [
+      "<code>t.Parallel()</code>",
+      "jalankan bersamaan dengan test lain"
+     ]
+    ]
+   }
+  ]
+ },
+ "go-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Program Go dikompilasi menjadi satu berkas statis. Dengan <code>CGO_ENABLED=0</code>, berkas itu tidak bergantung pada pustaka C sistem, sehingga bisa dijalankan di image Docker yang hampir kosong seperti <code>distroless</code> atau <code>scratch</code>. <b>Multi-stage build</b> memakai image besar berisi compiler di tahap pertama, lalu hanya menyalin berkas program ke image kecil di tahap kedua. Hasilnya image belasan MB yang cepat diunduh dan punya celah keamanan lebih sedikit.",
+   "Kompilasi silang cukup dengan variabel <code>GOOS</code> dan <code>GOARCH</code>, misalnya membuat program Linux ARM untuk server cloud dari laptop Windows.",
+   "### Praktik terbaik di industri",
+   "Baca konfigurasi dari variabel lingkungan (port, alamat database) agar image yang sama bisa jalan di staging dan produksi. Sediakan endpoint <code>/sehat</code> untuk health check Kubernetes. Tangani sinyal berhenti dengan <code>signal.NotifyContext</code> dan <code>srv.Shutdown</code> agar request yang sedang berjalan selesai dulu (*graceful shutdown*). Jalankan container sebagai pengguna non-root. Log dengan <code>log/slog</code> dalam format JSON agar mudah dicari di sistem log.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>CGO_ENABLED=0</code> sehingga program gagal di image <code>scratch</code> dengan pesan *no such file or directory*. Menyalin seluruh folder proyek termasuk <code>.git</code> ke image; pakai <code>.dockerignore</code>. Server mendengarkan <code>localhost:8080</code> di dalam container sehingga tidak bisa diakses dari luar; pakai <code>:8080</code>. Lihat log container dengan <code>docker logs &lt;nama&gt;</code>.",
+   "### Catatan mentor",
+   "Jalur karier Go: <b>Backend Engineer</b>, <b>Platform/DevOps Engineer</b> (Kubernetes, Terraform, alat CLI), dan <b>Site Reliability Engineer</b>. Portofolio yang kuat: REST API + PostgreSQL + test + Dockerfile + CI, atau alat CLI kecil yang benar-benar berguna. Pertanyaan wawancara: <b>\"Bagaimana melakukan graceful shutdown di Go?\"</b> dan <b>\"Kenapa image Docker Go bisa sangat kecil?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Dockerfile multi-stage",
+    "d": null,
+    "code": "# syntax=docker/dockerfile:1\nFROM golang:1.27 AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags=\"-s -w\" -o /app .\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=build /app /app\nEXPOSE 8080\nENTRYPOINT [\"/app\"]",
+    "lang": "dockerfile"
+   },
+   {
+    "t": "Server siap produksi: env, slog, graceful shutdown",
+    "d": "Tekan Ctrl+C: server berhenti menerima koneksi baru dan menunggu request yang berjalan selesai.",
+    "code": "package main\n\nimport (\n\t\"context\"\n\t\"log/slog\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"syscall\"\n\t\"time\"\n)\n\nfunc main() {\n\tlog := slog.New(slog.NewJSONHandler(os.Stdout, nil))\n\tport := os.Getenv(\"PORT\")\n\tif port == \"\" {\n\t\tport = \"8080\"\n\t}\n\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /sehat\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.Write([]byte(\"ok\\n\"))\n\t})\n\tsrv := &http.Server{Addr: \":\" + port, Handler: mux, ReadTimeout: 5 * time.Second}\n\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)\n\tdefer stop()\n\n\tgo func() {\n\t\tlog.Info(\"server mulai\", \"port\", port)\n\t\tif err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {\n\t\t\tlog.Error(\"server gagal\", \"err\", err)\n\t\t\tos.Exit(1)\n\t\t}\n\t}()\n\n\t<-ctx.Done()\n\tlog.Info(\"sinyal berhenti diterima\")\n\ttutup, cancel := context.WithTimeout(context.Background(), 10*time.Second)\n\tdefer cancel()\n\tif err := srv.Shutdown(tutup); err != nil {\n\t\tlog.Error(\"shutdown gagal\", \"err\", err)\n\t}\n\tlog.Info(\"server berhenti dengan rapi\")\n}",
+    "lang": "go"
+   },
+   {
+    "t": "Build, kompilasi silang, dan jalankan container",
+    "d": null,
+    "code": "# program Linux ARM dari laptop mana pun\nGOOS=linux GOARCH=arm64 go build -o app-arm64 .\n\n# image dan container\ndocker build -t tokoku:1.0 .\ndocker images tokoku            # ukurannya biasanya belasan MB\ndocker run --rm -p 8080:8080 -e PORT=8080 tokoku:1.0\ncurl http://localhost:8080/sehat",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Peran yang memakai Go dan yang dipelajari berikutnya",
+    "h": [
+     "Peran",
+     "Pekerjaan sehari-hari",
+     "Pelajari berikutnya"
+    ],
+    "r": [
+     [
+      "Backend Engineer",
+      "REST/gRPC API, integrasi database",
+      "PostgreSQL, sqlc atau GORM, gRPC"
+     ],
+     [
+      "Platform / DevOps",
+      "alat internal, operator Kubernetes",
+      "Docker, Kubernetes, Terraform"
+     ],
+     [
+      "Site Reliability Engineer",
+      "monitoring, otomasi insiden",
+      "Prometheus, OpenTelemetry"
+     ],
+     [
+      "CLI / tooling",
+      "alat baris perintah untuk tim",
+      "cobra, goreleaser"
+     ]
+    ]
+   }
+  ]
+ }
+}
