@@ -1,0 +1,1013 @@
+{
+ "qa-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Biaya memperbaiki cacat naik tajam semakin terlambat cacat itu ditemukan: salah paham kebutuhan yang ketahuan saat diskusi hanya butuh lima menit percakapan, tetapi jika baru ketahuan setelah rilis, tim harus memperbaiki kode, menguji ulang, merilis ulang, dan menangani keluhan pelanggan. Karena itu QA modern bekerja <b>shift-left</b>: terlibat sejak kebutuhan ditulis, bukan menunggu aplikasi selesai.",
+   "Kriteria penerimaan bergaya <b>Given-When-Then</b> menjadi kontrak bersama antara pemilik produk, developer, dan QA. Kalimat yang sama bisa langsung menjadi skenario uji manual maupun tes otomatis.",
+   "### Praktik terbaik di industri",
+   "Ikut sesi <i>refinement</i> dan ajukan pertanyaan \"bagaimana jika...\" sebelum fitur dikerjakan: bagaimana jika kata sandi salah, koneksi putus, data kosong. Tulis kriteria penerimaan yang bisa diperiksa (ada angka, pesan, dan keadaan akhir yang jelas). Ukur kualitas dengan metrik nyata seperti bug yang lolos ke produksi, bukan sekadar jumlah test case.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap QA sebagai \"penjaga gerbang\" di akhir sprint, sehingga pengujian terburu-buru dan bug lolos. Menulis kriteria kabur seperti \"login berjalan lancar\". Jika tim sering berdebat apakah sesuatu bug atau bukan, itu tanda kriteria penerimaan belum jelas sejak awal.",
+   "### Catatan mentor",
+   "QA yang dicari perusahaan adalah yang berpikir seperti pengguna dan berbicara seperti engineer. Pertanyaan wawancara: <b>\"Apa beda QA, QC, dan testing?\"</b> Jawab: QA mencegah cacat lewat proses, QC memeriksa produk untuk menemukan cacat, dan testing adalah kegiatan menjalankan aplikasi untuk membandingkan hasil dengan harapan."
+  ],
+  "cara": [
+   {
+    "t": "Dari kebutuhan ke kriteria yang bisa diuji",
+    "d": null,
+    "code": "Kebutuhan kabur : \"Pengguna bisa reset kata sandi dengan mudah.\"\n\nKriteria penerimaan:\nGiven  pengguna terdaftar dengan email rina@contoh.id\nWhen   ia meminta reset kata sandi\nThen   email berisi tautan reset terkirim dalam 1 menit\nAnd    tautan kedaluwarsa setelah 30 menit\n\nGiven  email tidak terdaftar\nWhen   ia meminta reset kata sandi\nThen   muncul pesan yang sama \"Jika email terdaftar, tautan akan dikirim\"\n       (tidak membocorkan email mana yang terdaftar)",
+    "lang": "text"
+   },
+   {
+    "t": "Pertanyaan \"bagaimana jika\" saat refinement",
+    "d": "Daftar pertanyaan QA untuk fitur keranjang belanja.",
+    "code": "- Bagaimana jika stok habis saat barang sudah di keranjang?\n- Bagaimana jika jumlah diisi 0, negatif, atau 1000?\n- Bagaimana jika harga berubah sebelum checkout?\n- Apakah keranjang tersimpan setelah logout dan login lagi?\n- Apa yang terjadi bila koneksi putus saat menambah barang?\n- Berapa maksimal jenis barang dalam satu keranjang?",
+    "lang": "text"
+   },
+   {
+    "t": "Peran QA sepanjang siklus",
+    "d": null,
+    "code": "Kebutuhan   → memperjelas kriteria penerimaan\nDesain      → meninjau alur, menyiapkan data uji\nPengembangan→ menulis test case dan tes otomatis bersama developer\nPengujian   → eksekusi, laporan bug, regresi\nRilis       → smoke test di produksi\nSetelah rilis → memantau error dan keluhan pengguna",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "QA, QC, dan testing",
+    "h": [
+     "Istilah",
+     "Fokus",
+     "Contoh kegiatan"
+    ],
+    "r": [
+     [
+      "Quality Assurance",
+      "Proses, mencegah cacat",
+      "Menyusun standar, ikut refinement"
+     ],
+     [
+      "Quality Control",
+      "Produk, menemukan cacat",
+      "Review hasil, inspeksi sebelum rilis"
+     ],
+     [
+      "Testing",
+      "Menjalankan dan membandingkan",
+      "Menjalankan test case, tes otomatis"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Piramida testing lahir dari dua sifat tes: semakin tinggi tingkatnya (E2E), semakin mirip pengguna tetapi semakin <b>lambat, mahal, dan rapuh</b>; semakin rendah (unit), semakin cepat dan pasti tetapi menguji bagian yang lebih kecil. Unit test berjalan dalam milidetik tanpa jaringan, sedangkan satu tes E2E bisa butuh puluhan detik karena membuka browser, memuat halaman, dan menunggu server.",
+   "### Praktik terbaik di industri",
+   "Banyak tim menargetkan sebagian besar tes di tingkat unit, sejumlah tes integrasi untuk API dan database, dan sedikit tes E2E untuk alur paling penting seperti login dan pembayaran. Pilih tingkat terendah yang masih bisa menangkap risikonya: aturan diskon cukup diuji di unit, sedangkan \"tombol Bayar bisa diklik di iPhone\" butuh E2E.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>Piramida terbalik</b> (<i>ice cream cone</i>): ratusan tes E2E dan hampir tanpa unit test, sehingga pipeline berjalan satu jam dan sering gagal tanpa sebab jelas. Jika tes lambat dan rapuh, lihat apakah logika yang diuji di E2E bisa dipindah ke unit atau API test.",
+   "### Catatan mentor",
+   "Memahami piramida membuatmu bisa berdiskusi strategi dengan engineering manager. Pertanyaan wawancara: <b>\"Kenapa tidak semua diuji dengan E2E saja karena paling mirip pengguna?\"</b> Jawab: E2E lambat, mahal dirawat, dan sering flaky; sebagian besar logika lebih efisien diuji di unit dan API, sementara E2E disimpan untuk alur kritis."
+  ],
+  "cara": [
+   {
+    "t": "Memilih tingkat tes untuk setiap risiko",
+    "d": null,
+    "code": "Risiko                                      Tingkat tes\nRumus diskon member salah                    Unit\nAPI pesanan mengembalikan data orang lain    Integrasi/API\nOngkir dari layanan kurir tidak terbaca      Integrasi (dengan stub)\nAlur daftar, belanja, bayar QRIS gagal       E2E\nHalaman lambat saat flash sale               Performa\nPengguna bingung mencari tombol checkout     Uji kegunaan (manual)",
+    "lang": "text"
+   },
+   {
+    "t": "Jenis pengujian non-fungsional",
+    "d": null,
+    "code": "Performa      : waktu respons p95 < 500 ms saat 1000 pengguna\nKeamanan      : tidak bisa membuka pesanan orang lain\nAksesibilitas : semua tombol bisa dipakai dengan keyboard dan pembaca layar\nKompatibilitas: Chrome, Safari, Android 11-15, layar 360 px\nKeandalan     : aplikasi pulih saat koneksi putus",
+    "lang": "text"
+   },
+   {
+    "t": "Regresi, smoke, dan sanity",
+    "d": null,
+    "code": "Smoke    : pemeriksaan cepat setelah deploy (aplikasi terbuka, bisa login)\nSanity   : cek sempit setelah perbaikan bug tertentu\nRegresi  : menjalankan ulang tes lama agar fitur lama tidak rusak\nContoh   : setelah memperbaiki bug ongkir, jalankan sanity ongkir,\n           lalu regresi alur checkout sebelum rilis",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tingkat pengujian",
+    "h": [
+     "Tingkat",
+     "Kecepatan",
+     "Siapa biasanya menulis",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Unit",
+      "Milidetik",
+      "Developer",
+      "Fungsi <code>harga_akhir()</code>"
+     ],
+     [
+      "Integrasi",
+      "Detik",
+      "Developer dan QA",
+      "API pesanan + database"
+     ],
+     [
+      "E2E/sistem",
+      "Puluhan detik",
+      "QA automation",
+      "Alur belanja di browser"
+     ],
+     [
+      "Acceptance (UAT)",
+      "Manual",
+      "Pemilik produk, pengguna",
+      "Uji coba sebelum go-live"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "STLC berjalan paralel dengan siklus pengembangan. Saat developer mulai menulis kode, QA sudah menyiapkan test case dan data uji, sehingga begitu fitur siap, pengujian langsung dimulai. Di Scrum, siklus ini dipadatkan ke dalam satu sprint: kriteria penerimaan jelas di planning, pengujian berjalan di tengah sprint, dan <b>Definition of Done</b> memastikan fitur tidak dianggap selesai sebelum lulus uji.",
+   "### Praktik terbaik di industri",
+   "Buat test plan ringkas yang memuat ruang lingkup, strategi, lingkungan, risiko, serta kriteria masuk dan keluar. Prioritaskan pengujian berdasarkan risiko: fitur pembayaran lebih penting daripada halaman tentang kami. Uji sedini mungkin di lingkungan staging yang menyerupai produksi, dan sepakati dengan tim kapan sebuah rilis dianggap siap.",
+   "### Kesalahan umum dan cara men-debug",
+   "Test plan setebal 40 halaman yang tidak pernah dibaca, atau tidak ada rencana sama sekali sehingga pengujian tidak terarah. Kriteria keluar yang tidak jelas membuat rilis ditunda atau dipaksakan. Jika tim sering menemukan bug besar di hari terakhir sprint, geser pengujian lebih awal dan pecah fitur menjadi bagian yang lebih kecil.",
+   "### Catatan mentor",
+   "QA senior dinilai dari kemampuannya mengelola risiko, bukan jumlah tes yang dijalankan. Pertanyaan wawancara: <b>\"Apa yang kamu lakukan jika waktu pengujian tinggal satu hari?\"</b> Jawab: prioritaskan berdasarkan risiko dan dampak (alur utama, pembayaran, data), jalankan regresi otomatis, komunikasikan area yang belum teruji kepada tim agar keputusan rilis diambil dengan sadar."
+  ],
+  "cara": [
+   {
+    "t": "Tahap STLC dan hasilnya",
+    "d": null,
+    "code": "1. Analisis kebutuhan    → daftar hal yang bisa diuji, pertanyaan ke PO\n2. Perencanaan          → test plan: ruang lingkup, strategi, risiko\n3. Desain test case     → test case + data uji\n4. Persiapan lingkungan → staging, akun uji, sandbox pembayaran\n5. Eksekusi             → hasil lulus/gagal, laporan bug\n6. Penutupan            → laporan ringkasan, pelajaran untuk sprint berikutnya",
+    "lang": "text"
+   },
+   {
+    "t": "Definition of Done tim",
+    "d": "Disepakati bersama dan berlaku untuk setiap fitur.",
+    "code": "[ ] Kriteria penerimaan terpenuhi dan diperiksa QA\n[ ] Unit test baru ditulis, semua tes lulus di CI\n[ ] Tidak ada bug kritis atau tinggi yang terbuka\n[ ] Diuji di Android dan web sesuai test plan\n[ ] Dokumentasi API diperbarui\n[ ] Pemilik produk sudah melihat demo",
+    "lang": "text"
+   },
+   {
+    "t": "Ringkasan pengujian di akhir sprint",
+    "d": null,
+    "code": "Fitur          : Checkout v2\nTest case      : 48 dijalankan, 45 lulus, 3 gagal\nBug            : 0 kritis, 1 tinggi (BUG-901, sudah diperbaiki), 2 rendah\nBelum teruji   : pembayaran VA bank X (sandbox mati)\nRekomendasi    : rilis, dengan catatan VA bank X dipantau setelah rilis",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Peran QA di Scrum",
+    "h": [
+     "Acara",
+     "Kegiatan QA"
+    ],
+    "r": [
+     [
+      "Refinement",
+      "Memperjelas kriteria penerimaan, menemukan kasus tepi"
+     ],
+     [
+      "Sprint planning",
+      "Memperkirakan usaha pengujian dan risiko"
+     ],
+     [
+      "Selama sprint",
+      "Menulis dan menjalankan tes, melaporkan bug"
+     ],
+     [
+      "Review",
+      "Mendemokan hasil uji, menyampaikan risiko"
+     ],
+     [
+      "Retrospektif",
+      "Mengusulkan perbaikan proses kualitas"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Bug paling sering bersembunyi <b>di batas</b>, karena programmer harus memilih antara <code>&lt;</code> dan <code>&lt;=</code>, atau menulis 60 padahal maksudnya 59. Equivalence partitioning mengurangi jumlah tes dengan mewakili setiap kelompok input oleh satu nilai, lalu boundary value analysis menambahkan nilai tepat di batas dan tepat di sebelahnya. Dengan dua teknik ini, belasan tes yang dipilih dengan cermat bisa menggantikan ratusan tes acak.",
+   "### Praktik terbaik di industri",
+   "Tuliskan partisi dalam tabel: rentang, contoh wakil, dan hasil harapan. Untuk setiap batas, uji tiga titik: tepat di batas, satu di bawah, dan satu di atas (misalnya 59, 60, 61). Jangan lupa partisi tidak valid: angka negatif, kosong, teks, dan nilai sangat besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya menguji nilai \"tengah\" seperti 30 dan 45 sehingga bug di batas lolos. Lupa partisi tidak valid sehingga aplikasi error saat diberi -1. Saat tes batas gagal, bandingkan dengan aturan tertulis untuk memastikan siapa yang salah: kode atau pemahaman kita.",
+   "### Catatan mentor",
+   "Teknik ini adalah soal wajib di sertifikasi ISTQB Foundation dan tes masuk QA. Pertanyaan wawancara: <b>\"Aturan diskon berlaku untuk belanja 100.000 sampai 500.000. Nilai apa yang kamu uji?\"</b> Jawab: wakil tiap partisi (50.000, 300.000, 700.000) dan nilai batas 99.999, 100.000, 100.001, 499.999, 500.000, 500.001, ditambah 0 dan nilai negatif."
+  ],
+  "cara": [
+   {
+    "t": "Menemukan bug batas usia lansia",
+    "d": "Aturan: anak 0-17, dewasa 18-59, lansia 60 ke atas.",
+    "code": "def jalankan(*tes):\n    lulus = 0\n    for t in tes:\n        try:\n            t()\n            print('LULUS', t.__name__)\n            lulus += 1\n        except AssertionError as e:\n            print('GAGAL', t.__name__, '-', e)\n    print(f'{lulus}/{len(tes)} tes lulus')\n\ndef kategori(umur):\n    if umur < 0:\n        return 'tidak valid'\n    if umur < 18:\n        return 'anak'\n    if umur < 61:        # BUG: seharusnya < 60\n        return 'dewasa'\n    return 'lansia'\n\ndef tes_batas_anak_dewasa():\n    assert kategori(17) == 'anak', 'umur 17'\n    assert kategori(18) == 'dewasa', 'umur 18'\n\ndef tes_batas_dewasa_lansia():\n    assert kategori(59) == 'dewasa', 'umur 59'\n    assert kategori(60) == 'lansia', f'umur 60 menjadi {kategori(60)}'\n\ndef tes_tidak_valid():\n    assert kategori(-1) == 'tidak valid', 'umur -1'\n\njalankan(tes_batas_anak_dewasa, tes_batas_dewasa_lansia, tes_tidak_valid)",
+    "lang": "python"
+   },
+   {
+    "t": "Membuat daftar nilai uji secara otomatis",
+    "d": "Tiga titik untuk setiap batas.",
+    "code": "batas = [18, 60]\nnilai_uji = []\nfor b in batas:\n    nilai_uji += [b - 1, b, b + 1]\nnilai_uji = [-1, 0] + nilai_uji + [120]\nprint(nilai_uji)",
+    "lang": "python"
+   },
+   {
+    "t": "Partisi untuk diskon belanja",
+    "d": "Diskon 10% untuk belanja 100.000 sampai 500.000.",
+    "code": "def jalankan(*tes):\n    lulus = 0\n    for t in tes:\n        try:\n            t()\n            print('LULUS', t.__name__)\n            lulus += 1\n        except AssertionError as e:\n            print('GAGAL', t.__name__, '-', e)\n    print(f'{lulus}/{len(tes)} tes lulus')\n\ndef diskon(belanja):\n    if belanja < 0:\n        raise ValueError('belanja negatif')\n    if 100000 <= belanja <= 500000:\n        return belanja * 10 // 100\n    return 0\n\ndef tes_wakil_partisi():\n    assert diskon(50000) == 0\n    assert diskon(300000) == 30000\n    assert diskon(700000) == 0\n\ndef tes_batas_bawah():\n    assert diskon(99999) == 0\n    assert diskon(100000) == 10000\n\ndef tes_batas_atas():\n    assert diskon(500000) == 50000\n    assert diskon(500001) == 0\n\njalankan(tes_wakil_partisi, tes_batas_bawah, tes_batas_atas)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Partisi dan nilai batas usia",
+    "h": [
+     "Partisi",
+     "Rentang",
+     "Wakil",
+     "Nilai batas"
+    ],
+    "r": [
+     [
+      "Tidak valid",
+      "< 0",
+      "-5",
+      "-1"
+     ],
+     [
+      "Anak",
+      "0 sampai 17",
+      "10",
+      "0, 17"
+     ],
+     [
+      "Dewasa",
+      "18 sampai 59",
+      "35",
+      "18, 59"
+     ],
+     [
+      "Lansia",
+      "60 ke atas",
+      "70",
+      "60, 61"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Decision table memaksa kita menuliskan <b>setiap kombinasi</b> kondisi, sehingga kombinasi yang terlupa langsung terlihat sebagai kolom kosong. Dengan n kondisi ya/tidak ada 2ⁿ kolom: 2 kondisi menjadi 4 kombinasi, 3 kondisi menjadi 8. Tabel ini sekaligus menjadi daftar test case, satu kolom satu tes.",
+   "### Praktik terbaik di industri",
+   "Pakai decision table untuk aturan bisnis yang rumit: ongkir, promo, kelayakan pinjaman, hak akses. Konfirmasi tabelnya ke pemilik produk sebelum menguji, karena sering kali kombinasi tertentu belum pernah dipikirkan siapa pun. Di kode tes, simpan tabel sebagai daftar data lalu uji dengan satu loop, sehingga menambah kasus cukup menambah satu baris.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya menguji kombinasi \"semua ya\" dan \"semua tidak\" sehingga kasus campuran lolos. Saat tabel terlalu besar, gabungkan kolom yang hasilnya sama tanpa memedulikan satu kondisi (ditandai <code>-</code>). Jika satu baris gagal, cetak kondisi dan hasil aktualnya agar mudah ditelusuri.",
+   "### Catatan mentor",
+   "Decision table menunjukkan kamu berpikir sistematis, bukan menebak. Pertanyaan wawancara: <b>\"Ada tiga syarat promo: member, belanja di atas 150 ribu, dan memakai kupon. Berapa kombinasi yang perlu dipertimbangkan?\"</b> Jawab: 2³ = 8 kombinasi, lalu bisa diringkas bila beberapa kombinasi menghasilkan aksi yang sama."
+  ],
+  "cara": [
+   {
+    "t": "Tabel ongkir sebagai data uji",
+    "d": null,
+    "code": "def jalankan(*tes):\n    lulus = 0\n    for t in tes:\n        try:\n            t()\n            print('LULUS', t.__name__)\n            lulus += 1\n        except AssertionError as e:\n            print('GAGAL', t.__name__, '-', e)\n    print(f'{lulus}/{len(tes)} tes lulus')\n\ndef ongkir(member, belanja, tarif=20000):\n    if member and belanja >= 150000:\n        return 0\n    if member or belanja >= 150000:\n        return tarif // 2\n    return tarif\n\ntabel = [\n    # member, belanja, harapan\n    (True, 200000, 0),\n    (True, 100000, 10000),\n    (False, 200000, 10000),\n    (False, 100000, 20000),\n]\n\ndef tes_semua_kombinasi():\n    for member, belanja, harapan in tabel:\n        hasil = ongkir(member, belanja)\n        assert hasil == harapan, f'member={member}, belanja={belanja}: {hasil} != {harapan}'\n\njalankan(tes_semua_kombinasi)",
+    "lang": "python"
+   },
+   {
+    "t": "Membuat semua kombinasi tiga kondisi",
+    "d": "itertools.product menghasilkan 2 × 2 × 2 = 8 kolom.",
+    "code": "from itertools import product\n\nkondisi = ['member', 'belanja >= 150rb', 'pakai kupon']\nfor i, kombinasi in enumerate(product([True, False], repeat=3), 1):\n    teks = ', '.join(f'{k}={\"Y\" if v else \"T\"}' for k, v in zip(kondisi, kombinasi))\n    print(f'K{i}: {teks}')",
+    "lang": "python"
+   },
+   {
+    "t": "Menemukan kombinasi yang terlupa",
+    "d": "Aturan baru: kupon memberi potongan ongkir 5.000, tetapi kode belum menanganinya.",
+    "code": "def jalankan(*tes):\n    lulus = 0\n    for t in tes:\n        try:\n            t()\n            print('LULUS', t.__name__)\n            lulus += 1\n        except AssertionError as e:\n            print('GAGAL', t.__name__, '-', e)\n    print(f'{lulus}/{len(tes)} tes lulus')\n\ndef ongkir_baru(member, belanja, kupon, tarif=20000):\n    if member and belanja >= 150000:\n        return 0\n    if member or belanja >= 150000:\n        return tarif // 2\n    return tarif          # kupon belum diperhitungkan\n\ndef tes_kupon_tanpa_member():\n    hasil = ongkir_baru(False, 100000, True)\n    assert hasil == 15000, f'harapan 15000, aktual {hasil}'\n\ndef tes_tanpa_kupon():\n    assert ongkir_baru(False, 100000, False) == 20000\n\njalankan(tes_kupon_tanpa_member, tes_tanpa_kupon)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Decision table ongkir",
+    "h": [
+     "Kondisi/Aksi",
+     "K1",
+     "K2",
+     "K3",
+     "K4"
+    ],
+    "r": [
+     [
+      "Member",
+      "Y",
+      "Y",
+      "T",
+      "T"
+     ],
+     [
+      "Belanja ≥ Rp150.000",
+      "Y",
+      "T",
+      "Y",
+      "T"
+     ],
+     [
+      "Ongkir",
+      "Gratis",
+      "50%",
+      "50%",
+      "Penuh"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Sistem dengan status bisa digambarkan sebagai <b>mesin keadaan</b>: kumpulan status, peristiwa, dan transisi yang diizinkan. Kode yang baik menyimpan aturan transisi di satu tempat (seperti kamus <code>TRANSISI</code>) dan menolak peristiwa yang tidak terdaftar. Pengujian memeriksa dua sisi: transisi sah menghasilkan status yang benar, dan transisi tidak sah ditolak tanpa mengubah status.",
+   "### Praktik terbaik di industri",
+   "Gambar diagram status bersama developer dan pemilik produk, lalu turunkan tes dari diagram itu. Prioritaskan <b>tes negatif</b> karena bug mahal biasanya di sana: membatalkan pesanan yang sudah dikirim, membayar dua kali, atau mengirim pesanan yang belum dibayar. Uji juga urutan peristiwa yang panjang (alur lengkap dari awal sampai akhir).",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya menguji alur bahagia (dibuat → dibayar → dikirim → selesai) dan lupa menguji transisi terlarang. Status \"melompat\" karena tombol ditekan dua kali cepat. Saat tes gagal, cetak status sebelum dan sesudah peristiwa untuk melihat transisi mana yang salah.",
+   "### Catatan mentor",
+   "Pesanan, pembayaran, tiket dukungan, dan pengajuan cuti semuanya punya status; teknik ini akan sering kamu pakai. Pertanyaan wawancara: <b>\"Bagaimana menguji fitur pembatalan pesanan?\"</b> Jawab: gambar status pesanan, uji pembatalan dari status yang diizinkan (dibuat, dibayar) dan pastikan ditolak dari status lain (dikirim, selesai), termasuk memeriksa pengembalian dana dan stok."
+  ],
+  "cara": [
+   {
+    "t": "Menguji transisi sah dan tidak sah",
+    "d": null,
+    "code": "def jalankan(*tes):\n    lulus = 0\n    for t in tes:\n        try:\n            t()\n            print('LULUS', t.__name__)\n            lulus += 1\n        except AssertionError as e:\n            print('GAGAL', t.__name__, '-', e)\n    print(f'{lulus}/{len(tes)} tes lulus')\n\nTRANSISI = {\n    ('dibuat', 'bayar'): 'dibayar',\n    ('dibuat', 'batal'): 'dibatalkan',\n    ('dibayar', 'kirim'): 'dikirim',\n    ('dibayar', 'batal'): 'dibatalkan',\n    ('dikirim', 'terima'): 'selesai',\n}\n\ndef ubah(status, peristiwa):\n    kunci = (status, peristiwa)\n    if kunci not in TRANSISI:\n        raise ValueError(f'tidak boleh {peristiwa} saat {status}')\n    return TRANSISI[kunci]\n\ndef tes_alur_lengkap():\n    s = 'dibuat'\n    for p in ['bayar', 'kirim', 'terima']:\n        s = ubah(s, p)\n    assert s == 'selesai'\n\ndef tes_batal_setelah_dikirim_ditolak():\n    try:\n        ubah('dikirim', 'batal')\n        assert False, 'seharusnya ditolak'\n    except ValueError:\n        pass\n\ndef tes_bayar_dua_kali_ditolak():\n    s = ubah('dibuat', 'bayar')\n    try:\n        ubah(s, 'bayar')\n        assert False, 'bayar dua kali seharusnya ditolak'\n    except ValueError:\n        pass\n\njalankan(tes_alur_lengkap, tes_batal_setelah_dikirim_ditolak, tes_bayar_dua_kali_ditolak)",
+    "lang": "python"
+   },
+   {
+    "t": "Membuat semua tes negatif dari tabel",
+    "d": "Setiap pasangan status dan peristiwa yang tidak terdaftar harus ditolak.",
+    "code": "TRANSISI = {\n    ('dibuat', 'bayar'): 'dibayar', ('dibuat', 'batal'): 'dibatalkan',\n    ('dibayar', 'kirim'): 'dikirim', ('dibayar', 'batal'): 'dibatalkan',\n    ('dikirim', 'terima'): 'selesai',\n}\nstatus = ['dibuat', 'dibayar', 'dikirim', 'selesai', 'dibatalkan']\nperistiwa = ['bayar', 'batal', 'kirim', 'terima']\nterlarang = [(s, p) for s in status for p in peristiwa if (s, p) not in TRANSISI]\nprint(len(terlarang), 'kombinasi harus ditolak, contoh:')\nfor s, p in terlarang[:4]:\n    print(' ', p, 'saat', s)",
+    "lang": "python"
+   },
+   {
+    "t": "Diagram status sebagai teks",
+    "d": null,
+    "code": "          bayar            kirim            terima\n[dibuat] ──────▶ [dibayar] ──────▶ [dikirim] ──────▶ [selesai]\n    │                │\n    │ batal          │ batal\n    ▼                ▼\n        [dibatalkan]",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tabel transisi pesanan",
+    "h": [
+     "Status sekarang",
+     "Peristiwa",
+     "Status berikutnya"
+    ],
+    "r": [
+     [
+      "dibuat",
+      "bayar",
+      "dibayar"
+     ],
+     [
+      "dibuat",
+      "batal",
+      "dibatalkan"
+     ],
+     [
+      "dibayar",
+      "kirim",
+      "dikirim"
+     ],
+     [
+      "dibayar",
+      "batal",
+      "dibatalkan"
+     ],
+     [
+      "dikirim",
+      "terima",
+      "selesai"
+     ],
+     [
+      "dikirim",
+      "batal",
+      "ditolak (tes negatif)"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Test case adalah <b>spesifikasi yang bisa dijalankan</b>: siapa pun yang mengikuti langkahnya harus sampai pada kesimpulan lulus atau gagal yang sama. Karena itu hasil harapan harus bisa diamati (pesan, angka, status), prakondisi harus lengkap (akun apa, data apa), dan langkahnya berurutan. Test case yang baik juga mudah diubah menjadi tes otomatis karena strukturnya sudah setara dengan Arrange, Act, dan Assert.",
+   "### Praktik terbaik di industri",
+   "Simpan test case di alat manajemen tes (TestRail, Zephyr, Qase, atau Xray di Jira) dan hubungkan ke kebutuhan atau user story agar cakupan bisa dilacak (<i>traceability</i>). Beri ID dan prioritas, kelompokkan dalam suite (smoke, regresi, fitur), dan tinjau bersama rekan QA. Tulis test case positif dan negatif untuk setiap kriteria penerimaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Satu test case menguji lima hal sekaligus sehingga saat gagal tidak jelas bagian mana yang salah. Langkah bergantung pada data yang tidak disebutkan (\"login dengan akun tes\"). Hasil harapan kabur (\"halaman tampil dengan benar\"). Uji test case-mu dengan meminta rekan menjalankannya tanpa bertanya; setiap pertanyaan mereka adalah bagian yang perlu diperjelas.",
+   "### Catatan mentor",
+   "Test case yang rapi adalah portofolio QA manual yang paling mudah ditunjukkan. Pertanyaan wawancara: <b>\"Tuliskan test case untuk fitur login.\"</b> Jawab dengan beberapa kasus terstruktur: login berhasil, kata sandi salah, email tidak terdaftar, kolom kosong, akun terkunci setelah 5 kali gagal, dan tautan lupa kata sandi; setiap kasus dengan prakondisi, langkah, dan hasil yang bisa diamati."
+  ],
+  "cara": [
+   {
+    "t": "Test case negatif dengan format lengkap",
+    "d": null,
+    "code": "ID           : TC-LOGIN-003\nJudul        : Login ditolak saat kata sandi salah\nPrioritas    : Tinggi\nPrakondisi   : Akun rina@contoh.id aktif, kata sandi Kopi#2026\nData uji     : Email rina@contoh.id, kata sandi salah123\nLangkah      :\n  1. Buka halaman /masuk\n  2. Isi Email dengan rina@contoh.id\n  3. Isi Kata sandi dengan salah123\n  4. Tekan tombol 'Masuk'\nHasil harapan:\n  - Tetap di halaman /masuk\n  - Muncul pesan 'Email atau kata sandi salah'\n  - Kolom kata sandi dikosongkan, email tetap terisi\nKebutuhan    : US-112 Login dengan email",
+    "lang": "text"
+   },
+   {
+    "t": "Dari kriteria penerimaan ke daftar test case",
+    "d": null,
+    "code": "US-112: Pengguna bisa login dengan email dan kata sandi.\nTC-LOGIN-001  Login berhasil dengan data benar           (positif)\nTC-LOGIN-002  Email tidak terdaftar                       (negatif)\nTC-LOGIN-003  Kata sandi salah                            (negatif)\nTC-LOGIN-004  Email dan kata sandi kosong                 (negatif)\nTC-LOGIN-005  Akun terkunci setelah 5 kali gagal          (negatif)\nTC-LOGIN-006  Email dengan huruf besar tetap bisa login   (tepi)\nTC-LOGIN-007  Kata sandi tersamar, ikon mata menampilkan  (UI)",
+    "lang": "text"
+   },
+   {
+    "t": "Hasil harapan: kabur dan jelas",
+    "d": null,
+    "code": "Kabur : Pembayaran berjalan dengan baik.\nJelas : Muncul halaman 'Pembayaran berhasil', status pesanan 'Dibayar',\n        stok Kopi Gayo berkurang 1, email konfirmasi terkirim ke rina@contoh.id.\n\nKabur : Data tersimpan.\nJelas : Setelah memuat ulang halaman, alamat 'Jl. Gatot Subroto 12' tampil\n        di daftar Alamat Saya sebagai alamat utama.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian test case",
+    "h": [
+     "Bagian",
+     "Isi",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "ID dan judul",
+      "Unik dan menjelaskan perilaku",
+      "TC-LOGIN-003 Kata sandi salah"
+     ],
+     [
+      "Prakondisi",
+      "Keadaan sebelum mulai",
+      "Akun aktif, belum login"
+     ],
+     [
+      "Data uji",
+      "Nilai yang dipakai",
+      "rina@contoh.id / salah123"
+     ],
+     [
+      "Langkah",
+      "Bernomor, satu tindakan per langkah",
+      "1. Buka /masuk"
+     ],
+     [
+      "Hasil harapan",
+      "Bisa diamati dan diperiksa",
+      "Pesan 'Email atau kata sandi salah'"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Laporan bug bergerak melalui <b>siklus hidup</b>: baru (<i>new</i>), diterima dan ditugaskan, diperbaiki, diuji ulang oleh QA, lalu ditutup atau dibuka kembali jika masih terjadi. Severity dan priority menentukan urutan antrean: tim triase menilai dampak teknis (severity) dan urgensi bisnis (priority) untuk memutuskan bug mana yang dikerjakan dulu.",
+   "### Praktik terbaik di industri",
+   "Reproduksi bug minimal dua kali dan catat frekuensinya. Sertakan versi aplikasi, perangkat, lingkungan, dan bukti (video, log, tangkapan layar dengan anotasi). Satu laporan untuk satu bug, judul yang menyebut apa, di mana, dan kapan. Setelah perbaikan, uji ulang langkah yang sama ditambah area sekitarnya (regresi kecil).",
+   "### Kesalahan umum dan cara men-debug",
+   "Judul seperti \"Error!!\" atau \"Aplikasi rusak\". Laporan tanpa langkah reproduksi sehingga developer menjawab <i>cannot reproduce</i>. Menyalahkan orang di laporan. Jika developer tidak bisa mereproduksi, bandingkan lingkungan (versi, data akun, pengaturan bahasa) dan rekam video sambil menjalankan langkah.",
+   "### Catatan mentor",
+   "Laporan bug yang baik membuat developer menghargaimu. Pertanyaan wawancara: <b>\"Berikan contoh bug dengan severity tinggi tetapi priority rendah.\"</b> Jawab: aplikasi crash saat membuka halaman lama yang hampir tidak pernah dipakai; dampaknya parah, tetapi jarang terjadi sehingga bisa ditunda. Kebalikannya: salah ketik nama merek di halaman utama, severity rendah tetapi priority tinggi."
+  ],
+  "cara": [
+   {
+    "t": "Laporan bug lengkap",
+    "d": null,
+    "code": "ID        : BUG-912\nJudul     : Kode voucher HEMAT5K diterima dua kali di satu pesanan (web)\nLingkungan: web 2.8.1, Chrome 143, Windows 11, staging\nPrakondisi: Akun budi@contoh.id, keranjang Rp120.000\nLangkah   :\n  1. Buka Checkout, masukkan HEMAT5K, tekan 'Pakai'\n  2. Masukkan HEMAT5K lagi, tekan 'Pakai'\nAktual    : Potongan menjadi Rp10.000 (terpakai dua kali)\nHarapan   : Pesan 'Voucher sudah dipakai', potongan tetap Rp5.000\nFrekuensi : 3 dari 3 percobaan\nSeverity  : Tinggi (kerugian uang)   Priority: Tinggi\nLampiran  : voucher-ganda.mp4, request-log.har",
+    "lang": "text"
+   },
+   {
+    "t": "Siklus hidup bug",
+    "d": null,
+    "code": "New → Triaged → Assigned → In Progress → Fixed → Ready for QA\n                                                        │\n                                          QA uji ulang ─┤\n                                                        ├─ lulus → Closed\n                                                        └─ gagal → Reopened → Assigned\nStatus lain: Duplicate, Won't Fix, Cannot Reproduce, Deferred",
+    "lang": "text"
+   },
+   {
+    "t": "Severity dan priority dalam praktik",
+    "d": null,
+    "code": "Bug                                         Severity  Priority\nPembayaran gagal untuk semua pengguna       Kritis    Tertinggi\nCrash di halaman arsip yang jarang dibuka   Tinggi    Rendah\nSalah ketik nama merek di beranda           Rendah    Tinggi\nIkon sedikit bergeser di Android 11          Rendah    Rendah",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tingkat severity",
+    "h": [
+     "Severity",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Kritis",
+      "Fungsi utama mati, data hilang, keamanan",
+      "Tidak bisa checkout"
+     ],
+     [
+      "Tinggi",
+      "Fitur penting salah, ada jalan memutar sulit",
+      "Voucher terpakai dua kali"
+     ],
+     [
+      "Sedang",
+      "Fitur sekunder salah",
+      "Filter harga tidak akurat"
+     ],
+     [
+      "Rendah",
+      "Kosmetik, salah ketik",
+      "Warna tombol tidak sesuai desain"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Exploratory testing bekerja dengan siklus cepat: <b>amati, ajukan hipotesis, uji, pelajari</b>, lalu ulangi. Setiap temuan mengarahkan pengujian berikutnya. Dengan <i>session-based test management</i>, sesi dibatasi waktu (misalnya 45 sampai 90 menit) dan dipandu satu charter, sehingga eksplorasi tetap terarah dan hasilnya bisa dilaporkan.",
+   "### Praktik terbaik di industri",
+   "Gunakan heuristik seperti <b>SFDIPOT</b> (Structure, Function, Data, Interfaces, Platform, Operations, Time) atau tur (tur uang: ikuti alur yang menghasilkan uang; tur data kotor: masukkan data aneh). Catat waktu, area yang dijelajahi, bug, pertanyaan, dan ide tes baru. Gabungkan exploratory testing dengan tes otomatis: otomatisasi menjaga yang sudah diketahui, eksplorasi menemukan yang belum diketahui.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengeklik acak tanpa tujuan lalu tidak bisa menjelaskan apa yang sudah diuji. Tidak mencatat langkah sehingga bug yang ditemukan tidak bisa direproduksi. Solusinya: rekam layar selama sesi, tulis catatan singkat setiap 5 sampai 10 menit, dan tutup sesi dengan ringkasan.",
+   "### Catatan mentor",
+   "Exploratory testing adalah tempat intuisi dan pengalaman QA paling bersinar. Pertanyaan wawancara: <b>\"Apa beda exploratory testing dengan ad-hoc testing?\"</b> Jawab: exploratory terstruktur dengan charter, batas waktu, dan catatan; ad-hoc tidak punya rencana atau dokumentasi."
+  ],
+  "cara": [
+   {
+    "t": "Charter dan catatan sesi",
+    "d": null,
+    "code": "Charter   : Jelajahi fitur unggah foto profil untuk menemukan masalah\n            ukuran file, format, dan koneksi lambat\nWaktu     : 60 menit, Android 14 + web Chrome\nCatatan   :\n  10:05  JPG 2 MB → berhasil\n  10:12  PNG 12 MB → tidak ada pesan, loading terus (BUG-930)\n  10:20  File .heic dari iPhone → ditolak tanpa penjelasan (pertanyaan ke PO)\n  10:31  Koneksi 3G lambat → tombol Simpan bisa ditekan berkali-kali (BUG-931)\nRingkasan : 2 bug, 1 pertanyaan, ide: tes otomatis batas ukuran file",
+    "lang": "text"
+   },
+   {
+    "t": "Heuristik data aneh",
+    "d": "Daftar input yang layak dicoba di kolom teks.",
+    "code": "Kosong, hanya spasi, 1 karakter, 255 karakter, 10.000 karakter\nEmoji: ☕🍩   Huruf non-Latin: 日本語, العربية\nKarakter khusus: ' \" < > & ; -- /* */\nAngka: 0, -1, 1e9, 007, 1,5 vs 1.5\nTanggal: 29-02-2026 (tidak ada), 31-04, tahun 1900, tahun 2100\nSalin-tempel teks dari Word (spasi tak terlihat)",
+    "lang": "text"
+   },
+   {
+    "t": "SFDIPOT untuk fitur checkout",
+    "d": null,
+    "code": "Structure : halaman keranjang, alamat, pembayaran\nFunction  : hitung total, ongkir, voucher\nData      : 1 barang, 100 barang, harga 0, alamat panjang\nInterfaces: API ongkir, payment gateway, notifikasi email\nPlatform  : Android lama, iPhone, browser Safari\nOperations: tekan tombol 2 kali, kembali (back) di tengah bayar\nTime      : sesi kedaluwarsa, promo berakhir saat checkout",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Teknik tes terstruktur dan eksploratif",
+    "h": [
+     "Ciri",
+     "Berbasis skrip",
+     "Exploratory"
+    ],
+    "r": [
+     [
+      "Persiapan",
+      "Test case ditulis dulu",
+      "Charter singkat"
+     ],
+     [
+      "Kekuatan",
+      "Konsisten, mudah diulang",
+      "Menemukan bug tak terduga"
+     ],
+     [
+      "Hasil",
+      "Lulus/gagal per kasus",
+      "Catatan sesi, bug, ide tes"
+     ],
+     [
+      "Cocok untuk",
+      "Regresi, kepatuhan",
+      "Fitur baru, area berisiko"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat menjalankan <code>pytest</code>, ia mencari file <code>test_*.py</code>, mengumpulkan fungsi berawalan <code>test_</code>, lalu menjalankannya satu per satu. Pytest <b>menulis ulang</b> pernyataan <code>assert</code> sehingga saat gagal ia bisa menampilkan nilai kedua sisi perbandingan. Fixture adalah fungsi penyiap data yang disuntikkan ke tes lewat nama parameter, dan <code>parametrize</code> menjalankan satu fungsi tes untuk banyak data.",
+   "### Praktik terbaik di industri",
+   "Satu tes menguji satu perilaku, dengan nama yang dibaca seperti kalimat (<code>test_member_dapat_diskon_10_persen</code>). Tes harus <b>independen</b> (tidak bergantung urutan) dan <b>deterministik</b> (hasil sama setiap kali). Jalankan unit test di setiap commit lewat CI, dan ukur cakupan kode sebagai petunjuk area yang belum teruji, bukan sebagai target angka semata.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tes yang lulus tanpa memeriksa apa pun (lupa <code>assert</code>). Tes bergantung pada tes lain karena memakai data global yang diubah. Untuk men-debug tes gagal, baca pesan pytest dari bawah: baris <code>assert</code> yang gagal dan nilai yang dibandingkan, lalu jalankan hanya tes itu dengan <code>-k nama_tes</code>.",
+   "### Catatan mentor",
+   "QA automation yang bisa menulis unit test akan lebih mudah bekerja sama dengan developer. Pertanyaan wawancara: <b>\"Jelaskan pola Arrange-Act-Assert.\"</b> Jawab: Arrange menyiapkan data dan keadaan, Act menjalankan perilaku yang diuji, Assert memeriksa hasilnya; pola ini membuat tes mudah dibaca dan dirawat."
+  ],
+  "cara": [
+   {
+    "t": "Menulis dan menjalankan tes pytest",
+    "d": "File ini menjalankan pytest untuk dirinya sendiri.",
+    "code": "import pytest\n\ndef harga_akhir(harga, member=False, kupon=None):\n    if harga < 0:\n        raise ValueError('harga negatif')\n    if member:\n        harga = harga * 90 // 100\n    if kupon == 'HEMAT5K':\n        harga = max(0, harga - 5000)\n    return harga\n\ndef test_member_dapat_diskon_10_persen():\n    # Arrange\n    harga = 100000\n    # Act\n    hasil = harga_akhir(harga, member=True)\n    # Assert\n    assert hasil == 90000\n\ndef test_kupon_tidak_membuat_harga_negatif():\n    assert harga_akhir(3000, kupon='HEMAT5K') == 0\n\ndef test_harga_negatif_ditolak():\n    with pytest.raises(ValueError, match='negatif'):\n        harga_akhir(-1)\n\nif __name__ == '__main__':\n    pytest.main(['-q', '-p', 'no:cacheprovider', __file__])",
+    "lang": "python"
+   },
+   {
+    "t": "Satu tes, banyak data dengan parametrize",
+    "d": null,
+    "code": "import pytest\n\ndef harga_akhir(harga, member=False, kupon=None):\n    if member:\n        harga = harga * 90 // 100\n    if kupon == 'HEMAT5K':\n        harga = max(0, harga - 5000)\n    return harga\n\n@pytest.mark.parametrize('harga, member, kupon, harapan', [\n    (100000, False, None, 100000),\n    (100000, True, None, 90000),\n    (100000, False, 'HEMAT5K', 95000),\n    (100000, True, 'HEMAT5K', 85000),\n])\ndef test_harga_akhir(harga, member, kupon, harapan):\n    assert harga_akhir(harga, member, kupon) == harapan\n\nif __name__ == '__main__':\n    pytest.main(['-q', '-p', 'no:cacheprovider', __file__])",
+    "lang": "python"
+   },
+   {
+    "t": "Fixture untuk data yang dipakai ulang",
+    "d": null,
+    "code": "import pytest\n\nclass Keranjang:\n    def __init__(self):\n        self.isi = {}\n    def tambah(self, nama, harga, jumlah=1):\n        self.isi[nama] = (harga, self.isi.get(nama, (harga, 0))[1] + jumlah)\n    def total(self):\n        return sum(h * j for h, j in self.isi.values())\n\n@pytest.fixture\ndef keranjang():\n    k = Keranjang()\n    k.tambah('Kopi Gayo', 85000)\n    return k\n\ndef test_total_satu_barang(keranjang):\n    assert keranjang.total() == 85000\n\ndef test_tambah_barang_sama_menambah_jumlah(keranjang):\n    keranjang.tambah('Kopi Gayo', 85000)\n    assert keranjang.total() == 170000\n\nif __name__ == '__main__':\n    pytest.main(['-q', '-p', 'no:cacheprovider', __file__])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah pytest yang sering dipakai",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>pytest -q</code>",
+      "Jalankan semua tes dengan ringkas"
+     ],
+     [
+      "<code>pytest -k diskon</code>",
+      "Hanya tes yang namanya memuat 'diskon'"
+     ],
+     [
+      "<code>pytest -x</code>",
+      "Berhenti di kegagalan pertama"
+     ],
+     [
+      "<code>pytest --lf</code>",
+      "Ulang tes yang gagal terakhir kali"
+     ],
+     [
+      "<code>pytest --cov=toko</code>",
+      "Cakupan kode (plugin pytest-cov)"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Mock</code> adalah objek yang menerima pemanggilan apa pun dan mencatatnya. Kamu mengatur jawabannya lewat <code>return_value</code> atau <code>side_effect</code> (misalnya melempar <code>TimeoutError</code>), lalu memeriksa cara ia dipanggil dengan <code>assert_called_once_with</code>. <code>patch</code> mengganti sebuah nama di modul selama tes berlangsung, lalu mengembalikannya seperti semula setelah tes selesai.",
+   "### Praktik terbaik di industri",
+   "Mock hanya di <b>batas sistem</b>: layanan pembayaran, API kurir, email, waktu, dan angka acak. Jangan memock logika milik sendiri, karena tes menjadi menguji mock, bukan kode. Rancang kode agar dependensi bisa disuntikkan sebagai parameter, sehingga tes cukup mengirim mock tanpa trik patch.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mem-patch di tempat yang salah: patch harus menunjuk nama <b>di modul yang memakainya</b>, bukan tempat asalnya. Mock yang terlalu banyak membuat tes lulus padahal integrasi sungguhan rusak; imbangi dengan tes integrasi. Jika assert pemanggilan gagal, cetak <code>mock.call_args_list</code> untuk melihat semua pemanggilan yang terjadi.",
+   "### Catatan mentor",
+   "Kemampuan memakai test double membuat tes cepat dan stabil. Pertanyaan wawancara: <b>\"Apa beda stub, mock, dan fake?\"</b> Jawab: stub memberi jawaban tetap, mock juga mencatat dan memverifikasi pemanggilan, fake adalah implementasi sederhana yang bekerja sungguhan, seperti database di memori."
+  ],
+  "cara": [
+   {
+    "t": "Mock untuk kasus berhasil dan timeout",
+    "d": null,
+    "code": "from unittest.mock import Mock\n\ndef checkout(total, gateway, email):\n    try:\n        kode = gateway.tagih(total)\n    except TimeoutError:\n        return 'Pembayaran sedang sibuk, coba lagi'\n    email.kirim('Terima kasih', f'Kode bayar {kode}')\n    return 'berhasil'\n\ngateway = Mock()\ngateway.tagih.return_value = 'QR-778'\nemail = Mock()\nprint(checkout(85000, gateway, email))\ngateway.tagih.assert_called_once_with(85000)\nemail.kirim.assert_called_once_with('Terima kasih', 'Kode bayar QR-778')\n\ngateway_lambat = Mock()\ngateway_lambat.tagih.side_effect = TimeoutError\nemail2 = Mock()\nprint(checkout(85000, gateway_lambat, email2))\nemail2.kirim.assert_not_called()\nprint('semua pemeriksaan mock lulus')",
+    "lang": "python"
+   },
+   {
+    "t": "patch untuk waktu sekarang",
+    "d": "Promo berlaku sampai 31 Desember 2026; tes tidak boleh bergantung pada tanggal hari ini.",
+    "code": "from datetime import date\nfrom unittest.mock import patch\n\ndef hari_ini():\n    return date.today()\n\ndef promo_aktif():\n    return hari_ini() <= date(2026, 12, 31)\n\nwith patch(__name__ + '.hari_ini', return_value=date(2026, 12, 31)):\n    print('31 Des 2026:', promo_aktif())\nwith patch(__name__ + '.hari_ini', return_value=date(2027, 1, 1)):\n    print('1 Jan 2027 :', promo_aktif())",
+    "lang": "python"
+   },
+   {
+    "t": "Fake: penyimpanan di memori",
+    "d": "Fake bekerja sungguhan tetapi sederhana dan cepat.",
+    "code": "class RepoPesananFake:\n    def __init__(self):\n        self.data = {}\n        self.id_berikut = 1\n    def simpan(self, pesanan):\n        pesanan['id'] = self.id_berikut\n        self.data[self.id_berikut] = pesanan\n        self.id_berikut += 1\n        return pesanan['id']\n    def ambil(self, id_):\n        return self.data.get(id_)\n\ndef buat_pesanan(repo, barang, total):\n    return repo.simpan({'barang': barang, 'total': total, 'status': 'dibuat'})\n\nrepo = RepoPesananFake()\npid = buat_pesanan(repo, ['Kopi Gayo'], 85000)\nprint(pid, repo.ambil(pid))\nassert repo.ambil(pid)['status'] == 'dibuat'\nprint('fake lulus')",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis test double",
+    "h": [
+     "Jenis",
+     "Perilaku",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Dummy",
+      "Hanya pengisi parameter",
+      "Objek pencatat yang tidak dipakai"
+     ],
+     [
+      "Stub",
+      "Jawaban tetap",
+      "API ongkir selalu 20000"
+     ],
+     [
+      "Mock",
+      "Jawaban + verifikasi pemanggilan",
+      "Email harus dikirim sekali"
+     ],
+     [
+      "Fake",
+      "Implementasi sederhana yang bekerja",
+      "Repository di memori"
+     ],
+     [
+      "Spy",
+      "Membungkus objek asli dan mencatat",
+      "Menghitung panggilan logger"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "API REST berkomunikasi lewat HTTP: klien mengirim metode (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>), alamat, header, dan isi; server menjawab dengan <b>status code</b>, header, dan isi (biasanya JSON). Status code dikelompokkan: 2xx berhasil, 4xx kesalahan dari klien (input salah, tidak login, tidak berhak, tidak ditemukan), 5xx kesalahan server. Tes API memeriksa kontrak itu langsung tanpa membuka browser, sehingga jauh lebih cepat dan stabil daripada tes UI.",
+   "### Praktik terbaik di industri",
+   "Uji jalur bahagia dan semua jalur gagal: 400 untuk data tidak valid, 401 tanpa token, 403 untuk data milik orang lain, 404 untuk data tidak ada. Periksa skema respons (tipe dan field wajib), bukan hanya status. Simpan alamat server dan token di konfigurasi, bukan di kode tes, dan selalu beri <code>timeout</code> pada setiap permintaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya memeriksa status 200 tanpa memeriksa isi, sehingga respons kosong pun lulus. Tes bergantung pada data produksi yang bisa berubah. Ketika tes gagal, cetak status, header, dan isi respons, lalu ulangi permintaan yang sama dengan Postman atau curl untuk memastikan masalahnya di server atau di tes.",
+   "### Catatan mentor",
+   "Keamanan akses (403) adalah area yang sering diabaikan dan sering menjadi temuan penting. Pertanyaan wawancara: <b>\"Apa beda 401 dan 403?\"</b> Jawab: 401 berarti belum terautentikasi (tidak ada atau salah token), 403 berarti sudah dikenali tetapi tidak berhak mengakses sumber itu."
+  ],
+  "cara": [
+   {
+    "t": "Tes API terhadap server lokal",
+    "d": "Server kecil dijalankan di thread agar contoh ini bisa dijalankan di mana saja.",
+    "code": "import json, threading\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nimport requests\n\nPRODUK = {12: {'id': 12, 'nama': 'Kopi Gayo', 'harga': 85000}}\n\nclass Api(BaseHTTPRequestHandler):\n    def do_GET(self):\n        bagian = self.path.strip('/').split('/')\n        if len(bagian) == 3 and bagian[1] == 'produk' and bagian[2].isdigit() and int(bagian[2]) in PRODUK:\n            kode, isi = 200, PRODUK[int(bagian[2])]\n        else:\n            kode, isi = 404, {'pesan': 'tidak ditemukan'}\n        data = json.dumps(isi).encode()\n        self.send_response(kode)\n        self.send_header('Content-Type', 'application/json')\n        self.send_header('Content-Length', str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n    def log_message(self, *a):\n        pass\n\nserver = HTTPServer(('127.0.0.1', 0), Api)\nthreading.Thread(target=server.serve_forever, daemon=True).start()\nBASE = f'http://127.0.0.1:{server.server_port}/api'\n\nr = requests.get(f'{BASE}/produk/12', timeout=5)\nassert r.status_code == 200\nassert r.headers['Content-Type'] == 'application/json'\ndata = r.json()\nassert data['id'] == 12 and data['harga'] > 0\nprint('GET produk 12:', r.status_code, data)\n\nr = requests.get(f'{BASE}/produk/999', timeout=5)\nassert r.status_code == 404\nprint('GET produk 999:', r.status_code, r.json())\nserver.shutdown()\nserver.server_close()",
+    "lang": "python"
+   },
+   {
+    "t": "Memeriksa skema respons",
+    "d": "Field wajib dan tipenya diperiksa agar perubahan kontrak cepat ketahuan.",
+    "code": "respons = {'id': 12, 'nama': 'Kopi Gayo', 'harga': 85000, 'stok': 14}\nSKEMA = {'id': int, 'nama': str, 'harga': int, 'stok': int}\n\ndef cek_skema(data, skema):\n    masalah = []\n    for field, tipe in skema.items():\n        if field not in data:\n            masalah.append(f'{field} hilang')\n        elif not isinstance(data[field], tipe):\n            masalah.append(f'{field} bertipe {type(data[field]).__name__}')\n    return masalah\n\nprint(cek_skema(respons, SKEMA))\nprint(cek_skema({'id': '12', 'nama': 'Kopi Gayo'}, SKEMA))",
+    "lang": "python"
+   },
+   {
+    "t": "Daftar tes untuk satu endpoint",
+    "d": null,
+    "code": "GET /api/pesanan/{id}\n200  pemilik membuka pesanannya, isi cocok dengan skema\n401  tanpa header Authorization\n401  token kedaluwarsa\n403  pengguna lain membuka pesanan milik Budi\n404  id tidak ada\n400  id bukan angka\nWaktu respons p95 < 500 ms",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Status code yang sering diuji",
+    "h": [
+     "Kode",
+     "Arti",
+     "Contoh kasus"
+    ],
+    "r": [
+     [
+      "200 / 201",
+      "Berhasil / berhasil dibuat",
+      "GET produk, POST pesanan"
+     ],
+     [
+      "400",
+      "Permintaan tidak valid",
+      "Jumlah barang negatif"
+     ],
+     [
+      "401",
+      "Belum terautentikasi",
+      "Tanpa token"
+     ],
+     [
+      "403",
+      "Tidak berhak",
+      "Membuka pesanan orang lain"
+     ],
+     [
+      "404",
+      "Tidak ditemukan",
+      "Produk id 999"
+     ],
+     [
+      "500",
+      "Kesalahan server",
+      "Bug di server, harus dilaporkan"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Playwright mengendalikan browser lewat protokol khusus (seperti Chrome DevTools Protocol), bukan dengan menggerakkan mouse sungguhan. Setiap aksi seperti <code>click()</code> dan <code>fill()</code> didahului <b>auto-wait</b>: Playwright menunggu elemen terlihat, aktif, dan stabil sebelum bertindak. <code>expect(...)</code> juga terus memeriksa ulang sampai kondisi terpenuhi atau batas waktu habis. Inilah yang membuat tes Playwright jauh lebih stabil daripada tes yang memakai jeda tetap.",
+   "### Praktik terbaik di industri",
+   "Gunakan <b>Page Object Model</b>: satu kelas per halaman yang menyimpan locator dan aksi, sehingga perubahan tampilan cukup diperbaiki di satu tempat. Pilih locator yang dilihat pengguna (<code>get_by_role</code>, <code>get_by_label</code>, <code>get_by_text</code>) atau <code>data-testid</code> yang disepakati dengan developer; hindari XPath panjang dan class CSS yang sering berubah. Simpan tes E2E hanya untuk alur paling penting.",
+   "### Kesalahan umum dan cara men-debug",
+   "Locator yang cocok dengan lebih dari satu elemen menyebabkan error <i>strict mode violation</i>; persempit dengan <code>name=</code> atau locator induk. Untuk tes yang gagal di CI, aktifkan <b>trace</b> lalu buka dengan <code>playwright show-trace trace.zip</code> untuk melihat setiap langkah, tangkapan layar, dan permintaan jaringan. Jalankan dengan <code>--headed</code> dan <code>--slowmo</code> saat menulis tes agar terlihat apa yang terjadi.",
+   "### Catatan mentor",
+   "Playwright adalah salah satu alat otomasi web yang paling banyak dicari di lowongan QA automation saat ini. Pertanyaan wawancara: <b>\"Kenapa memilih get_by_role dibanding selector CSS?\"</b> Jawab: karena mengikuti apa yang dilihat dan dipakai pengguna (termasuk pembaca layar), lebih tahan terhadap perubahan tampilan, dan sekaligus mendorong aplikasi yang aksesibel."
+  ],
+  "cara": [
+   {
+    "t": "Page Object dan tes login",
+    "d": "Situs kecil dijalankan lokal agar contoh bisa diulang tanpa internet.",
+    "code": "import threading\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nHALAMAN = \"\"\"<!doctype html><html lang=\"id\"><body>\n<form id=\"f\"><label>Email <input id=\"e\" type=\"email\"></label>\n<label>Kata sandi <input id=\"s\" type=\"password\"></label>\n<button type=\"submit\">Masuk</button></form><p id=\"pesan\"></p>\n<script>\ndocument.getElementById('f').onsubmit = (ev) => {\n  ev.preventDefault();\n  const ok = document.getElementById('e').value === 'rina@contoh.id' &&\n             document.getElementById('s').value === 'Kopi#2026';\n  setTimeout(() => {\n    document.getElementById('pesan').textContent = ok ? 'Halo, Rina' : 'Email atau kata sandi salah';\n  }, 300);\n};\n</script></body></html>\"\"\"\n\nclass Situs(BaseHTTPRequestHandler):\n    def do_GET(self):\n        data = HALAMAN.encode()\n        self.send_response(200)\n        self.send_header('Content-Type', 'text/html; charset=utf-8')\n        self.send_header('Content-Length', str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n    def log_message(self, *a):\n        pass\n\nserver = HTTPServer(('127.0.0.1', 0), Situs)\nthreading.Thread(target=server.serve_forever, daemon=True).start()\nBASE = f'http://127.0.0.1:{server.server_port}'\n\nfrom playwright.sync_api import sync_playwright, expect, Page\n\nclass HalamanMasuk:\n    def __init__(self, page: Page):\n        self.page = page\n        self.email = page.get_by_label('Email')\n        self.sandi = page.get_by_label('Kata sandi')\n        self.tombol = page.get_by_role('button', name='Masuk')\n        self.pesan = page.locator('#pesan')\n\n    def buka(self):\n        self.page.goto(BASE + '/masuk')\n\n    def masuk(self, email, sandi):\n        self.email.fill(email)\n        self.sandi.fill(sandi)\n        self.tombol.click()\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    masuk = HalamanMasuk(page)\n\n    masuk.buka()\n    masuk.masuk('rina@contoh.id', 'Kopi#2026')\n    expect(masuk.pesan).to_have_text('Halo, Rina')\n    print('login berhasil: lulus')\n\n    masuk.buka()\n    masuk.masuk('rina@contoh.id', 'salah123')\n    expect(masuk.pesan).to_have_text('Email atau kata sandi salah')\n    print('kata sandi salah: lulus')\n    browser.close()\nserver.shutdown()\nserver.server_close()",
+    "lang": "python"
+   },
+   {
+    "t": "Locator yang tahan perubahan",
+    "d": null,
+    "code": "from playwright.sync_api import sync_playwright, expect\n\nHTML = \"\"\"<nav><a href=\"#\">Beranda</a><a href=\"#\">Keranjang (2)</a></nav>\n<button class=\"btn-x91\">Tambah ke keranjang</button>\n<button data-testid=\"hapus-kopi-gayo\">Hapus</button>\n<label>Jumlah <input type=\"number\" value=\"1\"></label>\"\"\"\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    page.set_content(HTML)\n    print(page.get_by_role('link', name='Keranjang').inner_text())\n    print(page.get_by_role('button', name='Tambah ke keranjang').count(), 'tombol tambah')\n    print(page.get_by_test_id('hapus-kopi-gayo').inner_text())\n    page.get_by_label('Jumlah').fill('3')\n    expect(page.get_by_label('Jumlah')).to_have_value('3')\n    print('semua locator ditemukan')\n    browser.close()",
+    "lang": "python"
+   },
+   {
+    "t": "Menjalankan dengan pytest-playwright dan trace",
+    "d": "Perintah yang dipakai sehari-hari (dijalankan di terminal proyek).",
+    "code": "pip install pytest-playwright\nplaywright install chromium\n\npytest tests/e2e -q                         # headless\npytest tests/e2e --headed --slowmo 500      # lihat browser, diperlambat\npytest tests/e2e --browser firefox --browser webkit\npytest tests/e2e --tracing retain-on-failure\nplaywright show-trace test-results/<nama-tes>/trace.zip\nplaywright codegen https://staging.toko.id  # rekam langkah menjadi kode",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan locator",
+    "h": [
+     "Locator",
+     "Contoh",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>get_by_role</code>",
+      "<code>get_by_role('button', name='Masuk')</code>",
+      "Pilihan utama: tombol, tautan, heading"
+     ],
+     [
+      "<code>get_by_label</code>",
+      "<code>get_by_label('Email')</code>",
+      "Kolom form"
+     ],
+     [
+      "<code>get_by_text</code>",
+      "<code>get_by_text('Pesanan berhasil')</code>",
+      "Teks yang terlihat"
+     ],
+     [
+      "<code>get_by_test_id</code>",
+      "<code>get_by_test_id('hapus-kopi-gayo')</code>",
+      "Elemen tanpa teks unik"
+     ],
+     [
+      "CSS/XPath",
+      "<code>locator('.btn-x91')</code>",
+      "Pilihan terakhir, mudah rusak"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tes flaky muncul ketika hasil tes bergantung pada sesuatu di luar kode yang diuji: kecepatan jaringan, urutan tes, jam sistem, atau data yang dipakai bersama. Jeda tetap (<code>sleep(5)</code>) adalah tebakan: terlalu pendek di mesin CI yang lambat sehingga gagal, terlalu panjang di laptop cepat sehingga membuang waktu. Penantian berbasis kondisi memeriksa ulang berkali-kali dan lanjut <b>begitu</b> kondisinya terpenuhi.",
+   "### Praktik terbaik di industri",
+   "Ukur kestabilan dengan menjalankan tes berulang (misalnya 50 kali) sebelum dimasukkan ke pipeline. Setiap tes membuat datanya sendiri dan membersihkannya kembali, sehingga tes bisa dijalankan paralel dan dalam urutan apa pun. Tes flaky dikarantina sementara, dicatat di tiket, dan diperbaiki akar masalahnya; <i>retry</i> otomatis hanya pertolongan pertama, bukan solusi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menambah <code>sleep</code> lebih panjang setiap kali tes gagal. Memakai akun uji yang sama untuk semua tes sehingga saling menimpa. Bergantung pada tanggal hari ini atau zona waktu mesin. Untuk menemukan penyebabnya, jalankan tes berulang, acak urutannya (misalnya dengan plugin <code>pytest-randomly</code>), dan bandingkan log saat lulus dan gagal.",
+   "### Catatan mentor",
+   "Tim yang tidak memercayai tesnya akan berhenti membaca hasil tes; menjaga tes tetap stabil adalah tanggung jawab utama QA automation. Pertanyaan wawancara: <b>\"Bagaimana kamu menangani tes flaky?\"</b> Jawab: mereproduksi dengan menjalankan berulang, mencari penyebab (penantian, data, urutan, waktu), memperbaiki akar masalah, dan sementara mengkarantina tes agar tidak memblokir tim."
+  ],
+  "cara": [
+   {
+    "t": "Mengukur kestabilan tes",
+    "d": "Simulasi tes yang bergantung pada waktu respons acak.",
+    "code": "import random\n\nrandom.seed(7)\n\ndef respons_server():\n    return random.uniform(0.5, 6.0)      # detik, kadang lambat\n\ndef tes_dengan_sleep_tetap():\n    tunggu = 5.0\n    return respons_server() <= tunggu\n\ndef tes_dengan_penantian_kondisi(batas=10.0):\n    return respons_server() <= batas\n\nhasil_sleep = [tes_dengan_sleep_tetap() for _ in range(50)]\nhasil_kondisi = [tes_dengan_penantian_kondisi() for _ in range(50)]\nprint('sleep tetap   : gagal', hasil_sleep.count(False), 'dari 50')\nprint('tunggu kondisi: gagal', hasil_kondisi.count(False), 'dari 50')",
+    "lang": "python"
+   },
+   {
+    "t": "Fungsi menunggu sampai kondisi terpenuhi",
+    "d": "Prinsip yang sama dipakai expect() di Playwright.",
+    "code": "import time\n\ndef tunggu_sampai(kondisi, batas=5.0, jeda=0.05):\n    mulai = time.monotonic()\n    while time.monotonic() - mulai < batas:\n        if kondisi():\n            return time.monotonic() - mulai\n        time.sleep(jeda)\n    raise TimeoutError(f'kondisi tidak terpenuhi dalam {batas} detik')\n\nsiap_pada = time.monotonic() + 0.3      # status \"Berhasil\" muncul setelah 0,3 detik\nstatus = lambda: 'Berhasil' if time.monotonic() >= siap_pada else 'Memproses'\n\nwaktu = tunggu_sampai(lambda: status() == 'Berhasil')\nprint('lanjut setelah kurang dari 1 detik:', waktu < 1.0)",
+    "lang": "python"
+   },
+   {
+    "t": "Data uji terisolasi dengan fixture",
+    "d": "Setiap tes mendapat pengguna baru dan membersihkannya sendiri.",
+    "code": "import uuid\nimport pytest\n\nDATABASE = {}\n\ndef buat_pengguna(nama):\n    uid = str(uuid.uuid4())\n    DATABASE[uid] = {'nama': nama, 'saldo': 0}\n    return uid\n\n@pytest.fixture\ndef pengguna_baru():\n    uid = buat_pengguna('QA Bot')\n    yield uid\n    DATABASE.pop(uid, None)\n\ndef test_isi_saldo(pengguna_baru):\n    DATABASE[pengguna_baru]['saldo'] += 50000\n    assert DATABASE[pengguna_baru]['saldo'] == 50000\n\ndef test_saldo_awal_nol(pengguna_baru):\n    assert DATABASE[pengguna_baru]['saldo'] == 0\n\ndef test_tidak_ada_sisa_data():\n    assert DATABASE == {}\n\nif __name__ == '__main__':\n    pytest.main(['-q', '-p', 'no:cacheprovider', __file__])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penyebab tes flaky dan solusinya",
+    "h": [
+     "Penyebab",
+     "Solusi"
+    ],
+    "r": [
+     [
+      "Jeda tetap (<code>sleep</code>)",
+      "Penantian berbasis kondisi, <code>expect()</code>"
+     ],
+     [
+      "Data dipakai bersama",
+      "Data unik per tes lewat fixture/API"
+     ],
+     [
+      "Urutan tes",
+      "Tes independen, acak urutan untuk mendeteksi"
+     ],
+     [
+      "Waktu dan zona waktu",
+      "Bekukan waktu dengan mock, atur zona waktu"
+     ],
+     [
+      "Layanan pihak ketiga",
+      "Stub/mock atau sandbox khusus tes"
+     ],
+     [
+      "Animasi",
+      "Tunggu elemen stabil, matikan animasi di lingkungan uji"
+     ]
+    ]
+   }
+  ]
+ },
+ "qa-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "k6 menjalankan banyak <b>pengguna virtual</b> (VU) yang masing-masing mengulang fungsi <code>default</code> secepat yang ditentukan skenario. Selama berjalan, k6 mengumpulkan metrik seperti <code>http_req_duration</code> dan <code>http_req_failed</code>, lalu membandingkannya dengan <b>thresholds</b>. Jika threshold dilanggar, k6 keluar dengan kode gagal sehingga pipeline CI ikut gagal. Persentil p95 berarti 95% permintaan lebih cepat dari angka itu; ini lebih jujur daripada rata-rata yang bisa menyembunyikan permintaan sangat lambat.",
+   "Di CI seperti GitHub Actions, setiap push atau pull request memicu <i>workflow</i>: mesin baru disiapkan, kode diambil, dependensi dipasang, lalu tes dijalankan. Hasil dan artefak (laporan, trace) disimpan agar bisa diperiksa.",
+   "### Praktik terbaik di industri",
+   "Jalankan unit dan API test di setiap pull request, E2E di setiap merge ke cabang utama, dan uji performa terjadwal atau sebelum acara besar seperti 12.12. Uji performa di lingkungan yang menyerupai produksi, jangan di produksi tanpa izin. Tetapkan target bersama tim produk, misalnya p95 di bawah 500 ms dan error di bawah 1%.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menjalankan uji beban dari laptop dengan koneksi lambat sehingga hasilnya mengukur laptop, bukan server. Hanya melihat rata-rata. Tidak memanaskan sistem sebelum mengukur. Bila threshold gagal, lihat metrik per endpoint dan cocokkan dengan grafik CPU, memori, dan database di server untuk menemukan titik sempitnya.",
+   "### Catatan mentor",
+   "QA yang bisa membuat pipeline tes otomatis dan membaca hasil uji performa sangat bernilai bagi tim. Pertanyaan wawancara: <b>\"Apa beda load, stress, spike, dan soak test?\"</b> Jawab: load menguji beban yang diharapkan, stress melewati batas sampai sistem gagal, spike menguji lonjakan tiba-tiba, dan soak menguji beban sedang dalam waktu lama untuk menemukan kebocoran."
+  ],
+  "cara": [
+   {
+    "t": "Skenario k6 untuk flash sale",
+    "d": "Jalankan dengan <code>k6 run flash-sale.js</code>.",
+    "code": "import http from 'k6/http';\nimport { check, sleep } from 'k6';\n\nexport const options = {\n  scenarios: {\n    flash_sale: {\n      executor: 'ramping-vus',\n      stages: [\n        { duration: '1m', target: 200 },\n        { duration: '3m', target: 200 },\n        { duration: '30s', target: 1000 },\n        { duration: '1m', target: 0 },\n      ],\n    },\n  },\n  thresholds: {\n    http_req_duration: ['p(95)<500'],\n    http_req_failed: ['rate<0.01'],\n    checks: ['rate>0.99'],\n  },\n};\n\nexport default function () {\n  const r = http.get('https://staging.toko.id/api/produk?promo=1212');\n  check(r, {\n    'status 200': (res) => res.status === 200,\n    'ada produk': (res) => res.json('data').length > 0,\n  });\n  sleep(1);\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Pipeline GitHub Actions untuk tes",
+    "d": "File .github/workflows/tes.yml.",
+    "code": "name: tes\non:\n  pull_request:\n  push:\n    branches: [main]\n\njobs:\n  unit-api:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: '3.13'\n      - run: pip install -r requirements-dev.txt\n      - run: pytest tests/unit tests/api -q\n\n  e2e:\n    needs: unit-api\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: '3.13'\n      - run: pip install -r requirements-dev.txt && playwright install --with-deps chromium\n      - run: pytest tests/e2e --tracing retain-on-failure\n      - uses: actions/upload-artifact@v4\n        if: failure()\n        with:\n          name: playwright-trace\n          path: test-results/",
+    "lang": "yaml"
+   },
+   {
+    "t": "Membaca ringkasan k6",
+    "d": null,
+    "code": "  ✓ status 200\n  ✗ ada produk        ↳ 99% — ✓ 59012 / ✗ 412\n  checks.........................: 99.65%\n✗ http_req_duration..............: avg=212ms p(90)=430ms p(95)=640ms\n✓ http_req_failed................: 0.48%\n  vus_max........................: 1000\n\nKesimpulan: p95 640 ms melewati target 500 ms saat lonjakan 1000 VU.\nLangkah   : cek query produk promo di database, cache respons, uji ulang.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis uji performa",
+    "h": [
+     "Jenis",
+     "Pola beban",
+     "Pertanyaan yang dijawab"
+    ],
+    "r": [
+     [
+      "Smoke",
+      "1 sampai 5 VU sebentar",
+      "Apakah skrip dan sistem berjalan?"
+     ],
+     [
+      "Load",
+      "Naik ke beban normal/puncak",
+      "Apakah target terpenuhi saat ramai?"
+     ],
+     [
+      "Stress",
+      "Terus naik melewati batas",
+      "Di mana sistem mulai gagal?"
+     ],
+     [
+      "Spike",
+      "Lonjakan tiba-tiba",
+      "Bertahankah saat flash sale?"
+     ],
+     [
+      "Soak",
+      "Sedang, berjam-jam",
+      "Adakah kebocoran memori?"
+     ]
+    ]
+   }
+  ]
+ }
+}
