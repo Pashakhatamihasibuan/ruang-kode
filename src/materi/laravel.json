@@ -1,0 +1,830 @@
+{
+ "laravel-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Laravel adalah <b>framework PHP</b> berpola MVC (Model, View, Controller). Setiap permintaan dari browser masuk ke satu pintu, <code>public/index.php</code>. Berkas itu memuat <i>autoloader</i> Composer, membangun objek aplikasi dari <code>bootstrap/app.php</code>, lalu meneruskan permintaan ke <b>HTTP kernel</b>. Kernel mengalirkan permintaan melewati rangkaian <i>middleware</i> (sesi, cookie, perlindungan CSRF), mencocokkannya dengan rute di <code>routes/web.php</code>, menjalankan fungsi atau controller yang terhubung, dan mengubah nilai kembaliannya menjadi respons HTTP.",
+   "Nilai kembalian rute diubah otomatis: string menjadi halaman teks/HTML, sedangkan <b>array menjadi JSON</b>. Laravel 13 adalah versi terbaru dan membutuhkan <b>PHP 8.3 atau lebih baru</b>. Laravel merilis satu versi mayor per tahun, dengan perbaikan bug selama 18 bulan dan perbaikan keamanan selama 2 tahun.",
+   "### Praktik terbaik di industri",
+   "Pasang lingkungan pengembangan dengan <b>Laravel Herd</b> (Windows dan macOS, sudah berisi PHP, Composer, dan installer Laravel) atau Docker dengan <b>Laravel Sail</b>. Buat proyek dengan <code>laravel new</code> agar bisa memilih <i>starter kit</i> (React, Vue, atau Livewire) yang sudah lengkap dengan login dan registrasi.",
+   "Jangan pernah meng-commit berkas <code>.env</code> ke Git karena berisi kunci rahasia (<code>APP_KEY</code>, kata sandi database). Yang di-commit adalah <code>.env.example</code> sebagai contoh. Gunakan <code>composer run dev</code> saat pengembangan: perintah ini menjalankan server, pekerja antrean, log, dan Vite sekaligus.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Your Composer dependencies require a PHP version >= 8.3\"</i> berarti PHP di komputermu terlalu lama; cek dengan <code>php -v</code>. <i>\"No application encryption key has been specified\"</i> berarti <code>APP_KEY</code> di <code>.env</code> kosong; jalankan <code>php artisan key:generate</code>.",
+   "Halaman 404 untuk rute yang baru dibuat biasanya karena salah ketik alamat atau rute di-<i>cache</i>; jalankan <code>php artisan route:clear</code>. Selama <code>APP_DEBUG=true</code>, Laravel menampilkan halaman error lengkap dengan baris kode penyebabnya; baca dari atas. Log lengkap ada di <code>storage/logs/laravel.log</code>.",
+   "### Catatan mentor",
+   "Laravel adalah framework PHP paling populer dan banyak dipakai startup, software house, dan agensi di Indonesia untuk aplikasi web, toko online, dan sistem informasi. Pertanyaan wawancara pembuka: <b>\"Jelaskan alur sebuah request di Laravel.\"</b> Jawab: request masuk ke <code>public/index.php</code>, aplikasi dibangun, request melewati middleware, dicocokkan dengan rute, controller atau closure dijalankan, lalu hasilnya dikembalikan sebagai respons dan melewati middleware lagi sebelum dikirim ke browser."
+  ],
+  "cara": [
+   {
+    "t": "Membuat proyek baru",
+    "d": "Pilih salah satu cara. Herd sudah menyertakan PHP dan Composer.",
+    "code": "# Cara 1: installer Laravel (pasang sekali)\ncomposer global require laravel/installer\nlaravel new toko\n#   Which starter kit would you like to install? None\n#   Which database will your application use? SQLite\n\n# Cara 2: langsung dengan Composer\ncomposer create-project laravel/laravel toko\n\ncd toko\ncomposer run dev        # server, antrean, log, dan Vite sekaligus",
+    "lang": "bash"
+   },
+   {
+    "t": "Rute pertama",
+    "d": "Buka routes/web.php dan tambahkan dua rute di bawah rute bawaan.",
+    "code": "<?php\n// routes/web.php\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', function () {\n    return view('welcome');\n});\n\nRoute::get('/halo', function () {\n    return 'Halo dari Laravel!';\n});\n\nRoute::get('/tentang', fn () => [\n    'toko' => 'Toko Nusantara',\n    'berdiri' => 2026,\n]);",
+    "lang": "php"
+   },
+   {
+    "t": "Memeriksa versi dan mencoba rute",
+    "d": "Jalankan php artisan serve di terminal lain, lalu coba dengan curl atau browser.",
+    "code": "php artisan --version\n# Laravel Framework 13.48.0\ncurl -s localhost:8000/halo\n# Halo dari Laravel!\ncurl -s localhost:8000/tentang\n# {\"toko\":\"Toko Nusantara\",\"berdiri\":2026}",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Folder dan berkas penting",
+    "h": [
+     "Lokasi",
+     "Isi"
+    ],
+    "r": [
+     [
+      "<code>routes/web.php</code>",
+      "Rute halaman web"
+     ],
+     [
+      "<code>app/Http/Controllers</code>",
+      "Controller"
+     ],
+     [
+      "<code>app/Models</code>",
+      "Model Eloquent"
+     ],
+     [
+      "<code>resources/views</code>",
+      "Template Blade"
+     ],
+     [
+      "<code>database/migrations</code>",
+      "Skema tabel database"
+     ],
+     [
+      "<code>.env</code>",
+      "Konfigurasi rahasia per lingkungan"
+     ],
+     [
+      "<code>public/index.php</code>",
+      "Pintu masuk semua request"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Artisan</b> adalah aplikasi command line bawaan Laravel (<code>php artisan</code>). Setiap perintah artisan memuat aplikasimu lengkap dengan konfigurasi dan koneksi database, sehingga perintah seperti <code>migrate</code> atau <code>tinker</code> bekerja dengan data proyekmu yang sebenarnya. Perintah <code>make:*</code> hanyalah <b>generator</b>: ia menyalin templat (<i>stub</i>) ke folder yang tepat dengan nama class dan namespace yang benar.",
+   "Konfigurasi dibaca berlapis: berkas di folder <code>config/</code> membaca nilai dari <code>.env</code> lewat fungsi <code>env()</code>, dan kodemu membaca konfigurasi lewat <code>config('app.name')</code>. Folder <code>vendor/</code> berisi semua paket Composer, termasuk Laravel itu sendiri, dan dibuat ulang dengan <code>composer install</code>; jangan mengubah isinya.",
+   "### Praktik terbaik di industri",
+   "Biasakan memakai generator (<code>php artisan make:model Produk -mcr</code>) agar struktur dan penamaan konsisten dengan konvensi Laravel: model tunggal (<code>Produk</code>), tabel jamak (<code>produks</code>), controller berakhiran <code>Controller</code>. Panggil <code>env()</code> <b>hanya</b> di dalam berkas <code>config/</code>; di kode aplikasi selalu pakai <code>config()</code>, karena setelah <code>php artisan config:cache</code> di produksi, <code>env()</code> mengembalikan null.",
+   "Jalankan <code>php artisan route:list</code> untuk mendokumentasikan dan memeriksa rute, dan <code>php artisan about</code> untuk melihat ringkasan lingkungan saat melaporkan bug. Format kode dengan <b>Laravel Pint</b> (<code>./vendor/bin/pint</code>) agar gaya kode tim seragam.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Command 'make:modle' is not defined. Did you mean one of these?\"</i> berarti salah ketik; Artisan menyarankan perintah yang mirip. <i>\"Class 'App\\\\Models\\\\Produk' not found\"</i> biasanya karena nama berkas tidak sama dengan nama class atau namespace salah; jalankan <code>composer dump-autoload</code> jika baru memindahkan berkas.",
+   "Perubahan <code>.env</code> tidak berpengaruh? Mungkin konfigurasi sedang di-cache; jalankan <code>php artisan config:clear</code>. Gunakan <code>php artisan tinker</code> untuk mencoba kode PHP dan Eloquent langsung tanpa membuat halaman.",
+   "### Catatan mentor",
+   "Kefasihan memakai Artisan adalah tanda developer Laravel yang produktif. Pertanyaan wawancara: <b>\"Kenapa tidak boleh memanggil env() langsung di controller?\"</b> Jawab: karena di produksi konfigurasi di-cache dengan <code>config:cache</code>, dan setelah itu <code>.env</code> tidak dibaca lagi sehingga <code>env()</code> mengembalikan null; baca nilai lewat <code>config()</code> yang diambil dari berkas <code>config/</code>."
+  ],
+  "cara": [
+   {
+    "t": "Melihat isi proyek dan perintah Artisan",
+    "d": null,
+    "code": "ls\n# AGENTS.md\n# CHANGELOG.md\n# CLAUDE.md\n# README.md\n# app\n# artisan\n# bootstrap\n# composer.json\n# composer.lock\n# config\n# database\n# package.json\n# phpunit.xml\n# public\n# resources\n# routes\n# storage\n# tests\n# vendor\n# vite.config.js\nphp artisan list | grep make:model\n#   make:model                Create a new Eloquent model class\nphp artisan about --only=environment\n#   Environment ....................................................................................\n#   Application Name ....................................................................... Laravel\n#   Laravel Version ........................................................................ 13.48.0\n#   PHP Version .............................................................................. 8.3.6\n#   Composer Version ........................................................................ 2.8.12\n#   Environment .............................................................................. local\n#   Debug Mode ............................................................................. ENABLED\n#   URL ............................................................................. localhost:8000\n#   Maintenance Mode ........................................................................... OFF\n#   Timezone ................................................................................... UTC\n#   Locale ...................................................................................... en",
+    "lang": "bash"
+   },
+   {
+    "t": "Generator: model, migrasi, dan controller sekaligus",
+    "d": "-m membuat migrasi, -c controller, -r controller resource berisi 7 method CRUD.",
+    "code": "php artisan make:model Produk -mcr\n#    INFO  Model [app/Models/Produk.php] created successfully.\n#\n#    INFO  Migration [database/migrations/2026_12_18_131148_create_produks_table.php] created successfully.\n#\n#    INFO  Controller [app/Http/Controllers/ProdukController.php] created successfully.\nphp artisan make:request SimpanProdukRequest\n#    INFO  Request [app/Http/Requests/SimpanProdukRequest.php] created successfully.",
+    "lang": "bash"
+   },
+   {
+    "t": "Konfigurasi dan tinker",
+    "d": "--execute menjalankan kode PHP sekali tanpa masuk mode interaktif.",
+    "code": "grep -E \"^(APP_NAME|APP_ENV|DB_CONNECTION)=\" .env\n# APP_NAME=Laravel\n# APP_ENV=local\n# DB_CONNECTION=sqlite\nphp artisan tinker --execute=\"echo config('app.name');\"\n# Laravel\nphp artisan tinker --execute=\"echo App\\Models\\User::count();\"\n# 0\nphp artisan config:show database.default\n#   database.default ........................................................................ sqlite",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah Artisan yang sering dipakai",
+    "h": [
+     "Perintah",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>php artisan serve</code>",
+      "Menjalankan server pengembangan"
+     ],
+     [
+      "<code>php artisan make:model Nama -mcr</code>",
+      "Model, migrasi, controller resource"
+     ],
+     [
+      "<code>php artisan migrate</code>",
+      "Menjalankan migrasi database"
+     ],
+     [
+      "<code>php artisan route:list</code>",
+      "Daftar semua rute"
+     ],
+     [
+      "<code>php artisan tinker</code>",
+      "Konsol interaktif PHP + Eloquent"
+     ],
+     [
+      "<code>php artisan optimize:clear</code>",
+      "Menghapus semua cache"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat aplikasi dimuat, setiap <code>Route::get()</code> mendaftarkan pasangan <b>metode HTTP + pola alamat</b> ke <i>router</i>. Ketika request datang, router mencoba pola satu per satu sesuai urutan pendaftaran dan menjalankan rute pertama yang cocok. Bagian <code>{nama}</code> adalah parameter yang diambil dari alamat lalu dioper ke fungsi berdasarkan urutannya; <code>{slug?}</code> berarti parameter boleh tidak ada.",
+   "Batasan seperti <code>whereNumber('id')</code> diubah menjadi <i>regular expression</i>, sehingga <code>/pesanan/abc</code> tidak cocok dan menghasilkan 404, bukan error di dalam kode. Nama rute (<code>-&gt;name('pesanan.show')</code>) disimpan terpisah dari alamatnya, sehingga <code>route('pesanan.show', ['id' =&gt; 42])</code> selalu menghasilkan URL yang benar walaupun alamatnya kelak diubah.",
+   "### Praktik terbaik di industri",
+   "Beri <b>nama pada setiap rute</b> dan selalu buat tautan dengan <code>route()</code>, bukan menulis alamat manual; mengganti alamat cukup di satu tempat. Kelompokkan rute yang berbagi awalan atau middleware dengan <code>Route::prefix()-&gt;name()-&gt;group()</code>, misalnya semua halaman admin.",
+   "Simpan logika di controller, bukan closure, begitu rute mulai berisi lebih dari satu atau dua baris; rute closure juga tidak bisa di-cache di versi lama. Di produksi, jalankan <code>php artisan route:cache</code> untuk mempercepat pencocokan rute.",
+   "### Kesalahan umum dan cara men-debug",
+   "Urutan rute penting: jika <code>/produk/{id}</code> didaftarkan sebelum <code>/produk/baru</code>, alamat <code>/produk/baru</code> akan tertangkap rute pertama dengan <code>id = baru</code>. Daftarkan rute yang spesifik lebih dulu, atau beri batasan <code>whereNumber</code>.",
+   "<i>\"Route [pesanan.detail] not defined\"</i> berarti nama rute salah ketik. <i>\"Missing required parameter\"</i> berarti <code>route()</code> dipanggil tanpa parameter yang wajib. Periksa semua nama dan pola dengan <code>php artisan route:list</code>.",
+   "### Catatan mentor",
+   "Routing yang rapi membuat aplikasi mudah dipelihara, dan reviewer akan memperhatikannya. Pertanyaan wawancara: <b>\"Apa keuntungan named route?\"</b> Jawab: tautan dan redirect dibuat dari nama, bukan alamat, sehingga jika alamat berubah kita hanya mengubah definisi rute, dan semua tautan di view serta controller ikut benar."
+  ],
+  "cara": [
+   {
+    "t": "Parameter, batasan, nama, dan grup",
+    "d": "Ganti seluruh isi routes/web.php dengan kode ini.",
+    "code": "<?php\n// routes/web.php\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => view('welcome'));\n\n// parameter wajib\nRoute::get('/sapa/{nama}', function (string $nama) {\n    return \"Halo, {$nama}! Selamat datang di toko kami.\";\n});\n\n// parameter opsional dengan nilai bawaan\nRoute::get('/kategori/{slug?}', fn (string $slug = 'semua') => \"Kategori: {$slug}\");\n\n// batasan: id harus angka, dan rute diberi nama\nRoute::get('/pesanan/{id}', fn (int $id) => \"Detail pesanan #{$id}\")\n    ->whereNumber('id')\n    ->name('pesanan.show');\n\n// grup dengan awalan alamat dan awalan nama\nRoute::prefix('admin')->name('admin.')->group(function () {\n    Route::get('/laporan', fn () => 'Laporan penjualan')->name('laporan');\n    Route::get('/pengguna', fn () => 'Daftar pengguna')->name('pengguna');\n});\n\n// membuat URL dari nama rute\nRoute::get('/tautan', fn () => route('pesanan.show', ['id' => 42]));\n\nRoute::redirect('/promo', '/kategori/diskon');",
+    "lang": "php"
+   },
+   {
+    "t": "Mencoba setiap rute",
+    "d": "-w \"%{http_code}\" menampilkan kode status HTTP.",
+    "code": "curl -s localhost:8000/sapa/Sari\n# Halo, Sari! Selamat datang di toko kami.\ncurl -s localhost:8000/kategori\n# Kategori: semua\ncurl -s localhost:8000/kategori/minuman\n# Kategori: minuman\ncurl -s localhost:8000/pesanan/7\n# Detail pesanan #7\ncurl -s -o /dev/null -w \"%{http_code}\" localhost:8000/pesanan/abc\n# 404\ncurl -s localhost:8000/admin/laporan\n# Laporan penjualan\ncurl -s localhost:8000/tautan\n# http://localhost:8000/pesanan/42\ncurl -s -o /dev/null -w \"%{http_code} %{redirect_url}\" localhost:8000/promo\n# 302 http://localhost:8000/kategori/diskon",
+    "lang": "bash"
+   },
+   {
+    "t": "Memeriksa daftar rute",
+    "d": "--except-vendor menyembunyikan rute bawaan paket.",
+    "code": "php artisan route:list --except-vendor\n#   GET|HEAD       / .............................................................. routes/web.php:5\n#   GET|HEAD       admin/laporan ................................. admin.laporan › routes/web.php:22\n#   GET|HEAD       admin/pengguna ............................... admin.pengguna › routes/web.php:23\n#   GET|HEAD       kategori/{slug?} .............................................. routes/web.php:13\n#   GET|HEAD       pesanan/{id} ................................... pesanan.show › routes/web.php:16\n#   ANY            promo ................................... Illuminate\\Routing › RedirectController\n#   GET|HEAD       sapa/{nama} .................................................... routes/web.php:8\n#   GET|HEAD       tautan ........................................................ routes/web.php:27\n#\n#                                                                                 Showing [8] routes",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk rute yang sering dipakai",
+    "h": [
+     "Kode",
+     "Contoh alamat"
+    ],
+    "r": [
+     [
+      "<code>Route::get('/sapa/{nama}', ...)</code>",
+      "<code>/sapa/Sari</code>"
+     ],
+     [
+      "<code>Route::get('/kategori/{slug?}', ...)</code>",
+      "<code>/kategori</code> atau <code>/kategori/minuman</code>"
+     ],
+     [
+      "<code>-&gt;whereNumber('id')</code>",
+      "Hanya <code>/pesanan/7</code>, bukan <code>/pesanan/abc</code>"
+     ],
+     [
+      "<code>-&gt;name('pesanan.show')</code>",
+      "<code>route('pesanan.show', ['id' =&gt; 7])</code>"
+     ],
+     [
+      "<code>Route::prefix('admin')-&gt;group(...)</code>",
+      "<code>/admin/laporan</code>"
+     ],
+     [
+      "<code>Route::redirect('/lama', '/baru')</code>",
+      "Mengalihkan alamat lama"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Controller adalah class biasa yang method-nya dipanggil router. Rute <code>[ProdukController::class, 'index']</code> membuat Laravel mengambil objek controller dari <b>service container</b>, lalu memanggil <code>index()</code>. Parameter method diisi otomatis: nilai dari alamat (<code>int $id</code>) dan objek yang di-<i>type hint</i> seperti <code>Request</code>. <code>view('produk.index', [...])</code> mencari berkas <code>resources/views/produk/index.blade.php</code> dan mengoper data ke dalamnya.",
+   "<b>Blade</b> dikompilasi menjadi PHP biasa dan disimpan di <code>storage/framework/views</code>, sehingga hampir tidak ada biaya tambahan. <code>{{ $x }}</code> dicetak melalui <code>htmlspecialchars()</code>, sehingga teks seperti <code>&lt;script&gt;</code> tampil sebagai teks dan tidak dijalankan; inilah perlindungan bawaan dari serangan XSS. Komponen <code>&lt;x-layout&gt;</code> diambil dari <code>resources/views/components/layout.blade.php</code>; isi di antara tag masuk ke <code>$slot</code>, dan atribut menjadi <code>@props</code>.",
+   "### Praktik terbaik di industri",
+   "Jaga controller tetap <b>tipis</b>: ambil data, panggil logika (model atau service), lalu kembalikan view atau redirect. Pakai satu layout komponen untuk kerangka HTML, sehingga header, meta tag, dan CSS hanya ditulis sekali. Gunakan <code>abort_if</code> atau <code>findOrFail</code> agar data yang tidak ada menghasilkan 404 yang benar.",
+   "Gunakan <code>{{ }}</code> untuk semua data pengguna. <code>{!! !!}</code> mencetak HTML tanpa di-<i>escape</i> dan hanya boleh dipakai untuk HTML yang benar-benar kamu percaya. Untuk aset CSS dan JS, gunakan <code>@vite(['resources/css/app.css', 'resources/js/app.js'])</code> di layout.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"View [produk.index] not found\"</i> berarti nama folder atau berkas salah; titik di nama view mewakili garis miring folder. <i>\"Undefined variable $produk\"</i> berarti data tidak dioper dari controller atau namanya berbeda.",
+   "Jika perubahan Blade tidak muncul, hapus cache view dengan <code>php artisan view:clear</code>. <i>\"Unable to locate a class or view for component [layout]\"</i> berarti berkas komponen tidak ada di <code>resources/views/components/</code>.",
+   "### Catatan mentor",
+   "Hampir semua pekerjaan Laravel melibatkan controller dan Blade, termasuk saat memakai Livewire. Pertanyaan wawancara: <b>\"Apa beda {{ }} dan {!! !!} di Blade?\"</b> Jawab: <code>{{ }}</code> meng-<i>escape</i> HTML sehingga aman dari XSS dan dipakai untuk data pengguna; <code>{!! !!}</code> mencetak apa adanya tanpa escape dan hanya untuk HTML tepercaya."
+  ],
+  "cara": [
+   {
+    "t": "Controller dengan data contoh",
+    "d": "Data masih berupa array; di pelajaran berikutnya diganti database. Daftarkan rutenya di routes/web.php: Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index') dan rute show dengan whereNumber('id').",
+    "code": "<?php\n// app/Http/Controllers/ProdukController.php\nnamespace App\\Http\\Controllers;\n\nuse Illuminate\\Support\\Collection;\nuse Illuminate\\View\\View;\n\nclass ProdukController extends Controller\n{\n    private function data(): Collection\n    {\n        return collect([\n            ['id' => 1, 'nama' => 'Kopi Gayo', 'harga' => 85000, 'stok' => 12],\n            ['id' => 2, 'nama' => 'Teh Melati', 'harga' => 30000, 'stok' => 0],\n            ['id' => 3, 'nama' => 'Gula Aren', 'harga' => 25000, 'stok' => 40],\n        ]);\n    }\n\n    public function index(): View\n    {\n        return view('produk.index', ['produk' => $this->data()]);\n    }\n\n    public function show(int $id): View\n    {\n        $produk = $this->data()->firstWhere('id', $id);\n        abort_if($produk === null, 404);\n\n        return view('produk.show', ['p' => $produk]);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Komponen layout",
+    "d": "Kerangka HTML ditulis sekali dan dipakai semua halaman.",
+    "code": "{{-- resources/views/components/layout.blade.php --}}\n@props(['title' => 'Toko Nusantara'])\n<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>{{ $title }} | Toko Nusantara</title>\n</head>\n<body>\n    <header><a href=\"{{ route('produk.index') }}\">Toko Nusantara</a></header>\n    <main>\n        {{ $slot }}\n    </main>\n</body>\n</html>",
+    "lang": "blade"
+   },
+   {
+    "t": "Halaman katalog dengan perulangan Blade",
+    "d": "Buat juga resources/views/produk/show.blade.php untuk detail produk dengan pola yang sama.",
+    "code": "{{-- resources/views/produk/index.blade.php --}}\n<x-layout title=\"Katalog\">\n    <h1>Katalog ({{ $produk->count() }} produk)</h1>\n\n    @forelse ($produk as $p)\n        <article class=\"kartu\">\n            <h2>{{ $p['nama'] }}</h2>\n            <p>Rp{{ number_format($p['harga'], 0, ',', '.') }}</p>\n            @if ($p['stok'] === 0)\n                <span class=\"badge\">Habis</span>\n            @endif\n            <a href=\"{{ route('produk.show', $p['id']) }}\">Lihat</a>\n        </article>\n    @empty\n        <p>Belum ada produk.</p>\n    @endforelse\n</x-layout>",
+    "lang": "blade"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Direktif Blade yang sering dipakai",
+    "h": [
+     "Direktif",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>{{ $x }}</code>",
+      "Cetak dengan escape HTML (aman)"
+     ],
+     [
+      "<code>@if</code> / <code>@else</code> / <code>@endif</code>",
+      "Percabangan"
+     ],
+     [
+      "<code>@foreach</code> / <code>@forelse ... @empty</code>",
+      "Perulangan, dengan cabang data kosong"
+     ],
+     [
+      "<code>&lt;x-layout&gt;</code>",
+      "Memakai komponen"
+     ],
+     [
+      "<code>@csrf</code>",
+      "Token keamanan di form"
+     ],
+     [
+      "<code>@vite([...])</code>",
+      "Memuat CSS dan JS"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Migrasi</b> adalah kelas PHP yang mendeskripsikan perubahan skema database. <code>php artisan migrate</code> menjalankan method <code>up()</code> dari setiap migrasi yang belum pernah dijalankan, lalu mencatat namanya di tabel <code>migrations</code>. Karena tercatat, setiap migrasi hanya berjalan sekali, dan <code>migrate:rollback</code> menjalankan <code>down()</code> untuk membatalkan kelompok terakhir. Nama berkas diawali tanggal sehingga urutannya pasti.",
+   "<b>Eloquent</b> adalah ORM Laravel dengan pola <i>Active Record</i>: satu objek model mewakili satu baris tabel. Model <code>Produk</code> otomatis terhubung ke tabel <code>produks</code> (nama model dijamakkan dengan aturan bahasa Inggris), kolom <code>id</code> sebagai kunci, dan kolom <code>created_at</code>/<code>updated_at</code> diisi otomatis. <code>$fillable</code> menentukan kolom yang boleh diisi massal lewat <code>create()</code> atau <code>update()</code>, sedangkan <code>casts()</code> mengubah nilai kolom menjadi tipe PHP yang tepat. Laravel 13 juga mendukung atribut PHP seperti <code>#[Fillable(['nama', 'harga'])]</code> di atas class, seperti yang dipakai model <code>User</code> bawaan; keduanya setara.",
+   "### Praktik terbaik di industri",
+   "Jangan pernah mengubah migrasi yang sudah dijalankan di server bersama atau produksi; buat migrasi baru untuk setiap perubahan. Selalu tulis <code>down()</code> agar perubahan bisa dibatalkan. Pilih tipe kolom yang sesuai: <code>unsignedInteger</code> untuk harga rupiah tanpa desimal, <code>decimal(12, 2)</code> jika butuh sen.",
+   "Selalu isi <code>$fillable</code> (atau <code>$guarded</code>) untuk mencegah <i>mass assignment vulnerability</i>, yaitu pengguna jahat mengirim field tambahan seperti <code>is_admin=1</code>. Bungkus kueri yang sering dipakai menjadi <i>scope</i> (<code>Produk::tersedia()</code>) agar aturan bisnis tidak diulang di banyak tempat.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Add [nama] to fillable property to allow mass assignment\"</i> berarti kolom belum ada di <code>$fillable</code>. <i>\"SQLSTATE[HY000]: General error: 1 no such table: produks\"</i> berarti migrasi belum dijalankan. <i>\"Call to a member function update() on null\"</i> berarti <code>first()</code> tidak menemukan data; pakai <code>firstOrFail()</code> atau cek null.",
+   "Saat pengembangan, <code>php artisan migrate:fresh --seed</code> menghapus semua tabel lalu membuat ulang dari awal; jangan pernah menjalankannya di produksi. Untuk melihat SQL yang dibuat Eloquent, pakai <code>-&gt;toRawSql()</code> di akhir kueri.",
+   "### Catatan mentor",
+   "Eloquent dan migrasi adalah materi yang hampir pasti muncul di tes teknis Laravel. Pertanyaan wawancara: <b>\"Apa itu mass assignment dan bagaimana Laravel melindunginya?\"</b> Jawab: mengisi banyak kolom sekaligus dari input pengguna, misalnya <code>Produk::create($request-&gt;all())</code>; Laravel hanya mengizinkan kolom yang terdaftar di <code>$fillable</code>, sehingga field berbahaya yang dikirim penyerang diabaikan atau ditolak."
+  ],
+  "cara": [
+   {
+    "t": "Migrasi tabel produks",
+    "d": "Berkas dibuat dengan php artisan make:migration create_produks_table, lalu diisi.",
+    "code": "<?php\n// database/migrations/2026_12_01_000001_create_produks_table.php\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('produks', function (Blueprint $table) {\n            $table->id();\n            $table->string('nama', 100);\n            $table->unsignedInteger('harga');\n            $table->unsignedInteger('stok')->default(0);\n            $table->boolean('aktif')->default(true);\n            $table->timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('produks');\n    }\n};",
+    "lang": "php"
+   },
+   {
+    "t": "Model dengan fillable, casts, dan scope",
+    "d": null,
+    "code": "<?php\n// app/Models/Produk.php\nnamespace App\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Builder;\nuse Illuminate\\Database\\Eloquent\\Model;\n\nclass Produk extends Model\n{\n    protected $fillable = ['nama', 'harga', 'stok', 'aktif'];\n\n    protected function casts(): array\n    {\n        return [\n            'harga' => 'integer',\n            'aktif' => 'boolean',\n        ];\n    }\n\n    public function scopeTersedia(Builder $query): void\n    {\n        $query->where('aktif', true)->where('stok', '>', 0);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Mencoba Eloquent lewat perintah Artisan",
+    "d": "Closure command di routes/console.php cocok untuk mencoba kode. Jalankan migrasi dulu.",
+    "code": "<?php\n// routes/console.php\nuse App\\Models\\Produk;\nuse Illuminate\\Support\\Facades\\Artisan;\n\nArtisan::command('toko:coba', function () {\n    Produk::create(['nama' => 'Kopi Gayo', 'harga' => 85000, 'stok' => 12]);\n    Produk::create(['nama' => 'Teh Melati', 'harga' => 30000, 'stok' => 0]);\n    Produk::create(['nama' => 'Gula Aren', 'harga' => 25000, 'stok' => 40]);\n\n    $this->info('Jumlah produk: ' . Produk::count());\n\n    $murah = Produk::tersedia()->where('harga', '<', 50000)->orderBy('harga')->get();\n    foreach ($murah as $p) {\n        $this->line(\"- {$p->nama}: {$p->harga} (stok {$p->stok})\");\n    }\n\n    $kopi = Produk::where('nama', 'Kopi Gayo')->first();\n    $kopi->update(['harga' => 90000]);\n    $this->line(\"Harga kopi sekarang {$kopi->fresh()->harga}\");\n\n    Produk::where('stok', 0)->delete();\n    $this->line('Sisa produk: ' . Produk::pluck('nama')->join(', '));\n});\n\n// $ php artisan migrate\n//    INFO  Running migrations.\n//\n//   2026_12_01_000001_create_produks_table ............................................. 3.56ms DONE\n// $ php artisan toko:coba\n// Jumlah produk: 3\n// - Gula Aren: 25000 (stok 40)\n// Harga kopi sekarang 90000\n// Sisa produk: Kopi Gayo, Gula Aren",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Eloquent yang sering dipakai",
+    "h": [
+     "Kode",
+     "SQL kira-kira"
+    ],
+    "r": [
+     [
+      "<code>Produk::all()</code>",
+      "<code>SELECT * FROM produks</code>"
+     ],
+     [
+      "<code>Produk::find(1)</code>",
+      "<code>... WHERE id = 1 LIMIT 1</code>"
+     ],
+     [
+      "<code>Produk::where('stok', '&gt;', 0)-&gt;get()</code>",
+      "<code>... WHERE stok &gt; 0</code>"
+     ],
+     [
+      "<code>Produk::create([...])</code>",
+      "<code>INSERT INTO produks ...</code>"
+     ],
+     [
+      "<code>$p-&gt;update([...])</code>",
+      "<code>UPDATE produks SET ... WHERE id = ?</code>"
+     ],
+     [
+      "<code>Produk::where(...)-&gt;delete()</code>",
+      "<code>DELETE FROM produks WHERE ...</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Relasi Eloquent adalah method yang mengembalikan objek relasi. <code>hasMany(Produk::class)</code> di Kategori berarti \"cari produk yang kolom <code>kategori_id</code>-nya sama dengan id kategori ini\"; <code>belongsTo(Kategori::class)</code> di Produk adalah kebalikannya. Nama kolom kunci ditebak dari nama method atau model (<code>kategori_id</code>). <code>foreignId('kategori_id')-&gt;constrained()</code> di migrasi membuat <i>foreign key</i> sungguhan di database, sehingga database menolak kategori_id yang tidak ada.",
+   "Mengakses <code>$p-&gt;kategori</code> sebagai property (tanpa kurung) memicu <b>lazy loading</b>: query dijalankan saat itu juga, satu kali untuk setiap produk. Dengan 100 produk berarti 1 + 100 query; inilah masalah <b>N+1</b>. <code>Produk::with('kategori')</code> melakukan <b>eager loading</b>: satu query untuk produk dan satu query <code>WHERE id IN (...)</code> untuk semua kategorinya sekaligus.",
+   "### Praktik terbaik di industri",
+   "Selalu eager load relasi yang akan ditampilkan di daftar, dan aktifkan pencegahan lazy loading di lingkungan pengembangan dengan <code>Model::preventLazyLoading(! app()-&gt;isProduction());</code> di <code>AppServiceProvider::boot()</code>, sehingga N+1 langsung menjadi error saat kamu mengembangkan, bukan lambat diam-diam di produksi.",
+   "Gunakan <code>withCount</code> dan <code>withSum</code> untuk angka ringkasan (jumlah produk per kategori) daripada memuat semua baris lalu menghitungnya di PHP. Tentukan perilaku saat data induk dihapus: <code>cascadeOnDelete()</code> untuk ikut terhapus, atau <code>nullOnDelete()</code> seperti contoh agar produk tetap ada tanpa kategori.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Attempt to read property 'nama' on null\"</i> berarti produk tidak punya kategori; gunakan <code>$p-&gt;kategori?-&gt;nama</code> atau beri nilai bawaan dengan <code>-&gt;withDefault()</code>. <i>\"Call to undefined relationship [kategoris]\"</i> berarti nama di <code>with()</code> tidak sama dengan nama method relasi.",
+   "Untuk menemukan N+1, pakai <b>Laravel Debugbar</b> atau <b>Telescope</b> yang menampilkan jumlah query per halaman, atau <code>DB::enableQueryLog()</code> seperti contoh. Ingat perbedaan <code>$kategori-&gt;produk</code> (koleksi hasil) dan <code>$kategori-&gt;produk()</code> (query builder yang masih bisa ditambah <code>where</code>).",
+   "### Catatan mentor",
+   "N+1 adalah penyebab paling umum aplikasi Laravel lambat di produksi, dan hampir selalu ditanyakan saat wawancara. Pertanyaan wawancara: <b>\"Apa itu masalah N+1 dan bagaimana mengatasinya di Laravel?\"</b> Jawab: satu query untuk daftar utama lalu satu query lagi untuk setiap baris saat mengakses relasinya; atasi dengan eager loading <code>with()</code>, dan cegah dengan <code>Model::preventLazyLoading()</code> di lingkungan pengembangan."
+  ],
+  "cara": [
+   {
+    "t": "Migrasi kategori dan foreign key",
+    "d": "Migrasi baru menambah tabel kategoris dan kolom kategori_id di produks.",
+    "code": "<?php\n// database/migrations/2026_12_01_000002_create_kategoris_table.php\nuse Illuminate\\Database\\Migrations\\Migration;\nuse Illuminate\\Database\\Schema\\Blueprint;\nuse Illuminate\\Support\\Facades\\Schema;\n\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('kategoris', function (Blueprint $table) {\n            $table->id();\n            $table->string('nama', 50)->unique();\n            $table->timestamps();\n        });\n\n        Schema::table('produks', function (Blueprint $table) {\n            $table->foreignId('kategori_id')->nullable()->constrained()->nullOnDelete();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::table('produks', function (Blueprint $table) {\n            $table->dropConstrainedForeignId('kategori_id');\n        });\n        Schema::dropIfExists('kategoris');\n    }\n};",
+    "lang": "php"
+   },
+   {
+    "t": "Relasi hasMany",
+    "d": "Di model Produk tambahkan pasangannya: method kategori() yang return $this->belongsTo(Kategori::class), dan 'kategori_id' di $fillable.",
+    "code": "<?php\n// app/Models/Kategori.php\nnamespace App\\Models;\n\nuse Illuminate\\Database\\Eloquent\\Model;\nuse Illuminate\\Database\\Eloquent\\Relations\\HasMany;\n\nclass Kategori extends Model\n{\n    protected $fillable = ['nama'];\n\n    public function produk(): HasMany\n    {\n        return $this->hasMany(Produk::class);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Membuktikan N+1 dan eager loading",
+    "d": "Query log menghitung berapa query yang benar-benar dikirim.",
+    "code": "<?php\n// routes/console.php\nuse App\\Models\\Kategori;\nuse App\\Models\\Produk;\nuse Illuminate\\Support\\Facades\\Artisan;\nuse Illuminate\\Support\\Facades\\DB;\n\nArtisan::command('toko:relasi', function () {\n    $minuman = Kategori::create(['nama' => 'Minuman']);\n    $bahan = Kategori::create(['nama' => 'Bahan']);\n    $minuman->produk()->create(['nama' => 'Kopi Gayo', 'harga' => 85000, 'stok' => 12]);\n    $minuman->produk()->create(['nama' => 'Teh Melati', 'harga' => 30000, 'stok' => 0]);\n    $bahan->produk()->create(['nama' => 'Gula Aren', 'harga' => 25000, 'stok' => 40]);\n\n    DB::enableQueryLog();\n    foreach (Produk::all() as $p) {\n        $p->kategori->nama;                    // satu query per produk\n    }\n    $this->line('Tanpa eager loading: ' . count(DB::getQueryLog()) . ' query');\n\n    DB::flushQueryLog();\n    foreach (Produk::with('kategori')->get() as $p) {\n        $p->kategori->nama;\n    }\n    $this->line('Dengan with(): ' . count(DB::getQueryLog()) . ' query');\n\n    $ringkas = Kategori::withCount('produk')\n        ->withSum('produk as total_stok', 'stok')\n        ->orderBy('nama')\n        ->get();\n    foreach ($ringkas as $k) {\n        $this->line(\"{$k->nama}: {$k->produk_count} produk, stok {$k->total_stok}\");\n    }\n});\n\n// $ php artisan migrate\n//    INFO  Running migrations.\n//\n//   2026_12_01_000001_create_produks_table ............................................. 4.20ms DONE\n//   2026_12_01_000002_create_kategoris_table .......................................... 11.40ms DONE\n// $ php artisan toko:relasi\n// Tanpa eager loading: 4 query\n// Dengan with(): 2 query\n// Bahan: 1 produk, stok 40\n// Minuman: 2 produk, stok 12",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis relasi Eloquent",
+    "h": [
+     "Method",
+     "Contoh",
+     "Kolom kunci"
+    ],
+    "r": [
+     [
+      "<code>hasMany</code>",
+      "Kategori punya banyak Produk",
+      "<code>kategori_id</code> di produks"
+     ],
+     [
+      "<code>belongsTo</code>",
+      "Produk milik satu Kategori",
+      "<code>kategori_id</code> di produks"
+     ],
+     [
+      "<code>hasOne</code>",
+      "User punya satu Profil",
+      "<code>user_id</code> di profils"
+     ],
+     [
+      "<code>belongsToMany</code>",
+      "Produk dan Tag (banyak ke banyak)",
+      "Tabel pivot <code>produk_tag</code>"
+     ],
+     [
+      "<code>with('relasi')</code>",
+      "Eager loading",
+      "Satu query tambahan <code>WHERE IN</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Laravel menyimpan <b>token CSRF</b> acak di sesi setiap pengunjung. Direktif <code>@csrf</code> menulis token itu sebagai input tersembunyi di form. Middleware <code>ValidateCsrfToken</code> memeriksa setiap request <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, dan <code>DELETE</code>; jika token tidak ada atau tidak cocok, request ditolak dengan <b>419 Page Expired</b>. Ini mencegah situs lain mengirim form atas nama penggunamu (<i>Cross-Site Request Forgery</i>).",
+   "Saat controller menerima <code>SimpanProdukRequest</code>, Laravel menjalankan <code>authorize()</code> dan <code>rules()</code> <b>sebelum</b> method controller dipanggil. Jika validasi gagal, Laravel otomatis mengarahkan kembali ke form, menyimpan pesan error dan input lama ke sesi untuk satu request berikutnya (<i>flash</i>), sehingga <code>@error</code> dan <code>old()</code> bisa menampilkannya. Untuk request JSON, hasilnya respons 422 berisi daftar error. <code>$request-&gt;validated()</code> hanya berisi field yang lolos aturan.",
+   "### Praktik terbaik di industri",
+   "Pindahkan aturan validasi ke <b>Form Request</b> (<code>php artisan make:request</code>) agar controller tetap tipis dan aturan bisa dipakai ulang. Simpan data dengan <code>$request-&gt;validated()</code>, jangan <code>$request-&gt;all()</code>, sehingga field yang tidak divalidasi tidak pernah masuk database. Terapkan pola <b>Post/Redirect/Get</b>: setelah menyimpan, redirect ke halaman lain agar menekan refresh tidak mengirim form dua kali.",
+   "Selalu validasi di server walaupun sudah ada validasi di browser (atribut <code>required</code>, JavaScript), karena request bisa dikirim langsung tanpa browser. Terjemahkan pesan error ke Bahasa Indonesia lewat <code>messages()</code> atau berkas bahasa <code>lang/id/validation.php</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>419 Page Expired</b> berarti <code>@csrf</code> lupa ditulis di form atau sesi sudah kedaluwarsa. <b>405 Method Not Allowed</b> berarti metode form tidak sesuai rute; untuk <code>PUT</code> dan <code>DELETE</code> tambahkan <code>@method('PUT')</code> di dalam form karena HTML hanya mendukung GET dan POST.",
+   "Form kembali tanpa pesan apa pun? Pastikan ada <code>@error('nama')</code> untuk setiap field, atau tampilkan semuanya dengan <code>@foreach ($errors-&gt;all() as $e)</code>. Aturan <code>exists:kategoris,id</code> gagal padahal data ada? Periksa nama tabel dan kolomnya.",
+   "### Catatan mentor",
+   "Form dan validasi ada di hampir setiap aplikasi bisnis, dari pendaftaran sampai checkout. Pertanyaan wawancara: <b>\"Bagaimana Laravel melindungi dari CSRF?\"</b> Jawab: setiap sesi punya token acak yang disisipkan di form dengan <code>@csrf</code>; middleware membandingkan token di request dengan token di sesi, dan request yang tidak membawa token yang benar ditolak dengan status 419."
+  ],
+  "cara": [
+   {
+    "t": "Form Request untuk aturan validasi",
+    "d": "Dibuat dengan php artisan make:request SimpanProdukRequest.",
+    "code": "<?php\n// app/Http/Requests/SimpanProdukRequest.php\nnamespace App\\Http\\Requests;\n\nuse Illuminate\\Foundation\\Http\\FormRequest;\n\nclass SimpanProdukRequest extends FormRequest\n{\n    public function authorize(): bool\n    {\n        return true;\n    }\n\n    public function rules(): array\n    {\n        return [\n            'nama' => ['required', 'string', 'max:100'],\n            'harga' => ['required', 'integer', 'min:1000'],\n            'stok' => ['required', 'integer', 'min:0'],\n            'kategori_id' => ['nullable', 'exists:kategoris,id'],\n        ];\n    }\n\n    public function messages(): array\n    {\n        return [\n            'nama.required' => 'Nama produk wajib diisi.',\n            'harga.min' => 'Harga minimal Rp1.000.',\n        ];\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Controller memakai Eloquent dan Form Request",
+    "d": "Daftarkan rute: Route::resource('produk', ProdukController::class)->only(['index', 'create', 'store', 'show']);",
+    "code": "<?php\n// app/Http/Controllers/ProdukController.php\nnamespace App\\Http\\Controllers;\n\nuse App\\Http\\Requests\\SimpanProdukRequest;\nuse App\\Models\\Kategori;\nuse App\\Models\\Produk;\nuse Illuminate\\Http\\RedirectResponse;\nuse Illuminate\\View\\View;\n\nclass ProdukController extends Controller\n{\n    public function index(): View\n    {\n        $produk = Produk::with('kategori')->orderBy('nama')->get();\n\n        return view('produk.index', compact('produk'));\n    }\n\n    public function create(): View\n    {\n        return view('produk.create', ['kategori' => Kategori::orderBy('nama')->get()]);\n    }\n\n    public function store(SimpanProdukRequest $request): RedirectResponse\n    {\n        $produk = Produk::create($request->validated());\n\n        return redirect()->route('produk.show', $produk)\n            ->with('status', 'Produk berhasil disimpan');\n    }\n\n    public function show(Produk $produk): View\n    {\n        return view('produk.show', ['p' => $produk]);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Form dengan @csrf, old(), dan @error",
+    "d": null,
+    "code": "{{-- resources/views/produk/create.blade.php --}}\n<x-layout title=\"Tambah produk\">\n    <h1>Tambah produk</h1>\n\n    <form method=\"POST\" action=\"{{ route('produk.store') }}\">\n        @csrf\n\n        <label for=\"nama\">Nama</label>\n        <input id=\"nama\" name=\"nama\" value=\"{{ old('nama') }}\">\n        @error('nama') <p class=\"galat\">{{ $message }}</p> @enderror\n\n        <label for=\"harga\">Harga (Rp)</label>\n        <input id=\"harga\" name=\"harga\" type=\"number\" value=\"{{ old('harga') }}\">\n        @error('harga') <p class=\"galat\">{{ $message }}</p> @enderror\n\n        <label for=\"stok\">Stok</label>\n        <input id=\"stok\" name=\"stok\" type=\"number\" value=\"{{ old('stok', 0) }}\">\n        @error('stok') <p class=\"galat\">{{ $message }}</p> @enderror\n\n        <label for=\"kategori_id\">Kategori</label>\n        <select id=\"kategori_id\" name=\"kategori_id\">\n            <option value=\"\">(tanpa kategori)</option>\n            @foreach ($kategori as $k)\n                <option value=\"{{ $k->id }}\" @selected(old('kategori_id') == $k->id)>{{ $k->nama }}</option>\n            @endforeach\n        </select>\n\n        <button type=\"submit\">Simpan</button>\n    </form>\n</x-layout>",
+    "lang": "blade"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Aturan validasi yang sering dipakai",
+    "h": [
+     "Aturan",
+     "Artinya"
+    ],
+    "r": [
+     [
+      "<code>required</code>",
+      "Wajib diisi"
+     ],
+     [
+      "<code>string</code> / <code>integer</code> / <code>email</code>",
+      "Tipe data"
+     ],
+     [
+      "<code>max:100</code> / <code>min:1000</code>",
+      "Panjang teks atau besar angka"
+     ],
+     [
+      "<code>unique:produks,nama</code>",
+      "Belum ada di tabel"
+     ],
+     [
+      "<code>exists:kategoris,id</code>",
+      "Harus ada di tabel lain"
+     ],
+     [
+      "<code>nullable</code>",
+      "Boleh kosong"
+     ],
+     [
+      "<code>confirmed</code>",
+      "Harus sama dengan field <code>_confirmation</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Autentikasi</b> menjawab \"siapa kamu\", <b>otorisasi</b> menjawab \"bolehkah kamu melakukan ini\". Setelah login, Laravel menyimpan id pengguna di sesi; di setiap request middleware sesi memuatnya kembali sehingga <code>auth()-&gt;user()</code> tersedia. Middleware <code>auth</code> memeriksa apakah ada pengguna yang login; jika tidak, tamu diarahkan ke rute bernama <code>login</code> (atau mendapat 401 untuk request JSON).",
+   "<b>Policy</b> adalah class yang berisi aturan otorisasi untuk satu model. Laravel menemukannya otomatis berdasarkan nama: <code>App\\\\Policies\\\\ProdukPolicy</code> untuk model <code>App\\\\Models\\\\Produk</code>. <code>Gate::authorize('update', $produk)</code> memanggil method <code>update()</code> di policy dengan pengguna yang sedang login; jika hasilnya <code>false</code>, Laravel melempar exception yang diubah menjadi respons <b>403 Forbidden</b>. Di Blade, <code>@can('update', $produk)</code> memakai aturan yang sama untuk menyembunyikan tombol.",
+   "### Praktik terbaik di industri",
+   "Jangan membuat sistem login sendiri dari nol. Pakai <b>starter kit</b> Laravel (React, Vue, atau Livewire) yang sudah menyediakan login, registrasi, reset kata sandi, dan verifikasi email, atau <b>Fortify</b> untuk backend saja. Kata sandi selalu disimpan dengan hash (cast <code>'password' =&gt; 'hashed'</code> di model User sudah melakukannya).",
+   "Letakkan setiap aturan akses di policy, bukan tersebar sebagai <code>if</code> di controller dan view, sehingga ada satu sumber kebenaran yang mudah diuji. Periksa otorisasi di server setiap kali, walaupun tombolnya sudah disembunyikan di tampilan, karena request bisa dikirim langsung.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Route [login] not defined\"</i> muncul saat tamu mengakses rute ber-middleware <code>auth</code> tetapi tidak ada rute bernama <code>login</code>. Selalu 403 padahal pengguna admin? Periksa nama method policy cocok dengan kemampuan yang diminta (<code>update</code>, <code>delete</code>) dan kolom <code>is_admin</code> sudah di-cast ke boolean. Error <i>\"Return value must be of type bool, null returned\"</i> muncul karena objek User yang baru dibuat belum memuat nilai bawaan kolom dari database (<code>is_admin</code> masih null); itulah sebabnya policy di bawah membandingkan dengan <code>=== true</code>.",
+   "Urutan pendaftaran rute resource penting: jika <code>produk/{produk}</code> (show) didaftarkan sebelum <code>produk/create</code>, alamat <code>create</code> akan dianggap id produk. Itulah sebabnya grup <code>auth</code> berisi <code>create</code> ditulis lebih dulu. Cek dengan <code>php artisan route:list</code>.",
+   "### Catatan mentor",
+   "Keamanan akses adalah hal yang paling diperhatikan klien dan auditor. Pertanyaan wawancara: <b>\"Apa beda autentikasi dan otorisasi, dan di mana kamu menaruh logika otorisasi di Laravel?\"</b> Jawab: autentikasi memastikan identitas pengguna, otorisasi menentukan hak aksesnya; logika otorisasi untuk sebuah model diletakkan di Policy, lalu dipanggil lewat <code>Gate::authorize()</code>, middleware <code>can</code>, atau <code>@can</code> di Blade."
+  ],
+  "cara": [
+   {
+    "t": "Policy berisi aturan akses",
+    "d": "Dibuat dengan php artisan make:policy ProdukPolicy --model=Produk. Di controller panggil Gate::authorize('update', $produk) sebelum mengubah data. Kolom is_admin ditambahkan lewat migrasi baru di tabel users.",
+    "code": "<?php\n// app/Policies/ProdukPolicy.php\nnamespace App\\Policies;\n\nuse App\\Models\\Produk;\nuse App\\Models\\User;\n\nclass ProdukPolicy\n{\n    public function create(User $user): bool\n    {\n        return $user->is_admin === true;\n    }\n\n    public function update(User $user, Produk $produk): bool\n    {\n        return $user->is_admin === true;\n    }\n\n    public function delete(User $user, Produk $produk): bool\n    {\n        return $user->is_admin === true && $produk->stok === 0;\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Rute untuk tamu dan pengguna login",
+    "d": null,
+    "code": "<?php\n// routes/web.php\nuse App\\Http\\Controllers\\ProdukController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/', fn () => redirect()->route('produk.index'));\n\n// starter kit (React, Vue, atau Livewire) membuatkan halaman login lengkap\nRoute::get('/login', fn () => 'Halaman login')->name('login');\n\n// hanya pengguna yang sudah login\nRoute::middleware('auth')->group(function () {\n    Route::resource('produk', ProdukController::class)->except(['index', 'show']);\n});\n\n// semua orang boleh melihat katalog\nRoute::resource('produk', ProdukController::class)->only(['index', 'show']);",
+    "lang": "php"
+   },
+   {
+    "t": "Menguji aturan akses dengan Pest",
+    "d": "actingAs membuat request seolah-olah pengguna itu sudah login.",
+    "code": "<?php\n// tests/Feature/ProdukAksesTest.php\nuse App\\Models\\Produk;\nuse App\\Models\\User;\n\nbeforeEach(function () {\n    $this->produk = Produk::create(['nama' => 'Kopi Gayo', 'harga' => 85000, 'stok' => 5]);\n});\n\nit('mengarahkan tamu ke halaman login', function () {\n    $this->get('/produk/create')->assertRedirect('/login');\n});\n\nit('menolak pengguna biasa dengan 403', function () {\n    $this->actingAs(User::factory()->create())\n        ->put(\"/produk/{$this->produk->id}\", ['harga' => 90000])\n        ->assertForbidden();\n});\n\nit('mengizinkan admin mengubah harga', function () {\n    $this->actingAs(User::factory()->create(['is_admin' => true]))\n        ->put(\"/produk/{$this->produk->id}\", ['harga' => 90000])\n        ->assertRedirect();\n    expect($this->produk->fresh()->harga)->toBe(90000);\n});\n\nit('melarang menghapus produk yang masih ada stoknya', function () {\n    $this->actingAs(User::factory()->create(['is_admin' => true]))\n        ->delete(\"/produk/{$this->produk->id}\")\n        ->assertForbidden();\n});\n\n// $ php artisan test --compact tests/Feature/ProdukAksesTest.php\n//   ....\n//\n//   Tests:    4 passed (6 assertions)\n//   Duration: 0.25s",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat otorisasi Laravel",
+    "h": [
+     "Alat",
+     "Dipakai di",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "middleware <code>auth</code>",
+      "Rute",
+      "<code>Route::middleware('auth')</code>"
+     ],
+     [
+      "<code>Gate::authorize()</code>",
+      "Controller",
+      "<code>Gate::authorize('update', $produk)</code>"
+     ],
+     [
+      "middleware <code>can</code>",
+      "Rute",
+      "<code>-&gt;middleware('can:update,produk')</code>"
+     ],
+     [
+      "<code>@can</code> / <code>@endcan</code>",
+      "Blade",
+      "Menyembunyikan tombol Edit"
+     ],
+     [
+      "<code>$user-&gt;can()</code>",
+      "Di mana saja",
+      "<code>$user-&gt;can('delete', $produk)</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Rute di <code>routes/api.php</code> otomatis diberi awalan <code>/api</code> dan grup middleware <code>api</code> yang <b>tanpa sesi dan tanpa CSRF</b>, karena klien API (aplikasi mobile, frontend React, layanan lain) mengirim token, bukan cookie form. Berkas ini dibuat oleh <code>php artisan install:api</code>, yang sekaligus memasang <b>Sanctum</b> dan mendaftarkan rute API di <code>bootstrap/app.php</code>.",
+   "<b>API Resource</b> mengubah model menjadi array JSON dengan bentuk yang kamu tentukan sendiri, sehingga kolom internal tidak bocor dan nama field bisa berbeda dari nama kolom. Saat diberi hasil <code>paginate()</code>, resource collection otomatis menambahkan bagian <code>links</code> dan <code>meta</code> (halaman saat ini, total). Sanctum menyimpan hash token di tabel <code>personal_access_tokens</code>; middleware <code>auth:sanctum</code> mencocokkan header <code>Authorization: Bearer &lt;token&gt;</code> dengan tabel itu.",
+   "### Praktik terbaik di industri",
+   "Selalu kembalikan data lewat API Resource, jangan model mentah, agar bentuk respons stabil walaupun tabel berubah. Pakai <b>paginasi</b> untuk setiap daftar, kode status yang tepat (201 untuk data baru, 422 untuk validasi gagal, 401 untuk tanpa token), dan beri versi pada API (<code>/api/v1/...</code>) saat sudah dipakai klien lain.",
+   "Untuk SPA di domain yang sama, Sanctum bisa memakai cookie sesi; untuk aplikasi mobile dan integrasi, pakai token dengan <i>abilities</i> terbatas (<code>createToken('kasir', ['pesanan:buat'])</code>) dan beri masa berlaku. Batasi laju request dengan middleware <code>throttle:api</code> agar API tidak disalahgunakan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menerima halaman HTML atau redirect ke login, bukan JSON? Klien lupa mengirim header <code>Accept: application/json</code>. <b>401 Unauthenticated</b> berarti token tidak dikirim, salah format (harus <code>Bearer</code> diikuti spasi), atau model User belum memakai trait <code>HasApiTokens</code>.",
+   "<code>whenLoaded('kategori')</code> tidak muncul di JSON? Relasinya memang belum dimuat dengan <code>with()</code> atau <code>load()</code>; ini disengaja untuk mencegah N+1. Coba setiap endpoint dengan curl, Postman, atau Bruno, dan uji otomatis dengan <code>$this-&gt;getJson()</code> di Pest.",
+   "### Catatan mentor",
+   "Hampir semua aplikasi modern memisahkan backend API dan frontend atau mobile, jadi kemampuan membuat REST API adalah syarat utama lowongan backend Laravel. Pertanyaan wawancara: <b>\"Kenapa memakai API Resource dan tidak langsung mengembalikan model?\"</b> Jawab: resource memisahkan bentuk respons dari struktur database, sehingga kolom sensitif tidak bocor, format konsisten, dan tabel bisa berubah tanpa merusak aplikasi klien."
+  ],
+  "cara": [
+   {
+    "t": "API Resource menentukan bentuk JSON",
+    "d": "Pasang dulu: php artisan install:api. Lalu buat resource dengan php artisan make:resource ProdukResource. Model User perlu trait HasApiTokens.",
+    "code": "<?php\n// app/Http/Resources/ProdukResource.php\nnamespace App\\Http\\Resources;\n\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\n\nclass ProdukResource extends JsonResource\n{\n    public function toArray(Request $request): array\n    {\n        return [\n            'id' => $this->id,\n            'nama' => $this->nama,\n            'harga' => $this->harga,\n            'tersedia' => $this->stok > 0,\n            'kategori' => $this->whenLoaded('kategori', fn () => $this->kategori?->nama),\n        ];\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Controller API dengan paginasi dan pencarian",
+    "d": "when() hanya menambah filter jika parameter cari dikirim.",
+    "code": "<?php\n// app/Http/Controllers/Api/ProdukController.php\nnamespace App\\Http\\Controllers\\Api;\n\nuse App\\Http\\Controllers\\Controller;\nuse App\\Http\\Requests\\SimpanProdukRequest;\nuse App\\Http\\Resources\\ProdukResource;\nuse App\\Models\\Produk;\nuse Illuminate\\Http\\Request;\n\nclass ProdukController extends Controller\n{\n    public function index(Request $request)\n    {\n        $produk = Produk::with('kategori')\n            ->when($request->query('cari'), fn ($q, $cari) => $q->where('nama', 'like', \"%{$cari}%\"))\n            ->orderBy('id')\n            ->paginate(2);\n\n        return ProdukResource::collection($produk);\n    }\n\n    public function show(Produk $produk)\n    {\n        return new ProdukResource($produk->load('kategori'));\n    }\n\n    public function store(SimpanProdukRequest $request)\n    {\n        $produk = Produk::create($request->validated());\n\n        return (new ProdukResource($produk))->response()->setStatusCode(201);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Rute API dan mencobanya",
+    "d": "Data contoh diisi dengan php artisan migrate --seed.",
+    "code": "<?php\n// routes/api.php\nuse App\\Http\\Controllers\\Api\\ProdukController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/produk', [ProdukController::class, 'index']);\nRoute::get('/produk/{produk}', [ProdukController::class, 'show']);\nRoute::post('/produk', [ProdukController::class, 'store'])->middleware('auth:sanctum');\n\n// $ php artisan migrate --seed\n// Data contoh siap\n// $ curl -s \"localhost:8000/api/produk?page=2\"   (dirapikan, links tidak ditampilkan)\n// {\n//     \"data\": [\n//         {\n//             \"id\": 3,\n//             \"nama\": \"Kopi Toraja\",\n//             \"harga\": 95000,\n//             \"tersedia\": true,\n//             \"kategori\": \"Minuman\"\n//         },\n//         {\n//             \"id\": 4,\n//             \"nama\": \"Gula Aren\",\n//             \"harga\": 25000,\n//             \"tersedia\": true,\n//             \"kategori\": \"Bahan\"\n//         }\n//     ],\n//     \"meta\": {\n//         \"current_page\": 2,\n//         \"last_page\": 2,\n//         \"total\": 4\n//     }\n// }\n// $ curl -s \"localhost:8000/api/produk?cari=toraja\"   (hanya bagian data)\n// [{\"id\":3,\"nama\":\"Kopi Toraja\",\"harga\":95000,\"tersedia\":true,\"kategori\":\"Minuman\"}]\n// $ curl -s -H \"Accept: application/json\" -X POST localhost:8000/api/produk -d nama=Teh\n// {\"message\":\"Unauthenticated.\"}\n// $ php artisan tinker --execute=\"...\" > token.txt   (membuat user dan token)\n// Token tersimpan di token.txt\n// $ curl -s -H \"Accept: application/json\" -H \"Authorization: Bearer $(cat token.txt)\" -X POST localhost:8000/api/produk -d nama=Madu -d harga=500 -d stok=3\n// {\"message\":\"Harga minimal Rp1.000.\",\"errors\":{\"harga\":[\"Harga minimal Rp1.000.\"]}}\n// $ curl -s -H \"Accept: application/json\" -H \"Authorization: Bearer $(cat token.txt)\" -X POST localhost:8000/api/produk -d nama=Madu -d harga=75000 -d stok=3\n// {\"data\":{\"id\":5,\"nama\":\"Madu\",\"harga\":75000,\"tersedia\":true}}",
+    "lang": "php"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kode status yang dipakai API",
+    "h": [
+     "Kode",
+     "Arti",
+     "Contoh di Laravel"
+    ],
+    "r": [
+     [
+      "200",
+      "Berhasil",
+      "<code>return new ProdukResource($p)</code>"
+     ],
+     [
+      "201",
+      "Data dibuat",
+      "<code>-&gt;response()-&gt;setStatusCode(201)</code>"
+     ],
+     [
+      "401",
+      "Tanpa token / token salah",
+      "middleware <code>auth:sanctum</code>"
+     ],
+     [
+      "403",
+      "Tidak berhak",
+      "<code>Gate::authorize()</code>"
+     ],
+     [
+      "404",
+      "Data tidak ada",
+      "route model binding"
+     ],
+     [
+      "422",
+      "Validasi gagal",
+      "Form Request"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Pest</b> adalah lapisan di atas PHPUnit dengan sintaks yang lebih ringkas: setiap <code>it('...', function () { ... })</code> menjadi satu tes. Di proyek ini <code>tests/Pest.php</code> memasang <code>RefreshDatabase</code> untuk semua <i>feature test</i>, sehingga setiap tes berjalan di dalam transaksi database yang dibatalkan di akhir tes; data satu tes tidak pernah bocor ke tes lain. <code>phpunit.xml</code> mengatur lingkungan <code>testing</code>, misalnya database SQLite di memori.",
+   "<code>$this-&gt;get('/produk')</code> tidak membuka server sungguhan; request disimulasikan langsung ke HTTP kernel, jadi cepat dan tetap melewati rute, middleware, controller, dan view yang sebenarnya. <b>Factory</b> membuat data palsu yang realistis dengan bantuan Faker; <i>state</i> seperti <code>habis()</code> mengubah sebagian atribut. <code>-&gt;with([...])</code> adalah <b>dataset</b>: tes yang sama dijalankan sekali untuk setiap nilai.",
+   "### Praktik terbaik di industri",
+   "Utamakan <b>feature test</b> yang menguji perilaku dari luar (request masuk, respons keluar) untuk alur penting: katalog, checkout, pembayaran, hak akses. Tambahkan <i>unit test</i> untuk logika murni yang rumit seperti perhitungan diskon. Pakai factory dengan atribut seminimal mungkin dan tulis eksplisit hanya nilai yang memengaruhi hasil tes.",
+   "Jalankan <code>php artisan test --parallel</code> untuk mempercepat suite besar, dan jalankan tes otomatis di setiap pull request lewat GitHub Actions. Uji kasus negatif (input salah, tanpa login, tanpa hak) sama seriusnya dengan kasus sukses, karena bug keamanan biasanya ada di sana.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Call to undefined method App\\\\Models\\\\Produk::factory()\"</i> berarti model belum memakai trait <code>HasFactory</code>. Tes gagal dengan <i>\"no such table\"</i> berarti <code>RefreshDatabase</code> tidak aktif atau migrasi bermasalah. Tes saling memengaruhi? Pastikan tidak ada data yang dibuat di luar tes.",
+   "Untuk melihat respons saat tes gagal, sisipkan <code>-&gt;dump()</code> atau <code>-&gt;dd()</code> di rantai request, atau jalankan satu tes saja dengan <code>php artisan test --filter=\"menolak harga\"</code>. Tes yang melempar 500 sering menyembunyikan error asli; panggil <code>$this-&gt;withoutExceptionHandling()</code> di awal tes untuk melihat exception-nya.",
+   "### Catatan mentor",
+   "Lowongan Laravel di perusahaan yang matang hampir selalu meminta pengalaman menulis tes, dan portofolio dengan tes yang lulus di GitHub Actions sangat menonjol. Pertanyaan wawancara: <b>\"Apa beda feature test dan unit test di Laravel?\"</b> Jawab: feature test menguji fitur lewat request HTTP lengkap dengan rute, middleware, database, dan view; unit test menguji satu class atau fungsi secara terisolasi tanpa mem-boot seluruh alur request."
+  ],
+  "cara": [
+   {
+    "t": "Factory untuk data uji",
+    "d": "Dibuat dengan php artisan make:factory ProdukFactory. Tambahkan use HasFactory; di model Produk.",
+    "code": "<?php\n// database/factories/ProdukFactory.php\nnamespace Database\\Factories;\n\nuse Illuminate\\Database\\Eloquent\\Factories\\Factory;\n\nclass ProdukFactory extends Factory\n{\n    public function definition(): array\n    {\n        return [\n            'nama' => fake()->unique()->words(2, true),\n            'harga' => fake()->numberBetween(5, 200) * 1000,\n            'stok' => fake()->numberBetween(1, 50),\n            'aktif' => true,\n        ];\n    }\n\n    public function habis(): static\n    {\n        return $this->state(['stok' => 0]);\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Feature test dengan Pest",
+    "d": "Satu berkas bisa menguji halaman web dan API.",
+    "code": "<?php\n// tests/Feature/KatalogTest.php\nuse App\\Models\\Produk;\nuse App\\Models\\User;\nuse Laravel\\Sanctum\\Sanctum;\n\nit('menampilkan produk di katalog', function () {\n    Produk::factory()->create(['nama' => 'Kopi Gayo', 'harga' => 85000]);\n\n    $this->get('/produk')\n        ->assertOk()\n        ->assertSee('Kopi Gayo')\n        ->assertSee('Rp85.000');\n});\n\nit('menandai produk yang habis', function () {\n    Produk::factory()->habis()->create();\n\n    $this->get('/produk')->assertSee('Habis');\n});\n\nit('membagi hasil API menjadi 2 produk per halaman', function () {\n    Produk::factory()->count(5)->create();\n\n    $this->getJson('/api/produk')\n        ->assertOk()\n        ->assertJsonCount(2, 'data')\n        ->assertJsonPath('meta.total', 5);\n});\n\nit('menolak harga yang tidak valid', function (mixed $harga) {\n    Sanctum::actingAs(User::factory()->create());\n\n    $this->postJson('/api/produk', ['nama' => 'Madu', 'harga' => $harga, 'stok' => 1])\n        ->assertUnprocessable()\n        ->assertJsonValidationErrors('harga');\n})->with([0, 999, 'mahal', null]);",
+    "lang": "php"
+   },
+   {
+    "t": "Menjalankan tes",
+    "d": "--filter memilih tes berdasarkan nama.",
+    "code": "php artisan test\n#    PASS  Tests\\Feature\\KatalogTest\n#   ✓ it menampilkan produk di katalog                                                         0.18s\n#   ✓ it menandai produk yang habis                                                            0.01s\n#   ✓ it membagi hasil API menjadi 2 produk per halaman                                        0.01s\n#   ✓ it menolak harga yang tidak valid with (0)                                               0.02s\n#   ✓ it menolak harga yang tidak valid with (999)                                             0.01s\n#   ✓ it menolak harga yang tidak valid with ('mahal')                                         0.01s\n#   ✓ it menolak harga yang tidak valid with (null)                                            0.01s\n#\n#    PASS  Tests\\Feature\\ProdukAksesTest\n#   ✓ it mengarahkan tamu ke halaman login                                                     0.01s\n#   ✓ it menolak pengguna biasa dengan 403                                                     0.01s\n#   ✓ it mengizinkan admin mengubah harga                                                      0.01s\n#   ✓ it melarang menghapus produk yang masih ada stoknya                                      0.01s\n#\n#   Tests:    11 passed (25 assertions)\n#   Duration: 0.34s\nphp artisan test --filter=\"harga\"\n#    PASS  Tests\\Feature\\KatalogTest\n#   ✓ it menolak harga yang tidak valid with (0)                                               0.17s\n#   ✓ it menolak harga yang tidak valid with (999)                                             0.01s\n#   ✓ it menolak harga yang tidak valid with ('mahal')                                         0.01s\n#   ✓ it menolak harga yang tidak valid with (null)                                            0.01s\n#\n#    PASS  Tests\\Feature\\ProdukAksesTest\n#   ✓ it mengizinkan admin mengubah harga                                                      0.02s\n#\n#   Tests:    5 passed (14 assertions)\n#   Duration: 0.27s",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Assertion yang sering dipakai",
+    "h": [
+     "Assertion",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "<code>assertOk()</code> / <code>assertNotFound()</code>",
+      "Kode status 200 / 404"
+     ],
+     [
+      "<code>assertSee('teks')</code>",
+      "Teks ada di halaman"
+     ],
+     [
+      "<code>assertRedirect('/login')</code>",
+      "Diarahkan ke alamat tertentu"
+     ],
+     [
+      "<code>assertSessionHasErrors('harga')</code>",
+      "Validasi form gagal"
+     ],
+     [
+      "<code>assertJsonPath('meta.total', 5)</code>",
+      "Nilai di JSON"
+     ],
+     [
+      "<code>assertDatabaseHas('produks', [...])</code>",
+      "Baris ada di tabel"
+     ]
+    ]
+   }
+  ]
+ },
+ "laravel-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Class yang mengimplementasikan <code>ShouldQueue</code> tidak dijalankan saat <code>dispatch()</code> dipanggil. Laravel <b>menserialisasi</b> objek job beserta datanya, menyimpannya ke antrean (di proyek ini tabel <code>jobs</code>, karena <code>QUEUE_CONNECTION=database</code>; di produksi sering Redis), lalu langsung kembali ke pengguna. Proses terpisah <code>php artisan queue:work</code> terus mengambil job dari antrean dan menjalankan <code>handle()</code>. Jika gagal, job dicoba ulang sesuai <code>$tries</code> dan <code>$backoff</code>, lalu dipindah ke tabel <code>failed_jobs</code>.",
+   "<b>Scheduler</b> hanya butuh satu baris cron yang menjalankan <code>php artisan schedule:run</code> setiap menit; Laravel lalu memeriksa daftar jadwal di <code>routes/console.php</code> dan menjalankan yang jatuh tempo. <code>Cache::remember()</code> mencari kunci di cache; jika ada, nilainya dikembalikan tanpa menjalankan closure, jika tidak, closure dijalankan dan hasilnya disimpan selama waktu yang ditentukan.",
+   "### Praktik terbaik di industri",
+   "Pindahkan pekerjaan lambat ke antrean: kirim email, buat PDF invoice, panggil API pembayaran atau ekspedisi, olah gambar. Respons ke pengguna jadi cepat, dan kegagalan sementara di layanan luar dicoba ulang otomatis. Buat job <b>idempoten</b> (aman dijalankan dua kali) karena bisa saja dicoba ulang setelah sebagian berhasil.",
+   "Di produksi, jalankan worker dengan <b>Supervisor</b> atau gunakan <b>Laravel Horizon</b> untuk Redis, dan pantau <code>failed_jobs</code>. Atur zona waktu jadwal secara eksplisit (<code>-&gt;timezone('Asia/Jakarta')</code>). Beri nama kunci cache yang jelas dan hapus cache saat data berubah (<code>Cache::forget('produk-terlaris')</code>), agar pengguna tidak melihat data lama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Job tidak pernah jalan? Worker belum dijalankan, atau <code>QUEUE_CONNECTION</code> masih <code>sync</code>. Setelah deploy kode baru, worker lama masih memakai kode lama di memori; jalankan <code>php artisan queue:restart</code>. Lihat job yang gagal dengan <code>php artisan queue:failed</code> dan coba ulang dengan <code>php artisan queue:retry all</code>.",
+   "Jadwal tidak berjalan di server? Periksa cron sudah terpasang dan cek daftar dengan <code>php artisan schedule:list</code>. Data tidak berubah setelah diedit? Kemungkinan masih dari cache; hapus dengan <code>php artisan cache:clear</code> atau <code>Cache::forget()</code>.",
+   "### Catatan mentor",
+   "Antrean, jadwal, dan cache adalah pembeda aplikasi kelas tugas kuliah dengan aplikasi yang siap melayani ribuan pengguna. Pertanyaan wawancara: <b>\"Kapan kamu memakai queue di Laravel?\"</b> Jawab: untuk pekerjaan yang lambat atau bergantung layanan luar dan tidak perlu selesai sebelum respons dikirim, seperti email, notifikasi, laporan, dan integrasi pembayaran; hasilnya respons lebih cepat dan ada coba ulang otomatis saat gagal."
+  ],
+  "cara": [
+   {
+    "t": "Job antrean dengan coba ulang",
+    "d": "Dibuat dengan php artisan make:job KirimStrukPesanan. Mailer log (MAIL_MAILER=log) menulis email ke storage/logs.",
+    "code": "<?php\n// app/Jobs/KirimStrukPesanan.php\nnamespace App\\Jobs;\n\nuse Illuminate\\Contracts\\Queue\\ShouldQueue;\nuse Illuminate\\Foundation\\Queue\\Queueable;\nuse Illuminate\\Support\\Facades\\Log;\nuse Illuminate\\Support\\Facades\\Mail;\n\nclass KirimStrukPesanan implements ShouldQueue\n{\n    use Queueable;\n\n    public int $tries = 3;           // dicoba ulang maksimal 3 kali\n    public array $backoff = [10, 60]; // jeda 10 detik, lalu 60 detik\n\n    public function __construct(\n        public string $email,\n        public string $kode,\n        public int $total,\n    ) {}\n\n    public function handle(): void\n    {\n        $rupiah = number_format($this->total, 0, ',', '.');\n        Mail::raw(\"Terima kasih! Pesanan {$this->kode} senilai Rp{$rupiah} sudah kami terima.\",\n            fn ($pesan) => $pesan->to($this->email)->subject(\"Struk {$this->kode}\"));\n\n        Log::info(\"Struk {$this->kode} terkirim ke {$this->email}\");\n    }\n}",
+    "lang": "php"
+   },
+   {
+    "t": "Dispatch, cache, dan jadwal",
+    "d": "Semua didefinisikan di routes/console.php.",
+    "code": "<?php\n// routes/console.php\nuse App\\Jobs\\KirimStrukPesanan;\nuse App\\Models\\Produk;\nuse Illuminate\\Support\\Facades\\Artisan;\nuse Illuminate\\Support\\Facades\\Cache;\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Schedule;\n\nArtisan::command('toko:checkout', function () {\n    KirimStrukPesanan::dispatch('sari@example.com', 'INV-0001', 255000);\n    $this->info('Pesanan disimpan, struk masuk antrean');\n    $this->line('Job menunggu di antrean: ' . DB::table('jobs')->count());\n});\n\nArtisan::command('toko:terlaris', function () {\n    DB::enableQueryLog();\n    $terlaris = Cache::remember('produk-terlaris', now()->addMinutes(10), fn () =>\n        Produk::orderByDesc('stok')->take(3)->pluck('nama')->all()\n    );\n    $kueri = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'produks'))->count();\n    $this->line(implode(', ', $terlaris) . \" (query ke tabel produks: {$kueri})\");\n});\n\nArtisan::command('laporan:harian', function () {\n    $this->info('Laporan harian dibuat');\n})->purpose('Membuat laporan penjualan harian');\n\nSchedule::command('laporan:harian')->dailyAt('06:00')->timezone('Asia/Jakarta');\nSchedule::command('queue:prune-failed --hours=168')->weekly();",
+    "lang": "php"
+   },
+   {
+    "t": "Menjalankan worker, cache, dan melihat jadwal",
+    "d": "--stop-when-empty membuat worker berhenti setelah antrean kosong. schedule:list menampilkan cron dalam UTC: 06.00 WIB sama dengan 23.00 UTC.",
+    "code": "php artisan migrate --seed\n#    INFO  Running migrations.\n#\n#   2026_12_01_000001_create_produks_table ............................................. 3.06ms DONE\n#   2026_12_01_000002_create_kategoris_table ........................................... 7.88ms DONE\n#   2026_12_01_000003_add_is_admin_to_users_table ...................................... 1.09ms DONE\n#   2026_12_01_000004_create_personal_access_tokens_table .............................. 4.36ms DONE\n#\n#\n#    INFO  Seeding database.\nphp artisan toko:checkout\n# Pesanan disimpan, struk masuk antrean\n# Job menunggu di antrean: 1\nphp artisan queue:work --stop-when-empty\n#   2026-12-18 13:11:58 App\\Jobs\\KirimStrukPesanan ......................................... RUNNING\n#   2026-12-18 13:11:58 App\\Jobs\\KirimStrukPesanan .................................... 12.30ms DONE\n#   2026-12-18 13:12:01 Worker STOPPED Queue empty\ngrep -o \"local.INFO: Struk.*\" storage/logs/laravel.log\n# local.INFO: Struk INV-0001 terkirim ke sari@example.com\nphp artisan toko:terlaris\n# Gula Aren, Kopi Gayo, Kopi Toraja (query ke tabel produks: 1)\nphp artisan toko:terlaris\n# Gula Aren, Kopi Gayo, Kopi Toraja (query ke tabel produks: 0)\nphp artisan schedule:list\n#   0 23 * * *  php artisan laporan:harian .............................. Next Due: 9 hours from now\n#   0 0  * * 0  php artisan queue:prune-failed --hours=168 ................ Next Due: 1 day from now",
+    "lang": "bash"
+   }
+  ]
+ },
+ "laravel-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di produksi, web server (Nginx atau Apache) meneruskan request PHP ke <b>PHP-FPM</b>, yang menjalankan <code>public/index.php</code>. Hanya folder <code>public/</code> yang boleh bisa diakses dari internet; <code>.env</code>, <code>vendor/</code>, dan kode aplikasi berada di luar jangkauan browser. <code>php artisan optimize</code> menggabungkan konfigurasi, rute, view, dan event menjadi berkas cache di <code>bootstrap/cache</code> dan <code>storage/framework</code>, sehingga setiap request tidak perlu membaca puluhan berkas konfigurasi lagi.",
+   "<code>composer install --no-dev --optimize-autoloader</code> hanya memasang paket produksi dan membuat peta class sehingga autoload lebih cepat. <code>php artisan migrate --force</code> menjalankan migrasi tanpa konfirmasi, karena di lingkungan <code>production</code> Laravel selalu meminta konfirmasi. <b>OPcache</b> di PHP menyimpan hasil kompilasi berkas PHP di memori; pastikan aktif di server.",
+   "### Praktik terbaik di industri",
+   "Atur <code>APP_ENV=production</code> dan <code>APP_DEBUG=false</code>: dengan debug menyala, halaman error menampilkan kode dan variabel lingkungan ke publik. Simpan rahasia di <code>.env</code> server atau secret manager, bukan di Git. Otomatiskan deploy (GitHub Actions, <b>Laravel Forge</b>, <b>Laravel Cloud</b>, atau Envoyer) agar setiap rilis menjalankan langkah yang sama, termasuk tes sebelum kode sampai ke server.",
+   "Pakai <i>zero-downtime deployment</i>: kode rilis baru disiapkan di folder terpisah lalu symlink dipindah setelah siap. Selalu jalankan <code>php artisan queue:restart</code> setelah rilis, cadangkan database secara otomatis, dan pantau error dengan Sentry, Flare, atau <b>Laravel Nightwatch</b>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>500 Server Error</b> tanpa keterangan setelah deploy biasanya karena izin folder: <code>storage/</code> dan <code>bootstrap/cache/</code> harus bisa ditulis oleh user web server. Lihat penyebabnya di <code>storage/logs/laravel.log</code>. <i>\"No application encryption key\"</i> berarti <code>.env</code> produksi belum punya <code>APP_KEY</code>.",
+   "Perubahan <code>.env</code> di server tidak berpengaruh karena konfigurasi di-cache; jalankan <code>php artisan optimize</code> ulang setelah mengubahnya. CSS dan JS tidak muncul? Kamu lupa menjalankan <code>npm run build</code> sehingga folder <code>public/build</code> kosong.",
+   "### Catatan mentor",
+   "Jalur karier Laravel: <b>Backend Developer</b> di startup dan software house, <b>Full-stack Developer</b> dengan Livewire atau Inertia (React/Vue), <b>Freelancer</b> untuk toko online dan sistem informasi UMKM, sampai <b>Tech Lead</b>. Portofolio terbaik: satu aplikasi lengkap yang ter-deploy (misalnya kasir atau toko online) dengan login, API, antrean, tes Pest, dan CI di GitHub. Pertanyaan wawancara: <b>\"Apa yang kamu periksa sebelum men-deploy aplikasi Laravel ke produksi?\"</b> Jawab: <code>APP_DEBUG=false</code>, <code>APP_KEY</code> terisi, tes lulus, migrasi siap dijalankan, <code>composer install --no-dev</code>, <code>php artisan optimize</code>, aset di-build, worker antrean di-restart, dan cron scheduler terpasang."
+  ],
+  "cara": [
+   {
+    "t": "Skrip deploy setiap rilis",
+    "d": "Dijalankan di server, misalnya oleh GitHub Actions atau Forge.",
+    "code": "set -e\ncd /var/www/toko\nphp artisan down --retry=60          # mode pemeliharaan\ngit pull origin main\ncomposer install --no-dev --optimize-autoloader\nphp artisan migrate --force\nphp artisan optimize                 # cache config, route, view, event\nnpm ci && npm run build              # aset Vite\nphp artisan queue:restart            # worker memakai kode baru\nphp artisan up\n\n# crontab server (sekali saja)\n# * * * * * cd /var/www/toko && php artisan schedule:run >> /dev/null 2>&1",
+    "lang": "bash"
+   },
+   {
+    "t": "Konfigurasi .env produksi",
+    "d": "Nilai rahasia diisi langsung di server, tidak pernah di-commit.",
+    "code": "APP_NAME=\"Toko Nusantara\"\nAPP_ENV=production\nAPP_DEBUG=false\nAPP_URL=https://toko.example.com\nAPP_TIMEZONE=Asia/Jakarta\n\nDB_CONNECTION=pgsql\nDB_HOST=127.0.0.1\nDB_DATABASE=toko\nDB_USERNAME=toko\nDB_PASSWORD=isi-di-server\n\nQUEUE_CONNECTION=redis\nCACHE_STORE=redis\nSESSION_DRIVER=redis\nLOG_LEVEL=warning",
+    "lang": "bash"
+   },
+   {
+    "t": "Optimasi dan memeriksanya",
+    "d": "Coba di komputermu; optimize:clear mengembalikan ke mode pengembangan.",
+    "code": "php artisan optimize\n#    INFO  Caching framework bootstrap, configuration, and metadata.\n#\n#   config ............................................................................. 7.18ms DONE\n#   events ............................................................................. 1.00ms DONE\n#   routes ............................................................................. 8.43ms DONE\n#   views ............................................................................. 38.40ms DONE\nphp artisan about --only=cache\n#   Cache ..........................................................................................\n#   Config .................................................................................. CACHED\n#   Events .................................................................................. CACHED\n#   Routes .................................................................................. CACHED\n#   Views ................................................................................... CACHED\nphp artisan optimize:clear\n#    INFO  Clearing cached bootstrap files.\n#\n#   config ............................................................................. 1.37ms DONE\n#   cache ............................................................................. 12.38ms DONE\n#   compiled ........................................................................... 1.20ms DONE\n#   events ............................................................................. 0.83ms DONE\n#   routes ............................................................................. 1.00ms DONE\n#   views .............................................................................. 8.34ms DONE",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Daftar periksa sebelum rilis",
+    "h": [
+     "Hal",
+     "Nilai di produksi"
+    ],
+    "r": [
+     [
+      "<code>APP_ENV</code>",
+      "<code>production</code>"
+     ],
+     [
+      "<code>APP_DEBUG</code>",
+      "<code>false</code>"
+     ],
+     [
+      "<code>composer install</code>",
+      "<code>--no-dev --optimize-autoloader</code>"
+     ],
+     [
+      "<code>php artisan optimize</code>",
+      "Dijalankan setiap rilis"
+     ],
+     [
+      "Worker antrean",
+      "Supervisor atau Horizon, <code>queue:restart</code> setelah rilis"
+     ],
+     [
+      "Scheduler",
+      "Cron <code>schedule:run</code> setiap menit"
+     ],
+     [
+      "Folder yang bisa ditulis",
+      "<code>storage/</code> dan <code>bootstrap/cache/</code>"
+     ]
+    ]
+   }
+  ]
+ }
+}
