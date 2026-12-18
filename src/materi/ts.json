@@ -1,0 +1,2119 @@
+{
+ "ts-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kompiler TypeScript (<code>tsc</code>) bekerja dalam beberapa tahap: <b>parser</b> mengubah teks kode menjadi pohon sintaks (AST), <b>binder</b> mencatat setiap nama (variabel, fungsi) dan tempat ia dideklarasikan, <b>checker</b> menghitung tipe setiap ekspresi lalu membandingkannya dengan yang diharapkan, dan <b>emitter</b> menulis file JavaScript dengan semua anotasi tipe dibuang. Karena tipe dibuang, TypeScript <b>tidak menambah pemeriksaan apa pun saat program berjalan</b>. Semua jaminannya terjadi di editor dan saat kompilasi.",
+   "Editor seperti VS Code menjalankan *language server* TypeScript di latar belakang. Itulah yang memberi garis merah, autocomplete, dan fitur \"rename symbol\" bahkan di file JavaScript biasa.",
+   "### Praktik terbaik di industri",
+   "Hampir semua proyek frontend baru (React, Vue, Next.js, Angular) dan banyak backend Node.js memakai TypeScript sebagai bawaan. Proyek lama dimigrasi <b>bertahap</b>: aktifkan <code>allowJs</code>, ubah satu file <code>.js</code> menjadi <code>.ts</code> setiap kali disentuh, dan nyalakan <code>strict</code> sedini mungkin. Tim biasanya menjalankan <code>tsc --noEmit</code> di CI agar pull request dengan error tipe tidak bisa di-merge.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira TypeScript memvalidasi data dari luar (input form, respons API) saat runtime; tidak, data itu tetap harus diperiksa sendiri (dibahas di pelajaran 5-3). Mengabaikan pesan error karena panjang; baca dari <b>baris terakhir</b> pesan, biasanya di situ inti masalahnya, misalnya \"Type 'string' is not assignable to type 'number'\". Arahkan kursor ke variabel di VS Code untuk melihat tipe yang ditebak TypeScript.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara frontend yang sangat umum: <b>\"Kenapa memakai TypeScript?\"</b> Jawaban yang kuat: bug tertangkap lebih awal, refactor lebih aman di kode besar, dan tipe menjadi dokumentasi yang selalu benar. Sebut juga kelemahannya: ada tahap build dan kurva belajar."
+  ],
+  "cara": [
+   {
+    "t": "Tipe mencegah salah kirim argumen",
+    "d": "Coba hapus tanda komentar di baris terakhir untuk melihat error kompilasi.",
+    "code": "function totalHarga(harga: number, jumlah: number): number {\n  return harga * jumlah;\n}\n\nconsole.log(totalHarga(85000, 2));\n// console.log(totalHarga(\"85000\", 2));",
+    "lang": "ts"
+   },
+   {
+    "t": "Salah ketik nama properti tertangkap",
+    "d": "TypeScript tahu bentuk objek produk dari nilainya.",
+    "code": "const produk = { nama: \"Kopi Gayo\", harga: 85000, stok: 40 };\n\nconsole.log(produk.nama, produk.harga);\n// console.log(produk.hrga);   // error: Property 'hrga' does not exist",
+    "lang": "ts"
+   },
+   {
+    "t": "Yang tersisa setelah kompilasi",
+    "d": "Anotasi tipe dibuang; inilah JavaScript yang sebenarnya dijalankan.",
+    "code": "// Kode TypeScript:\n//   function diskon(harga: number, persen: number): number {\n//     return harga - (harga * persen) / 100;\n//   }\n// Hasil kompilasi (JavaScript):\nfunction diskon(harga, persen) {\n  return harga - (harga * persen) / 100;\n}\nconsole.log(diskon(85000, 10));",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "TypeScript lawan JavaScript",
+    "h": [
+     "",
+     "JavaScript",
+     "TypeScript"
+    ],
+    "r": [
+     [
+      "Kapan error tipe ketahuan",
+      "saat program berjalan",
+      "saat menulis kode dan kompilasi"
+     ],
+     [
+      "Butuh tahap build",
+      "tidak",
+      "ya (atau runtime yang membuang tipe)"
+     ],
+     [
+      "Autocomplete dan refactor",
+      "terbatas",
+      "akurat"
+     ],
+     [
+      "Berjalan di browser",
+      "langsung",
+      "setelah dikompilasi ke JavaScript"
+     ]
+    ]
+   },
+   {
+    "c": "Tahapan kompiler",
+    "h": [
+     "Tahap",
+     "Tugas"
+    ],
+    "r": [
+     [
+      "Parser",
+      "teks kode menjadi pohon sintaks (AST)"
+     ],
+     [
+      "Binder",
+      "mencatat nama dan tempat deklarasinya"
+     ],
+     [
+      "Checker",
+      "menghitung dan membandingkan tipe, menghasilkan error"
+     ],
+     [
+      "Emitter",
+      "menulis JavaScript tanpa anotasi tipe"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>tsc</code> membaca <code>tsconfig.json</code> untuk tahu file mana yang diperiksa (<code>include</code>), seberapa ketat pemeriksaannya (<code>strict</code>), dan JavaScript versi berapa yang dihasilkan (<code>target</code>). Alat seperti <b>tsx</b>, <b>esbuild</b>, <b>Vite</b>, dan Node 22 ke atas hanya <b>membuang tipe</b> tanpa memeriksanya, sehingga jauh lebih cepat. Akibatnya, kode dengan error tipe tetap bisa berjalan di alat-alat itu. Pemeriksaan tipe tetap harus dijalankan terpisah dengan <code>tsc --noEmit</code>.",
+   "### Praktik terbaik di industri",
+   "Pasang TypeScript per proyek sebagai *devDependency*, bukan global, agar semua anggota tim memakai versi yang sama. Selalu aktifkan <code>\"strict\": true</code> sejak hari pertama; menyalakannya belakangan di proyek besar sangat melelahkan. Tambahkan skrip <code>\"typecheck\": \"tsc --noEmit\"</code> di <code>package.json</code> dan jalankan di CI. Untuk proyek baru, pakai template resmi (<code>npm create vite@latest</code>, <code>create-next-app</code>) yang sudah membawa tsconfig yang baik.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memasang <code>typescript</code> secara global lalu bingung karena versinya berbeda dengan rekan. Program jalan dengan tsx padahal ada error tipe, karena tsx tidak memeriksa tipe. Error \"Cannot find module\" sering karena <code>module</code>/<code>moduleResolution</code> di tsconfig tidak cocok dengan cara proyek mengimpor; untuk Node modern pakai <code>NodeNext</code>, untuk proyek dengan bundler pakai <code>Bundler</code>. Jalankan <code>npx tsc --showConfig</code> untuk melihat konfigurasi akhir yang benar-benar dipakai.",
+   "### Catatan mentor",
+   "Pelajari opsi tsconfig sedikit demi sedikit; kamu tidak perlu hafal semuanya. Yang wajib dipahami: <code>strict</code>, <code>target</code>, <code>module</code>, <code>outDir</code>, <code>include</code>. Pertanyaan wawancara: <b>\"Apa beda tsc dan esbuild/tsx?\"</b> tsc memeriksa tipe, esbuild/tsx hanya membuang tipe dengan cepat."
+  ],
+  "cara": [
+   {
+    "t": "Mulai proyek TypeScript",
+    "d": null,
+    "code": "mkdir toko-ts && cd toko-ts\nnpm init -y\nnpm install -D typescript tsx @types/node\nnpx tsc --init",
+    "lang": "bash"
+   },
+   {
+    "t": "Atur tsconfig.json",
+    "d": "Konfigurasi ketat yang umum untuk proyek Node.",
+    "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"strict\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \"src\",\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src\"]\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Tambah skrip di package.json",
+    "d": "Periksa tipe, jalankan saat belajar, dan build untuk produksi.",
+    "code": "{\n  \"scripts\": {\n    \"dev\": \"tsx watch src/main.ts\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"build\": \"tsc\",\n    \"start\": \"node dist/main.js\"\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Alur kerja sehari-hari",
+    "d": null,
+    "code": "npm run dev         # jalankan ulang otomatis saat file disimpan\nnpm run typecheck   # pastikan tidak ada error tipe sebelum commit\nnpm run build       # hasilkan dist/*.js\nnpm start",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Opsi tsconfig yang wajib dipahami",
+    "h": [
+     "Opsi",
+     "Arti",
+     "Nilai umum"
+    ],
+    "r": [
+     [
+      "<code>strict</code>",
+      "menyalakan semua pemeriksaan ketat",
+      "<code>true</code>"
+     ],
+     [
+      "<code>target</code>",
+      "versi JavaScript keluaran",
+      "<code>ES2022</code>"
+     ],
+     [
+      "<code>module</code> / <code>moduleResolution</code>",
+      "sistem modul dan cara mencari file impor",
+      "<code>NodeNext</code> (Node), <code>Bundler</code> (Vite/Next)"
+     ],
+     [
+      "<code>outDir</code> / <code>rootDir</code>",
+      "folder hasil dan folder sumber",
+      "<code>dist</code> / <code>src</code>"
+     ],
+     [
+      "<code>noEmit</code>",
+      "hanya periksa, tidak menulis file",
+      "dipakai di skrip typecheck"
+     ]
+    ]
+   },
+   {
+    "c": "Alat menjalankan TypeScript",
+    "h": [
+     "Alat",
+     "Periksa tipe",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>tsc</code>",
+      "ya",
+      "pemeriksaan dan build resmi"
+     ],
+     [
+      "<code>tsx</code> / <code>ts-node</code>",
+      "tidak / opsional",
+      "menjalankan file .ts langsung saat belajar"
+     ],
+     [
+      "Vite, esbuild, SWC",
+      "tidak",
+      "build cepat proyek frontend"
+     ],
+     [
+      "Node 22+ (<code>--experimental-strip-types</code>)",
+      "tidak",
+      "menjalankan .ts tanpa alat tambahan"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat kamu menulis <code>let stok = 40</code>, checker menebak tipenya dari nilai awal (<b>type inference</b>) dan mencatat <code>stok: number</code>. Untuk <code>const nama = \"Kopi\"</code>, tipenya lebih sempit, yaitu literal <code>\"Kopi\"</code>, karena const tidak bisa diubah. <code>number</code> di TypeScript sama dengan number di JavaScript: bilangan desimal 64-bit (IEEE 754), sehingga bilangan bulat hanya aman sampai <code>Number.MAX_SAFE_INTEGER</code> (sekitar 9 kuadriliun). Di atas itu, pakai <code>bigint</code> dengan akhiran <code>n</code>.",
+   "Tuple seperti <code>[string, number]</code> sebenarnya array JavaScript biasa. Bedanya hanya di checker: ia mengingat panjang dan tipe setiap posisi.",
+   "### Praktik terbaik di industri",
+   "Biarkan TypeScript menebak tipe variabel lokal; tulis anotasi di <b>batas</b> kode, yaitu parameter fungsi, nilai kembalian fungsi publik, dan data dari luar. Kode jadi ringkas tanpa kehilangan keamanan. Pakai tuple hanya untuk pasangan pendek yang urutannya jelas (seperti <code>useState</code> di React yang mengembalikan <code>[nilai, setNilai]</code>); untuk data lebih dari dua atau tiga bagian, pakai objek dengan nama properti.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat array kosong tanpa tipe (<code>const daftar = []</code>) sehingga tipenya tidak jelas; tulis <code>const daftar: string[] = []</code>. Menghitung uang dengan number desimal dan mendapat <code>0.1 + 0.2 = 0.30000000000000004</code>; simpan uang dalam satuan rupiah bulat. Mencampur <code>bigint</code> dan <code>number</code> dalam satu operasi menghasilkan error; ubah salah satunya dulu dengan <code>BigInt(x)</code> atau <code>Number(x)</code>.",
+   "### Catatan mentor",
+   "Arahkan kursor ke variabel di editor untuk melihat tipe hasil tebakan. Kebiasaan kecil ini mempercepat belajarmu. Pertanyaan wawancara: <b>\"Apa itu type inference?\"</b> dan <b>\"Apa beda array dan tuple?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Biarkan TypeScript menebak",
+    "d": "Hanya tulis tipe jika tebakan tidak cukup.",
+    "code": "let stok = 40;\nconst nama = \"Kopi Gayo\";\nlet aktif = true;\n\nstok = stok - 2;\nconsole.log(nama, stok, aktif);\n// stok = \"habis\";   // error: Type 'string' is not assignable to type 'number'.",
+    "lang": "ts"
+   },
+   {
+    "t": "Array bertipe",
+    "d": "Array kosong butuh anotasi agar isinya jelas.",
+    "code": "const kategori: string[] = [];\nkategori.push(\"Minuman\");\nkategori.push(\"Camilan\");\n\nconst harga: number[] = [85000, 25000, 15000];\nlet total = 0;\nfor (const h of harga) {\n  total += h;\n}\nconsole.log(kategori, total);\n// kategori.push(10);   // error: number bukan string",
+    "lang": "ts"
+   },
+   {
+    "t": "Tuple untuk pasangan nilai",
+    "d": "Panjang dan tipe setiap posisi tetap.",
+    "code": "const item: [string, number] = [\"Teh Melati\", 25000];\nconst [namaProduk, hargaProduk] = item;\n\nconsole.log(namaProduk.toUpperCase(), hargaProduk * 2);\n// const salah: [string, number] = [25000, \"Teh\"];   // error: urutan tipe salah",
+    "lang": "ts"
+   },
+   {
+    "t": "bigint untuk bilangan sangat besar",
+    "d": "number kehilangan presisi di atas MAX_SAFE_INTEGER.",
+    "code": "const batas = Number.MAX_SAFE_INTEGER;\nconsole.log(batas + 1 === batas + 2);\n\nconst besar: bigint = 9007199254740991n;\nconsole.log(besar + 1n, besar + 2n);",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe primitif",
+    "h": [
+     "Tipe",
+     "Contoh nilai",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "<code>string</code>",
+      "<code>\"Kopi\"</code>",
+      "teks"
+     ],
+     [
+      "<code>number</code>",
+      "<code>85000</code>, <code>0.5</code>",
+      "bulat dan desimal, aman sampai sekitar 9 × 10¹⁵"
+     ],
+     [
+      "<code>boolean</code>",
+      "<code>true</code>, <code>false</code>",
+      ""
+     ],
+     [
+      "<code>bigint</code>",
+      "<code>9007199254740993n</code>",
+      "bilangan bulat tanpa batas, tidak bisa dicampur number"
+     ],
+     [
+      "<code>null</code> / <code>undefined</code>",
+      "<code>null</code>, <code>undefined</code>",
+      "dengan <code>strict</code>, harus ditulis eksplisit di tipe"
+     ],
+     [
+      "<code>symbol</code>",
+      "<code>Symbol(\"id\")</code>",
+      "kunci unik, jarang dipakai langsung"
+     ]
+    ]
+   },
+   {
+    "c": "Array lawan tuple",
+    "h": [
+     "",
+     "Array `string[]`",
+     "Tuple `[string, number]`"
+    ],
+    "r": [
+     [
+      "Panjang",
+      "bebas",
+      "tetap"
+     ],
+     [
+      "Tipe per posisi",
+      "sama semua",
+      "boleh berbeda"
+     ],
+     [
+      "Contoh",
+      "daftar kategori",
+      "pasangan nama dan harga"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "TypeScript memakai <b>structural typing</b>: dua tipe dianggap cocok jika <b>bentuknya</b> cocok, bukan karena namanya sama. Objek apa pun yang punya <code>nama: string</code> dan <code>harga: number</code> bisa dipakai sebagai <code>Produk</code>, walaupun tidak pernah dideklarasikan sebagai Produk. Pengecualian kecil: objek literal yang langsung ditulis diperiksa lebih ketat (*excess property check*), sehingga properti salah ketik langsung ketahuan.",
+   "<code>type</code> hanya memberi <b>nama</b> untuk sebuah tipe; ia hilang total setelah kompilasi. <code>enum</code> berbeda: ia menghasilkan objek JavaScript sungguhan saat runtime. Karena itu banyak tim memilih union literal (<code>\"baru\" | \"dikirim\"</code>) yang tidak meninggalkan kode apa pun.",
+   "### Praktik terbaik di industri",
+   "Pakai <b>union literal</b> untuk status dan pilihan tetap, misalnya <code>type Status = \"baru\" | \"dikirim\" | \"selesai\"</code>; autocomplete-nya bagus dan nilainya terbaca jelas di log atau database. Tandai properti yang tidak boleh berubah dengan <code>readonly</code>, terutama id dan data konfigurasi. Pakai <code>?:</code> hanya untuk properti yang benar-benar boleh tidak ada, lalu tangani kasus kosongnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa bahwa properti opsional bisa <code>undefined</code>, lalu langsung memanggil methodnya; TypeScript akan protes \"possibly undefined\", jadi periksa dulu atau beri nilai bawaan dengan <code>??</code>. Mengira <code>readonly</code> mencegah perubahan saat runtime; ia hanya pemeriksaan kompilasi. Enum angka (<code>enum Level { Rendah, Tinggi }</code>) menerima angka sembarang di versi lama TypeScript; pakai enum string atau union literal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu structural typing?\"</b> Beri contoh: fungsi yang menerima <code>{ nama: string }</code> juga menerima objek pelanggan yang punya properti lebih banyak. Pertanyaan lanjutan: <b>\"Enum atau union literal?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Type alias untuk bentuk objek",
+    "d": null,
+    "code": "type Produk = {\n  id: number;\n  nama: string;\n  harga: number;\n};\n\nconst kopi: Produk = { id: 1, nama: \"Kopi Gayo\", harga: 85000 };\nconsole.log(kopi.nama, kopi.harga);\n// const teh: Produk = { id: 2, nama: \"Teh\", hrga: 25000 };   // error: 'hrga' tidak dikenal",
+    "lang": "ts"
+   },
+   {
+    "t": "Opsional dan readonly",
+    "d": "diskon boleh tidak ada; id tidak boleh diubah.",
+    "code": "type Produk = {\n  readonly id: number;\n  nama: string;\n  harga: number;\n  diskon?: number;\n};\n\nconst teh: Produk = { id: 2, nama: \"Teh Melati\", harga: 25000 };\nconst potongan = teh.diskon ?? 0;\nconsole.log(teh.nama, teh.harga - potongan);\n// teh.id = 99;   // error: id bersifat readonly",
+    "lang": "ts"
+   },
+   {
+    "t": "Union literal untuk status",
+    "d": "Hanya tiga nilai yang diterima.",
+    "code": "type Status = \"baru\" | \"dikirim\" | \"selesai\";\n\nfunction label(s: Status): string {\n  if (s === \"baru\") return \"Menunggu diproses\";\n  if (s === \"dikirim\") return \"Dalam perjalanan\";\n  return \"Sudah diterima\";\n}\n\nconsole.log(label(\"dikirim\"));\n// label(\"hilang\");   // error: \"hilang\" bukan Status",
+    "lang": "ts"
+   },
+   {
+    "t": "Enum dan objek JavaScript yang dihasilkannya",
+    "d": "Enum string tetap ada saat runtime.",
+    "code": "enum Kurir {\n  JNE = \"JNE\",\n  JNT = \"J&T\",\n  SiCepat = \"SICEPAT\",\n}\n\nconst pilihan: Kurir = Kurir.JNT;\nconsole.log(pilihan);\nconsole.log(Object.values(Kurir));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat membentuk tipe objek",
+    "h": [
+     "Alat",
+     "Contoh",
+     "Arti"
+    ],
+    "r": [
+     [
+      "Type alias",
+      "<code>type Produk = { ... }</code>",
+      "memberi nama pada sebuah tipe"
+     ],
+     [
+      "Properti opsional",
+      "<code>diskon?: number</code>",
+      "boleh tidak ada (bernilai undefined)"
+     ],
+     [
+      "readonly",
+      "<code>readonly id: number</code>",
+      "tidak boleh diubah setelah dibuat"
+     ],
+     [
+      "Union literal",
+      "<code>\"baru\" | \"selesai\"</code>",
+      "hanya nilai-nilai tertentu"
+     ],
+     [
+      "Enum",
+      "<code>enum Kurir { JNE = \"JNE\" }</code>",
+      "kumpulan konstanta bernama, ada saat runtime"
+     ]
+    ]
+   },
+   {
+    "c": "Enum lawan union literal",
+    "h": [
+     "",
+     "Enum",
+     "Union literal"
+    ],
+    "r": [
+     [
+      "Kode JavaScript yang dihasilkan",
+      "ada (objek)",
+      "tidak ada"
+     ],
+     [
+      "Bisa di-loop",
+      "ya, <code>Object.values</code>",
+      "tidak langsung"
+     ],
+     [
+      "Gaya yang banyak dipakai di proyek modern",
+      "lebih jarang",
+      "lebih sering"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>any</code> mematikan pemeriksaan tipe: nilai bertipe any boleh dipakai dengan cara apa pun, dan sifat itu <b>menular</b> ke setiap nilai yang diturunkan darinya. <code>unknown</code> adalah kebalikannya yang aman: nilai apa pun boleh masuk, tetapi kamu tidak boleh memakainya sebelum mempersempit tipenya dengan pemeriksaan seperti <code>typeof</code>. <code>never</code> adalah tipe tanpa nilai sama sekali, dipakai untuk fungsi yang tidak pernah selesai normal (selalu melempar error) dan untuk menandai cabang kode yang mustahil tercapai. <code>void</code> berarti fungsi tidak mengembalikan nilai yang berguna.",
+   "### Praktik terbaik di industri",
+   "Aturan tim yang umum: **dilarang <code>any</code>** (aktifkan aturan ESLint <code>@typescript-eslint/no-explicit-any</code>). Untuk data dari luar seperti <code>JSON.parse</code> atau respons API, terima sebagai <code>unknown</code>, lalu periksa. Jika terpaksa memakai any saat migrasi dari JavaScript, beri komentar alasannya agar bisa dibersihkan nanti. Nyalakan <code>noImplicitAny</code> (sudah termasuk dalam <code>strict</code>) supaya parameter tanpa tipe tidak diam-diam menjadi any.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>any</code> agar error hilang; error-nya pindah ke runtime dan jauh lebih sulit dilacak. Lupa bahwa <code>JSON.parse</code> mengembalikan any, sehingga salah ketik properti tidak ketahuan. Menulis fungsi bertipe <code>never</code> yang ternyata bisa selesai normal; TypeScript akan menolak. Jika kamu melihat error \"Object is of type 'unknown'\", artinya kamu harus memeriksa tipenya dulu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara yang sangat sering: <b>\"Apa beda any dan unknown?\"</b> Jawaban singkat: any mematikan pemeriksaan, unknown memaksa kamu memeriksa dulu. Sebut contoh JSON dari API."
+  ],
+  "cara": [
+   {
+    "t": "any menular dan berbahaya",
+    "d": "Kode ini lolos kompilasi tetapi error saat berjalan.",
+    "code": "const data: any = JSON.parse('{\"nama\": \"Kopi Gayo\"}');\nconst hasil = data.harga.toFixed(0);   // tidak ada error kompilasi\nconsole.log(hasil);",
+    "lang": "ts"
+   },
+   {
+    "t": "unknown memaksa pemeriksaan",
+    "d": "Nilai baru boleh dipakai setelah tipenya dipastikan.",
+    "code": "const data: unknown = JSON.parse('{\"nama\": \"Kopi Gayo\", \"harga\": 85000}');\n\nif (typeof data === \"object\" && data !== null && \"harga\" in data) {\n  const harga = data.harga;\n  if (typeof harga === \"number\") {\n    console.log(\"Harga:\", harga.toLocaleString(\"id-ID\"));\n  }\n}\n// data.harga;   // error: 'data' is of type 'unknown'.",
+    "lang": "ts"
+   },
+   {
+    "t": "void untuk fungsi tanpa nilai kembali",
+    "d": null,
+    "code": "function catatLog(pesan: string): void {\n  console.log(\"[LOG]\", pesan);\n}\n\ncatatLog(\"Pesanan 101 dibuat\");",
+    "lang": "ts"
+   },
+   {
+    "t": "never untuk yang tidak pernah selesai",
+    "d": "Fungsi ini selalu melempar error.",
+    "code": "function gagal(pesan: string): never {\n  throw new Error(pesan);\n}\n\nfunction hargaValid(h: number): number {\n  if (h <= 0) gagal(\"Harga harus positif\");\n  return h;\n}\n\nconsole.log(hargaValid(85000));\ntry {\n  hargaValid(-5);\n} catch (e) {\n  console.log(\"Tertangkap:\", (e instanceof Error) ? e.message : e);\n}",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Empat tipe khusus",
+    "h": [
+     "Tipe",
+     "Boleh diisi",
+     "Boleh dipakai langsung",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>any</code>",
+      "apa saja",
+      "ya, tanpa pemeriksaan",
+      "hindari; hanya saat migrasi darurat"
+     ],
+     [
+      "<code>unknown</code>",
+      "apa saja",
+      "tidak, periksa dulu",
+      "data dari luar (JSON, API, input)"
+     ],
+     [
+      "<code>void</code>",
+      "tidak ada nilai berguna",
+      "",
+      "fungsi yang hanya melakukan aksi"
+     ],
+     [
+      "<code>never</code>",
+      "tidak ada nilai",
+      "",
+      "fungsi yang selalu melempar, cabang mustahil"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Untuk fungsi, checker memeriksa dua arah: setiap <b>pemanggilan</b> harus mengirim argumen yang cocok dengan tipe parameter, dan setiap <code>return</code> di dalam fungsi harus cocok dengan tipe kembalian. Jika kamu tidak menulis tipe kembalian, TypeScript menebaknya dari semua <code>return</code>. Tipe fungsi seperti <code>(a: number, b: number) =&gt; number</code> menjelaskan <b>bentuk</b> fungsi; nama parameter di dalamnya hanya dokumentasi, yang dicocokkan hanya urutan dan tipe.",
+   "### Praktik terbaik di industri",
+   "Selalu beri tipe parameter. Tulis tipe kembalian secara eksplisit untuk fungsi yang diekspor atau dipakai banyak tempat; perubahan tidak sengaja di dalam fungsi langsung ketahuan di tempat itu, bukan di seratus tempat pemanggil. Pakai objek parameter (<code>{ harga, jumlah, diskon }</code>) jika parameter lebih dari tiga, agar pemanggil tidak salah urutan. Beri nilai bawaan untuk parameter opsional.",
+   "### Kesalahan umum dan cara men-debug",
+   "Parameter opsional (<code>x?</code>) diletakkan sebelum parameter wajib; TypeScript menolak. Lupa bahwa parameter opsional bisa <code>undefined</code> di dalam fungsi. Fungsi dengan banyak cabang <code>return</code> yang mengembalikan tipe berbeda-beda sehingga tipe tebakannya menjadi union yang membingungkan; tulis tipe kembalian agar error muncul di cabang yang salah.",
+   "### Catatan mentor",
+   "Jika error muncul di tempat pemanggilan, baca pesan \"Argument of type X is not assignable to parameter of type Y\": X adalah yang kamu kirim, Y yang diminta. Pertanyaan wawancara: <b>\"Apa beda parameter opsional dan parameter dengan nilai bawaan?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Parameter dan nilai kembali bertipe",
+    "d": null,
+    "code": "function hitungTotal(harga: number, jumlah: number): number {\n  return harga * jumlah;\n}\n\nconst total = hitungTotal(25000, 3);\nconsole.log(total);\n// hitungTotal(25000);   // error: Expected 2 arguments, but got 1.",
+    "lang": "ts"
+   },
+   {
+    "t": "Parameter opsional dan nilai bawaan",
+    "d": null,
+    "code": "function hargaAkhir(harga: number, diskonPersen = 0, ongkir?: number): number {\n  const setelahDiskon = harga - (harga * diskonPersen) / 100;\n  return setelahDiskon + (ongkir ?? 0);\n}\n\nconsole.log(hargaAkhir(100000));\nconsole.log(hargaAkhir(100000, 10));\nconsole.log(hargaAkhir(100000, 10, 15000));",
+    "lang": "ts"
+   },
+   {
+    "t": "Tipe fungsi sebagai kontrak",
+    "d": "Variabel hanya boleh diisi fungsi dengan bentuk yang sama.",
+    "code": "type HitungOngkir = (beratKg: number, kota: string) => number;\n\nconst ongkirReguler: HitungOngkir = (berat, kota) => {\n  const dasar = kota === \"Jakarta\" ? 9000 : 15000;\n  return dasar * Math.ceil(berat);\n};\n\nconsole.log(ongkirReguler(1.5, \"Jakarta\"));\nconsole.log(ongkirReguler(2, \"Medan\"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Objek parameter untuk banyak argumen",
+    "d": "Pemanggil menulis nama, jadi tidak tertukar urutan.",
+    "code": "function buatPesanan(data: { pelanggan: string; produk: string; jumlah: number; catatan?: string }): string {\n  const catatan = data.catatan ? ` (${data.catatan})` : \"\";\n  return `${data.pelanggan} memesan ${data.jumlah} ${data.produk}${catatan}`;\n}\n\nconsole.log(buatPesanan({ pelanggan: \"Andi\", produk: \"Kopi Gayo\", jumlah: 2 }));\nconsole.log(buatPesanan({ produk: \"Teh\", jumlah: 1, pelanggan: \"Budi\", catatan: \"kirim pagi\" }));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk parameter",
+    "h": [
+     "Bentuk",
+     "Contoh",
+     "Arti"
+    ],
+    "r": [
+     [
+      "Wajib",
+      "<code>harga: number</code>",
+      "harus dikirim"
+     ],
+     [
+      "Opsional",
+      "<code>ongkir?: number</code>",
+      "boleh tidak dikirim, nilainya undefined"
+     ],
+     [
+      "Nilai bawaan",
+      "<code>diskon = 0</code>",
+      "dipakai jika tidak dikirim, tipenya ditebak dari nilai"
+     ],
+     [
+      "Rest",
+      "<code>...harga: number[]</code>",
+      "jumlah argumen bebas, dikumpulkan jadi array"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Overload</b> adalah beberapa <b>tanda tangan</b> (signature) untuk satu fungsi, ditulis tanpa badan, diikuti satu <b>implementasi</b> yang menangani semua kasus. Saat fungsi dipanggil, checker mencoba setiap tanda tangan dari atas ke bawah dan memakai yang pertama cocok untuk menentukan tipe hasil. Tanda tangan implementasi sendiri <b>tidak terlihat</b> dari luar. Setelah kompilasi, hanya implementasinya yang tersisa sebagai satu fungsi JavaScript biasa.",
+   "### Praktik terbaik di industri",
+   "Overload berguna saat tipe <b>hasil</b> bergantung pada tipe <b>masukan</b>, misalnya <code>cari(id: number)</code> mengembalikan satu produk sedangkan <code>cari(nama: string)</code> mengembalikan banyak produk. Jika hasilnya sama untuk semua masukan, cukup pakai parameter union, lebih sederhana. Urutkan tanda tangan dari yang paling spesifik ke yang paling umum. Banyak library populer seperti <code>document.createElement</code> memakai overload, jadi kamu akan sering membacanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa bahwa implementasi harus kompatibel dengan <b>semua</b> tanda tangan; biasanya parameternya ditulis sebagai union. Menaruh tanda tangan umum di atas sehingga yang spesifik tidak pernah terpakai. Pesan error \"No overload matches this call\" mencantumkan percobaan setiap tanda tangan; baca bagian terakhir untuk tanda tangan yang paling mendekati.",
+   "### Catatan mentor",
+   "Overload jarang ditulis di kode aplikasi sehari-hari, tetapi sangat sering dibaca di file definisi library. Pertanyaan wawancara: <b>\"Kapan memakai overload, kapan union?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Hasil bergantung pada masukan",
+    "d": "Angka mengembalikan satu nama; teks mengembalikan daftar.",
+    "code": "const katalog = [\"Kopi Gayo\", \"Teh Melati\", \"Kopi Toraja\"];\n\nfunction cari(id: number): string;\nfunction cari(kata: string): string[];\nfunction cari(x: number | string): string | string[] {\n  if (typeof x === \"number\") return katalog[x] ?? \"tidak ada\";\n  return katalog.filter((n) => n.toLowerCase().includes(x.toLowerCase()));\n}\n\nconst satu = cari(1);\nconst banyak = cari(\"kopi\");\nconsole.log(satu.toUpperCase());\nconsole.log(banyak.length, banyak);",
+    "lang": "ts"
+   },
+   {
+    "t": "Overload untuk format tanggal",
+    "d": null,
+    "code": "function formatTanggal(t: Date): string;\nfunction formatTanggal(tahun: number, bulan: number, hari: number): string;\nfunction formatTanggal(a: Date | number, bulan?: number, hari?: number): string {\n  const t = typeof a === \"number\" ? new Date(a, (bulan ?? 1) - 1, hari ?? 1) : a;\n  return t.toLocaleDateString(\"id-ID\", { day: \"numeric\", month: \"long\", year: \"numeric\" });\n}\n\nconsole.log(formatTanggal(new Date(2024, 7, 17)));\nconsole.log(formatTanggal(2024, 8, 17));\n// formatTanggal(2024, 8);   // error: tidak ada tanda tangan dengan 2 argumen",
+    "lang": "ts"
+   },
+   {
+    "t": "Cukup union jika hasilnya sama",
+    "d": "Tidak perlu overload di sini.",
+    "code": "function rupiah(nilai: number | string): string {\n  const angka = typeof nilai === \"string\" ? Number(nilai) : nilai;\n  return \"Rp\" + angka.toLocaleString(\"id-ID\");\n}\n\nconsole.log(rupiah(85000));\nconsole.log(rupiah(\"125000\"));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Overload lawan union",
+    "h": [
+     "",
+     "Overload",
+     "Parameter union"
+    ],
+    "r": [
+     [
+      "Tipe hasil",
+      "berbeda sesuai masukan",
+      "sama"
+     ],
+     [
+      "Jumlah kode",
+      "lebih banyak",
+      "lebih sedikit"
+     ],
+     [
+      "Kapan dipakai",
+      "<code>cari(id)</code> lawan <code>cari(nama)</code>",
+      "<code>rupiah(number | string)</code>"
+     ],
+     [
+      "Setelah kompilasi",
+      "satu fungsi",
+      "satu fungsi"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Fungsi orde tinggi menerima atau mengembalikan fungsi lain. Saat kamu menulis <code>daftar.map((p) =&gt; p.harga)</code>, kamu tidak memberi tipe untuk <code>p</code>, tetapi TypeScript tetap tahu tipenya. Mekanisme ini disebut <b>contextual typing</b>: checker melihat tipe parameter yang diharapkan <code>map</code>, lalu menurunkan tipe <code>p</code> dari situ. Hal yang sama terjadi pada <code>filter</code>, <code>reduce</code>, <code>forEach</code>, <code>addEventListener</code>, dan callback buatanmu sendiri.",
+   "### Praktik terbaik di industri",
+   "Tulis tipe callback di parameter fungsi buatanmu, lalu biarkan pemanggil menikmati contextual typing tanpa menulis tipe lagi. Untuk callback yang hasilnya tidak dipakai, tipe <code>void</code> di kontrak membuat pemanggil bebas mengirim fungsi yang mengembalikan apa saja. Di <code>reduce</code>, beri nilai awal dengan tipe yang jelas (misalnya <code>0</code> atau objek bertipe), karena dari situlah tipe akumulator ditentukan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>reduce</code> tanpa nilai awal pada array kosong melempar error saat runtime. Nilai awal <code>{}</code> membuat akumulator bertipe objek kosong sehingga properti tidak bisa ditambahkan; beri anotasi pada nilai awal. Mengoper method objek sebagai callback (<code>daftar.forEach(keranjang.tambah)</code>) membuat <code>this</code> hilang; bungkus dengan arrow function.",
+   "### Catatan mentor",
+   "map, filter, dan reduce adalah tiga fungsi yang paling sering muncul di tes coding frontend. Latih menulisnya dengan tipe. Pertanyaan wawancara: <b>\"Hitung total harga keranjang dengan reduce.\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Contextual typing di map dan filter",
+    "d": "Tipe p ditebak dari array produk.",
+    "code": "const produk = [\n  { nama: \"Kopi Gayo\", harga: 85000, stok: 40 },\n  { nama: \"Teh Melati\", harga: 25000, stok: 0 },\n  { nama: \"Madu Hutan\", harga: 120000, stok: 15 },\n];\n\nconst tersedia = produk.filter((p) => p.stok > 0);\nconst namaHarga = tersedia.map((p) => `${p.nama}: ${p.harga}`);\nconsole.log(namaHarga);",
+    "lang": "ts"
+   },
+   {
+    "t": "reduce dengan nilai awal bertipe",
+    "d": "Tipe akumulator ditentukan dari nilai awal.",
+    "code": "const keranjang = [\n  { nama: \"Kopi Gayo\", harga: 85000, jumlah: 2 },\n  { nama: \"Keripik\", harga: 15000, jumlah: 3 },\n];\n\nconst total = keranjang.reduce((jumlah, item) => jumlah + item.harga * item.jumlah, 0);\n\nconst awal: { [nama: string]: number } = {};\nconst perNama = keranjang.reduce((hasil, item) => {\n  hasil[item.nama] = item.jumlah;\n  return hasil;\n}, awal);\nconsole.log(total, perNama);",
+    "lang": "ts"
+   },
+   {
+    "t": "Fungsi menerima callback bertipe",
+    "d": "Pemanggil tidak perlu menulis tipe lagi.",
+    "code": "type Produk = { nama: string; harga: number };\n\nfunction terapkanDiskon(daftar: Produk[], hitung: (harga: number) => number): Produk[] {\n  return daftar.map((p) => ({ nama: p.nama, harga: hitung(p.harga) }));\n}\n\nconst daftar: Produk[] = [{ nama: \"Kopi\", harga: 85000 }, { nama: \"Teh\", harga: 25000 }];\nconsole.log(terapkanDiskon(daftar, (h) => h * 0.9));\nconsole.log(terapkanDiskon(daftar, (h) => h - 5000));",
+    "lang": "ts"
+   },
+   {
+    "t": "Fungsi mengembalikan fungsi",
+    "d": "Membuat penghitung diskon dengan persen tetap.",
+    "code": "function buatDiskon(persen: number): (harga: number) => number {\n  return (harga) => harga - (harga * persen) / 100;\n}\n\nconst diskonLebaran = buatDiskon(20);\nconst diskonMember = buatDiskon(5);\nconsole.log(diskonLebaran(100000), diskonMember(100000));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi array yang paling sering dipakai",
+    "h": [
+     "Fungsi",
+     "Hasil",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>map</code>",
+      "array baru, panjang sama",
+      "ambil nama dari setiap produk"
+     ],
+     [
+      "<code>filter</code>",
+      "array baru, isi tersaring",
+      "produk dengan stok > 0"
+     ],
+     [
+      "<code>reduce</code>",
+      "satu nilai akumulasi",
+      "total harga keranjang"
+     ],
+     [
+      "<code>find</code>",
+      "satu elemen atau undefined",
+      "produk dengan id tertentu"
+     ],
+     [
+      "<code>some</code> / <code>every</code>",
+      "boolean",
+      "ada yang habis? semua tersedia?"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>interface</code> mendefinisikan bentuk objek, mirip type alias untuk objek. Bedanya ada dua. Pertama, interface bisa <b>digabung otomatis</b> (*declaration merging*): dua deklarasi <code>interface Produk</code> dengan nama sama di lingkup yang sama digabung menjadi satu. Fitur ini dipakai library untuk menambah properti ke tipe bawaan, misalnya menambah properti ke <code>Window</code>. Kedua, <code>extends</code> pada interface memberi pesan error yang lebih jelas dan sedikit lebih cepat diperiksa compiler untuk hierarki yang besar.",
+   "### Praktik terbaik di industri",
+   "Banyak tim memakai aturan sederhana: <b>interface untuk bentuk objek</b> (terutama yang mungkin diperluas, seperti props komponen dan model data), <b>type untuk sisanya</b> (union, tuple, tipe fungsi, tipe hasil olahan). Yang penting adalah konsisten dalam satu proyek; pasang aturan ESLint <code>consistent-type-definitions</code> agar seragam. Pecah interface besar menjadi beberapa interface kecil lalu gabungkan dengan <code>extends</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tidak sengaja mendeklarasikan dua interface dengan nama yang sama di file global sehingga propertinya tergabung diam-diam. Memberi awalan <code>I</code> (<code>IProduk</code>), gaya lama dari C# yang tidak disarankan di panduan TypeScript modern. <code>extends</code> dengan properti yang bertentangan tipenya menghasilkan error \"incorrectly extends interface\"; periksa properti yang disebut di pesan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik: <b>\"Apa beda interface dan type?\"</b> Jawaban lengkap: keduanya bisa mendeskripsikan objek; interface bisa digabung dan di-extend, type bisa mendeskripsikan union, tuple, dan tipe hasil olahan. Tutup dengan \"di tim saya kami memakai ... secara konsisten.\""
+  ],
+  "cara": [
+   {
+    "t": "Interface untuk model data",
+    "d": null,
+    "code": "interface Produk {\n  id: number;\n  nama: string;\n  harga: number;\n}\n\nconst kopi: Produk = { id: 1, nama: \"Kopi Gayo\", harga: 85000 };\nconsole.log(`${kopi.nama} - Rp${kopi.harga}`);",
+    "lang": "ts"
+   },
+   {
+    "t": "extends untuk memperluas",
+    "d": "ProdukDigital punya semua properti Produk ditambah link unduhan.",
+    "code": "interface Produk {\n  id: number;\n  nama: string;\n  harga: number;\n}\n\ninterface ProdukDigital extends Produk {\n  linkUnduh: string;\n  ukuranMb: number;\n}\n\nconst ebook: ProdukDigital = {\n  id: 9, nama: \"E-book Resep Nusantara\", harga: 45000,\n  linkUnduh: \"https://contoh.id/resep.pdf\", ukuranMb: 12,\n};\n\nfunction tampil(p: Produk): string {\n  return `${p.nama}: Rp${p.harga}`;\n}\nconsole.log(tampil(ebook));",
+    "lang": "ts"
+   },
+   {
+    "t": "Gabungkan beberapa interface",
+    "d": null,
+    "code": "interface PunyaId {\n  readonly id: number;\n}\ninterface PunyaWaktu {\n  dibuatPada: string;\n}\ninterface Pelanggan extends PunyaId, PunyaWaktu {\n  nama: string;\n  kota?: string;\n}\n\nconst andi: Pelanggan = { id: 1, nama: \"Andi\", dibuatPada: \"2024-01-15\" };\nconsole.log(andi.nama, andi.kota ?? \"(kota belum diisi)\");",
+    "lang": "ts"
+   },
+   {
+    "t": "Declaration merging",
+    "d": "Dua deklarasi dengan nama sama digabung.",
+    "code": "interface Pengaturan {\n  bahasa: string;\n}\ninterface Pengaturan {\n  temaGelap: boolean;\n}\n\nconst setelan: Pengaturan = { bahasa: \"id\", temaGelap: true };\nconsole.log(setelan);",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Interface lawan type",
+    "h": [
+     "Kemampuan",
+     "interface",
+     "type"
+    ],
+    "r": [
+     [
+      "Mendeskripsikan objek",
+      "ya",
+      "ya"
+     ],
+     [
+      "Union, tuple, tipe fungsi",
+      "tidak langsung",
+      "ya"
+     ],
+     [
+      "Memperluas",
+      "<code>extends</code>",
+      "intersection <code>&amp;</code> (pelajaran 4-2)"
+     ],
+     [
+      "Digabung otomatis jika namanya sama",
+      "ya",
+      "tidak, error nama ganda"
+     ],
+     [
+      "Dipakai library untuk menambah tipe global",
+      "ya",
+      "jarang"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Union <code>A | B</code> berarti nilai bisa <b>salah satu</b>; karena itu kamu hanya boleh memakai properti yang ada di semua anggota union sampai tipenya dipersempit. Intersection <code>A &amp; B</code> berarti nilai harus memenuhi <b>keduanya sekaligus</b>, sehingga semua properti A dan B tersedia. Jika A dan B punya properti bernama sama dengan tipe yang tidak bisa bertemu (misalnya <code>string &amp; number</code>), hasilnya <code>never</code> dan objek seperti itu mustahil dibuat.",
+   "### Praktik terbaik di industri",
+   "Pakai union untuk data yang bentuknya bisa berbeda-beda: hasil API (sukses atau gagal), metode pembayaran, status. Pakai intersection untuk <b>menyusun</b> tipe dari potongan kecil yang bisa dipakai ulang, misalnya <code>type Pesanan = DataPesanan &amp; PunyaId &amp; PunyaWaktu</code>. Untuk hierarki objek yang dalam, <code>interface extends</code> biasanya memberi pesan error lebih jelas daripada intersection bertumpuk.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengakses properti yang hanya ada di salah satu anggota union dan mendapat error \"Property does not exist on type A | B\"; persempit dulu dengan <code>in</code>, <code>typeof</code>, atau properti penanda (pelajaran 5-1). Intersection dua union bisa menghasilkan kombinasi yang membingungkan; arahkan kursor ke tipe hasil untuk melihat bentuk akhirnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda union dan intersection?\"</b> Analogi mudah: union adalah \"atau\" (QRIS atau transfer), intersection adalah \"dan\" (punya id dan punya waktu dibuat)."
+  ],
+  "cara": [
+   {
+    "t": "Union: salah satu bentuk",
+    "d": "Periksa dulu sebelum memakai properti khusus.",
+    "code": "type IdProduk = number | string;\n\nfunction normalisasi(id: IdProduk): string {\n  if (typeof id === \"number\") return \"PRD-\" + id.toString().padStart(4, \"0\");\n  return id.toUpperCase();\n}\n\nconsole.log(normalisasi(7));\nconsole.log(normalisasi(\"prd-0012\"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Intersection: gabungkan potongan tipe",
+    "d": null,
+    "code": "type PunyaId = { id: number };\ntype PunyaWaktu = { dibuatPada: string; diubahPada: string };\ntype DataProduk = { nama: string; harga: number };\n\ntype Produk = DataProduk & PunyaId & PunyaWaktu;\n\nconst kopi: Produk = {\n  id: 1, nama: \"Kopi Gayo\", harga: 85000,\n  dibuatPada: \"2024-10-01\", diubahPada: \"2024-11-02\",\n};\nconsole.log(kopi.id, kopi.nama, kopi.diubahPada);",
+    "lang": "ts"
+   },
+   {
+    "t": "Union objek dan pemeriksaan in",
+    "d": "Properti bank hanya ada di transfer.",
+    "code": "type BayarQris = { metode: \"qris\"; merchant: string };\ntype BayarTransfer = { metode: \"transfer\"; bank: string; noRek: string };\ntype Pembayaran = BayarQris | BayarTransfer;\n\nfunction ringkas(p: Pembayaran): string {\n  if (\"bank\" in p) return `Transfer ${p.bank} ${p.noRek}`;\n  return `QRIS di ${p.merchant}`;\n}\n\nconsole.log(ringkas({ metode: \"qris\", merchant: \"Toko Nusantara\" }));\nconsole.log(ringkas({ metode: \"transfer\", bank: \"BRI\", noRek: \"0123\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Intersection yang mustahil",
+    "d": "Properti sama dengan tipe bertentangan menjadi never.",
+    "code": "type A = { kode: string };\ntype B = { kode: number };\ntype C = A & B;\n\n// const x: C = { kode: \"x\" };   // error: string tidak bisa sekaligus number\nconst contoh: A = { kode: \"PRD-1\" };\nconsole.log(\"Tipe C.kode adalah never; contoh A:\", contoh.kode);",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Union lawan intersection",
+    "h": [
+     "",
+     "Union `A | B`",
+     "Intersection `A & B`"
+    ],
+    "r": [
+     [
+      "Arti",
+      "A atau B",
+      "A dan B sekaligus"
+     ],
+     [
+      "Properti yang langsung bisa dipakai",
+      "yang ada di keduanya",
+      "gabungan semua properti"
+     ],
+     [
+      "Contoh",
+      "<code>number | string</code>, metode pembayaran",
+      "<code>DataProduk &amp; PunyaId</code>"
+     ],
+     [
+      "Jika bertentangan",
+      "tetap valid (salah satu)",
+      "menjadi <code>never</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Narrowing</b> adalah analisis alur kode (*control flow analysis*): checker mengikuti setiap <code>if</code>, <code>switch</code>, <code>return</code>, dan <code>throw</code>, lalu mencatat tipe yang mungkin di setiap titik. Setelah <code>if (typeof x === \"string\") return ...</code>, sisa kode tahu bahwa x <b>bukan</b> string lagi. Pada discriminated union, properti penanda bertipe literal (<code>jenis: \"qris\"</code>) memungkinkan checker memilih varian yang tepat di setiap <code>case</code>. Di cabang <code>default</code>, jika semua varian sudah ditangani, sisa tipenya adalah <code>never</code>; menugaskannya ke variabel bertipe never adalah trik <b>exhaustiveness check</b>.",
+   "Type predicate <code>x is T</code> memberi tahu checker: \"jika fungsi ini mengembalikan true, anggap x bertipe T\". Checker <b>mempercayai</b> janji itu tanpa memeriksa isi fungsinya.",
+   "### Praktik terbaik di industri",
+   "Discriminated union adalah pola paling berguna di TypeScript untuk aplikasi nyata: state permintaan data (<code>loading</code>, <code>sukses</code>, <code>gagal</code>), aksi reducer di React/Redux, event, dan metode pembayaran. Selalu pakai nama penanda yang sama di seluruh proyek, misalnya <code>type</code> atau <code>status</code>. Tambahkan exhaustiveness check dengan <code>never</code> di setiap switch atas union, sehingga saat varian baru ditambahkan, compiler menunjukkan semua tempat yang harus diperbarui.",
+   "### Kesalahan umum dan cara men-debug",
+   "Type predicate yang isinya salah (misalnya hanya memeriksa satu properti) membuat compiler percaya pada hal yang tidak benar; uji fungsi predicate seperti fungsi biasa. <code>typeof null === \"object\"</code>, jadi selalu periksa <code>x !== null</code>. Narrowing hilang di dalam callback yang dijalankan belakangan jika variabelnya <code>let</code>; simpan ke <code>const</code> dulu. Jika TypeScript bilang properti tidak ada, arahkan kursor ke variabel di baris itu untuk melihat tipe hasil narrowing-nya.",
+   "### Catatan mentor",
+   "Jika kamu hanya sempat menguasai satu pola TypeScript tingkat menengah, kuasai discriminated union dengan exhaustiveness check. Pertanyaan wawancara: <b>\"Bagaimana memastikan semua kasus sebuah union ditangani?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Narrowing dengan typeof dan instanceof",
+    "d": null,
+    "code": "function keTeks(nilai: string | number | Date): string {\n  if (typeof nilai === \"string\") return nilai.trim();\n  if (typeof nilai === \"number\") return nilai.toLocaleString(\"id-ID\");\n  return nilai.toLocaleDateString(\"id-ID\");\n}\n\nconsole.log(keTeks(\"  Kopi  \"));\nconsole.log(keTeks(1250000));\nconsole.log(keTeks(new Date(2024, 9, 1)));",
+    "lang": "ts"
+   },
+   {
+    "t": "Discriminated union dengan switch",
+    "d": "Properti status menjadi penanda.",
+    "code": "type StateData =\n  | { status: \"memuat\" }\n  | { status: \"sukses\"; produk: string[] }\n  | { status: \"gagal\"; pesan: string };\n\nfunction tampilkan(s: StateData): string {\n  switch (s.status) {\n    case \"memuat\":\n      return \"Sedang memuat...\";\n    case \"sukses\":\n      return `${s.produk.length} produk: ${s.produk.join(\", \")}`;\n    case \"gagal\":\n      return `Gagal: ${s.pesan}`;\n  }\n}\n\nconsole.log(tampilkan({ status: \"memuat\" }));\nconsole.log(tampilkan({ status: \"sukses\", produk: [\"Kopi\", \"Teh\"] }));\nconsole.log(tampilkan({ status: \"gagal\", pesan: \"koneksi terputus\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Exhaustiveness check dengan never",
+    "d": "Tambahkan varian baru di Bayar, lalu lihat error di default.",
+    "code": "type Bayar =\n  | { jenis: \"qris\"; merchant: string }\n  | { jenis: \"va\"; bank: string }\n  | { jenis: \"cod\" };\n\nfunction pastikanTuntas(x: never): never {\n  throw new Error(\"Varian belum ditangani: \" + JSON.stringify(x));\n}\n\nfunction biayaAdmin(b: Bayar): number {\n  switch (b.jenis) {\n    case \"qris\": return 0;\n    case \"va\": return 4000;\n    case \"cod\": return 5000;\n    default: return pastikanTuntas(b);\n  }\n}\n\nconsole.log(biayaAdmin({ jenis: \"va\", bank: \"BCA\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Type predicate buatan sendiri",
+    "d": "filter dengan predicate menghasilkan array bertipe sempit.",
+    "code": "type Produk = { nama: string; harga: number };\ntype Jasa = { nama: string; tarifPerJam: number };\ntype Item = Produk | Jasa;\n\nfunction adalahProduk(x: Item): x is Produk {\n  return \"harga\" in x;\n}\n\nconst daftar: Item[] = [\n  { nama: \"Kopi Gayo\", harga: 85000 },\n  { nama: \"Desain logo\", tarifPerJam: 150000 },\n  { nama: \"Teh Melati\", harga: 25000 },\n];\n\nconst produk = daftar.filter(adalahProduk);\nconsole.log(produk.map((p) => p.harga));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara mempersempit tipe",
+    "h": [
+     "Pemeriksaan",
+     "Contoh",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>typeof</code>",
+      "<code>typeof x === \"string\"</code>",
+      "primitif"
+     ],
+     [
+      "<code>instanceof</code>",
+      "<code>x instanceof Date</code>",
+      "objek dari kelas"
+     ],
+     [
+      "<code>in</code>",
+      "<code>\"bank\" in p</code>",
+      "objek dengan properti berbeda"
+     ],
+     [
+      "Kesamaan",
+      "<code>s.status === \"gagal\"</code>",
+      "discriminated union"
+     ],
+     [
+      "Truthiness",
+      "<code>if (nama)</code>",
+      "membuang null, undefined, string kosong"
+     ],
+     [
+      "Type predicate",
+      "<code>function f(x): x is T</code>",
+      "pemeriksaan buatan sendiri"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>as</code> (type assertion) menyuruh checker <b>menganggap</b> sebuah nilai bertipe tertentu. Tidak ada pemeriksaan maupun konversi saat runtime; jika anggapanmu salah, error baru muncul saat program berjalan. TypeScript hanya menolak assertion yang jelas mustahil (misalnya string ke number). <code>as const</code> berbeda: ia membuat tipe sesempit mungkin, yaitu literal dan readonly. <code>satisfies</code> memeriksa bahwa nilai <b>cocok</b> dengan sebuah tipe, tetapi tetap mempertahankan tipe hasil tebakan yang lebih sempit. Operator <code>!</code> (non-null assertion) membuang <code>null</code> dan <code>undefined</code> dari tipe, lagi-lagi tanpa pemeriksaan runtime.",
+   "### Praktik terbaik di industri",
+   "Urutan pilihan yang aman: narrowing dengan pemeriksaan sungguhan, lalu <code>satisfies</code>, lalu <code>as</code> hanya jika kamu benar-benar tahu lebih banyak daripada compiler (misalnya elemen DOM yang pasti ada). Pakai <code>as const</code> untuk daftar konstanta dan konfigurasi, lalu turunkan tipe union darinya dengan <code>typeof</code>, sehingga daftar nilai hanya ditulis sekali. Batasi <code>!</code>; banyak tim melarangnya lewat ESLint <code>no-non-null-assertion</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>as Produk</code> pada hasil <code>JSON.parse</code> lalu menganggap data sudah tervalidasi; itu hanya menutup mata compiler. Rantai <code>as unknown as X</code> hampir selalu tanda desain yang salah. <code>!</code> pada nilai yang ternyata null menghasilkan \"Cannot read properties of null\" saat runtime. Jika anotasi <code>const x: Tipe = ...</code> membuat tipe terlalu lebar, ganti dengan <code>satisfies Tipe</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara TypeScript modern: **\"Apa beda <code>as</code> dan <code>satisfies</code>?\"** <code>as</code> memaksa tipe tanpa memeriksa, <code>satisfies</code> memeriksa kecocokan tanpa melebarkan tipe."
+  ],
+  "cara": [
+   {
+    "t": "as const dan typeof untuk daftar tetap",
+    "d": "Daftar ditulis sekali, tipe union diturunkan darinya.",
+    "code": "const KURIR = [\"JNE\", \"J&T\", \"SiCepat\"] as const;\ntype Kurir = (typeof KURIR)[number];\n\nfunction ongkir(k: Kurir): number {\n  return k === \"JNE\" ? 10000 : 9000;\n}\n\nconsole.log(KURIR.join(\", \"));\nconsole.log(ongkir(\"SiCepat\"));\n// ongkir(\"Pos\");   // error: \"Pos\" bukan Kurir",
+    "lang": "ts"
+   },
+   {
+    "t": "satisfies memeriksa tanpa melebarkan",
+    "d": "Salah ketik kunci tertangkap, tipe setiap nilai tetap spesifik.",
+    "code": "type Tema = { [nama: string]: { latar: string; teks: string } };\n\nconst tema = {\n  terang: { latar: \"#ffffff\", teks: \"#111111\" },\n  gelap: { latar: \"#111111\", teks: \"#f5f5f5\" },\n} satisfies Tema;\n\nconsole.log(tema.gelap.latar);\n// console.log(tema.biru);   // error: tidak ada tema biru",
+    "lang": "ts"
+   },
+   {
+    "t": "as untuk hal yang kamu tahu lebih baik",
+    "d": "Hasil parse dianggap bertipe tertentu. Aman hanya jika sumbernya terpercaya.",
+    "code": "type Pengaturan = { bahasa: string; temaGelap: boolean };\n\nconst teks = '{\"bahasa\": \"id\", \"temaGelap\": true}';\nconst setelan = JSON.parse(teks) as Pengaturan;\nconsole.log(setelan.bahasa, setelan.temaGelap);",
+    "lang": "ts"
+   },
+   {
+    "t": "Non-null assertion dan alternatif amannya",
+    "d": "Bandingkan ! dengan pemeriksaan eksplisit.",
+    "code": "const stok = new Map();\nstok.set(\"kopi\", 40);\n\nconst kopi: number | undefined = stok.get(\"kopi\");\nconsole.log(kopi!.toFixed(0));\n\nconst teh: number | undefined = stok.get(\"teh\");\nif (teh === undefined) {\n  console.log(\"Stok teh belum dicatat\");\n} else {\n  console.log(teh.toFixed(0));\n}",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Empat alat penyesuai tipe",
+    "h": [
+     "Alat",
+     "Diperiksa compiler",
+     "Efek"
+    ],
+    "r": [
+     [
+      "<code>x as T</code>",
+      "hanya yang mustahil ditolak",
+      "anggap x bertipe T"
+     ],
+     [
+      "<code>as const</code>",
+      "ya",
+      "tipe literal dan readonly"
+     ],
+     [
+      "<code>x satisfies T</code>",
+      "ya, harus cocok",
+      "tipe tetap sesempit tebakan"
+     ],
+     [
+      "<code>x!</code>",
+      "tidak",
+      "buang null dan undefined"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tipe TypeScript hilang saat runtime, jadi data yang datang dari luar (API, <code>localStorage</code>, form, file JSON) tidak punya jaminan apa pun. Satu-satunya cara memastikan bentuknya adalah <b>memeriksa saat runtime</b>. Polanya: terima sebagai <code>unknown</code>, periksa setiap properti dengan <code>typeof</code> dan <code>Array.isArray</code>, lalu bungkus pemeriksaan itu dalam <b>type predicate</b>. Setelah lolos, checker memperlakukan data sebagai tipe yang benar, dan pemeriksaan runtime menjamin itu memang benar.",
+   "### Praktik terbaik di industri",
+   "Validasi di <b>batas</b> aplikasi, tepat setelah data masuk, sehingga sisa kode bisa percaya pada tipenya. Di proyek nyata, pemeriksaan manual seperti ini biasanya diganti library skema seperti <b>Zod</b>, Valibot, atau ArkType: kamu menulis skema sekali, lalu library memberi fungsi validasi sekaligus tipe TypeScript-nya. Kembalikan hasil validasi sebagai objek <code>{ ok: true, data }</code> atau <code>{ ok: false, error }</code> agar pemanggil wajib menangani kegagalan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>as</code> pada hasil <code>fetch().json()</code> dan baru sadar bentuknya berubah saat aplikasi crash di produksi. Lupa memeriksa isi array, bukan hanya <code>Array.isArray</code>. Pesan error validasi yang terlalu umum (\"data tidak valid\"); sebutkan properti mana yang salah agar mudah di-debug. Uji validator dengan data rusak: properti hilang, tipe salah, <code>null</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apakah TypeScript memvalidasi respons API?\"</b> Jawabannya tidak; kamu perlu validasi runtime seperti type guard atau Zod. Kandidat yang bisa menjelaskan perbedaan pemeriksaan compile time dan runtime terlihat matang."
+  ],
+  "cara": [
+   {
+    "t": "Validator dengan type predicate",
+    "d": null,
+    "code": "type Produk = { id: number; nama: string; harga: number };\n\nfunction adalahProduk(x: unknown): x is Produk {\n  if (typeof x !== \"object\" || x === null) return false;\n  const o = x as { [k: string]: unknown };\n  return typeof o.id === \"number\" && typeof o.nama === \"string\" && typeof o.harga === \"number\";\n}\n\nconst masuk: unknown = JSON.parse('{\"id\": 1, \"nama\": \"Kopi Gayo\", \"harga\": 85000}');\nif (adalahProduk(masuk)) {\n  console.log(\"Valid:\", masuk.nama, masuk.harga);\n}\nconsole.log(adalahProduk({ id: 2, nama: \"Teh\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Validasi array dari API",
+    "d": "Setiap elemen diperiksa, bukan hanya wadahnya.",
+    "code": "type Produk = { id: number; nama: string; harga: number };\n\nfunction adalahProduk(x: unknown): x is Produk {\n  if (typeof x !== \"object\" || x === null) return false;\n  const o = x as { [k: string]: unknown };\n  return typeof o.id === \"number\" && typeof o.nama === \"string\" && typeof o.harga === \"number\";\n}\n\nfunction adalahDaftarProduk(x: unknown): x is Produk[] {\n  return Array.isArray(x) && x.every(adalahProduk);\n}\n\nconst respons = '[{\"id\":1,\"nama\":\"Kopi\",\"harga\":85000},{\"id\":2,\"nama\":\"Teh\",\"harga\":\"25000\"}]';\nconst data: unknown = JSON.parse(respons);\nconsole.log(adalahDaftarProduk(data) ? \"semua valid\" : \"ada data rusak\");",
+    "lang": "ts"
+   },
+   {
+    "t": "Hasil validasi yang menjelaskan kesalahan",
+    "d": "Pemanggil wajib menangani kasus gagal.",
+    "code": "type Produk = { id: number; nama: string; harga: number };\ntype Hasil = { ok: true; data: Produk } | { ok: false; error: string };\n\nfunction validasi(x: unknown): Hasil {\n  if (typeof x !== \"object\" || x === null) return { ok: false, error: \"bukan objek\" };\n  const o = x as { [k: string]: unknown };\n  if (typeof o.id !== \"number\") return { ok: false, error: \"id harus angka\" };\n  if (typeof o.nama !== \"string\") return { ok: false, error: \"nama harus teks\" };\n  if (typeof o.harga !== \"number\" || o.harga <= 0) return { ok: false, error: \"harga harus angka positif\" };\n  return { ok: true, data: { id: o.id, nama: o.nama, harga: o.harga } };\n}\n\nfor (const teks of ['{\"id\":1,\"nama\":\"Kopi\",\"harga\":85000}', '{\"id\":2,\"nama\":\"Teh\",\"harga\":-1}', \"null\"]) {\n  const h = validasi(JSON.parse(teks));\n  console.log(h.ok ? `OK ${h.data.nama}` : `Ditolak: ${h.error}`);\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Gaya industri dengan Zod",
+    "d": "Skema sekali tulis memberi validasi dan tipe sekaligus.",
+    "code": "// npm install zod\nimport { z } from \"zod\";\n\nconst ProdukSchema = z.object({\n  id: z.number().int(),\n  nama: z.string().min(1),\n  harga: z.number().positive(),\n});\ntype Produk = z.infer<typeof ProdukSchema>;\n\nconst res = await fetch(\"https://api.contoh.id/produk/1\");\nconst hasil = ProdukSchema.safeParse(await res.json());\nif (hasil.success) {\n  const p: Produk = hasil.data;\n  console.log(p.nama);\n} else {\n  console.log(hasil.error.issues);\n}",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Compile time lawan runtime",
+    "h": [
+     "",
+     "Pemeriksaan tipe (tsc)",
+     "Validasi runtime"
+    ],
+    "r": [
+     [
+      "Kapan terjadi",
+      "saat menulis dan build",
+      "saat program berjalan"
+     ],
+     [
+      "Data dari API dan form",
+      "tidak bisa dijamin",
+      "diperiksa"
+     ],
+     [
+      "Alat",
+      "TypeScript",
+      "type guard, Zod, Valibot"
+     ],
+     [
+      "Biaya",
+      "nol saat runtime",
+      "sedikit waktu proses"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kelas TypeScript adalah kelas JavaScript dengan tambahan tipe. <code>private</code>, <code>protected</code>, dan <code>public</code> hanya <b>pemeriksaan compiler</b>; setelah kompilasi, properti private tetap bisa diakses dari JavaScript biasa. Field dengan awalan <code>#</code> (<code>#saldo</code>) adalah fitur JavaScript asli yang benar-benar tersembunyi saat runtime. <b>Parameter property</b> seperti <code>constructor(private nama: string)</code> adalah singkatan TypeScript yang sekaligus mendeklarasikan dan mengisi field. <code>implements</code> memeriksa bahwa kelas memenuhi kontrak sebuah interface, tanpa mewarisi kode apa pun.",
+   "### Praktik terbaik di industri",
+   "Sembunyikan state internal dan sediakan method yang menjaga aturan bisnis (misalnya stok tidak boleh negatif). Pilih <code>#field</code> jika data harus benar-benar tersembunyi saat runtime, <code>private</code> jika cukup di tingkat compiler. Tandai field yang tidak berubah setelah konstruksi dengan <code>readonly</code>. Di banyak kode TypeScript modern (React, fungsi utilitas), kelas lebih jarang dipakai dibanding fungsi dan objek biasa; kelas paling sering muncul di backend dengan NestJS, Angular, dan library.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa mengisi field di constructor dengan <code>strict</code> aktif, sehingga muncul error \"Property has no initializer\". Mengoper method sebagai callback (<code>tombol.onclick = keranjang.tambah</code>) lalu <code>this</code> menjadi undefined; pakai arrow function sebagai field atau <code>.bind(this)</code>. Mengira <code>private</code> aman untuk menyimpan rahasia di kode frontend; semua kode frontend bisa dibaca pengguna.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: **\"Apa beda <code>private</code> TypeScript dan <code>#private</code> JavaScript?\"<b> dan </b>\"Apa itu parameter property?\"** Jawaban pertama: private hanya di compiler, <code>#</code> benar-benar tersembunyi saat runtime."
+  ],
+  "cara": [
+   {
+    "t": "Kelas dengan field private dan method penjaga aturan",
+    "d": null,
+    "code": "class Produk {\n  private stok: number;\n\n  constructor(public readonly nama: string, public harga: number, stokAwal: number) {\n    this.stok = stokAwal;\n  }\n\n  jual(jumlah: number): boolean {\n    if (jumlah > this.stok) return false;\n    this.stok -= jumlah;\n    return true;\n  }\n\n  sisaStok(): number {\n    return this.stok;\n  }\n}\n\nconst kopi = new Produk(\"Kopi Gayo\", 85000, 5);\nconsole.log(kopi.jual(3), kopi.jual(3), kopi.sisaStok());\n// kopi.stok = 100;   // error: 'stok' is private",
+    "lang": "ts"
+   },
+   {
+    "t": "protected untuk kelas turunan",
+    "d": "Kelas turunan boleh memakai, kode luar tidak.",
+    "code": "class Akun {\n  protected saldo = 0;\n  constructor(public pemilik: string) {}\n\n  setor(n: number): void {\n    this.saldo += n;\n  }\n}\n\nclass AkunTabungan extends Akun {\n  tambahBunga(persen: number): void {\n    this.saldo += (this.saldo * persen) / 100;\n  }\n  lihat(): string {\n    return `${this.pemilik}: Rp${this.saldo}`;\n  }\n}\n\nconst t = new AkunTabungan(\"Sari\");\nt.setor(1000000);\nt.tambahBunga(2);\nconsole.log(t.lihat());",
+    "lang": "ts"
+   },
+   {
+    "t": "#field benar-benar tersembunyi",
+    "d": "Bahkan JavaScript biasa tidak bisa membacanya dari luar.",
+    "code": "class Dompet {\n  #saldo = 0;\n\n  isi(n: number): void {\n    if (n <= 0) throw new Error(\"Jumlah harus positif\");\n    this.#saldo += n;\n  }\n  get saldo(): number {\n    return this.#saldo;\n  }\n}\n\nconst d = new Dompet();\nd.isi(50000);\nconsole.log(d.saldo);\nconsole.log(Object.keys(d));",
+    "lang": "ts"
+   },
+   {
+    "t": "implements untuk memenuhi kontrak",
+    "d": null,
+    "code": "interface BisaDikirim {\n  beratKg: number;\n  hitungOngkir(tarifPerKg: number): number;\n}\n\nclass Paket implements BisaDikirim {\n  constructor(public beratKg: number, private tujuan: string) {}\n\n  hitungOngkir(tarifPerKg: number): number {\n    const tambahan = this.tujuan === \"Luar Jawa\" ? 10000 : 0;\n    return Math.ceil(this.beratKg) * tarifPerKg + tambahan;\n  }\n}\n\nconsole.log(new Paket(2.3, \"Jawa\").hitungOngkir(9000));\nconsole.log(new Paket(1, \"Luar Jawa\").hitungOngkir(9000));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Modifier akses",
+    "h": [
+     "Modifier",
+     "Dari dalam kelas",
+     "Dari kelas turunan",
+     "Dari luar",
+     "Tersembunyi saat runtime"
+    ],
+    "r": [
+     [
+      "<code>public</code> (bawaan)",
+      "ya",
+      "ya",
+      "ya",
+      "tidak"
+     ],
+     [
+      "<code>protected</code>",
+      "ya",
+      "ya",
+      "tidak",
+      "tidak"
+     ],
+     [
+      "<code>private</code>",
+      "ya",
+      "tidak",
+      "tidak",
+      "tidak (hanya compiler)"
+     ],
+     [
+      "<code>#field</code>",
+      "ya",
+      "tidak",
+      "tidak",
+      "ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kelas <code>abstract</code> tidak bisa dibuat langsung dengan <code>new</code>; ia menjadi kerangka yang wajib dilengkapi kelas turunan. Method <code>abstract</code> hanya punya tanda tangan, tanpa badan, dan compiler memaksa setiap turunan non-abstrak mengimplementasikannya. <b>Polimorfisme</b> terjadi saat runtime: JavaScript mencari method lewat *prototype chain*, mulai dari kelas objek yang sebenarnya, sehingga kode yang memegang tipe induk tetap memanggil versi milik turunan. Kata kunci <code>override</code> (dengan opsi <code>noImplicitOverride</code>) memastikan method yang kamu timpa memang ada di induk.",
+   "### Praktik terbaik di industri",
+   "Pakai kelas abstrak saat beberapa kelas berbagi <b>kode</b> sekaligus kontrak, misalnya semua metode pembayaran punya langkah validasi yang sama tetapi cara menagih berbeda (pola *template method*). Jika hanya berbagi kontrak tanpa kode, interface lebih ringan. Hindari hierarki warisan yang dalam; prinsip *composition over inheritance* menyarankan menggabungkan objek kecil daripada menumpuk turunan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencoba <code>new</code> kelas abstrak, error \"Cannot create an instance of an abstract class\". Salah ketik nama method saat menimpa sehingga method induk tetap dipanggil; nyalakan <code>noImplicitOverride</code> dan tulis <code>override</code>. Lupa memanggil <code>super(...)</code> di constructor turunan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara OOP: <b>\"Apa beda abstract class dan interface?\"</b> dan <b>\"Jelaskan polimorfisme dengan contoh.\"</b> Contoh metode pembayaran atau bentuk geometri selalu mudah dipahami pewawancara."
+  ],
+  "cara": [
+   {
+    "t": "Kelas abstrak sebagai kerangka",
+    "d": "Langkah umum ditulis sekali, langkah khusus diisi turunan.",
+    "code": "abstract class Pembayaran {\n  constructor(protected jumlah: number) {}\n\n  abstract biayaAdmin(): number;\n  abstract nama(): string;\n\n  struk(): string {\n    const total = this.jumlah + this.biayaAdmin();\n    return `${this.nama()}: Rp${this.jumlah} + admin Rp${this.biayaAdmin()} = Rp${total}`;\n  }\n}\n\nclass Qris extends Pembayaran {\n  biayaAdmin(): number { return 0; }\n  nama(): string { return \"QRIS\"; }\n}\n\nclass VirtualAccount extends Pembayaran {\n  biayaAdmin(): number { return 4000; }\n  nama(): string { return \"Virtual Account\"; }\n}\n\nconsole.log(new Qris(150000).struk());\nconsole.log(new VirtualAccount(150000).struk());\n// new Pembayaran(1000);   // error: kelas abstrak",
+    "lang": "ts"
+   },
+   {
+    "t": "Polimorfisme lewat tipe induk",
+    "d": "Satu loop, perilaku berbeda per objek.",
+    "code": "abstract class Bentuk {\n  abstract luas(): number;\n  deskripsi(): string {\n    return `${this.constructor.name} dengan luas ${this.luas().toFixed(1)}`;\n  }\n}\nclass Persegi extends Bentuk {\n  constructor(private sisi: number) { super(); }\n  luas(): number { return this.sisi * this.sisi; }\n}\nclass Lingkaran extends Bentuk {\n  constructor(private r: number) { super(); }\n  luas(): number { return Math.PI * this.r * this.r; }\n}\n\nconst daftar: Bentuk[] = [new Persegi(4), new Lingkaran(3)];\nfor (const b of daftar) console.log(b.deskripsi());",
+    "lang": "ts"
+   },
+   {
+    "t": "override yang aman",
+    "d": "Kata override memastikan method induknya memang ada.",
+    "code": "class Notifikasi {\n  kirim(pesan: string): string {\n    return `[umum] ${pesan}`;\n  }\n}\n\nclass NotifikasiWhatsApp extends Notifikasi {\n  override kirim(pesan: string): string {\n    return `[WA] ${super.kirim(pesan)}`;\n  }\n}\n\nconsole.log(new NotifikasiWhatsApp().kirim(\"Pesanan 101 sudah dikirim\"));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Abstract class lawan interface",
+    "h": [
+     "",
+     "abstract class",
+     "interface"
+    ],
+    "r": [
+     [
+      "Berisi kode",
+      "boleh",
+      "tidak"
+     ],
+     [
+      "Ada saat runtime",
+      "ya, sebagai kelas",
+      "tidak"
+     ],
+     [
+      "Jumlah yang bisa dipakai",
+      "satu (<code>extends</code>)",
+      "banyak (<code>implements</code>)"
+     ],
+     [
+      "Punya constructor dan field",
+      "ya",
+      "tidak"
+     ],
+     [
+      "Cocok untuk",
+      "berbagi kode dan kontrak",
+      "kontrak saja"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Generik adalah <b>parameter untuk tipe</b>. Pada <code>function pertama&lt;T&gt;(daftar: T[]): T</code>, <code>T</code> diisi saat fungsi dipanggil. Biasanya kamu tidak perlu menulis <code>&lt;number&gt;</code> karena checker <b>menebak</b> T dari argumen (*type argument inference*). Hasilnya, satu fungsi bisa dipakai untuk banyak tipe tanpa kehilangan informasi tipe, berbeda dengan <code>any</code> yang membuang informasi itu. Seperti tipe lain, generik hilang total setelah kompilasi.",
+   "### Praktik terbaik di industri",
+   "Generik ada di mana-mana dalam kode nyata: <code>Array&lt;T&gt;</code>, <code>Promise&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>useState&lt;T&gt;</code> di React, dan tipe respons API seperti <code>ApiResponse&lt;T&gt;</code>. Tulis generik saat <b>hubungan</b> antara masukan dan keluaran perlu dijaga (masuk T, keluar T). Jika T hanya muncul sekali, kemungkinan generik tidak diperlukan. Beri nama yang bermakna jika lebih dari satu (<code>TItem</code>, <code>TKey</code>), atau pakai konvensi <code>T</code>, <code>K</code>, <code>V</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis generik lalu di dalamnya memakai <code>any</code>, sehingga manfaatnya hilang. <code>new Map()</code> tanpa parameter tipe menjadi <code>Map&lt;any, any&gt;</code>; tulis <code>new Map&lt;string, number&gt;()</code>. Fungsi async yang mengembalikan data harus bertipe <code>Promise&lt;T&gt;</code>, bukan <code>T</code>. Jika tebakan T salah, tulis tipe argumennya secara eksplisit: <code>pertama&lt;string&gt;(...)</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memakai generik, bukan any?\"</b> Jawaban: generik menjaga hubungan tipe masukan dan keluaran; any membuang informasi tipe. Contoh paling meyakinkan adalah tipe respons API generik."
+  ],
+  "cara": [
+   {
+    "t": "Fungsi generik pertama",
+    "d": "T ditebak dari argumen.",
+    "code": "function pertama<T>(daftar: T[]): T | undefined {\n  return daftar[0];\n}\n\nconst harga = pertama([85000, 25000]);\nconst nama = pertama([\"Kopi\", \"Teh\"]);\nconsole.log(harga?.toFixed(0), nama?.toUpperCase());",
+    "lang": "ts"
+   },
+   {
+    "t": "Tipe generik untuk respons API",
+    "d": "Satu bentuk respons dipakai untuk data apa pun.",
+    "code": "type ApiResponse<T> =\n  | { ok: true; data: T }\n  | { ok: false; pesan: string };\n\ntype Produk = { id: number; nama: string };\n\nfunction sukses<T>(data: T): ApiResponse<T> {\n  return { ok: true, data };\n}\n\nconst r1: ApiResponse<Produk[]> = sukses([{ id: 1, nama: \"Kopi Gayo\" }]);\nconst r2: ApiResponse<number> = { ok: false, pesan: \"tidak ditemukan\" };\n\nif (r1.ok) console.log(r1.data.map((p) => p.nama));\nif (!r2.ok) console.log(r2.pesan);",
+    "lang": "ts"
+   },
+   {
+    "t": "Generik pada Map dan Promise",
+    "d": null,
+    "code": "const stok = new Map<string, number>();\nstok.set(\"kopi\", 40);\nstok.set(\"teh\", 120);\n\nfunction ambilStok(nama: string): Promise<number> {\n  return new Promise((selesai) => setTimeout(() => selesai(stok.get(nama) ?? 0), 10));\n}\n\nasync function main(): Promise<void> {\n  const n = await ambilStok(\"kopi\");\n  console.log(\"Stok kopi:\", n + 0);\n}\nmain();",
+    "lang": "ts"
+   },
+   {
+    "t": "Kelas generik",
+    "d": "Antrean untuk tipe apa saja.",
+    "code": "class Antrean<T> {\n  private isi: T[] = [];\n  masuk(x: T): void { this.isi.push(x); }\n  keluar(): T | undefined { return this.isi.shift(); }\n  get panjang(): number { return this.isi.length; }\n}\n\nconst pesanan = new Antrean<{ id: number; pelanggan: string }>();\npesanan.masuk({ id: 101, pelanggan: \"Andi\" });\npesanan.masuk({ id: 102, pelanggan: \"Budi\" });\nconsole.log(pesanan.keluar(), pesanan.panjang);",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Generik yang sering kamu temui",
+    "h": [
+     "Tipe",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>Array&lt;T&gt;</code> / <code>T[]</code>",
+      "daftar berisi T"
+     ],
+     [
+      "<code>Promise&lt;T&gt;</code>",
+      "nilai T yang datang nanti"
+     ],
+     [
+      "<code>Map&lt;K, V&gt;</code>",
+      "kunci K ke nilai V"
+     ],
+     [
+      "<code>Set&lt;T&gt;</code>",
+      "kumpulan T tanpa duplikat"
+     ],
+     [
+      "<code>useState&lt;T&gt;</code> (React)",
+      "state bertipe T"
+     ],
+     [
+      "<code>ApiResponse&lt;T&gt;</code> (buatan sendiri)",
+      "respons API berisi data T"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Constraint <code>T extends Sesuatu</code> membatasi tipe apa saja yang boleh mengisi T, sehingga di dalam fungsi kamu boleh memakai properti milik Sesuatu. <code>keyof T</code> menghasilkan union semua nama properti T, misalnya <code>keyof Produk</code> menjadi <code>\"id\" | \"nama\" | \"harga\"</code>. Dikombinasikan, <code>K extends keyof T</code> menjamin K adalah nama properti yang sah, dan tipe <code>T[K]</code> (*indexed access*) adalah tipe properti itu. Dengan cara ini fungsi seperti <code>ambil(obj, \"harga\")</code> tahu bahwa hasilnya number.",
+   "### Praktik terbaik di industri",
+   "Pola <code>K extends keyof T</code> dipakai di fungsi utilitas seperti pengurutan dan pengelompokan berdasarkan nama kolom, form library (react-hook-form memakai nama field bertipe), dan tabel data. Pakai constraint sesempit yang dibutuhkan, misalnya <code>T extends { id: number }</code> jika fungsi hanya butuh id. Tipe bawaan seperti <code>Array.prototype.includes</code>, <code>Object.keys</code>, dan <code>Promise.all</code> memakai generik dengan constraint; membaca definisinya (Ctrl+klik di VS Code) adalah cara bagus belajar.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>Object.keys(obj)</code> bertipe <code>string[]</code>, bukan <code>(keyof T)[]</code>, karena objek bisa punya properti tambahan saat runtime; ini disengaja. Lupa constraint sehingga muncul error \"Property 'id' does not exist on type 'T'\". Error \"Type 'string' is not assignable to type 'keyof Produk'\" berarti kamu mengirim teks bebas, bukan nama properti literal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara menengah: **\"Tulis fungsi <code>ambil(obj, kunci)</code> yang aman tipe.\"** Jawabannya <code>function ambil&lt;T, K extends keyof T&gt;(obj: T, kunci: K): T[K]</code>."
+  ],
+  "cara": [
+   {
+    "t": "Constraint: T harus punya id",
+    "d": null,
+    "code": "function cariById<T extends { id: number }>(daftar: T[], id: number): T | undefined {\n  return daftar.find((x) => x.id === id);\n}\n\nconst produk = [{ id: 1, nama: \"Kopi Gayo\" }, { id: 2, nama: \"Teh Melati\" }];\nconst pelanggan = [{ id: 7, nama: \"Gita\", kota: \"Bogor\" }];\nconsole.log(cariById(produk, 2)?.nama);\nconsole.log(cariById(pelanggan, 7)?.kota);",
+    "lang": "ts"
+   },
+   {
+    "t": "keyof dan T[K]",
+    "d": "Hasil fungsi mengikuti tipe properti yang diminta.",
+    "code": "type Produk = { id: number; nama: string; harga: number };\n\nfunction ambil<T, K extends keyof T>(obj: T, kunci: K): T[K] {\n  return obj[kunci];\n}\n\nconst kopi: Produk = { id: 1, nama: \"Kopi Gayo\", harga: 85000 };\nconst h = ambil(kopi, \"harga\");\nconst n = ambil(kopi, \"nama\");\nconsole.log(h + 1000, n.toUpperCase());\n// ambil(kopi, \"stok\");   // error: \"stok\" bukan keyof Produk",
+    "lang": "ts"
+   },
+   {
+    "t": "Urutkan berdasarkan kolom apa pun",
+    "d": null,
+    "code": "function urutkan<T, K extends keyof T>(daftar: T[], kolom: K): T[] {\n  return [...daftar].sort((a, b) => (a[kolom] < b[kolom] ? -1 : a[kolom] > b[kolom] ? 1 : 0));\n}\n\nconst produk = [\n  { nama: \"Teh Melati\", harga: 25000 },\n  { nama: \"Kopi Gayo\", harga: 85000 },\n  { nama: \"Keripik\", harga: 15000 },\n];\nconsole.log(urutkan(produk, \"harga\").map((p) => p.nama));\nconsole.log(urutkan(produk, \"nama\").map((p) => p.nama));",
+    "lang": "ts"
+   },
+   {
+    "t": "Kelompokkan berdasarkan kolom",
+    "d": "Kunci hasil mengikuti nilai kolom yang dipilih.",
+    "code": "function kelompokkan<T, K extends keyof T>(daftar: T[], kolom: K): Map<T[K], T[]> {\n  const hasil = new Map<T[K], T[]>();\n  for (const x of daftar) {\n    const kunci = x[kolom];\n    hasil.set(kunci, [...(hasil.get(kunci) ?? []), x]);\n  }\n  return hasil;\n}\n\nconst produk = [\n  { nama: \"Kopi\", kategori: \"Minuman\" },\n  { nama: \"Keripik\", kategori: \"Camilan\" },\n  { nama: \"Teh\", kategori: \"Minuman\" },\n];\nfor (const [k, isi] of kelompokkan(produk, \"kategori\")) {\n  console.log(k, isi.map((p) => p.nama));\n}",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat generik tingkat lanjut",
+    "h": [
+     "Bentuk",
+     "Arti",
+     "Contoh hasil"
+    ],
+    "r": [
+     [
+      "<code>T extends X</code>",
+      "T harus cocok dengan X",
+      "<code>T extends { id: number }</code>"
+     ],
+     [
+      "<code>keyof T</code>",
+      "union nama properti T",
+      "<code>\"id\" | \"nama\" | \"harga\"</code>"
+     ],
+     [
+      "<code>T[K]</code>",
+      "tipe properti K milik T",
+      "<code>Produk[\"harga\"]</code> = number"
+     ],
+     [
+      "<code>K extends keyof T</code>",
+      "K harus nama properti T",
+      "kunci untuk ambil, urutkan, kelompokkan"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Utility type adalah tipe generik bawaan yang <b>mengubah tipe lain</b>. Semuanya ditulis dengan mapped type di file <code>lib.es5.d.ts</code>; misalnya <code>Partial&lt;T&gt;</code> hanyalah <code>{ [K in keyof T]?: T[K] }</code>. Karena hanya ada di tingkat tipe, utility type tidak mengubah objek saat runtime; <code>Readonly&lt;T&gt;</code> tidak membekukan objek seperti <code>Object.freeze</code>.",
+   "### Praktik terbaik di industri",
+   "Turunkan tipe dari satu sumber kebenaran, jangan menulis ulang. Pola umum di aplikasi CRUD: <code>Produk</code> sebagai model lengkap, <code>Omit&lt;Produk, \"id\"&gt;</code> untuk data pembuatan (id dibuat database), <code>Partial&lt;...&gt;</code> untuk data pembaruan sebagian (PATCH), dan <code>Pick&lt;Produk, \"id\" | \"nama\"&gt;</code> untuk ringkasan di daftar. Jika model berubah, semua turunannya ikut berubah otomatis. <code>Record&lt;K, V&gt;</code> cocok untuk peta dengan kunci yang diketahui, misalnya label untuk setiap status.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>Partial</code> hanya dangkal: objek bersarang di dalamnya tidak ikut menjadi opsional. <code>Omit</code> tidak memeriksa apakah kunci yang dibuang benar-benar ada, sehingga salah ketik tidak ketahuan. <code>Record&lt;string, T&gt;</code> membuat setiap akses kunci dianggap pasti ada; nyalakan <code>noUncheckedIndexedAccess</code> agar hasilnya <code>T | undefined</code>. Arahkan kursor ke tipe hasil untuk melihat bentuk akhirnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat tipe untuk form edit yang semua field-nya opsional, tanpa menulis ulang tipe?\"</b> Jawabannya <code>Partial&lt;Omit&lt;Produk, \"id\"&gt;&gt;</code>."
+  ],
+  "cara": [
+   {
+    "t": "Turunkan tipe dari satu model",
+    "d": null,
+    "code": "type Produk = { id: number; nama: string; harga: number; stok: number };\n\ntype ProdukBaru = Omit<Produk, \"id\">;\ntype UbahProduk = Partial<ProdukBaru>;\ntype RingkasanProduk = Pick<Produk, \"id\" | \"nama\">;\n\nconst baru: ProdukBaru = { nama: \"Madu Hutan\", harga: 120000, stok: 15 };\nconst ubah: UbahProduk = { harga: 110000 };\nconst ringkas: RingkasanProduk = { id: 6, nama: \"Madu Hutan\" };\nconsole.log(baru, ubah, ringkas);",
+    "lang": "ts"
+   },
+   {
+    "t": "Partial untuk pembaruan sebagian",
+    "d": "Hanya properti yang dikirim yang berubah.",
+    "code": "type Produk = { id: number; nama: string; harga: number; stok: number };\n\nfunction perbarui(p: Produk, perubahan: Partial<Omit<Produk, \"id\">>): Produk {\n  return { ...p, ...perubahan };\n}\n\nconst kopi: Produk = { id: 1, nama: \"Kopi Gayo\", harga: 85000, stok: 40 };\nconsole.log(perbarui(kopi, { stok: 35 }));\nconsole.log(perbarui(kopi, { harga: 90000, nama: \"Kopi Gayo Premium\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Record untuk peta dengan kunci tetap",
+    "d": "Lupa satu status langsung ketahuan.",
+    "code": "type Status = \"baru\" | \"dikirim\" | \"selesai\" | \"batal\";\n\nconst label: Record<Status, string> = {\n  baru: \"Menunggu diproses\",\n  dikirim: \"Dalam perjalanan\",\n  selesai: \"Sudah diterima\",\n  batal: \"Dibatalkan\",\n};\n\nconst warna: Record<Status, string> = { baru: \"biru\", dikirim: \"kuning\", selesai: \"hijau\", batal: \"abu\" };\nconsole.log(label.dikirim, warna.dikirim);",
+    "lang": "ts"
+   },
+   {
+    "t": "Readonly dan Required",
+    "d": "Readonly hanya di compiler; Object.freeze untuk runtime.",
+    "code": "type Pengaturan = { bahasa?: string; mataUang?: string };\n\nconst bawaan: Required<Pengaturan> = { bahasa: \"id\", mataUang: \"IDR\" };\nconst kunci: Readonly<Required<Pengaturan>> = Object.freeze({ ...bawaan });\n\nconsole.log(kunci.bahasa, kunci.mataUang, Object.isFrozen(kunci));\n// kunci.bahasa = \"en\";   // error: readonly",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Utility type dasar",
+    "h": [
+     "Tipe",
+     "Hasil",
+     "Pola pemakaian"
+    ],
+    "r": [
+     [
+      "<code>Partial&lt;T&gt;</code>",
+      "semua properti opsional",
+      "data PATCH, form edit"
+     ],
+     [
+      "<code>Required&lt;T&gt;</code>",
+      "semua properti wajib",
+      "pengaturan setelah digabung nilai bawaan"
+     ],
+     [
+      "<code>Readonly&lt;T&gt;</code>",
+      "semua properti readonly",
+      "state yang tidak boleh diubah langsung"
+     ],
+     [
+      "<code>Pick&lt;T, K&gt;</code>",
+      "hanya properti K",
+      "ringkasan di daftar"
+     ],
+     [
+      "<code>Omit&lt;T, K&gt;</code>",
+      "semua kecuali K",
+      "data pembuatan tanpa id"
+     ],
+     [
+      "<code>Record&lt;K, V&gt;</code>",
+      "objek dengan kunci K bernilai V",
+      "label per status"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kelompok utility kedua bekerja pada <b>union</b> dan <b>fungsi</b>. <code>Exclude&lt;U, X&gt;</code> membuang anggota union yang cocok dengan X, <code>Extract&lt;U, X&gt;</code> mengambilnya, dan <code>NonNullable&lt;T&gt;</code> membuang null dan undefined. Untuk fungsi, <code>ReturnType&lt;F&gt;</code> dan <code>Parameters&lt;F&gt;</code> membaca tipe kembalian dan parameter, <code>Awaited&lt;T&gt;</code> membuka isi <code>Promise</code>. Di balik layar semuanya conditional type dengan <code>infer</code> (pelajaran 9-1), misalnya <code>ReturnType&lt;F&gt;</code> adalah <code>F extends (...a: any) =&gt; infer R ? R : any</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>ReturnType</code> dan <code>Awaited&lt;ReturnType&lt;typeof fungsi&gt;&gt;</code> untuk mengambil tipe dari fungsi yang sudah ada, terutama fungsi dari library yang tidak mengekspor tipenya, atau fungsi pengambil data di Next.js. Pakai <code>Parameters</code> untuk membuat fungsi pembungkus (*wrapper*) yang menerima argumen persis sama. <code>Exclude</code> dan <code>Extract</code> berguna untuk membuat subset status, misalnya status yang masih aktif.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>ReturnType&lt;fungsi&gt;</code> error karena butuh tipe, bukan nilai; tulis <code>ReturnType&lt;typeof fungsi&gt;</code>. Lupa <code>Awaited</code> pada fungsi async sehingga hasilnya <code>Promise&lt;...&gt;</code>. <code>Exclude</code> dan <code>Omit</code> sering tertukar: Exclude untuk anggota union, Omit untuk properti objek.",
+   "### Catatan mentor",
+   "Menguasai <code>typeof</code> + <code>ReturnType</code> + <code>Awaited</code> membuatmu jauh lebih cepat bekerja dengan library. Pertanyaan wawancara: <b>\"Apa beda Omit dan Exclude?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Exclude, Extract, NonNullable",
+    "d": null,
+    "code": "type Status = \"baru\" | \"dikirim\" | \"selesai\" | \"batal\";\n\ntype StatusAktif = Exclude<Status, \"selesai\" | \"batal\">;\ntype StatusAkhir = Extract<Status, \"selesai\" | \"batal\">;\ntype MungkinKota = string | null | undefined;\ntype Kota = NonNullable<MungkinKota>;\n\nconst a: StatusAktif = \"dikirim\";\nconst b: StatusAkhir = \"batal\";\nconst k: Kota = \"Bandung\";\nconsole.log(a, b, k);\n// const c: StatusAktif = \"selesai\";   // error",
+    "lang": "ts"
+   },
+   {
+    "t": "ReturnType dan Parameters",
+    "d": "Tipe diambil dari fungsi yang sudah ada.",
+    "code": "function buatPesanan(pelanggan: string, produk: string[], kirimCepat: boolean) {\n  return { id: Date.now(), pelanggan, produk, kirimCepat, status: \"baru\" };\n}\n\ntype Pesanan = ReturnType<typeof buatPesanan>;\ntype ArgumenPesanan = Parameters<typeof buatPesanan>;\n\nfunction buatDanCatat(...args: ArgumenPesanan): Pesanan {\n  const p = buatPesanan(...args);\n  console.log(\"dibuat untuk\", p.pelanggan);\n  return p;\n}\n\nconst p = buatDanCatat(\"Andi\", [\"Kopi Gayo\"], true);\nconsole.log(p.status, p.produk.length);",
+    "lang": "ts"
+   },
+   {
+    "t": "Awaited untuk fungsi async",
+    "d": null,
+    "code": "async function ambilProfil(id: number) {\n  return { id, nama: \"Sari\", kota: \"Jakarta\", poin: 1200 };\n}\n\ntype Profil = Awaited<ReturnType<typeof ambilProfil>>;\n\nfunction sapa(p: Profil): string {\n  return `Halo ${p.nama}, poinmu ${p.poin}`;\n}\n\nambilProfil(1).then((p) => console.log(sapa(p)));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Utility type lanjutan",
+    "h": [
+     "Tipe",
+     "Bekerja pada",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>Exclude&lt;U, X&gt;</code>",
+      "union",
+      "anggota U yang bukan X"
+     ],
+     [
+      "<code>Extract&lt;U, X&gt;</code>",
+      "union",
+      "anggota U yang cocok X"
+     ],
+     [
+      "<code>NonNullable&lt;T&gt;</code>",
+      "union",
+      "T tanpa null dan undefined"
+     ],
+     [
+      "<code>ReturnType&lt;F&gt;</code>",
+      "tipe fungsi",
+      "tipe kembalian"
+     ],
+     [
+      "<code>Parameters&lt;F&gt;</code>",
+      "tipe fungsi",
+      "tuple tipe parameter"
+     ],
+     [
+      "<code>Awaited&lt;T&gt;</code>",
+      "Promise",
+      "isi Promise"
+     ],
+     [
+      "<code>InstanceType&lt;C&gt;</code>",
+      "tipe kelas",
+      "tipe objek hasil <code>new C()</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Mapped type</b> <code>{ [K in keyof T]: ... }</code> membuat tipe objek baru dengan mengulang setiap kunci T, mirip <code>map</code> tetapi untuk tipe. Modifier <code>?</code>, <code>readonly</code>, <code>-?</code>, dan <code>-readonly</code> bisa ditambah atau dibuang, dan <code>as</code> di dalam mapped type bisa mengganti nama kunci. <b>Conditional type</b> <code>T extends U ? X : Y</code> memilih tipe berdasarkan kondisi. Jika T adalah union, kondisi diterapkan ke setiap anggota secara terpisah (*distributive*). <code>infer R</code> di dalam kondisi \"menangkap\" bagian tipe agar bisa dipakai, misalnya isi array atau isi Promise.",
+   "### Praktik terbaik di industri",
+   "Di kode aplikasi, tipe tingkat lanjut ini sebaiknya dipakai <b>secukupnya</b> dan diberi nama yang jelas; tipe yang terlalu cerdik sulit dibaca rekan setim dan memperlambat editor. Tempat yang tepat: tipe utilitas bersama di folder <code>types/</code>, form builder, klien API yang tipenya diturunkan dari skema, dan library. Selalu sertakan contoh pemakaian di komentar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Distributive conditional type memberi hasil tak terduga pada union; bungkus dengan kurung siku <code>[T] extends [U]</code> untuk mematikannya. Rekursi tipe yang terlalu dalam menghasilkan error \"Type instantiation is excessively deep\". Untuk melihat hasil akhir sebuah tipe rumit, buat alias sementara lalu arahkan kursor ke sana.",
+   "### Catatan mentor",
+   "Kamu tidak harus menulis tipe seperti ini setiap hari, tetapi harus bisa <b>membacanya</b> karena library populer penuh dengannya. Pertanyaan wawancara senior: <b>\"Implementasikan Partial dan ReturnType sendiri.\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Mapped type buatan sendiri",
+    "d": "Membuat versi Partial dan versi boolean dari sebuah tipe.",
+    "code": "type Produk = { nama: string; harga: number; stok: number };\n\ntype Opsional<T> = { [K in keyof T]?: T[K] };\ntype Penanda<T> = { [K in keyof T]: boolean };\n\nconst ubah: Opsional<Produk> = { harga: 90000 };\nconst sudahDiisi: Penanda<Produk> = { nama: true, harga: true, stok: false };\nconsole.log(ubah, sudahDiisi);",
+    "lang": "ts"
+   },
+   {
+    "t": "Mapped type dengan modifier",
+    "d": "-? membuang tanda opsional, -readonly membuang readonly.",
+    "code": "type Draf = { readonly id: number; nama?: string; harga?: number };\n\ntype Lengkap<T> = { -readonly [K in keyof T]-?: T[K] };\n\nconst final: Lengkap<Draf> = { id: 1, nama: \"Kopi Gayo\", harga: 85000 };\nfinal.id = 2;\nconsole.log(final);\n// const kurang: Lengkap<Draf> = { id: 1 };   // error: nama dan harga wajib",
+    "lang": "ts"
+   },
+   {
+    "t": "Conditional type dan infer",
+    "d": "Membuka isi array dan isi Promise.",
+    "code": "type IsiArray<T> = T extends (infer E)[] ? E : T;\ntype IsiPromise<T> = T extends Promise<infer R> ? R : T;\n\ntype A = IsiArray<string[]>;\ntype B = IsiArray<number>;\ntype C = IsiPromise<Promise<{ id: number }>>;\n\nconst a: A = \"Kopi\";\nconst b: B = 10;\nconst c: C = { id: 1 };\nconsole.log(a, b, c);",
+    "lang": "ts"
+   },
+   {
+    "t": "Distributive pada union",
+    "d": "Kondisi diterapkan ke setiap anggota union.",
+    "code": "type HanyaTeks<T> = T extends string ? T : never;\n\ntype Campur = \"kopi\" | 42 | \"teh\" | true;\ntype Teks = HanyaTeks<Campur>;\n\nconst t1: Teks = \"kopi\";\nconst t2: Teks = \"teh\";\nconsole.log(t1, t2);\n// const t3: Teks = 42;   // error",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe tingkat lanjut",
+    "h": [
+     "Bentuk",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>{ [K in keyof T]: X }</code>",
+      "ulangi setiap kunci T"
+     ],
+     [
+      "<code>{ [K in keyof T]-?: T[K] }</code>",
+      "buang tanda opsional (seperti Required)"
+     ],
+     [
+      "<code>{ [K in keyof T as Baru]: ... }</code>",
+      "ganti nama kunci"
+     ],
+     [
+      "<code>T extends U ? X : Y</code>",
+      "pilih tipe berdasarkan kondisi"
+     ],
+     [
+      "<code>infer R</code>",
+      "tangkap bagian tipe di dalam kondisi"
+     ],
+     [
+      "<code>[T] extends [U]</code>",
+      "matikan sifat distributive"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-9-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Template literal type</b> memakai sintaks backtick di tingkat tipe: `<code> type Ukuran = </code>${number}px<code> </code><code> menerima </code>\"16px\"<code> tetapi menolak </code>\"16em\"<code>. Jika bagian di dalamnya union, hasilnya semua kombinasi; </code><code> </code>${\"sm\" | \"md\"}-${\"merah\" | \"biru\"}<code> </code><code> menjadi empat literal. Tipe bawaan </code>Uppercase<code>, </code>Lowercase<code>, </code>Capitalize<code>, dan </code>Uncapitalize<code> mengubah huruf. **Tipe rekursif** merujuk dirinya sendiri, cocok untuk struktur bersarang seperti JSON, menu bertingkat, atau jalur properti </code>\"alamat.kota\"`.",
+   "### Praktik terbaik di industri",
+   "Template literal type dipakai untuk nama event (<code>\"klik:tombol\"</code>), kunci terjemahan i18n, rute aplikasi (<code>/produk/${string}</code>), kelas CSS utility, dan nama variabel lingkungan. Batasi jumlah kombinasi; union dengan ribuan anggota memperlambat editor. Untuk tipe rekursif, beri batas kedalaman jika memungkinkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kombinasi union yang meledak (10 × 10 × 10 = 1000 anggota). <code>${number}</code> menerima <code>\"1e3\"</code> dan <code>\"-0.5\"</code>, mungkin lebih longgar dari yang kamu kira. Tipe rekursif yang tidak punya kasus dasar menyebabkan error \"excessively deep\".",
+   "### Catatan mentor",
+   "Fitur ini membuat TypeScript bisa memeriksa hal yang dulu hanya berupa teks bebas. Contoh yang mengesankan di portofolio: tipe rute atau kunci terjemahan yang salah ketik langsung ketahuan."
+  ],
+  "cara": [
+   {
+    "t": "Template literal type dasar",
+    "d": null,
+    "code": "type Piksel = `${number}px`;\ntype IdProduk = `PRD-${number}`;\n\nconst lebar: Piksel = \"320px\";\nconst id: IdProduk = \"PRD-0012\";\nconsole.log(lebar, id);\n// const salah: Piksel = \"320em\";   // error",
+    "lang": "ts"
+   },
+   {
+    "t": "Kombinasi dari union",
+    "d": "Semua kombinasi ukuran dan warna tombol.",
+    "code": "type Ukuran = \"sm\" | \"md\" | \"lg\";\ntype Warna = \"utama\" | \"bahaya\";\ntype KelasTombol = `btn-${Ukuran}-${Warna}`;\n\nfunction kelas(u: Ukuran, w: Warna): KelasTombol {\n  return `btn-${u}-${w}`;\n}\n\nconsole.log(kelas(\"md\", \"bahaya\"));\nconst semua: KelasTombol[] = [\"btn-sm-utama\", \"btn-lg-bahaya\"];\nconsole.log(semua);",
+    "lang": "ts"
+   },
+   {
+    "t": "Nama event dengan Capitalize",
+    "d": "Nama handler diturunkan dari nama event.",
+    "code": "type NamaEvent = \"klik\" | \"geser\" | \"tahan\";\ntype NamaHandler = `on${Capitalize<NamaEvent>}`;\n\nconst handler: { [K in NamaHandler]: () => string } = {\n  onKlik: () => \"diklik\",\n  onGeser: () => \"digeser\",\n  onTahan: () => \"ditahan\",\n};\nconsole.log(Object.keys(handler), handler.onKlik());",
+    "lang": "ts"
+   },
+   {
+    "t": "Tipe rekursif untuk menu bertingkat",
+    "d": null,
+    "code": "type Menu = {\n  label: string;\n  anak?: Menu[];\n};\n\nconst menu: Menu = {\n  label: \"Produk\",\n  anak: [\n    { label: \"Minuman\", anak: [{ label: \"Kopi\" }, { label: \"Teh\" }] },\n    { label: \"Camilan\" },\n  ],\n};\n\nfunction cetak(m: Menu, level = 0): void {\n  console.log(\"  \".repeat(level) + \"- \" + m.label);\n  for (const a of m.anak ?? []) cetak(a, level + 1);\n}\ncetak(menu);",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Template literal dan pengubah huruf",
+    "h": [
+     "Bentuk",
+     "Contoh",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "`<code> </code>${number}px<code> </code>`",
+      "<code>\"16px\"</code>",
+      "teks berpola"
+     ],
+     [
+      "`<code> </code>${A}-${B}<code> </code>` dengan union",
+      "<code>\"sm\" | \"md\"</code> × <code>\"merah\"</code>",
+      "semua kombinasi"
+     ],
+     [
+      "<code>Capitalize&lt;T&gt;</code>",
+      "<code>Capitalize&lt;\"klik\"&gt;</code>",
+      "<code>\"Klik\"</code>"
+     ],
+     [
+      "<code>Uppercase&lt;T&gt;</code>",
+      "<code>Uppercase&lt;\"id\"&gt;</code>",
+      "<code>\"ID\"</code>"
+     ],
+     [
+      "Tipe rekursif",
+      "<code>type Menu = { anak?: Menu[] }</code>",
+      "struktur bersarang"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-10-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap file <code>.ts</code> yang punya <code>import</code> atau <code>export</code> adalah <b>modul</b> dengan lingkup sendiri. <code>import type</code> hanya mengimpor tipe dan <b>dihapus total</b> saat kompilasi, sehingga tidak menimbulkan impor sungguhan saat runtime (opsi <code>verbatimModuleSyntax</code> mewajibkan penulisan ini). File <b>deklarasi</b> <code>.d.ts</code> hanya berisi tipe tanpa kode; dari sinilah TypeScript tahu tipe library JavaScript. Paket yang tidak membawa tipe sendiri biasanya punya paket <code>@types/nama</code> dari proyek DefinitelyTyped. <code>declare</code> memberi tahu compiler bahwa sesuatu sudah ada saat runtime tanpa membuatnya. <b>Augmentation</b> menambah properti ke tipe yang sudah ada, misalnya menambah properti ke <code>Window</code> atau ke modul library, memanfaatkan declaration merging pada interface.",
+   "### Praktik terbaik di industri",
+   "Pakai ES module (<code>import</code>/<code>export</code>) di semua kode baru; <code>namespace</code> adalah gaya lama yang sekarang hampir hanya dipakai di file deklarasi. Tulis <code>import type</code> untuk impor yang hanya tipe agar bundler bisa membuang modul itu. Simpan deklarasi global proyek di satu file seperti <code>src/types/global.d.ts</code>. Untuk variabel lingkungan di Vite atau Next.js, tambahkan tipenya lewat augmentation agar <code>import.meta.env.VITE_API_URL</code> punya autocomplete.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"Could not find a declaration file for module 'x'\": pasang <code>@types/x</code>, atau buat deklarasi sederhana <code>declare module \"x\";</code> sementara. File <code>.d.ts</code> yang tidak ikut <code>include</code> di tsconfig sehingga deklarasinya tidak terbaca. Augmentation tidak berlaku karena file deklarasi tidak punya <code>export {}</code> sehingga dianggap skrip global, atau sebaliknya. Jalankan <code>npx tsc --traceResolution</code> untuk melihat bagaimana TypeScript mencari sebuah modul.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu file .d.ts?\"</b> dan <b>\"Bagaimana memakai library JavaScript tanpa tipe di proyek TypeScript?\"</b> Jawaban kedua: cari <code>@types</code>, atau tulis deklarasi sendiri."
+  ],
+  "cara": [
+   {
+    "t": "Modul dengan export dan import type",
+    "d": "Dua file: model dan layanan.",
+    "code": "// src/model.ts\nexport type Produk = { id: number; nama: string; harga: number };\nexport const PPN = 0.11;\n\n// src/layanan.ts\nimport type { Produk } from \"./model\";\nimport { PPN } from \"./model\";\n\nexport function hargaKotor(p: Produk): number {\n  return Math.round(p.harga * (1 + PPN));\n}",
+    "lang": "text"
+   },
+   {
+    "t": "Deklarasi untuk library tanpa tipe",
+    "d": "Isi file src/types/terbilang.d.ts.",
+    "code": "// src/types/terbilang.d.ts\ndeclare module \"angka-terbilang\" {\n  export function terbilang(n: number): string;\n}\n\n// pemakaian di kode\nimport { terbilang } from \"angka-terbilang\";\nconsole.log(terbilang(125000)); // \"seratus dua puluh lima ribu\"",
+    "lang": "text"
+   },
+   {
+    "t": "Augmentation: tipe variabel lingkungan Vite",
+    "d": "Autocomplete untuk import.meta.env.",
+    "code": "// src/vite-env.d.ts\n/// <reference types=\"vite/client\" />\n\ninterface ImportMetaEnv {\n  readonly VITE_API_URL: string;\n  readonly VITE_NAMA_TOKO: string;\n}\n\ninterface ImportMeta {\n  readonly env: ImportMetaEnv;\n}",
+    "lang": "text"
+   },
+   {
+    "t": "declare global untuk menambah properti Window",
+    "d": null,
+    "code": "// src/types/global.d.ts\nexport {};\n\ndeclare global {\n  interface Window {\n    dataLayer: { event: string; [k: string]: unknown }[];\n  }\n}\n\n// di kode aplikasi\nwindow.dataLayer.push({ event: \"beli\", produk: \"Kopi Gayo\" });",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat modul dan deklarasi",
+    "h": [
+     "Alat",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>export</code> / <code>import</code>",
+      "berbagi kode antar file (ES module)"
+     ],
+     [
+      "<code>import type</code>",
+      "impor tipe saja, dihapus saat kompilasi"
+     ],
+     [
+      "File <code>.d.ts</code>",
+      "deklarasi tipe tanpa kode"
+     ],
+     [
+      "<code>@types/nama</code>",
+      "tipe resmi komunitas untuk library JavaScript"
+     ],
+     [
+      "<code>declare module \"x\"</code>",
+      "mendeklarasikan modul yang tidak punya tipe"
+     ],
+     [
+      "<code>declare global</code>",
+      "menambah tipe global seperti Window"
+     ],
+     [
+      "<code>namespace</code>",
+      "gaya lama, kini jarang dipakai di kode aplikasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-10-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Decorator</b> adalah fungsi yang dipasang dengan <code>@nama</code> di atas kelas, method, atau field, lalu dijalankan saat kelas didefinisikan. Decorator method menerima method aslinya dan boleh mengembalikan method pengganti, sehingga bisa membungkusnya dengan perilaku tambahan seperti log, pengukuran waktu, atau cache. TypeScript 5 mendukung <b>decorator standar</b> ECMAScript (tahap 3). Gaya lama <code>experimentalDecorators</code> masih dipakai Angular, NestJS, dan TypeORM, dengan tanda tangan fungsi yang berbeda.",
+   "Di sekitar TypeScript ada ekosistem alat: <b>ESLint</b> dengan typescript-eslint untuk aturan kode, <b>Prettier</b> untuk format, <b>Vitest/Jest</b> untuk tes, <b>tsx</b> untuk menjalankan, dan <b>Zod</b> untuk validasi runtime.",
+   "### Praktik terbaik di industri",
+   "Di framework yang dibangun di atas decorator (NestJS untuk backend, Angular untuk frontend), ikuti gaya framework itu. Di kode biasa, fungsi pembungkus sering lebih sederhana daripada decorator. Proyek TypeScript profesional hampir selalu punya kombinasi: <code>tsc --noEmit</code> + ESLint + Prettier + tes, dijalankan otomatis di CI dan sebelum commit (dengan Husky atau lint-staged).",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur decorator standar dan decorator lama; tanda tangannya berbeda, jadi cek apakah <code>experimentalDecorators</code> aktif di tsconfig. Lupa bahwa decorator dijalankan sekali saat kelas didefinisikan, bukan setiap kali objek dibuat. ESLint dan Prettier saling bertentangan soal format; pasang <code>eslint-config-prettier</code> agar ESLint tidak mengurus format.",
+   "### Catatan mentor",
+   "Jika kamu melamar posisi backend Node.js, pelajari NestJS: controller, service, dan module-nya semua memakai decorator. Pertanyaan wawancara: <b>\"Apa itu decorator dan contoh pemakaiannya?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Decorator method untuk log",
+    "d": "Decorator standar TypeScript 5.",
+    "code": "function catat(method: (...args: any[]) => any, konteks: ClassMethodDecoratorContext) {\n  const nama = String(konteks.name);\n  return function (this: unknown, ...args: any[]) {\n    console.log(`-> ${nama}(${args.join(\", \")})`);\n    const hasil = method.apply(this, args);\n    console.log(`<- ${nama} = ${hasil}`);\n    return hasil;\n  };\n}\n\nclass Kasir {\n  @catat\n  total(harga: number, jumlah: number): number {\n    return harga * jumlah;\n  }\n}\n\nnew Kasir().total(25000, 3);",
+    "lang": "ts"
+   },
+   {
+    "t": "Decorator untuk mengukur waktu",
+    "d": null,
+    "code": "function ukurWaktu(method: (...args: any[]) => any, konteks: ClassMethodDecoratorContext) {\n  return function (this: unknown, ...args: any[]) {\n    const mulai = performance.now();\n    const hasil = method.apply(this, args);\n    console.log(`${String(konteks.name)} selesai dalam ${(performance.now() - mulai).toFixed(2)} ms`);\n    return hasil;\n  };\n}\n\nclass Laporan {\n  @ukurWaktu\n  jumlahkan(n: number): number {\n    let total = 0;\n    for (let i = 1; i <= n; i++) total += i;\n    return total;\n  }\n}\n\nconsole.log(new Laporan().jumlahkan(1_000_000));",
+    "lang": "ts"
+   },
+   {
+    "t": "Gaya decorator di NestJS",
+    "d": "Contoh framework backend populer; tidak dijalankan di sini.",
+    "code": "import { Controller, Get, Param } from \"@nestjs/common\";\n\n@Controller(\"produk\")\nexport class ProdukController {\n  constructor(private readonly layanan: ProdukService) {}\n\n  @Get(\":id\")\n  ambil(@Param(\"id\") id: string) {\n    return this.layanan.cariById(Number(id));\n  }\n}",
+    "lang": "text"
+   },
+   {
+    "t": "Peralatan standar proyek TypeScript",
+    "d": null,
+    "code": "npm install -D typescript eslint typescript-eslint prettier eslint-config-prettier vitest\nnpx tsc --noEmit        # periksa tipe\nnpx eslint .            # periksa aturan kode\nnpx prettier --check .  # periksa format\nnpx vitest run          # jalankan tes",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ekosistem TypeScript",
+    "h": [
+     "Alat",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>tsc</code>",
+      "pemeriksa tipe dan compiler resmi"
+     ],
+     [
+      "ESLint + typescript-eslint",
+      "aturan kualitas kode, misalnya larangan any"
+     ],
+     [
+      "Prettier",
+      "format kode otomatis"
+     ],
+     [
+      "Vitest / Jest",
+      "menjalankan tes"
+     ],
+     [
+      "tsx",
+      "menjalankan file .ts langsung"
+     ],
+     [
+      "Zod",
+      "validasi data runtime sekaligus tipe"
+     ],
+     [
+      "NestJS / Angular",
+      "framework yang memakai decorator"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-11-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek keranjang belanja menggabungkan hampir semua materi: tipe objek dan union literal untuk model, discriminated union untuk diskon, kelas dengan field privat untuk keranjang, generik untuk tipe hasil, validasi <code>unknown</code> untuk data dari luar, dan exhaustiveness check dengan <code>never</code>. Kompiler menjadi \"rekan kerja\" yang menunjukkan setiap tempat yang belum lengkap.",
+   "### Praktik terbaik di industri",
+   "Mulai dari <b>tipe dulu</b> (*type-driven development*): tulis semua tipe, lalu tulis fungsi yang memenuhinya. Kembalikan <code>Hasil&lt;T&gt;</code> alih-alih melempar error untuk kegagalan yang wajar (stok habis, kode voucher salah), sehingga pemanggil dipaksa menanganinya. Simpan uang dalam rupiah bulat. Tulis tes untuk setiap aturan bisnis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menghitung diskon persen dengan pembulatan di setiap item sehingga total meleset; bulatkan sekali di akhir. Lupa menangani jenis diskon baru; exhaustiveness check akan menunjukkannya. Membiarkan jumlah item menjadi 0 atau negatif.",
+   "### Catatan mentor",
+   "Unggah proyek ini ke GitHub dengan README, perintah <code>npm test</code>, dan contoh keluaran. Rekruter frontend senang melihat proyek TypeScript dengan <code>strict</code> dan tes yang lulus."
+  ],
+  "cara": [
+   {
+    "t": "Langkah 1: tipe dulu",
+    "d": null,
+    "code": "type Produk = { id: number; nama: string; harga: number };\ntype Diskon =\n  | { jenis: \"persen\"; nilai: number }\n  | { jenis: \"potong\"; nilai: number }\n  | { jenis: \"ongkir\" };\ntype Hasil<T> = { ok: true; data: T } | { ok: false; error: string };\n\nconst kopi: Produk = { id: 1, nama: \"Kopi Gayo\", harga: 85000 };\nconst d: Diskon = { jenis: \"persen\", nilai: 10 };\nconst h: Hasil<number> = { ok: true, data: 76500 };\nconsole.log(kopi.nama, d.jenis, h.ok);",
+    "lang": "ts"
+   },
+   {
+    "t": "Langkah 2: kelas Keranjang",
+    "d": "Field privat menjaga aturan jumlah.",
+    "code": "type Produk = { id: number; nama: string; harga: number };\ntype Hasil<T> = { ok: true; data: T } | { ok: false; error: string };\n\nclass Keranjang {\n  #isi = new Map<number, { produk: Produk; jumlah: number }>();\n\n  tambah(produk: Produk, jumlah = 1): Hasil<number> {\n    if (jumlah <= 0) return { ok: false, error: \"jumlah harus positif\" };\n    const lama = this.#isi.get(produk.id)?.jumlah ?? 0;\n    this.#isi.set(produk.id, { produk, jumlah: lama + jumlah });\n    return { ok: true, data: lama + jumlah };\n  }\n\n  subtotal(): number {\n    let total = 0;\n    for (const { produk, jumlah } of this.#isi.values()) total += produk.harga * jumlah;\n    return total;\n  }\n}\n\nconst k = new Keranjang();\nk.tambah({ id: 1, nama: \"Kopi Gayo\", harga: 85000 }, 2);\nk.tambah({ id: 3, nama: \"Keripik\", harga: 15000 }, 3);\nconsole.log(k.tambah({ id: 3, nama: \"Keripik\", harga: 15000 }, 0));\nconsole.log(\"Subtotal:\", k.subtotal());",
+    "lang": "ts"
+   },
+   {
+    "t": "Langkah 3: diskon dengan exhaustiveness check",
+    "d": null,
+    "code": "type Diskon =\n  | { jenis: \"persen\"; nilai: number }\n  | { jenis: \"potong\"; nilai: number }\n  | { jenis: \"ongkir\" };\n\nfunction ringkasan(subtotal: number, ongkir: number, diskon: Diskon) {\n  let potongan = 0;\n  let biayaKirim = ongkir;\n  switch (diskon.jenis) {\n    case \"persen\": potongan = Math.round((subtotal * diskon.nilai) / 100); break;\n    case \"potong\": potongan = Math.min(diskon.nilai, subtotal); break;\n    case \"ongkir\": biayaKirim = 0; break;\n    default: {\n      const cek: never = diskon;\n      throw new Error(\"diskon tidak dikenal \" + JSON.stringify(cek));\n    }\n  }\n  return { subtotal, potongan, ongkir: biayaKirim, total: subtotal - potongan + biayaKirim };\n}\n\nconsole.log(ringkasan(215000, 15000, { jenis: \"persen\", nilai: 10 }));\nconsole.log(ringkasan(215000, 15000, { jenis: \"ongkir\" }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Langkah 4: validasi kode voucher dari luar",
+    "d": "Data dari form diterima sebagai unknown.",
+    "code": "type Diskon =\n  | { jenis: \"persen\"; nilai: number }\n  | { jenis: \"potong\"; nilai: number }\n  | { jenis: \"ongkir\" };\ntype Hasil<T> = { ok: true; data: T } | { ok: false; error: string };\n\nconst VOUCHER: Record<string, Diskon> = {\n  HEMAT10: { jenis: \"persen\", nilai: 10 },\n  POTONG20K: { jenis: \"potong\", nilai: 20000 },\n  GRATISONGKIR: { jenis: \"ongkir\" },\n};\n\nfunction pakaiVoucher(input: unknown): Hasil<Diskon> {\n  if (typeof input !== \"string\" || input.trim() === \"\") return { ok: false, error: \"kode kosong\" };\n  const d = VOUCHER[input.trim().toUpperCase()];\n  return d ? { ok: true, data: d } : { ok: false, error: `kode ${input} tidak berlaku` };\n}\n\nconsole.log(pakaiVoucher(\" hemat10 \"));\nconsole.log(pakaiVoucher(\"DISKON99\"));\nconsole.log(pakaiVoucher(42));",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Materi yang dipakai di proyek",
+    "h": [
+     "Bagian proyek",
+     "Materi"
+    ],
+    "r": [
+     [
+      "Model Produk, Hasil",
+      "type alias, generik (2-2, 7-1)"
+     ],
+     [
+      "Jenis diskon",
+      "discriminated union, never (5-1)"
+     ],
+     [
+      "Kelas Keranjang",
+      "kelas, <code>#field</code>, Map generik (6-1, 7-1)"
+     ],
+     [
+      "Daftar voucher",
+      "Record (8-1)"
+     ],
+     [
+      "Input kode voucher",
+      "unknown dan narrowing (2-3, 5-3)"
+     ]
+    ]
+   }
+  ]
+ },
+ "ts-12-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "JavaScript tidak punya <code>printf</code>, jadi format dilakukan dengan method bawaan. <code>toFixed(n)</code> membulatkan ke n angka desimal dan mengembalikan <b>string</b>. <code>padStart</code> dan <code>padEnd</code> menambah karakter sampai panjang tertentu. <code>Intl.NumberFormat</code> dan <code>toLocaleString(\"id-ID\")</code> memakai data lokal bawaan mesin JavaScript (ICU) sehingga pemisah ribuan menjadi titik dan desimal menjadi koma sesuai kebiasaan Indonesia. Karena hasil semua method ini string, TypeScript langsung menandai jika kamu tidak sengaja menjumlahkannya seperti angka.",
+   "### Praktik terbaik di industri",
+   "Simpan dan hitung dengan angka, format hanya saat ditampilkan. Buat satu objek <code>Intl.NumberFormat</code> dan pakai ulang, karena pembuatannya relatif mahal. Untuk mata uang, pakai <code>style: \"currency\", currency: \"IDR\"</code> daripada menyambung \"Rp\" sendiri. Untuk tabel di terminal atau log, ratakan angka ke kanan dengan <code>padStart</code> dan teks ke kiri dengan <code>padEnd</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>(1.005).toFixed(2)</code> menghasilkan <code>\"1.00\"</code>, bukan <code>\"1.01\"</code>, karena 1.005 tidak bisa disimpan persis dalam biner. Menjumlahkan hasil <code>toFixed</code> sehingga terjadi penyambungan teks (<code>\"10.00\" + 5</code> menjadi <code>\"10.005\"</code>). Lupa bahwa <code>padStart</code> tidak memotong teks yang lebih panjang dari lebar yang diminta.",
+   "### Catatan mentor",
+   "Struk belanja dan laporan rapi adalah latihan format yang bagus untuk portofolio. Biasakan membuat fungsi kecil <code>rupiah(n: number): string</code> dan memakainya di semua tempat."
+  ],
+  "cara": [
+   {
+    "t": "Desimal, lebar, dan nol di depan",
+    "d": null,
+    "code": "const ipk: number = 3.4567;\nconst noUrut: number = 42;\n\nconsole.log(ipk.toFixed(2));\nconsole.log(String(noUrut).padStart(5, \"0\"));\nconsole.log(`[${\"Kopi\".padEnd(10)}] [${\"85000\".padStart(8)}]`);",
+    "lang": "ts"
+   },
+   {
+    "t": "Format rupiah dengan Intl",
+    "d": "Satu formatter dipakai berulang kali.",
+    "code": "const rupiah = new Intl.NumberFormat(\"id-ID\", { style: \"currency\", currency: \"IDR\", maximumFractionDigits: 0 });\nconst angka = new Intl.NumberFormat(\"id-ID\");\n\nconsole.log(rupiah.format(1250000));\nconsole.log(angka.format(1234567.891));\nconsole.log((0.256).toLocaleString(\"id-ID\", { style: \"percent\", maximumFractionDigits: 1 }));",
+    "lang": "ts"
+   },
+   {
+    "t": "Struk belanja rata kolom",
+    "d": null,
+    "code": "const item: [string, number, number][] = [\n  [\"Kopi Gayo\", 2, 85000],\n  [\"Keripik Singkong\", 3, 15000],\n  [\"Teh Melati\", 1, 25000],\n];\n\nconst rp = (n: number): string => n.toLocaleString(\"id-ID\");\nlet total = 0;\nconsole.log(\"Barang\".padEnd(18) + \"Qty\".padStart(4) + \"Subtotal\".padStart(12));\nfor (const [nama, qty, harga] of item) {\n  const sub = qty * harga;\n  total += sub;\n  console.log(nama.padEnd(18) + String(qty).padStart(4) + rp(sub).padStart(12));\n}\nconsole.log(\"TOTAL\".padEnd(22) + rp(total).padStart(12));",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ketiga loop dikompilasi menjadi pola lompatan yang mirip: periksa kondisi, jalankan badan, lalu kembali. Bedanya hanya <b>kapan kondisi diperiksa</b>. <code>for</code> dan <code>while</code> memeriksa sebelum badan dijalankan, sehingga bisa tidak jalan sama sekali. <code>do-while</code> memeriksa setelah badan, sehingga minimal jalan sekali. TypeScript membantu di sini lewat analisis alur: variabel yang diisi di dalam do-while dianggap sudah terisi setelah loop, sedangkan variabel yang diisi di dalam while mungkin belum terisi.",
+   "### Praktik terbaik di industri",
+   "Pilih loop yang paling jelas menggambarkan niat. Untuk membaca isi array, <code>for...of</code> lebih aman dari <code>for</code> dengan indeks karena tidak ada risiko salah batas. Untuk loop yang menunggu kondisi (polling, retry), selalu pasang <b>batas maksimum percobaan</b> agar tidak berputar selamanya. Di kode produksi, <code>do-while</code> relatif jarang; ia paling cocok untuk \"coba dulu, ulangi jika perlu\".",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa mengubah variabel kondisi di dalam while sehingga loop tidak pernah berhenti. Off-by-one: <code>i &lt;= arr.length</code> membaca satu elemen di luar array dan menghasilkan undefined. Jika program macet, tambahkan <code>console.log</code> berisi variabel kondisi di awal badan loop untuk melihat apakah nilainya berubah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara dasar yang sering muncul untuk junior: <b>\"Apa beda while dan do-while?\"</b> Jawab dengan contoh: menu yang harus tampil minimal sekali."
+  ],
+  "cara": [
+   {
+    "t": "for: jumlah putaran diketahui",
+    "d": null,
+    "code": "let tabungan: number = 0;\nfor (let hari = 1; hari <= 7; hari++) {\n  tabungan += 15000;\n}\nconsole.log(\"Tabungan seminggu:\", tabungan);",
+    "lang": "ts"
+   },
+   {
+    "t": "while dengan batas percobaan",
+    "d": "Kondisi berhenti diketahui, jumlah putaran tidak.",
+    "code": "let saldo: number = 0;\nlet bulan: number = 0;\nconst target = 1000000;\nconst BATAS = 120;\n\nwhile (saldo < target && bulan < BATAS) {\n  saldo += 150000;\n  bulan++;\n}\nconsole.log(`Target tercapai dalam ${bulan} bulan, saldo ${saldo}`);",
+    "lang": "ts"
+   },
+   {
+    "t": "do-while: jalan minimal sekali",
+    "d": "Meminta PIN sampai benar, maksimal tiga kali.",
+    "code": "const masukan: string[] = [\"1111\", \"4321\", \"1234\"];\nconst PIN_BENAR = \"1234\";\nlet percobaan = 0;\nlet pin: string;\n\ndo {\n  pin = masukan[percobaan] ?? \"\";\n  percobaan++;\n  console.log(`Percobaan ${percobaan}: ${pin === PIN_BENAR ? \"benar\" : \"salah\"}`);\n} while (pin !== PIN_BENAR && percobaan < 3);",
+    "lang": "ts"
+   },
+   {
+    "t": "for...of untuk isi array",
+    "d": "Tidak perlu indeks, tidak ada risiko salah batas.",
+    "code": "const keranjang: number[] = [85000, 25000, 15000];\nlet total = 0;\nfor (const harga of keranjang) {\n  total += harga;\n}\nconsole.log(\"Total:\", total);",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Fibonacci iteratif hanya menyimpan <b>dua angka terakhir</b> dan menggesernya setiap putaran, sehingga memorinya tetap kecil berapa pun panjang deretnya. Versi rekursif sederhana <code>fib(n) = fib(n-1) + fib(n-2)</code> menghitung ulang nilai yang sama berkali-kali; jumlah panggilannya tumbuh eksponensial, sehingga <code>fib(45)</code> bisa memakan waktu detikan. Angka Fibonacci tumbuh cepat dan melewati batas aman <code>number</code> setelah suku ke-78; di atas itu pakai <code>bigint</code>.",
+   "### Praktik terbaik di industri",
+   "Pilih versi iteratif untuk perhitungan berurutan seperti ini. Jika memakai rekursi, tambahkan <b>memoization</b> (simpan hasil yang sudah dihitung di Map). Pola \"simpan nilai sebelumnya, hitung yang baru, geser\" muncul di banyak masalah nyata: running total, rata-rata bergerak, dan perhitungan bunga berbunga.",
+   "### Kesalahan umum dan cara men-debug",
+   "Urutan penggeseran yang salah (<code>a = b; b = a + b</code> memakai a yang sudah berubah); pakai variabel sementara atau destructuring <code>[a, b] = [b, a + b]</code>. Salah menentukan suku pertama (mulai dari 0 atau 1); tulis kesepakatanmu di komentar. Hasil aneh di suku besar berarti melewati batas presisi number.",
+   "### Catatan mentor",
+   "Fibonacci adalah soal klasik tes coding. Pewawancara biasanya lanjut bertanya: <b>\"Kenapa versi rekursif lambat dan bagaimana mempercepatnya?\"</b> Jawabannya: perhitungan berulang, diatasi dengan memoization atau iterasi."
+  ],
+  "cara": [
+   {
+    "t": "Fibonacci dengan for",
+    "d": "Jumlah suku diketahui.",
+    "code": "const n = 10;\nlet a = 0, b = 1;\nconst deret: number[] = [];\nfor (let i = 0; i < n; i++) {\n  deret.push(a);\n  [a, b] = [b, a + b];\n}\nconsole.log(deret.join(\", \"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Fibonacci dengan while",
+    "d": "Berhenti saat suku melewati batas nilai.",
+    "code": "let a = 0, b = 1;\nconst batas = 1000;\nconst deret: number[] = [];\nwhile (a <= batas) {\n  deret.push(a);\n  [a, b] = [b, a + b];\n}\nconsole.log(`${deret.length} suku <= ${batas}:`, deret.join(\" \"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Rekursif dengan memoization",
+    "d": "Hasil yang sudah dihitung disimpan di Map.",
+    "code": "const memo = new Map<number, number>();\n\nfunction fib(n: number): number {\n  if (n < 2) return n;\n  const simpan = memo.get(n);\n  if (simpan !== undefined) return simpan;\n  const hasil = fib(n - 1) + fib(n - 2);\n  memo.set(n, hasil);\n  return hasil;\n}\n\nconsole.log(fib(50));",
+    "lang": "ts"
+   },
+   {
+    "t": "bigint untuk suku sangat besar",
+    "d": null,
+    "code": "let a = 0n, b = 1n;\nfor (let i = 0; i < 100; i++) {\n  [a, b] = [b, a + b];\n}\nconsole.log(\"Suku ke-100:\", a.toString());",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Bubble sort memakai loop bersarang: loop dalam membandingkan pasangan bersebelahan, loop luar mengulang putaran. Pada kasus terburuk ada sekitar n × n / 2 perbandingan, sehingga kompleksitasnya <b>O(n²)</b>: 1.000 data butuh sekitar setengah juta perbandingan. Penanda <code>adaTukar</code> membuat kasus terbaik (data sudah terurut) cukup satu putaran, O(n). <code>Array.prototype.sort</code> bawaan JavaScript memakai algoritma <b>TimSort</b> yang O(n log n) dan stabil.",
+   "### Praktik terbaik di industri",
+   "Di kode nyata, pakai <code>sort</code> bawaan dengan fungsi pembanding: <code>daftar.sort((a, b) =&gt; a.harga - b.harga)</code>. Bubble sort dipelajari untuk memahami loop bersarang dan kompleksitas, bukan untuk dipakai di produksi. Ingat <code>sort</code> mengubah array asli; pakai <code>toSorted()</code> (ES2023) atau salin dulu dengan <code>[...arr]</code> jika array asli harus tetap.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>[10, 9, 100].sort()</code> tanpa pembanding mengurutkan sebagai teks dan menghasilkan <code>[10, 100, 9]</code>. Batas loop dalam yang salah membaca <code>a[j + 1]</code> di luar array. Lupa mengurangi batas loop dalam setiap putaran sehingga perbandingan sia-sia. Cetak isi array di akhir setiap putaran untuk melihat angka terbesar \"menggelembung\" ke kanan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Berapa kompleksitas bubble sort dan kenapa tidak dipakai di produksi?\"</b> Tambahkan bahwa sort bawaan JavaScript sudah O(n log n)."
+  ],
+  "cara": [
+   {
+    "t": "Bubble sort dengan penanda tukar",
+    "d": "Cetak keadaan setiap putaran.",
+    "code": "const a: number[] = [25, 12, 22, 11, 30];\nlet adaTukar = true;\nlet putaran = 0;\n\nwhile (adaTukar) {\n  adaTukar = false;\n  putaran++;\n  for (let j = 0; j < a.length - putaran; j++) {\n    if (a[j] > a[j + 1]) {\n      [a[j], a[j + 1]] = [a[j + 1], a[j]];\n      adaTukar = true;\n    }\n  }\n  console.log(`Putaran ${putaran}: ${a.join(\" \")}`);\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Hitung jumlah perbandingan",
+    "d": "Bandingkan data acak dan data yang sudah terurut.",
+    "code": "function bubble(data: number[]): number {\n  const a = [...data];\n  let banding = 0;\n  for (let i = 0; i < a.length - 1; i++) {\n    let tukar = false;\n    for (let j = 0; j < a.length - 1 - i; j++) {\n      banding++;\n      if (a[j] > a[j + 1]) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; tukar = true; }\n    }\n    if (!tukar) break;\n  }\n  return banding;\n}\n\nconsole.log(\"Acak:\", bubble([5, 1, 4, 2, 8, 3]));\nconsole.log(\"Sudah terurut:\", bubble([1, 2, 3, 4, 5, 8]));",
+    "lang": "ts"
+   },
+   {
+    "t": "Cara industri: sort dengan pembanding",
+    "d": "Pembanding wajib untuk angka.",
+    "code": "const produk = [\n  { nama: \"Kopi Gayo\", harga: 85000 },\n  { nama: \"Keripik\", harga: 15000 },\n  { nama: \"Madu Hutan\", harga: 120000 },\n];\n\nconsole.log([10, 9, 100].sort());\nconsole.log([10, 9, 100].sort((x, y) => x - y));\nconst termurah = [...produk].sort((x, y) => x.harga - y.harga);\nconsole.log(termurah.map((p) => p.nama));",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "FizzBuzz menguji urutan kondisi: angka kelipatan 15 harus diperiksa <b>sebelum</b> kelipatan 3 atau 5, karena <code>if</code> berhenti di cabang pertama yang benar. Pemeriksaan bilangan prima dengan loop bersarang cukup mencoba pembagi sampai <b>akar kuadrat</b> n, karena jika n punya pembagi lebih besar dari √n, pasangannya pasti lebih kecil dari √n. <code>break</code> keluar dari loop terdalam; untuk keluar dari loop luar sekaligus, JavaScript menyediakan <b>label</b> (<code>luar: for ...</code> lalu <code>break luar</code>).",
+   "### Praktik terbaik di industri",
+   "Hentikan loop secepat mungkin saat jawaban sudah diketahui (<code>break</code> atau <code>return</code> dari fungsi). Daripada label, biasanya lebih jelas membungkus loop bersarang di fungsi lalu memakai <code>return</code>. Untuk banyak bilangan prima sekaligus, algoritma <b>Saringan Eratosthenes</b> jauh lebih cepat daripada memeriksa satu per satu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memeriksa kelipatan 3 sebelum 15 sehingga \"FizzBuzz\" tidak pernah muncul. Menganggap 1 sebagai bilangan prima; prima dimulai dari 2. Batas loop <code>i &lt; Math.sqrt(n)</code> (seharusnya <code>&lt;=</code>) membuat 9 dan 25 dianggap prima. Uji dengan angka batas: 1, 2, 4, 9, 25.",
+   "### Catatan mentor",
+   "FizzBuzz terkenal sebagai soal penyaring di wawancara. Kerjakan dengan rapi, lalu tawarkan versi yang mudah diperluas (aturan disimpan di array). Untuk prima, sebut optimasi akar kuadrat."
+  ],
+  "cara": [
+   {
+    "t": "FizzBuzz dengan urutan kondisi yang benar",
+    "d": null,
+    "code": "const hasil: string[] = [];\nfor (let i = 1; i <= 15; i++) {\n  if (i % 15 === 0) hasil.push(\"FizzBuzz\");\n  else if (i % 3 === 0) hasil.push(\"Fizz\");\n  else if (i % 5 === 0) hasil.push(\"Buzz\");\n  else hasil.push(String(i));\n}\nconsole.log(hasil.join(\" \"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Cek prima dengan break sampai akar kuadrat",
+    "d": null,
+    "code": "function prima(n: number): boolean {\n  if (n < 2) return false;\n  for (let d = 2; d * d <= n; d++) {\n    if (n % d === 0) return false;\n  }\n  return true;\n}\n\nconst daftar: number[] = [];\nfor (let x = 1; x <= 30; x++) {\n  if (prima(x)) daftar.push(x);\n}\nconsole.log(daftar.join(\", \"));\nconsole.log([1, 2, 9, 25, 29].map((x) => `${x}:${prima(x)}`).join(\" \"));",
+    "lang": "ts"
+   },
+   {
+    "t": "Label untuk keluar dari loop bersarang",
+    "d": "Mencari pasangan dua harga yang pas dengan anggaran.",
+    "code": "const harga: number[] = [15000, 25000, 60000, 85000];\nconst anggaran = 100000;\nlet pasangan = \"tidak ada\";\n\nluar: for (let i = 0; i < harga.length; i++) {\n  for (let j = i + 1; j < harga.length; j++) {\n    if (harga[i] + harga[j] === anggaran) {\n      pasangan = `${harga[i]} + ${harga[j]}`;\n      break luar;\n    }\n  }\n}\nconsole.log(\"Pasangan:\", pasangan);",
+    "lang": "ts"
+   },
+   {
+    "t": "FizzBuzz yang mudah diperluas",
+    "d": "Aturan disimpan dalam array.",
+    "code": "const aturan: [number, string][] = [[3, \"Fizz\"], [5, \"Buzz\"], [7, \"Bazz\"]];\n\nfunction sebut(n: number): string {\n  let kata = \"\";\n  for (const [pembagi, teks] of aturan) {\n    if (n % pembagi === 0) kata += teks;\n  }\n  return kata || String(n);\n}\n\nconsole.log([3, 5, 7, 15, 21, 35, 105, 8].map(sebut).join(\" \"));",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Faktorial tumbuh sangat cepat: 18! sudah melewati batas aman number, sehingga hasilnya mulai tidak akurat; <code>bigint</code> menyelesaikannya. Jumlah digit memakai dua operasi: <code>% 10</code> mengambil digit terakhir dan <code>Math.floor(x / 10)</code> membuangnya. Di JavaScript, <code>/</code> selalu menghasilkan desimal, jadi <code>Math.floor</code> (atau <code>Math.trunc</code>) wajib. Palindrom dengan dua penunjuk membandingkan karakter dari kedua ujung dan berhenti di tengah, sehingga hanya butuh n/2 perbandingan tanpa membuat string baru.",
+   "### Praktik terbaik di industri",
+   "Untuk palindrom pada input pengguna, normalisasi dulu: huruf kecil dan buang spasi atau tanda baca, misalnya \"Kasur ini rusak\". Versi singkat <code>kata === kata.split(\"\").reverse().join(\"\")</code> mudah dibaca tetapi membuat salinan string; untuk teks panjang, dua penunjuk lebih hemat. Tulis tes untuk kasus tepi: string kosong, satu huruf, angka 0.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>Math.floor</code> sehingga while jumlah digit berputar lama dengan angka desimal yang makin kecil. Faktorial 0 seharusnya 1. Palindrom gagal karena huruf besar kecil berbeda. Tambahkan log nilai <code>sisa</code> dan <code>jumlah</code> di setiap putaran untuk melihat jejaknya.",
+   "### Catatan mentor",
+   "Ketiga soal ini sering muncul di tes coding tingkat pemula. Jelaskan alasan memilih for (jumlah pasti) dan while (jumlah tidak pasti); pewawancara menilai cara berpikirmu, bukan hanya jawabannya."
+  ],
+  "cara": [
+   {
+    "t": "Faktorial dengan for dan bigint",
+    "d": "number mulai tidak akurat setelah 18!.",
+    "code": "function faktorial(n: number): number {\n  let hasil = 1;\n  for (let i = 2; i <= n; i++) hasil *= i;\n  return hasil;\n}\n\nfunction faktorialBesar(n: number): bigint {\n  let hasil = 1n;\n  for (let i = 2n; i <= BigInt(n); i++) hasil *= i;\n  return hasil;\n}\n\nconsole.log(faktorial(0), faktorial(5), faktorial(10));\nconsole.log(faktorial(25));\nconsole.log(faktorialBesar(25).toString());",
+    "lang": "ts"
+   },
+   {
+    "t": "Jumlah digit dengan while",
+    "d": "Cetak jejak setiap putaran.",
+    "code": "let sisa = 90417;\nlet jumlah = 0;\nwhile (sisa > 0) {\n  const digit = sisa % 10;\n  jumlah += digit;\n  sisa = Math.floor(sisa / 10);\n  console.log(`ambil ${digit}, jumlah ${jumlah}, sisa ${sisa}`);\n}\nconsole.log(\"Jumlah digit:\", jumlah);",
+    "lang": "ts"
+   },
+   {
+    "t": "Palindrom dua penunjuk dengan normalisasi",
+    "d": null,
+    "code": "function palindrom(teks: string): boolean {\n  const s = teks.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  let kiri = 0, kanan = s.length - 1;\n  while (kiri < kanan) {\n    if (s[kiri] !== s[kanan]) return false;\n    kiri++;\n    kanan--;\n  }\n  return true;\n}\n\nfor (const t of [\"katak\", \"Kasur ini rusak\", \"kopi\", \"\", \"12321\"]) {\n  console.log(`\"${t}\" -> ${palindrom(t)}`);\n}",
+    "lang": "ts"
+   }
+  ]
+ },
+ "ts-12-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Binary search membuang separuh data setiap langkah, sehingga kompleksitasnya <b>O(log n)</b>: 1 juta data cukup sekitar 20 langkah. Syarat mutlaknya data <b>sudah terurut</b>. Menghitung tengah dengan <code>Math.floor((kiri + kanan) / 2)</code> aman di JavaScript karena number bisa menampung angka besar; di bahasa dengan integer 32-bit seperti Java, penjumlahan itu bisa overflow sehingga dipakai <code>kiri + (kanan - kiri) / 2</code>.",
+   "### Praktik terbaik di industri",
+   "Binary search ada di balik index database (B-tree), pencarian di daftar terurut, <code>git bisect</code> untuk mencari commit penyebab bug, dan pencarian versi di package manager. Jika data sering dicari tetapi jarang berubah, urutkan sekali lalu pakai binary search berulang kali. Varian yang sering dibutuhkan: mencari posisi <b>pertama</b> yang memenuhi syarat (*lower bound*), misalnya produk pertama dengan harga di atas 50 ribu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai binary search pada data yang belum terurut sehingga hasilnya salah tanpa error. Kondisi <code>kiri &lt; kanan</code> (seharusnya <code>&lt;=</code>) melewatkan elemen terakhir. Lupa <code>+ 1</code> atau <code>- 1</code> saat menggeser batas sehingga loop tidak pernah berhenti. Cetak kiri, tengah, dan kanan di setiap langkah untuk melihat rentang menyempit.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Berapa langkah maksimal binary search untuk 1.000 data?\"</b> Jawabannya sekitar 10, karena 2¹⁰ = 1024. Lanjutkan dengan menyebut syarat data terurut."
+  ],
+  "cara": [
+   {
+    "t": "Binary search dengan jejak langkah",
+    "d": null,
+    "code": "function cari(data: number[], target: number): number {\n  let kiri = 0, kanan = data.length - 1, langkah = 0;\n  while (kiri <= kanan) {\n    langkah++;\n    const tengah = Math.floor((kiri + kanan) / 2);\n    console.log(`langkah ${langkah}: kiri ${kiri}, tengah ${tengah} (${data[tengah]}), kanan ${kanan}`);\n    if (data[tengah] === target) return tengah;\n    if (data[tengah] < target) kiri = tengah + 1;\n    else kanan = tengah - 1;\n  }\n  return -1;\n}\n\nconst harga: number[] = [15000, 20000, 25000, 30000, 60000, 75000, 85000, 120000];\nconsole.log(\"indeks:\", cari(harga, 75000));\nconsole.log(\"indeks:\", cari(harga, 50000));",
+    "lang": "ts"
+   },
+   {
+    "t": "Bandingkan jumlah langkah",
+    "d": "Linear search lawan binary search pada sejuta data.",
+    "code": "const n = 1_000_000;\nconst data: number[] = [];\nfor (let i = 0; i < n; i++) data.push(i * 2);\nconst target = 1_999_998;\n\nlet linear = 0;\nfor (const x of data) { linear++; if (x === target) break; }\n\nlet kiri = 0, kanan = n - 1, biner = 0;\nwhile (kiri <= kanan) {\n  biner++;\n  const t = Math.floor((kiri + kanan) / 2);\n  if (data[t] === target) break;\n  if (data[t] < target) kiri = t + 1; else kanan = t - 1;\n}\nconsole.log(`linear ${linear} langkah, binary ${biner} langkah`);",
+    "lang": "ts"
+   },
+   {
+    "t": "Lower bound: posisi pertama yang memenuhi syarat",
+    "d": "Produk pertama dengan harga minimal 50 ribu.",
+    "code": "function lowerBound(data: number[], minimal: number): number {\n  let kiri = 0, kanan = data.length;\n  while (kiri < kanan) {\n    const tengah = Math.floor((kiri + kanan) / 2);\n    if (data[tengah] < minimal) kiri = tengah + 1;\n    else kanan = tengah;\n  }\n  return kiri;\n}\n\nconst harga: number[] = [15000, 20000, 25000, 30000, 60000, 75000, 85000, 120000];\nconst i = lowerBound(harga, 50000);\nconsole.log(`mulai indeks ${i}:`, harga.slice(i));",
+    "lang": "ts"
+   }
+  ]
+ }
+}
