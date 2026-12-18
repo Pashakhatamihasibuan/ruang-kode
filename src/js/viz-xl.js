@@ -106,7 +106,7 @@ const XLE=(()=>{
     const n=s.trim()!==''&&/^[-+]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s.trim())?parseFloat(s):parseDate(s.trim());
     if(op==='='||op==='<>'){let f;
       if(s==='')f=v=>v==null||v==='';
-      else if(n!=null)f=v=>typeof v==='number'&&v===n;
+      else if(n!=null)f=v=>typeof v==='number'?v===n:typeof v==='string'&&/^[-+]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())&&parseFloat(v)===n;
       else{const w=/[*?]/.test(s)?wild(s):null,lo=s.toLowerCase();f=v=>typeof v==='string'&&(w?w.test(v):v.toLowerCase()===lo)}
       return op==='='?f:v=>!f(v)}
     if(n!=null)return v=>typeof v==='number'&&({'<':v<n,'>':v>n,'<=':v<=n,'>=':v>=n})[op];
