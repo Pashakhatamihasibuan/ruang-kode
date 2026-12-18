@@ -1,0 +1,814 @@
+{
+ "cpp-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "C++ dikompilasi seperti C: praproses, kompilasi, assembling, dan linking, menghasilkan program asli untuk prosesor itu. Bedanya, pustaka standar C++ jauh lebih besar dan banyak memakai <b>template</b>, kode yang ditulis sekali lalu dibuat ulang oleh compiler untuk setiap tipe. Karena itu kompilasi C++ lebih lama, tetapi hasilnya sangat cepat. <code>std::cout</code> adalah objek aliran (*stream*); operator <code>&lt;&lt;</code> mengirim data ke aliran itu satu per satu, dan tipe setiap data dikenali saat kompilasi sehingga tidak perlu penanda format seperti <code>%d</code>.",
+   "Standar bahasa diperbarui setiap tiga tahun: C++11 (C++ modern), C++14, C++17, C++20, C++23. Compiler perlu diberi tahu standar yang dipakai dengan <code>-std=c++20</code>.",
+   "### Praktik terbaik di industri",
+   "Kompilasi dengan <code>g++ -std=c++20 -Wall -Wextra -pedantic -g</code>. Hindari <code>using namespace std;</code> di berkas header dan proyek besar karena nama bisa bertabrakan; tulis <code>std::</code> secara eksplisit. Pakai <code>'\\n'</code> alih-alih <code>std::endl</code>, karena <code>endl</code> juga mengosongkan buffer setiap baris sehingga lebih lambat. Tim biasanya memakai <code>clang-format</code> agar gaya penulisan seragam.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengompilasi dengan <code>gcc</code> alih-alih <code>g++</code> sehingga muncul *undefined reference to std::cout*. Lupa <code>#include &lt;iostream&gt;</code>. <code>std::cin &gt;&gt; nama</code> hanya membaca satu kata; untuk satu baris penuh pakai <code>std::getline(std::cin, nama)</code>. Pesan galat template bisa sangat panjang; baca baris pertama yang menyebut berkas dan nomor baris milikmu.",
+   "### Catatan mentor",
+   "C++ dipakai di game engine, browser, database, robotika, dan sistem trading. Pertanyaan wawancara pembuka: <b>\"Apa beda C dan C++?\"</b> Jawab: C++ menambahkan kelas, template, pustaka standar (STL), RAII, dan exception, sambil tetap bisa menjalankan sebagian besar kode C."
+  ],
+  "cara": [
+   {
+    "t": "Kompilasi dan jalankan",
+    "d": null,
+    "code": "g++ -std=c++20 -Wall -Wextra -pedantic -g halo.cpp -o halo\n./halo",
+    "lang": "bash"
+   },
+   {
+    "t": "Mencetak beberapa tipe tanpa penanda format",
+    "d": null,
+    "code": "#include <iostream>\n\nint main() {\n    std::cout << \"Toko Nusantara\\n\";\n    std::cout << \"Stok kopi: \" << 12 << \" bungkus\\n\";\n    std::cout << \"Harga: Rp\" << 85000 << \", rating \" << 4.8 << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Membaca input satu kata dan satu baris",
+    "d": "Masukan contoh: 3 lalu Rina Siregar.",
+    "code": "#include <iostream>\n#include <string>\n\nint main() {\n    int jumlah = 0;\n    std::cout << \"Jumlah kopi: \";\n    std::cin >> jumlah;\n    std::cin.ignore();                    // buang sisa Enter sebelum getline\n\n    std::string nama;\n    std::cout << \"Nama pembeli: \";\n    std::getline(std::cin, nama);\n\n    std::cout << \"\\n\" << nama << \" membeli \" << jumlah << \" kopi, total Rp\" << jumlah * 85000 << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Opsi g++ yang dipakai setiap hari",
+    "h": [
+     "Opsi",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>-std=c++20</code>",
+      "pakai standar C++20"
+     ],
+     [
+      "<code>-Wall -Wextra -pedantic</code>",
+      "peringatan lengkap"
+     ],
+     [
+      "<code>-g</code>",
+      "info debug untuk gdb"
+     ],
+     [
+      "<code>-O2</code>",
+      "optimasi untuk rilis"
+     ],
+     [
+      "<code>-fsanitize=address,undefined</code>",
+      "deteksi kesalahan memori dan perilaku tak terdefinisi"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>auto</code> tidak membuat variabel dinamis seperti di JavaScript. Compiler menentukan tipe dari nilai awal saat kompilasi, lalu tipe itu tetap. <code>auto harga = 15000;</code> menjadi <code>int</code>, <code>auto rating = 4.8;</code> menjadi <code>double</code>. <code>std::string</code> menyimpan teks di memori yang dikelola sendiri: ukurannya bisa bertambah, dan memorinya dibebaskan otomatis saat variabel keluar dari scope. String pendek bahkan disimpan langsung di dalam objek tanpa memesan memori (*small string optimization*).",
+   "Inisialisasi dengan kurung kurawal <code>int stok{12};</code> menolak konversi yang membuang data, misalnya <code>int x{3.7};</code> adalah galat kompilasi.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>auto</code> saat tipe jelas dari sisi kanan atau sangat panjang, dan tulis tipe eksplisit untuk angka yang maknanya penting (uang dalam <code>long long</code>). Tandai semua yang tidak berubah dengan <code>const</code>, dan konstanta yang diketahui saat kompilasi dengan <code>constexpr</code>. Untuk teks yang hanya dibaca di parameter fungsi, C++17 menyediakan <code>std::string_view</code> yang tidak menyalin.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>.find()</code> mengembalikan <code>std::string::npos</code> jika tidak ketemu, bukan -1; bandingkan dengan <code>npos</code>. Menggabung dua literal dengan <code>+</code> (<code>\"Kopi\" + \" Gayo\"</code>) gagal karena keduanya bukan <code>std::string</code>. <code>auto x = 10 / 4;</code> menghasilkan 2 karena kedua operand <code>int</code>. Mengakses <code>s[100]</code> di string pendek tidak diperiksa; <code>s.at(100)</code> melempar exception yang jelas.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai auto?\"</b> Jawaban matang: saat tipe jelas atau panjang (iterator), tetapi tidak sampai menyembunyikan makna penting. Sebutkan juga beda <code>const</code> dan <code>constexpr</code>."
+  ],
+  "cara": [
+   {
+    "t": "auto, const, dan constexpr",
+    "d": null,
+    "code": "#include <iostream>\n\nint main() {\n    constexpr int PPN_PERSEN = 11;     // diketahui saat kompilasi\n    const long long harga = 85000;     // tidak boleh diubah\n    auto jumlah = 3;                   // int\n    auto rating = 4.8;                 // double\n\n    long long subtotal = harga * jumlah;\n    std::cout << \"Subtotal: Rp\" << subtotal << '\\n';\n    std::cout << \"PPN     : Rp\" << subtotal * PPN_PERSEN / 100 << '\\n';\n    std::cout << \"Rating  : \" << rating << '\\n';\n    std::cout << \"10 / 4  = \" << 10 / 4 << \", 10 / 4.0 = \" << 10 / 4.0 << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Operasi std::string",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string produk = \"Kopi\";\n    produk += \" Gayo\";                     // gabung\n    std::string label = produk + \" 250g\";\n\n    std::cout << label << \" (\" << label.size() << \" huruf)\\n\";\n    std::cout << \"huruf pertama: \" << label[0] << '\\n';\n    std::cout << \"substr(5, 4): \" << label.substr(5, 4) << '\\n';\n\n    auto pos = label.find(\"Gayo\");\n    if (pos != std::string::npos) std::cout << \"Gayo ditemukan di posisi \" << pos << '\\n';\n    if (label.find(\"Toraja\") == std::string::npos) std::cout << \"Toraja tidak ada\\n\";\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Konversi teks dan angka",
+    "d": "std::stoi mengubah teks menjadi angka, std::to_string sebaliknya.",
+    "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string qty_teks = \"12\";\n    int qty = std::stoi(qty_teks);\n    double berat = std::stod(\"0.25\");\n    std::string pesan = \"Stok \" + std::to_string(qty + 3) + \" bungkus\";\n\n    std::cout << pesan << '\\n';\n    std::cout << \"Total berat: \" << qty * berat << \" kg\\n\";\n\n    int stok{12};\n    // int salah{3.7};   // galat: kurung kurawal menolak konversi yang membuang data\n    std::cout << \"stok = \" << stok << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method std::string yang sering dipakai",
+    "h": [
+     "Method",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>.size()</code> / <code>.empty()</code>",
+      "panjang / apakah kosong"
+     ],
+     [
+      "<code>+</code> / <code>+=</code>",
+      "gabung teks"
+     ],
+     [
+      "<code>.substr(pos, n)</code>",
+      "potongan teks"
+     ],
+     [
+      "<code>.find(teks)</code>",
+      "posisi teks, <code>npos</code> jika tidak ada"
+     ],
+     [
+      "<code>.at(i)</code>",
+      "huruf ke-i dengan pemeriksaan batas"
+     ],
+     [
+      "<code>std::stoi</code> / <code>std::to_string</code>",
+      "teks ke angka / angka ke teks"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Range-based for <code>for (auto x : daftar)</code> adalah singkatan dari perulangan dengan iterator dari awal sampai akhir wadah. <code>auto x</code> menyalin setiap elemen ke <code>x</code>; <code>auto&amp; x</code> membuat <code>x</code> menjadi <b>referensi</b>, nama lain untuk elemen asli, sehingga perubahan pada <code>x</code> mengubah wadah; <code>const auto&amp; x</code> membaca elemen asli tanpa menyalin dan tanpa boleh mengubah. Untuk elemen besar seperti <code>std::string</code>, menghindari salinan menghemat waktu dan memori.",
+   "C++17 menambahkan <code>if (inisialisasi; kondisi)</code> sehingga variabel bantu hanya hidup di dalam if itu.",
+   "### Praktik terbaik di industri",
+   "Default-kan ke <code>const auto&amp;</code> untuk membaca, <code>auto&amp;</code> untuk mengubah, dan <code>auto</code> hanya untuk tipe kecil seperti <code>int</code>. Pakai range-for setiap kali indeks tidak dibutuhkan; lebih sedikit peluang salah batas. Selalu tulis kurung kurawal dan <code>default</code> di <code>switch</code>, sama seperti di C.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>for (auto x : harga) x = x * 2;</code> lalu heran harga tidak berubah, karena yang diubah salinan; pakai <code>auto&amp;</code>. Mengubah ukuran wadah (menambah atau menghapus elemen) di tengah range-for sehingga perilakunya tidak terdefinisi. Variabel <code>i</code> bertipe <code>int</code> dibandingkan dengan <code>.size()</code> bertipe <code>size_t</code>, memunculkan peringatan *comparison of integer expressions of different signedness*.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: **\"Apa beda <code>auto</code>, <code>auto&amp;</code>, dan <code>const auto&amp;</code> di range-for?\"** Ini pertanyaan favorit karena menguji pemahaman salinan dan referensi sekaligus."
+  ],
+  "cara": [
+   {
+    "t": "Range-for membaca dan mengubah",
+    "d": "Array biasa juga bisa dipakai dengan range-for.",
+    "code": "#include <iostream>\n\nint main() {\n    int harga[] = {22000, 18000, 25000};\n\n    for (auto h : harga) h = h * 2;          // salinan: array tidak berubah\n    std::cout << \"setelah auto : \" << harga[0] << '\\n';\n\n    for (auto& h : harga) h = h + 1000;      // referensi: array berubah\n    std::cout << \"setelah auto&: \" << harga[0] << '\\n';\n\n    long long total = 0;\n    for (const auto& h : harga) total += h;  // baca saja\n    std::cout << \"total        : \" << total << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Range-for dengan string tanpa menyalin",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nint main() {\n    const std::string antrean[] = {\"Rina\", \"Bayu\", \"Sari\", \"Dimas\"};\n    int nomor = 1;\n    for (const auto& nama : antrean) {\n        std::cout << nomor << \". \" << nama;\n        if (nama.size() > 4) std::cout << \" (nama panjang)\";\n        std::cout << '\\n';\n        nomor++;\n    }\n\n    int huruf_a = 0;\n    for (char c : std::string(\"nasi goreng kampung\")) {\n        if (c == 'a') huruf_a++;\n    }\n    std::cout << \"jumlah huruf a: \" << huruf_a << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "if dengan inisialisasi dan switch",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string alamat = \"Jl. Merdeka 10, Medan\";\n    if (auto pos = alamat.find(\"Medan\"); pos != std::string::npos) {\n        std::cout << \"Kota ditemukan di posisi \" << pos << \", ongkir Rp9000\\n\";\n    } else {\n        std::cout << \"Luar Medan, ongkir Rp18000\\n\";\n    }\n\n    char metode = 'Q';\n    switch (metode) {\n        case 'T': std::cout << \"Transfer bank\\n\"; break;\n        case 'Q': std::cout << \"QRIS\\n\"; break;\n        case 'C': std::cout << \"Bayar di tempat\\n\"; break;\n        default:  std::cout << \"Metode tidak dikenal\\n\";\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga bentuk range-for",
+    "h": [
+     "Bentuk",
+     "Menyalin?",
+     "Bisa mengubah?",
+     "Pakai untuk"
+    ],
+    "r": [
+     [
+      "<code>for (auto x : d)</code>",
+      "ya",
+      "hanya salinan",
+      "tipe kecil (int, char)"
+     ],
+     [
+      "<code>for (auto&amp; x : d)</code>",
+      "tidak",
+      "ya, aslinya",
+      "mengubah elemen"
+     ],
+     [
+      "<code>for (const auto&amp; x : d)</code>",
+      "tidak",
+      "tidak",
+      "membaca elemen besar (string, objek)"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Referensi (<code>int&amp; x</code>) adalah nama lain untuk variabel yang sudah ada. Saat fungsi menerima parameter referensi, tidak ada salinan; fungsi bekerja langsung pada variabel pemanggil. Di balik layar compiler biasanya mengirim alamat, tetapi berbeda dari pointer: referensi wajib menunjuk sesuatu sejak dibuat, tidak bisa NULL, dan tidak bisa dipindah ke variabel lain. <b>Overloading</b> bekerja karena compiler memilih fungsi berdasarkan tipe dan jumlah argumen saat kompilasi.",
+   "Nilai default parameter diisi compiler di tempat pemanggilan jika argumen tidak diberikan, dan hanya boleh untuk parameter paling kanan.",
+   "### Praktik terbaik di industri",
+   "Ikuti aturan praktis: tipe kecil by value, objek besar by <code>const&amp;</code>, referensi biasa hanya jika fungsi memang mengubah argumen (dan beri nama yang jelas seperti <code>tambah_stok</code>). Untuk mengembalikan beberapa nilai, C++17 lebih suka mengembalikan struct atau <code>std::pair</code> daripada parameter keluaran. Fungsi yang tidak melempar exception bisa ditandai <code>noexcept</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengembalikan referensi ke variabel lokal (<code>std::string&amp; buat() { std::string s; return s; }</code>) sehingga referensi menunjuk memori yang sudah hilang; kembalikan by value (compiler mengoptimasinya). Overloading ambigu, misalnya <code>cetak(int)</code> dan <code>cetak(double)</code> dipanggil dengan <code>long</code>. Parameter <code>std::string s</code> (salinan) di fungsi yang dipanggil jutaan kali membuat program lambat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik: <b>\"Apa beda pointer dan referensi?\"</b> Sebutkan: referensi harus diinisialisasi, tidak bisa null, tidak bisa dipindah, dan sintaksnya seperti variabel biasa."
+  ],
+  "cara": [
+   {
+    "t": "By value, by reference, by const reference",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nvoid naik_salinan(int harga) { harga += 5000; }\nvoid naik_asli(int& harga) { harga += 5000; }\nstd::size_t panjang_nama(const std::string& nama) { return nama.size(); }\n\nint main() {\n    int harga = 20000;\n    naik_salinan(harga);\n    std::cout << \"setelah salinan  : \" << harga << '\\n';\n    naik_asli(harga);\n    std::cout << \"setelah referensi: \" << harga << '\\n';\n\n    std::string produk = \"Kopi Gayo Premium 250g\";\n    std::cout << \"panjang nama     : \" << panjang_nama(produk) << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Overloading dan nilai default",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nlong long total(long long harga, int qty = 1) {\n    return harga * qty;\n}\n\nlong long total(long long harga, int qty, int diskon_persen) {\n    return harga * qty * (100 - diskon_persen) / 100;\n}\n\nvoid cetak(const std::string& label, long long nilai) {\n    std::cout << label << \": Rp\" << nilai << '\\n';\n}\n\nvoid cetak(const std::string& label, double nilai) {\n    std::cout << label << \": \" << nilai << '\\n';\n}\n\nint main() {\n    cetak(\"1 kopi\", total(85000));\n    cetak(\"3 kopi\", total(85000, 3));\n    cetak(\"3 kopi diskon 10%\", total(85000, 3, 10));\n    cetak(\"rating\", 4.8);\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Mengembalikan beberapa nilai dengan struct",
+    "d": "Structured binding (C++17) membongkar hasilnya.",
+    "code": "#include <iostream>\n\nstruct Ringkasan {\n    int minimum;\n    int maksimum;\n    double rata;\n};\n\nRingkasan ringkas(const int data[], int n) {\n    Ringkasan r{data[0], data[0], 0.0};\n    long long total = 0;\n    for (int i = 0; i < n; i++) {\n        if (data[i] < r.minimum) r.minimum = data[i];\n        if (data[i] > r.maksimum) r.maksimum = data[i];\n        total += data[i];\n    }\n    r.rata = static_cast<double>(total) / n;\n    return r;\n}\n\nint main() {\n    int suhu[] = {27, 31, 29, 25, 33};\n    auto [rendah, tinggi, rata] = ringkas(suhu, 5);\n    std::cout << \"min \" << rendah << \", maks \" << tinggi << \", rata-rata \" << rata << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara mengirim parameter",
+    "h": [
+     "Bentuk",
+     "Salinan?",
+     "Bisa mengubah?",
+     "Pakai untuk"
+    ],
+    "r": [
+     [
+      "<code>T x</code>",
+      "ya",
+      "hanya salinan",
+      "int, double, char, bool"
+     ],
+     [
+      "<code>const T&amp; x</code>",
+      "tidak",
+      "tidak",
+      "string, vector, objek besar"
+     ],
+     [
+      "<code>T&amp; x</code>",
+      "tidak",
+      "ya",
+      "fungsi yang memang mengubah argumen"
+     ],
+     [
+      "<code>T* x</code>",
+      "tidak (alamat)",
+      "ya",
+      "argumen opsional yang boleh nullptr"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>std::vector</code> menyimpan elemen berurutan di heap seperti array, ditambah ukuran (<code>size</code>) dan kapasitas (<code>capacity</code>). Saat <code>push_back</code> dan kapasitas penuh, vector memesan blok baru yang lebih besar (biasanya 1,5-2 kali), memindahkan isi, lalu membebaskan blok lama. Karena itu menambah di akhir rata-rata sangat cepat. <code>std::map</code> adalah pohon seimbang (red-black tree): kunci selalu terurut, dan mencari, menambah, atau menghapus butuh waktu O(log n). <code>std::unordered_map</code> memakai hash table dengan pencarian rata-rata O(1) tetapi tanpa urutan.",
+   "Algoritma di <code>&lt;algorithm&gt;</code> bekerja pada rentang iterator <code>begin()</code>-<code>end()</code>, sehingga satu <code>std::sort</code> bisa dipakai untuk vector, array, maupun deque. <b>Lambda</b> <code>[](int x) { return x &gt; 50; }</code> adalah fungsi kecil tanpa nama yang bisa dikirim sebagai argumen.",
+   "### Praktik terbaik di industri",
+   "Jadikan <code>std::vector</code> pilihan pertama untuk daftar apa pun. Jika jumlah elemen sudah diketahui, panggil <code>reserve(n)</code> agar tidak terjadi pemindahan berulang. Pakai algoritma STL (<code>sort</code>, <code>find_if</code>, <code>count_if</code>, <code>accumulate</code>) daripada menulis perulangan sendiri; namanya langsung menjelaskan maksud kode. Di C++20, <code>std::ranges::sort(v)</code> lebih ringkas.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>peta[\"kunci\"]</code> pada map menambahkan kunci baru bernilai 0 jika belum ada; untuk sekadar mengecek pakai <code>.find()</code> atau <code>.contains()</code> (C++20). Menyimpan referensi atau pointer ke elemen vector lalu <code>push_back</code>, sehingga referensi rusak saat vector memindahkan isinya. <code>v[i]</code> tidak memeriksa batas; <code>v.at(i)</code> melempar <code>std::out_of_range</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai map dan kapan unordered_map?\"</b> Jawab: map jika butuh urutan kunci atau rentang, unordered_map jika hanya butuh pencarian cepat. Hafalkan kompleksitas operasi utama vector dan map; sering ditanya di tes coding."
+  ],
+  "cara": [
+   {
+    "t": "vector: tambah, ukuran, dan kapasitas",
+    "d": null,
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> penjualan;\n    for (int i = 0; i < 5; i++) {\n        penjualan.push_back(100 + i * 15);\n        std::cout << \"size \" << penjualan.size() << \", capacity \" << penjualan.capacity() << '\\n';\n    }\n\n    std::vector<int> stok(3, 10);          // 3 elemen bernilai 10\n    stok.reserve(100);                     // siapkan ruang untuk 100 elemen\n    std::cout << \"stok: \" << stok.size() << \" elemen, kapasitas \" << stok.capacity() << '\\n';\n    std::cout << \"penjualan terakhir: \" << penjualan.back() << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "map: menghitung omzet per kota",
+    "d": "Kunci otomatis terurut alfabet.",
+    "code": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n\nstruct Transaksi { std::string kota; int omzet; };\n\nint main() {\n    std::vector<Transaksi> data = {\n        {\"Medan\", 820000}, {\"Jakarta\", 540000}, {\"Medan\", 310000}, {\"Bandung\", 610000}, {\"Jakarta\", 1700000},\n    };\n\n    std::map<std::string, long long> per_kota;\n    for (const auto& t : data) per_kota[t.kota] += t.omzet;   // kunci baru mulai dari 0\n\n    for (const auto& [kota, total] : per_kota) {\n        std::cout << kota << \": Rp\" << total << '\\n';\n    }\n    if (per_kota.find(\"Surabaya\") == per_kota.end()) std::cout << \"Surabaya belum ada transaksi\\n\";\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "sort, count_if, find_if, dan accumulate dengan lambda",
+    "d": null,
+    "code": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <string>\n#include <vector>\n\nstruct Produk { std::string nama; int harga; int stok; };\n\nint main() {\n    std::vector<Produk> katalog = {\n        {\"Kopi Gayo\", 85000, 12}, {\"Teh Melati\", 22000, 0}, {\"Madu Hutan\", 95000, 5}, {\"Gula Aren\", 30000, 0},\n    };\n\n    std::sort(katalog.begin(), katalog.end(),\n              [](const Produk& a, const Produk& b) { return a.harga > b.harga; });\n    std::cout << \"termahal: \" << katalog.front().nama << '\\n';\n\n    auto habis = std::count_if(katalog.begin(), katalog.end(), [](const Produk& p) { return p.stok == 0; });\n    std::cout << \"produk habis: \" << habis << '\\n';\n\n    auto it = std::find_if(katalog.begin(), katalog.end(), [](const Produk& p) { return p.harga < 50000 && p.stok > 0; });\n    std::cout << \"murah dan tersedia: \" << (it != katalog.end() ? it->nama : \"tidak ada\") << '\\n';\n\n    long long nilai = std::accumulate(katalog.begin(), katalog.end(), 0LL,\n                                      [](long long s, const Produk& p) { return s + 1LL * p.harga * p.stok; });\n    std::cout << \"nilai stok: Rp\" << nilai << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih kontainer STL",
+    "h": [
+     "Kontainer",
+     "Sifat",
+     "Kompleksitas utama"
+    ],
+    "r": [
+     [
+      "<code>vector</code>",
+      "berurutan, akses indeks",
+      "akses O(1), tambah di akhir O(1) rata-rata"
+     ],
+     [
+      "<code>map</code>",
+      "kunci-nilai terurut",
+      "cari/tambah O(log n)"
+     ],
+     [
+      "<code>unordered_map</code>",
+      "kunci-nilai tanpa urutan",
+      "cari/tambah O(1) rata-rata"
+     ],
+     [
+      "<code>set</code>",
+      "nilai unik terurut",
+      "O(log n)"
+     ],
+     [
+      "<code>deque</code>",
+      "tambah cepat di depan dan belakang",
+      "O(1) di kedua ujung"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kelas mengelompokkan data dan fungsi yang bekerja pada data itu. Di memori, objek hanya berisi data anggotanya; method disimpan sekali dan menerima pointer tersembunyi <code>this</code> ke objek yang memanggilnya. <code>private</code> dan <code>public</code> diperiksa saat kompilasi, sehingga melanggar akses adalah galat kompilasi, bukan galat saat program berjalan. Satu-satunya beda <code>struct</code> dan <code>class</code> adalah aksesnya: anggota <code>struct</code> public secara bawaan, <code>class</code> private.",
+   "Daftar inisialisasi konstruktor (<code>: saldo_(awal)</code>) mengisi anggota sebelum badan konstruktor berjalan, dan wajib untuk anggota <code>const</code> atau referensi.",
+   "### Praktik terbaik di industri",
+   "Jaga <b>invariant</b>: aturan yang selalu benar untuk objek (saldo tidak negatif, stok tidak negatif). Konstruktor dan setiap method publik harus menjaganya. Data dibuat private, method yang tidak mengubah objek diberi <code>const</code>, dan konstruktor satu argumen diberi <code>explicit</code> agar tidak terjadi konversi diam-diam. Banyak tim menandai anggota private dengan akhiran garis bawah (<code>saldo_</code>).",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>const</code> di method getter lalu tidak bisa memanggilnya dari objek <code>const</code>. Mengisi anggota di badan konstruktor alih-alih daftar inisialisasi sehingga anggota dibuat dua kali. Titik koma setelah kurung tutup kelas lupa ditulis (<code>};</code>) dan galatnya muncul di baris lain. Menaruh semua data public lalu mengubahnya dari mana-mana sehingga aturan bisnis bocor.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Jelaskan enkapsulasi dengan contoh.\"</b> Pakai contoh rekening: saldo private, hanya bisa berubah lewat setor dan tarik yang memeriksa aturan. Sebutkan juga beda struct dan class di C++."
+  ],
+  "cara": [
+   {
+    "t": "Kelas rekening dengan invariant",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nclass Rekening {\npublic:\n    Rekening(std::string pemilik, long long awal)\n        : pemilik_(std::move(pemilik)), saldo_(awal < 0 ? 0 : awal) {}\n\n    bool setor(long long jumlah) {\n        if (jumlah <= 0) return false;\n        saldo_ += jumlah;\n        return true;\n    }\n\n    bool tarik(long long jumlah) {\n        if (jumlah <= 0 || jumlah > saldo_) return false;   // saldo tidak boleh negatif\n        saldo_ -= jumlah;\n        return true;\n    }\n\n    long long saldo() const { return saldo_; }\n    const std::string& pemilik() const { return pemilik_; }\n\nprivate:\n    std::string pemilik_;\n    long long saldo_;\n};\n\nint main() {\n    Rekening r(\"Rina\", 500000);\n    r.setor(250000);\n    bool ok = r.tarik(1000000);\n    std::cout << r.pemilik() << \": saldo Rp\" << r.saldo() << \", tarik 1 juta \" << (ok ? \"berhasil\" : \"ditolak\") << '\\n';\n    // r.saldo_ = 999;   // galat kompilasi: saldo_ private\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Kelas keranjang memakai vector",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nclass Keranjang {\npublic:\n    void tambah(const std::string& nama, long long harga, int qty) {\n        if (qty > 0) item_.push_back({nama, harga, qty});\n    }\n    long long total() const {\n        long long t = 0;\n        for (const auto& i : item_) t += i.harga * i.qty;\n        return t;\n    }\n    std::size_t jumlah_jenis() const { return item_.size(); }\n\nprivate:\n    struct Item { std::string nama; long long harga; int qty; };\n    std::vector<Item> item_;\n};\n\nint main() {\n    Keranjang k;\n    k.tambah(\"Kopi Gayo\", 85000, 2);\n    k.tambah(\"Teh Melati\", 22000, 3);\n    k.tambah(\"Madu\", 95000, 0);          // diabaikan\n    std::cout << k.jumlah_jenis() << \" jenis, total Rp\" << k.total() << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Konstruktor explicit dan method const",
+    "d": null,
+    "code": "#include <iostream>\n\nclass Suhu {\npublic:\n    explicit Suhu(double celsius) : c_(celsius) {}\n    double fahrenheit() const { return c_ * 9 / 5 + 32; }\n    bool panas() const { return c_ >= 30; }\n\nprivate:\n    double c_;\n};\n\nvoid laporkan(const Suhu& s) {                // objek const hanya bisa memanggil method const\n    std::cout << s.fahrenheit() << \" F\" << (s.panas() ? \" (panas)\" : \"\") << '\\n';\n}\n\nint main() {\n    Suhu siang(31.5);\n    laporkan(siang);\n    laporkan(Suhu(25));\n    // laporkan(28.0);   // galat: explicit mencegah konversi diam-diam dari double\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian kelas",
+    "h": [
+     "Bagian",
+     "Contoh",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>private:</code>",
+      "<code>long long saldo_;</code>",
+      "hanya bisa diakses method kelas"
+     ],
+     [
+      "<code>public:</code>",
+      "<code>bool setor(...)</code>",
+      "antarmuka untuk pengguna kelas"
+     ],
+     [
+      "konstruktor",
+      "<code>Rekening(std::string p, long long a)</code>",
+      "menyiapkan objek yang valid"
+     ],
+     [
+      "daftar inisialisasi",
+      "<code>: saldo_(awal)</code>",
+      "mengisi anggota sebelum badan konstruktor"
+     ],
+     [
+      "method <code>const</code>",
+      "<code>long long saldo() const</code>",
+      "janji tidak mengubah objek"
+     ],
+     [
+      "<code>explicit</code>",
+      "<code>explicit Suhu(double)</code>",
+      "mencegah konversi otomatis"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>RAII</b> (*Resource Acquisition Is Initialization*) berarti sumber daya diambil di constructor dan dilepas di destructor. Karena C++ selalu memanggil destructor saat objek keluar dari scope, termasuk saat fungsi <code>return</code> lebih awal, sumber daya tidak pernah lupa dilepas. <code>std::string</code> dan <code>std::vector</code> yang sudah kamu pakai bekerja dengan cara ini: memorinya dibebaskan otomatis.",
+   "<code>std::unique_ptr&lt;T&gt;</code> membungkus pointer ke satu objek di heap dan memanggil <code>delete</code> di destructornya. Ia tidak bisa disalin, hanya bisa <b>dipindah</b> dengan <code>std::move</code>, sehingga selalu ada tepat satu pemilik. <code>std::shared_ptr&lt;T&gt;</code> menyimpan penghitung referensi; objek dihapus saat pemilik terakhir hilang. Penghitung itu memakai operasi atomik, jadi <code>shared_ptr</code> sedikit lebih mahal.",
+   "### Praktik terbaik di industri",
+   "Hampir tidak ada kode modern yang menulis <code>new</code> dan <code>delete</code> langsung. Buat objek dengan <code>std::make_unique&lt;T&gt;(...)</code> atau <code>std::make_shared&lt;T&gt;(...)</code>. Pilih <code>unique_ptr</code> sebagai bawaan, dan pakai <code>shared_ptr</code> hanya jika pemiliknya benar-benar lebih dari satu. Fungsi yang hanya memakai objek tanpa memilikinya cukup menerima referensi <code>T&amp;</code> atau <code>const T&amp;</code>, bukan smart pointer.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyalin <code>unique_ptr</code> (<code>auto b = a;</code>) adalah galat kompilasi; pakai <code>std::move(a)</code> lalu jangan pakai <code>a</code> lagi karena isinya <code>nullptr</code>. Dua <code>shared_ptr</code> yang saling menunjuk membentuk siklus sehingga tidak pernah dihapus; putus salah satunya dengan <code>std::weak_ptr</code>. Untuk menemukan kebocoran memori, kompilasi dengan <code>-fsanitize=address</code>; AddressSanitizer melaporkan setiap blok yang tidak dibebaskan saat program selesai.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara yang hampir pasti muncul: <b>\"Apa itu RAII dan kenapa penting?\"</b> dan <b>\"Kapan memakai unique_ptr dibanding shared_ptr?\"</b> Jawab dengan contoh: koneksi database atau file yang otomatis ditutup di destructor, dan <code>unique_ptr</code> sebagai pilihan pertama karena kepemilikannya jelas dan tanpa biaya tambahan."
+  ],
+  "cara": [
+   {
+    "t": "Destructor dipanggil otomatis di akhir scope",
+    "d": "Perhatikan urutan pesan: objek dibuat, dipakai, lalu ditutup tanpa perintah tutup manual.",
+    "code": "#include <iostream>\n#include <string>\n\nclass Koneksi {\npublic:\n    explicit Koneksi(std::string nama) : nama_(nama) {\n        std::cout << \"Buka koneksi \" << nama_ << '\\n';\n    }\n    ~Koneksi() {\n        std::cout << \"Tutup koneksi \" << nama_ << '\\n';\n    }\n    void kirim(const std::string& pesan) const {\n        std::cout << \"[\" << nama_ << \"] \" << pesan << '\\n';\n    }\nprivate:\n    std::string nama_;\n};\n\nint main() {\n    {\n        Koneksi db(\"gudang\");\n        db.kirim(\"ambil stok kopi\");\n    }                                     // destructor dipanggil di sini\n    std::cout << \"Selesai\\n\";\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "unique_ptr: satu pemilik, bisa dipindah",
+    "d": null,
+    "code": "#include <iostream>\n#include <memory>\n#include <string>\n#include <utility>\n\nstruct Produk {\n    std::string nama;\n    long long harga;\n    ~Produk() { std::cout << \"Hapus \" << nama << '\\n'; }\n};\n\nvoid cetak(const Produk& p) {             // cukup referensi, tidak memiliki\n    std::cout << p.nama << \" Rp\" << p.harga << '\\n';\n}\n\nint main() {\n    auto kopi = std::make_unique<Produk>(\"Kopi Gayo\", 85000);   // C++20: langsung dibangun di heap\n    cetak(*kopi);\n\n    std::unique_ptr<Produk> pemilikBaru = std::move(kopi);\n    std::cout << \"kopi kosong? \" << (kopi == nullptr ? \"ya\" : \"tidak\") << '\\n';\n    cetak(*pemilikBaru);\n    return 0;                             // pemilikBaru menghapus Produk\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "shared_ptr: beberapa pemilik dengan penghitung",
+    "d": null,
+    "code": "#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nstruct Keranjang {\n    std::string pemilik;\n    ~Keranjang() { std::cout << \"Keranjang \" << pemilik << \" dihapus\\n\"; }\n};\n\nint main() {\n    std::vector<std::shared_ptr<Keranjang>> daftar;\n    {\n        auto k = std::make_shared<Keranjang>(\"Rina\");\n        daftar.push_back(k);\n        std::cout << \"Pemilik saat ini: \" << k.use_count() << '\\n';   // 2\n    }\n    std::cout << \"Setelah scope: \" << daftar[0].use_count() << '\\n'; // 1\n    daftar.clear();                                                    // dihapus di sini\n    std::cout << \"Selesai\\n\";\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih cara memegang objek",
+    "h": [
+     "Bentuk",
+     "Kepemilikan",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "<code>T</code> (nilai)",
+      "objek sendiri",
+      "pilihan pertama jika ukurannya wajar"
+     ],
+     [
+      "<code>std::unique_ptr&lt;T&gt;</code>",
+      "satu pemilik, bisa dipindah",
+      "objek di heap, polimorfisme"
+     ],
+     [
+      "<code>std::shared_ptr&lt;T&gt;</code>",
+      "banyak pemilik, dihitung",
+      "objek dipakai bersama beberapa bagian"
+     ],
+     [
+      "<code>T&amp;</code> / <code>const T&amp;</code>",
+      "tidak memiliki",
+      "parameter fungsi"
+     ],
+     [
+      "<code>T*</code> mentah",
+      "tidak memiliki, bisa <code>nullptr</code>",
+      "kode lama atau antarmuka C"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat sebuah kelas punya method <code>virtual</code>, compiler membuat tabel fungsi (*vtable*) untuk kelas itu, dan setiap objek menyimpan pointer tersembunyi ke tabelnya. Panggilan lewat pointer atau referensi kelas dasar membaca tabel itu saat program berjalan untuk memilih versi method yang tepat. Inilah <b>polimorfisme</b>: satu kode <code>p.hitungOngkir()</code> bekerja untuk banyak jenis objek.",
+   "Jika objek turunan dihapus lewat pointer kelas dasar, destructor kelas dasar harus <code>virtual</code>. Tanpa itu, hanya destructor dasar yang jalan dan bagian turunan tidak dibersihkan, yang merupakan perilaku tak terdefinisi.",
+   "### Praktik terbaik di industri",
+   "Tandai setiap method yang menimpa dengan <code>override</code> agar compiler menolak jika nama atau parameternya salah ketik. Beri kelas dasar <code>virtual ~Dasar() = default;</code>. Pakai <code>= 0</code> untuk method yang wajib diisi turunan, sehingga kelas dasar menjadi antarmuka (*abstract class*). Simpan objek polimorfik di <code>std::vector&lt;std::unique_ptr&lt;Dasar&gt;&gt;</code>. Tim berpengalaman lebih memilih komposisi (kelas *memiliki* objek lain) daripada rantai pewarisan yang dalam.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>Object slicing</b>: menyimpan turunan di <code>std::vector&lt;Dasar&gt;</code> (bukan pointer) memotong bagian turunannya, sehingga yang terpanggil selalu versi dasar. Lupa <code>virtual</code> membuat method turunan tidak pernah dipakai lewat referensi dasar. Memanggil method virtual dari constructor menjalankan versi kelas dasar, karena objek turunan belum selesai dibuat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa destructor kelas dasar harus virtual?\"</b> dan <b>\"Apa itu vtable?\"</b> Jawab dengan alur penghapusan lewat pointer dasar dan biaya satu pointer tambahan per objek. Menyebut *object slicing* beserta cara menghindarinya biasanya memberi nilai lebih."
+  ],
+  "cara": [
+   {
+    "t": "Kelas dasar abstrak dan turunan",
+    "d": null,
+    "code": "#include <iostream>\n#include <string>\n\nclass Pengiriman {\npublic:\n    virtual ~Pengiriman() = default;\n    virtual std::string nama() const = 0;\n    virtual long long ongkir(int beratGram) const = 0;\n};\n\nclass Reguler : public Pengiriman {\npublic:\n    std::string nama() const override { return \"Reguler\"; }\n    long long ongkir(int beratGram) const override {\n        int kg = (beratGram + 999) / 1000;    // dibulatkan ke atas\n        return 9000LL * kg;\n    }\n};\n\nclass Kilat : public Pengiriman {\npublic:\n    std::string nama() const override { return \"Kilat\"; }\n    long long ongkir(int beratGram) const override {\n        int kg = (beratGram + 999) / 1000;\n        return 15000LL * kg + 5000;\n    }\n};\n\nvoid tampilkan(const Pengiriman& p, int berat) {\n    std::cout << p.nama() << \": Rp\" << p.ongkir(berat) << '\\n';\n}\n\nint main() {\n    Reguler r;\n    Kilat k;\n    tampilkan(r, 2300);\n    tampilkan(k, 2300);\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Menyimpan banyak jenis di satu vector",
+    "d": "unique_ptr menjaga bagian turunan tetap utuh dan menghapusnya dengan destructor yang benar.",
+    "code": "#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nclass Diskon {\npublic:\n    virtual ~Diskon() = default;\n    virtual long long potongan(long long total) const = 0;\n    virtual std::string label() const = 0;\n};\n\nclass Persen : public Diskon {\npublic:\n    explicit Persen(int p) : p_(p) {}\n    long long potongan(long long total) const override { return total * p_ / 100; }\n    std::string label() const override { return \"Diskon \" + std::to_string(p_) + \"%\"; }\nprivate:\n    int p_;\n};\n\nclass Potongan : public Diskon {\npublic:\n    explicit Potongan(long long n) : n_(n) {}\n    long long potongan(long long total) const override { return total >= n_ ? n_ : total; }\n    std::string label() const override { return \"Potongan Rp\" + std::to_string(n_); }\nprivate:\n    long long n_;\n};\n\nint main() {\n    std::vector<std::unique_ptr<Diskon>> promo;\n    promo.push_back(std::make_unique<Persen>(10));\n    promo.push_back(std::make_unique<Potongan>(20000));\n\n    long long total = 170000;\n    for (const auto& d : promo) {\n        std::cout << d->label() << \" -> Rp\" << total - d->potongan(total) << '\\n';\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Melihat object slicing terjadi",
+    "d": "Versi yang salah: Kilat disalin ke Pengiriman biasa sehingga ongkirnya ikut versi dasar.",
+    "code": "#include <iostream>\n#include <vector>\n\nstruct Dasar {\n    virtual ~Dasar() = default;\n    virtual int tarif() const { return 9000; }\n};\n\nstruct Cepat : Dasar {\n    int tarif() const override { return 15000; }\n};\n\nint main() {\n    Cepat c;\n    std::vector<Dasar> salah;      // menyimpan nilai, bagian Cepat terpotong\n    salah.push_back(c);\n    std::cout << \"Lewat nilai: \" << salah[0].tarif() << '\\n';    // 9000\n\n    const Dasar& benar = c;         // lewat referensi, polimorfisme bekerja\n    std::cout << \"Lewat referensi: \" << benar.tarif() << '\\n';   // 15000\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kata kunci pewarisan",
+    "h": [
+     "Kata kunci",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>virtual</code>",
+      "method dipilih saat program berjalan"
+     ],
+     [
+      "<code>override</code>",
+      "memastikan method benar-benar menimpa versi dasar"
+     ],
+     [
+      "<code>= 0</code>",
+      "method wajib diisi turunan; kelas menjadi abstrak"
+     ],
+     [
+      "<code>final</code>",
+      "kelas atau method tidak boleh diturunkan lagi"
+     ],
+     [
+      "<code>virtual ~T() = default</code>",
+      "destructor aman saat dihapus lewat pointer dasar"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat <code>throw</code> dijalankan, C++ mencari blok <code>catch</code> yang cocok dengan berjalan mundur melewati fungsi-fungsi pemanggil. Selama perjalanan itu (*stack unwinding*), destructor setiap objek lokal dipanggil. Karena itu RAII dan exception bekerja sama: koneksi dan memori tetap dilepas walau terjadi error. Exception standar diturunkan dari <code>std::exception</code>, dan pesannya dibaca dengan <code>what()</code>.",
+   "Biaya exception hampir nol selama tidak ada yang dilempar, tetapi melempar cukup mahal. Untuk hasil yang memang sering \"tidak ada\", C++17 menyediakan <code>std::optional&lt;T&gt;</code> yang berisi nilai atau kosong.",
+   "### Praktik terbaik di industri",
+   "Lempar exception untuk kondisi yang benar-benar luar biasa (file konfigurasi hilang, data rusak), dan pakai <code>std::optional</code> untuk pencarian yang wajar gagal. Lempar berdasarkan nilai (<code>throw std::invalid_argument(\"...\")</code>) dan tangkap berdasarkan referensi const (<code>catch (const std::exception&amp; e)</code>). Tangkap tipe yang paling spesifik lebih dulu. Destructor dan fungsi pemindah sebaiknya <code>noexcept</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menangkap dengan nilai (<code>catch (std::exception e)</code>) memotong exception turunan sehingga pesan bisa hilang. <code>catch (...)</code> yang menelan semua error tanpa log membuat bug tersembunyi. Membaca <code>*opt</code> saat <code>optional</code> kosong adalah perilaku tak terdefinisi; cek dulu dengan <code>if (opt)</code> atau pakai <code>opt.value_or(...)</code>. Di gdb, perintah <code>catch throw</code> menghentikan program tepat di titik exception dilempar.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang terjadi pada objek lokal saat exception dilempar?\"</b> (destructor dipanggil saat stack unwinding) dan <b>\"Kapan memakai exception dibanding kode error atau optional?\"</b> Jawaban yang matang menyebut bahwa pilihan itu konsisten dalam satu proyek dan disepakati tim."
+  ],
+  "cara": [
+   {
+    "t": "Melempar dan menangkap exception",
+    "d": "Masukan contoh: 3. Pesanan kedua sengaja salah agar exception terlihat.",
+    "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nlong long hitungTotal(int jumlah, long long harga) {\n    if (jumlah <= 0) {\n        throw std::invalid_argument(\"jumlah harus lebih dari 0\");\n    }\n    if (jumlah > 10) {\n        throw std::out_of_range(\"maksimal 10 bungkus per pesanan\");\n    }\n    return jumlah * harga;\n}\n\nint main() {\n    int jumlah = 0;\n    std::cin >> jumlah;\n    try {\n        long long a = hitungTotal(jumlah, 85000);\n        std::cout << \"Pesanan pertama: Rp\" << a << '\\n';\n        long long b = hitungTotal(0, 85000);        // melempar, baris berikut dilewati\n        std::cout << \"Pesanan kedua: Rp\" << b << '\\n';\n    } catch (const std::invalid_argument& e) {\n        std::cout << \"Input salah: \" << e.what() << '\\n';\n    } catch (const std::exception& e) {\n        std::cout << \"Error lain: \" << e.what() << '\\n';\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Destructor tetap jalan saat error",
+    "d": null,
+    "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nstruct Transaksi {\n    std::string id;\n    ~Transaksi() { std::cout << \"Transaksi \" << id << \" ditutup\\n\"; }\n};\n\nvoid bayar(long long saldo, long long tagihan) {\n    Transaksi t{\"TRX-01\"};\n    if (tagihan > saldo) {\n        throw std::runtime_error(\"saldo tidak cukup\");\n    }\n    std::cout << \"Pembayaran berhasil\\n\";\n}\n\nint main() {\n    try {\n        bayar(50000, 85000);\n    } catch (const std::exception& e) {\n        std::cout << \"Gagal: \" << e.what() << '\\n';\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "std::optional untuk hasil yang boleh kosong",
+    "d": null,
+    "code": "#include <iostream>\n#include <map>\n#include <optional>\n#include <string>\n\nstd::optional<long long> cariHarga(const std::map<std::string, long long>& katalog,\n                                   const std::string& nama) {\n    auto it = katalog.find(nama);\n    if (it == katalog.end()) {\n        return std::nullopt;\n    }\n    return it->second;\n}\n\nint main() {\n    std::map<std::string, long long> katalog{{\"Kopi Gayo\", 85000}, {\"Teh Melati\", 30000}};\n\n    if (auto h = cariHarga(katalog, \"Kopi Gayo\")) {\n        std::cout << \"Kopi Gayo: Rp\" << *h << '\\n';\n    }\n    auto t = cariHarga(katalog, \"Cokelat\");\n    std::cout << \"Cokelat: \" << (t ? std::to_string(*t) : \"tidak dijual\") << '\\n';\n    std::cout << \"Harga atau 0: \" << t.value_or(0) << '\\n';\n    return 0;\n}",
+    "lang": "cpp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih cara melaporkan kegagalan",
+    "h": [
+     "Cara",
+     "Cocok untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "exception",
+      "kondisi luar biasa yang tidak bisa ditangani di tempat",
+      "file konfigurasi rusak"
+     ],
+     [
+      "<code>std::optional&lt;T&gt;</code>",
+      "hasil yang wajar tidak ada",
+      "produk tidak ditemukan"
+     ],
+     [
+      "<code>bool</code> / kode error",
+      "antarmuka C atau kode yang sangat sensitif waktu",
+      "driver, game loop"
+     ],
+     [
+      "<code>std::expected&lt;T,E&gt;</code> (C++23)",
+      "hasil atau alasan gagal",
+      "validasi input"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "CMake bukan compiler. Ia membaca <code>CMakeLists.txt</code> lalu <b>menghasilkan</b> berkas build untuk alat lain, misalnya Makefile atau Ninja, di folder terpisah. Langkah pertama <code>cmake -S . -B build</code> (konfigurasi) mendeteksi compiler dan pustaka; langkah kedua <code>cmake --build build</code> menjalankan build sebenarnya. Hanya berkas yang berubah yang dikompilasi ulang.",
+   "Setiap <code>add_executable</code> atau <code>add_library</code> membuat <b>target</b>. Pengaturan seperti standar C++, folder include, dan pustaka yang ditautkan melekat pada target lewat <code>target_*</code>, dan bisa diturunkan ke target lain yang memakainya dengan kata <code>PUBLIC</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai gaya *modern CMake*: <code>target_compile_features</code>, <code>target_include_directories</code>, dan <code>target_link_libraries</code> per target, bukan variabel global seperti <code>CMAKE_CXX_FLAGS</code>. Selalu build di luar folder sumber (<code>build/</code>) dan masukkan <code>build/</code> ke <code>.gitignore</code>. Pisahkan logika ke pustaka (<code>add_library</code>) agar bisa dipakai oleh program utama dan program test. Tim besar menyimpan pengaturan bersama di <code>CMakePresets.json</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menjalankan <code>cmake .</code> di folder sumber sehingga berkas build bercampur dengan kode. Mengubah compiler setelah konfigurasi tanpa menghapus folder <code>build</code>; cache lama tetap dipakai. Galat *undefined reference* biasanya berarti <code>target_link_libraries</code> kurang. Tambahkan <code>--verbose</code> pada <code>cmake --build build --verbose</code> untuk melihat perintah g++ lengkap yang dijalankan.",
+   "### Catatan mentor",
+   "Hampir semua proyek C++ terbuka memakai CMake, jadi kemampuan membaca <code>CMakeLists.txt</code> adalah syarat dasar bekerja di tim. Pertanyaan yang sering muncul: <b>\"Apa beda PRIVATE, PUBLIC, dan INTERFACE di target_link_libraries?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Struktur folder proyek",
+    "d": null,
+    "code": "kasir/\n├── CMakeLists.txt\n├── include/\n│   └── kasir.hpp\n├── src/\n│   ├── kasir.cpp\n│   └── main.cpp\n└── tests/\n    └── test_kasir.cpp",
+    "lang": "bash"
+   },
+   {
+    "t": "CMakeLists.txt modern",
+    "d": "Logika ada di pustaka kasir_lib; program utama hanya menautkannya.",
+    "code": "cmake_minimum_required(VERSION 3.20)\nproject(Kasir LANGUAGES CXX)\n\nadd_library(kasir_lib src/kasir.cpp)\ntarget_include_directories(kasir_lib PUBLIC include)\ntarget_compile_features(kasir_lib PUBLIC cxx_std_20)\ntarget_compile_options(kasir_lib PRIVATE -Wall -Wextra -pedantic)\n\nadd_executable(kasir src/main.cpp)\ntarget_link_libraries(kasir PRIVATE kasir_lib)",
+    "lang": "cmake"
+   },
+   {
+    "t": "Konfigurasi, build, dan jalankan",
+    "d": null,
+    "code": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug\ncmake --build build\n./build/kasir\n\n# build rilis di folder lain\ncmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release\ncmake --build build-release",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah target CMake",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>add_executable(nama ...)</code>",
+      "membuat program"
+     ],
+     [
+      "<code>add_library(nama ...)</code>",
+      "membuat pustaka"
+     ],
+     [
+      "<code>target_include_directories</code>",
+      "folder header untuk target"
+     ],
+     [
+      "<code>target_link_libraries</code>",
+      "menautkan pustaka ke target"
+     ],
+     [
+      "<code>target_compile_features</code>",
+      "menetapkan standar C++"
+     ],
+     [
+      "PRIVATE / PUBLIC / INTERFACE",
+      "untuk target ini saja / ikut ke pemakai / hanya ke pemakai"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Unit test adalah program kecil yang memanggil fungsimu dengan masukan yang diketahui lalu membandingkan hasilnya dengan nilai yang diharapkan. GoogleTest menyediakan makro <code>TEST</code> yang mendaftarkan setiap test secara otomatis, serta <code>EXPECT_EQ</code> (lanjut walau gagal) dan <code>ASSERT_EQ</code> (berhenti di test itu jika gagal). Program test punya fungsi <code>main</code> sendiri, jadi logika harus berada di pustaka terpisah agar bisa ditautkan ke program utama dan program test.",
+   "CTest, bagian dari CMake, menjalankan semua program test dan merangkum hasilnya. Di CI, perintah <code>ctest</code> yang gagal membuat pipeline merah.",
+   "### Praktik terbaik di industri",
+   "Satu test menguji satu perilaku, dengan nama yang menjelaskan maksudnya (<code>Diskon, TidakBolehLebihDariTotal</code>). Uji kasus normal, batas (0, nilai maksimum), dan input salah. Jalankan test dengan <code>-fsanitize=address,undefined</code> di CI agar bug memori ikut tertangkap. Ambil GoogleTest lewat <code>FetchContent</code> di CMake supaya semua anggota tim memakai versi yang sama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh logika di <code>main.cpp</code> sehingga tidak bisa diuji. Membandingkan <code>double</code> dengan <code>EXPECT_EQ</code>; pakai <code>EXPECT_DOUBLE_EQ</code> atau <code>EXPECT_NEAR</code>. Test yang bergantung pada urutan atau waktu sekarang bisa lulus di laptopmu tetapi gagal di CI. Untuk menjalankan satu test saja: <code>./build/tests --gtest_filter=Diskon.*</code>.",
+   "### Catatan mentor",
+   "Di tim industri, PR tanpa test jarang disetujui. Pertanyaan wawancara: <b>\"Apa beda EXPECT dan ASSERT?\"</b> dan <b>\"Bagaimana menguji kelas yang bergantung pada database?\"</b> Untuk yang kedua, sebutkan antarmuka (kelas abstrak dari materi polimorfisme) yang diganti objek palsu (*mock*) saat test."
+  ],
+  "cara": [
+   {
+    "t": "Test sederhana tanpa pustaka",
+    "d": "Cara paling dasar untuk memahami ide test: bandingkan hasil dan hitung yang gagal.",
+    "code": "#include <iostream>\n#include <string>\n\nlong long hitungDiskon(long long total, int persen) {\n    if (persen < 0) persen = 0;\n    if (persen > 100) persen = 100;\n    return total * persen / 100;\n}\n\nint gagal = 0;\n\nvoid cekSama(long long hasil, long long harapan, const std::string& nama) {\n    if (hasil == harapan) {\n        std::cout << \"LULUS \" << nama << '\\n';\n    } else {\n        std::cout << \"GAGAL \" << nama << \": dapat \" << hasil << \", harap \" << harapan << '\\n';\n        ++gagal;\n    }\n}\n\nint main() {\n    cekSama(hitungDiskon(170000, 10), 17000, \"diskon 10 persen\");\n    cekSama(hitungDiskon(170000, 0), 0, \"tanpa diskon\");\n    cekSama(hitungDiskon(170000, 150), 170000, \"persen dibatasi 100\");\n    cekSama(hitungDiskon(170000, -5), 0, \"persen negatif jadi 0\");\n    std::cout << (gagal == 0 ? \"Semua test lulus\\n\" : \"Ada test gagal\\n\");\n    return gagal == 0 ? 0 : 1;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Test yang sama dengan GoogleTest",
+    "d": null,
+    "code": "// tests/test_kasir.cpp\n#include <gtest/gtest.h>\n#include \"kasir.hpp\"\n\nTEST(Diskon, SepuluhPersen) {\n    EXPECT_EQ(hitungDiskon(170000, 10), 17000);\n}\n\nTEST(Diskon, DibatasiSeratusPersen) {\n    EXPECT_EQ(hitungDiskon(170000, 150), 170000);\n}\n\nTEST(Diskon, NegatifMenjadiNol) {\n    EXPECT_EQ(hitungDiskon(170000, -5), 0);\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Menghubungkan GoogleTest di CMake",
+    "d": "Tambahkan di bawah CMakeLists.txt dari materi CMake.",
+    "code": "include(FetchContent)\nFetchContent_Declare(\n  googletest\n  URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip\n)\nFetchContent_MakeAvailable(googletest)\n\nenable_testing()\nadd_executable(tests tests/test_kasir.cpp)\ntarget_link_libraries(tests PRIVATE kasir_lib GTest::gtest_main)\ninclude(GoogleTest)\ngtest_discover_tests(tests)\n\n# di terminal:\n# cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure",
+    "lang": "cmake"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Makro GoogleTest yang paling sering dipakai",
+    "h": [
+     "Makro",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "<code>EXPECT_EQ(a, b)</code> / <code>ASSERT_EQ</code>",
+      "a sama dengan b"
+     ],
+     [
+      "<code>EXPECT_NE</code>, <code>EXPECT_LT</code>, <code>EXPECT_GE</code>",
+      "tidak sama, lebih kecil, lebih besar atau sama"
+     ],
+     [
+      "<code>EXPECT_TRUE(x)</code> / <code>EXPECT_FALSE(x)</code>",
+      "kondisi benar atau salah"
+     ],
+     [
+      "<code>EXPECT_NEAR(a, b, toleransi)</code>",
+      "angka desimal hampir sama"
+     ],
+     [
+      "<code>EXPECT_THROW(kode, Tipe)</code>",
+      "kode melempar exception tipe itu"
+     ]
+    ]
+   }
+  ]
+ },
+ "cpp-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek portofolio yang baik menggabungkan semua materi: kelas, STL, smart pointer, exception, CMake, dan test. Contoh di sini adalah antrean klinik yang selalu memanggil pasien paling darurat lebih dulu. <code>std::priority_queue</code> menyimpan elemen dalam struktur *heap* sehingga elemen prioritas tertinggi selalu ada di atas: menambah dan mengambil butuh waktu O(log n), dan melihat yang teratas O(1).",
+   "Secara bawaan <code>priority_queue</code> mengeluarkan elemen <b>terbesar</b>. Urutan bisa diatur dengan pembanding sendiri, misalnya lambda yang membandingkan tingkat darurat lalu nomor kedatangan.",
+   "### Praktik terbaik di industri",
+   "Untuk portofolio, tulis README yang menjelaskan masalah, cara build (<code>cmake -S . -B build</code>), cara menjalankan test, dan keputusan desain. Aktifkan CI (misalnya GitHub Actions) yang menjalankan build dan <code>ctest</code> di setiap push. Ukur sebelum mengoptimasi: gunakan <code>-O2</code> dan profiler seperti <code>perf</code> untuk mencari bagian yang lambat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membalik arti pembanding sehingga prioritas terendah keluar lebih dulu; uji dengan data kecil yang hasilnya sudah kamu tahu. Memanggil <code>top()</code> atau <code>pop()</code> pada antrean kosong adalah perilaku tak terdefinisi; selalu cek <code>empty()</code> dulu. Data yang setara (darurat sama) keluar dalam urutan acak kecuali kamu menambahkan nomor kedatangan sebagai pemutus seri.",
+   "### Catatan mentor",
+   "Jalur karier C++: <b>game development</b> (Unreal Engine), <b>embedded dan otomotif</b>, <b>sistem keuangan berlatensi rendah</b>, <b>browser dan database</b>, serta <b>robotika dan computer vision</b>. Pertanyaan wawancara teknis sering meminta struktur data: <b>\"Bagaimana mengambil k elemen terbesar dari jutaan data?\"</b> Jawabannya memakai heap berukuran k, persis <code>priority_queue</code> di materi ini."
+  ],
+  "cara": [
+   {
+    "t": "Antrean pasien berdasarkan tingkat darurat",
+    "d": null,
+    "code": "#include <iostream>\n#include <queue>\n#include <string>\n#include <vector>\n\nstruct Pasien {\n    std::string nama;\n    int darurat;      // 1 ringan sampai 5 kritis\n    int nomor;        // urutan datang\n};\n\nint main() {\n    auto lebihRendah = [](const Pasien& a, const Pasien& b) {\n        if (a.darurat != b.darurat) return a.darurat < b.darurat;\n        return a.nomor > b.nomor;          // datang lebih awal didahulukan\n    };\n    std::priority_queue<Pasien, std::vector<Pasien>, decltype(lebihRendah)> antre(lebihRendah);\n\n    antre.push({\"Rina\", 2, 1});\n    antre.push({\"Budi\", 5, 2});\n    antre.push({\"Sari\", 3, 3});\n    antre.push({\"Andi\", 5, 4});\n\n    while (!antre.empty()) {\n        const Pasien& p = antre.top();\n        std::cout << \"Panggil \" << p.nama << \" (darurat \" << p.darurat << \")\\n\";\n        antre.pop();\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Membungkusnya dalam kelas yang bisa diuji",
+    "d": "Kelas menyembunyikan detail antrean dan memakai optional saat antrean kosong.",
+    "code": "#include <iostream>\n#include <optional>\n#include <queue>\n#include <stdexcept>\n#include <string>\n#include <vector>\n\nstruct Pasien {\n    std::string nama;\n    int darurat;\n    int nomor;\n};\n\nstruct LebihRendah {\n    bool operator()(const Pasien& a, const Pasien& b) const {\n        if (a.darurat != b.darurat) return a.darurat < b.darurat;\n        return a.nomor > b.nomor;\n    }\n};\n\nclass Klinik {\npublic:\n    void daftar(const std::string& nama, int darurat) {\n        if (darurat < 1 || darurat > 5) {\n            throw std::invalid_argument(\"tingkat darurat harus 1 sampai 5\");\n        }\n        antre_.push({nama, darurat, ++nomor_});\n    }\n    std::optional<Pasien> panggil() {\n        if (antre_.empty()) return std::nullopt;\n        Pasien p = antre_.top();\n        antre_.pop();\n        return p;\n    }\n    std::size_t menunggu() const { return antre_.size(); }\nprivate:\n    std::priority_queue<Pasien, std::vector<Pasien>, LebihRendah> antre_;\n    int nomor_ = 0;\n};\n\nint main() {\n    Klinik k;\n    k.daftar(\"Rina\", 2);\n    k.daftar(\"Budi\", 5);\n    try {\n        k.daftar(\"Tono\", 9);\n    } catch (const std::exception& e) {\n        std::cout << \"Ditolak: \" << e.what() << '\\n';\n    }\n    std::cout << \"Menunggu: \" << k.menunggu() << '\\n';\n    while (auto p = k.panggil()) {\n        std::cout << \"Panggil \" << p->nama << '\\n';\n    }\n    return 0;\n}",
+    "lang": "cpp"
+   },
+   {
+    "t": "Rencana proyek portofolio",
+    "d": null,
+    "code": "klinik-antrean/\n├── CMakeLists.txt          # pustaka klinik_lib, program klinik, program tests\n├── include/klinik.hpp      # kelas Klinik dan struct Pasien\n├── src/klinik.cpp\n├── src/main.cpp            # menu: daftar, panggil, lihat jumlah menunggu\n├── tests/test_klinik.cpp   # urutan darurat, seri, antrean kosong, input salah\n├── .github/workflows/ci.yml\n└── README.md               # masalah, cara build, cara test, keputusan desain",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bidang kerja C++ dan yang dipelajari selanjutnya",
+    "h": [
+     "Bidang",
+     "Contoh pekerjaan",
+     "Pelajari berikutnya"
+    ],
+    "r": [
+     [
+      "Game",
+      "gameplay programmer",
+      "Unreal Engine, matematika vektor"
+     ],
+     [
+      "Embedded / otomotif",
+      "firmware engineer",
+      "mikrokontroler, RTOS, MISRA C++"
+     ],
+     [
+      "Keuangan",
+      "low-latency developer",
+      "multithreading, profiling"
+     ],
+     [
+      "Sistem",
+      "browser atau database engineer",
+      "konkurensi, jaringan, struktur data"
+     ],
+     [
+      "Robotika / vision",
+      "robotics software engineer",
+      "ROS 2, OpenCV"
+     ]
+    ]
+   }
+  ]
+ }
+}
