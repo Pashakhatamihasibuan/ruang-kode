@@ -1,0 +1,827 @@
+{
+ "ruby-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ruby adalah bahasa <b>interpretasi</b>: perintah <code>ruby kasir.rb</code> membaca kode, mengubahnya menjadi instruksi untuk mesin virtual Ruby (YARV), lalu langsung menjalankannya. Tidak ada langkah kompilasi terpisah. Sejak Ruby 3.x tersedia <b>YJIT</b>, kompiler just-in-time yang mengubah bagian kode yang sering dipakai menjadi kode mesin sehingga aplikasi Rails bisa jauh lebih cepat. Versi stabil terbaru adalah Ruby 4.0.",
+   "<code>irb</code> adalah konsol interaktif: setiap baris langsung dievaluasi dan hasilnya ditampilkan setelah tanda <code>=&gt;</code>. Ini cara tercepat untuk mencoba method baru.",
+   "### Praktik terbaik di industri",
+   "Pasang Ruby lewat pengelola versi seperti <code>rbenv</code>, <code>asdf</code>, atau <code>mise</code> agar setiap proyek bisa memakai versi Ruby yang berbeda; versi proyek dicatat di berkas <code>.ruby-version</code>. Pakai <code>puts</code> untuk keluaran bagi pengguna dan <code>p</code> untuk debugging karena <code>p</code> menampilkan tipe dengan jelas (string bertanda kutip, <code>nil</code> terlihat). Rapikan kode dengan <b>RuboCop</b> atau <b>Standard</b>, yang dipakai hampir semua tim Ruby.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"command not found: ruby\"* berarti Ruby belum masuk PATH; buka terminal baru setelah instalasi. Lupa <code>end</code> untuk menutup blok menghasilkan *syntax error, unexpected end-of-input*; hitung pasangan <code>do</code>/<code>def</code>/<code>if</code> dengan <code>end</code>. Pesan error Ruby menunjuk nama berkas dan nomor baris, contohnya <code>kasir.rb:3:in 'main': undefined local variable</code>, jadi buka baris itu lebih dulu.",
+   "### Catatan mentor",
+   "Ruby dipakai GitHub, Shopify, GitLab, dan banyak startup karena tim kecil bisa membangun produk dengan cepat lewat Rails. Pertanyaan wawancara pembuka: <b>\"Apa beda puts, print, dan p?\"</b> Jawab: <code>puts</code> menambah baris baru dan mengembalikan <code>nil</code>, <code>print</code> tanpa baris baru, <code>p</code> menampilkan bentuk inspeksi lalu mengembalikan nilainya."
+  ],
+  "cara": [
+   {
+    "t": "Menjalankan berkas dan konsol irb",
+    "d": null,
+    "code": "ruby -v            # cek versi\nruby kasir.rb      # jalankan berkas\nirb                # konsol interaktif, keluar dengan exit",
+    "lang": "bash"
+   },
+   {
+    "t": "puts, print, dan p",
+    "d": "p menampilkan tanda kutip dan nil sehingga cocok untuk debugging.",
+    "code": "puts \"Toko Nusantara\"\nprint \"Stok kopi: \", 12, \" bungkus\\n\"\np \"Kopi Gayo\"\np nil\nputs \"Total: Rp#{85_000 * 3}\"",
+    "lang": "ruby"
+   },
+   {
+    "t": "Membaca input dari keyboard",
+    "d": "Masukan contoh: 3 lalu Rina Siregar. chomp membuang Enter di akhir input.",
+    "code": "print \"Jumlah kopi: \"\njumlah = gets.to_i\nprint \"Nama pembeli: \"\nnama = gets.chomp\nputs\nputs \"#{nama} membeli #{jumlah} kopi, total Rp#{jumlah * 85_000}\"",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah dasar Ruby",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>ruby berkas.rb</code>",
+      "menjalankan program"
+     ],
+     [
+      "<code>irb</code>",
+      "konsol interaktif"
+     ],
+     [
+      "<code>ruby -w berkas.rb</code>",
+      "jalankan dengan peringatan lengkap"
+     ],
+     [
+      "<code>gem install &lt;nama&gt;</code>",
+      "memasang pustaka (gem)"
+     ],
+     [
+      "<code>rubocop</code>",
+      "memeriksa gaya kode"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di Ruby <b>semua nilai adalah objek</b>, termasuk angka, <code>true</code>, dan <code>nil</code>. Karena itu <code>10.even?</code> dan <code>nil.to_a</code> bisa dipanggil. Variabel tidak punya tipe; ia hanya label yang menunjuk objek, dan tipe melekat pada objeknya. <code>Integer</code> di Ruby tidak punya batas ukuran: hasil <code>2**100</code> tetap tepat.",
+   "<b>Symbol</b> seperti <code>:aktif</code> adalah nama yang disimpan sekali saja di memori, sehingga dua <code>:aktif</code> selalu objek yang sama. String biasa (<code>\"aktif\"</code>) bisa diubah dan setiap literal membuat objek baru, kecuali berkas diberi komentar ajaib <code># frozen_string_literal: true</code>.",
+   "### Praktik terbaik di industri",
+   "Nama variabel dan method memakai <code>snake_case</code>, konstanta <code>HURUF_BESAR</code>, class <code>CamelCase</code>. Pakai interpolasi <code>\"Total #{total}\"</code> daripada penggabungan dengan <code>+</code>, karena <code>+</code> gagal jika salah satu bukan string. Untuk uang pakai <code>Integer</code> rupiah atau <code>BigDecimal</code>, bukan <code>Float</code>. Tambahkan <code># frozen_string_literal: true</code> di baris pertama berkas; RuboCop memintanya secara bawaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"no implicit conversion of Integer into String\"*: kamu menulis <code>\"Rp\" + 5000</code>; pakai interpolasi atau <code>.to_s</code>. <code>7 / 2</code> menghasilkan <code>3</code> karena keduanya Integer; pakai <code>7 / 2.0</code> atau <code>7.fdiv(2)</code>. <code>\"10\".to_i</code> menghasilkan 10, tetapi <code>\"abc\".to_i</code> diam-diam menjadi 0; untuk validasi pakai <code>Integer(\"abc\")</code> yang melempar error. Cek tipe dengan <code>.class</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara klasik Ruby: <b>\"Apa beda Symbol dan String?\"</b> Jawab: symbol tidak berubah dan selalu objek yang sama sehingga cocok untuk kunci Hash dan nama, sedangkan string untuk teks yang diolah. Juga sering ditanya: <b>\"Nilai apa saja yang dianggap false?\"</b> Hanya <code>false</code> dan <code>nil</code>; angka 0 dan string kosong dianggap true."
+  ],
+  "cara": [
+   {
+    "t": "Semua adalah objek",
+    "d": null,
+    "code": "puts 10.class\nputs 10.even?\nputs 3.14159.round(2)\nputs \"kopi\".upcase\nputs nil.class\nputs (2**100)",
+    "lang": "ruby"
+   },
+   {
+    "t": "Symbol, string, dan truthiness",
+    "d": "Dua symbol yang sama selalu satu objek; dua literal string membuat dua objek berbeda.",
+    "code": "puts :aktif.object_id == :aktif.object_id\nputs \"aktif\".equal?(\"aktif\")\n\n[0, \"\", nil, false].each do |nilai|\n  if nilai\n    puts \"#{nilai.inspect} dianggap benar\"\n  else\n    puts \"#{nilai.inspect} dianggap salah\"\n  end\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "Konversi dan uang dalam Integer",
+    "d": null,
+    "code": "harga = 85_000\njumlah = \"3\".to_i\nsubtotal = harga * jumlah\nppn = subtotal * 11 / 100\nputs \"Subtotal Rp#{subtotal}, PPN Rp#{ppn}, total Rp#{subtotal + ppn}\"\n\nputs 7 / 2\nputs 7.fdiv(2)\nputs \"abc\".to_i\nputs Integer(\"42\") + 1",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe dasar Ruby",
+    "h": [
+     "Class",
+     "Contoh",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "<code>Integer</code>",
+      "<code>85_000</code>, <code>2**100</code>",
+      "tanpa batas ukuran"
+     ],
+     [
+      "<code>Float</code>",
+      "<code>4.8</code>",
+      "jangan untuk uang"
+     ],
+     [
+      "<code>String</code>",
+      "<code>\"kopi\"</code>",
+      "bisa diubah kecuali dibekukan"
+     ],
+     [
+      "<code>Symbol</code>",
+      "<code>:aktif</code>",
+      "nama tetap, untuk kunci Hash"
+     ],
+     [
+      "<code>TrueClass</code> / <code>FalseClass</code>",
+      "<code>true</code>, <code>false</code>",
+      "hanya <code>false</code> dan <code>nil</code> bernilai salah"
+     ],
+     [
+      "<code>NilClass</code>",
+      "<code>nil</code>",
+      "tidak ada nilai"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>if</code> di Ruby adalah ekspresi yang menghasilkan nilai, jadi bisa ditulis <code>status = if nilai &gt;= 70 then \"lulus\" else \"remedial\" end</code>. <code>case ... when</code> membandingkan dengan operator <code>===</code>, sehingga <code>when 90..100</code> memeriksa apakah angka ada di rentang, <code>when String</code> memeriksa tipe, dan <code>when /^08/</code> mencocokkan pola teks.",
+   "<code>each</code> dan <code>times</code> adalah <b>method</b> yang menerima <b>blok</b> (kode di antara <code>do ... end</code> atau <code>{ }</code>). Method itu memanggil blokmu untuk setiap elemen. Inilah sebabnya Ruby jarang memakai <code>for</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai *modifier* untuk kondisi satu baris: <code>puts \"Diskon!\" if total &gt; 100_000</code>. Pakai <code>unless</code> hanya untuk kondisi tunggal tanpa <code>else</code>. Pakai <code>{ }</code> untuk blok satu baris dan <code>do ... end</code> untuk blok banyak baris. Gunakan *guard clause* (<code>next if ...</code>, <code>return if ...</code>) agar kode tidak bersarang dalam.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>elseif</code> atau <code>else if</code>; yang benar <code>elsif</code>. Memakai <code>=</code> (memberi nilai) di dalam kondisi alih-alih <code>==</code>; jalankan dengan <code>ruby -w</code> agar mendapat peringatan. Lupa bahwa <code>1..5</code> termasuk 5 sedangkan <code>1...5</code> tidak. Perulangan <code>while</code> tanpa perubahan kondisi tidak pernah berhenti; tekan Ctrl+C lalu periksa variabel kondisinya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda each dan for di Ruby?\"</b> (variabel <code>for</code> bocor ke luar perulangan, <code>each</code> tidak) dan <b>\"Apa itu blok?\"</b> Pahami blok dengan baik karena hampir semua kode Ruby, termasuk Rails, memakainya."
+  ],
+  "cara": [
+   {
+    "t": "if, elsif, unless, dan modifier",
+    "d": null,
+    "code": "total = 120_000\nmember = false\n\nif total >= 200_000\n  puts \"Gratis ongkir dan diskon 10%\"\nelsif total >= 100_000\n  puts \"Gratis ongkir\"\nelse\n  puts \"Ongkir Rp9.000\"\nend\n\nputs \"Daftar member untuk poin tambahan\" unless member\nputs \"Kamu dapat voucher\" if total > 100_000",
+    "lang": "ruby"
+   },
+   {
+    "t": "case when dengan rentang dan tipe",
+    "d": null,
+    "code": "[92, 78, 65, 40].each do |n|\n  huruf = case n\n          when 85..100 then \"A\"\n          when 70...85 then \"B\"\n          when 55...70 then \"C\"\n          else \"D\"\n          end\n  puts \"#{n}: #{huruf}\"\nend\n\n[\"0812-111\", \"kopi\", 5].each do |x|\n  jenis = case x\n          when /^08/ then \"nomor HP\"\n          when String then \"teks\"\n          when Integer then \"angka\"\n          end\n  puts \"#{x.inspect} -> #{jenis}\"\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "each, times, upto, dan while",
+    "d": null,
+    "code": "3.times { |i| puts \"Putaran #{i + 1}\" }\n\n[\"Medan\", \"Jakarta\", \"Makassar\"].each_with_index do |kota, i|\n  puts \"#{i}. #{kota}\"\nend\n\nsaldo = 100_000\nwhile saldo >= 30_000\n  saldo -= 30_000\n  puts \"Beli teh, sisa #{saldo}\"\nend\n\n1.upto(10) do |n|\n  next if n.odd?\n  break if n > 6\n  puts \"genap #{n}\"\nend",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kontrol alur Ruby",
+    "h": [
+     "Bentuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "modifier",
+      "<code>puts \"ok\" if lunas</code>"
+     ],
+     [
+      "<code>unless</code>",
+      "<code>unless member ... end</code>"
+     ],
+     [
+      "<code>case when</code> rentang",
+      "<code>when 90..100 then \"A\"</code>"
+     ],
+     [
+      "<code>times</code>",
+      "<code>3.times { |i| ... }</code>"
+     ],
+     [
+      "<code>each_with_index</code>",
+      "<code>daftar.each_with_index { |x, i| ... }</code>"
+     ],
+     [
+      "<code>next</code> / <code>break</code>",
+      "lewati putaran / hentikan perulangan"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Array Ruby menyimpan referensi ke objek, sehingga satu array boleh berisi angka, teks, dan <code>nil</code> sekaligus. Ukurannya bertambah otomatis. Indeks negatif menghitung dari belakang: <code>a[-1]</code> adalah elemen terakhir. Hash menyimpan pasangan kunci-nilai dengan tabel hash dan <b>mempertahankan urutan penyisipan</b>.",
+   "Karena variabel hanya menunjuk objek, <code>b = a</code> tidak menyalin array; keduanya menunjuk array yang sama. Mengubah <code>b</code> juga mengubah <code>a</code>. Untuk salinan terpisah pakai <code>a.dup</code>.",
+   "### Praktik terbaik di industri",
+   "Pakai symbol sebagai kunci Hash dengan sintaks ringkas <code>{ nama: \"Kopi\", harga: 85_000 }</code>. Gunakan <code>fetch(:kunci)</code> saat kunci wajib ada, karena ia melempar error yang jelas jika kunci hilang, dan <code>fetch(:kunci, nilai_bawaan)</code> untuk nilai cadangan. Untuk data JSON bertingkat, <code>dig(:alamat, :kota)</code> membaca dengan aman tanpa error jika ada bagian yang <code>nil</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur kunci string dan symbol: <code>h[\"nama\"]</code> dan <code>h[:nama]</code> adalah kunci yang berbeda, sehingga hasilnya <code>nil</code> tanpa error. Ini sering terjadi saat membaca JSON. <code>Hash.new([])</code> membuat semua kunci berbagi array yang sama; pakai <code>Hash.new { |h, k| h[k] = [] }</code>. Pakai <code>p hash</code> atau <code>pp hash</code> untuk melihat isi beserta tipe kuncinya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda h[:k] dan h.fetch(:k)?\"</b> dan <b>\"Apa yang terjadi saat b = a lalu b diubah?\"</b> Kedua pertanyaan ini menguji pemahamanmu bahwa variabel Ruby adalah referensi ke objek."
+  ],
+  "cara": [
+   {
+    "t": "Array: menambah, mengambil, dan memotong",
+    "d": null,
+    "code": "pesanan = [\"kopi\", \"teh\"]\npesanan << \"roti\"\npesanan.push(\"susu\")\np pesanan\nputs pesanan.first\nputs pesanan[-1]\np pesanan[1, 2]\nputs pesanan.include?(\"teh\")\nputs pesanan.length\np pesanan.delete(\"teh\")\np pesanan",
+    "lang": "ruby"
+   },
+   {
+    "t": "Hash dengan kunci symbol, fetch, dan dig",
+    "d": null,
+    "code": "produk = { nama: \"Kopi Gayo\", harga: 85_000, stok: 12 }\nputs produk[:nama]\nproduk[:stok] -= 3\nputs produk.fetch(:stok)\nputs produk.fetch(:diskon, 0)\np produk[:warna]\n\npelanggan = { nama: \"Rina\", alamat: { kota: \"Medan\", kode_pos: \"20111\" } }\nputs pelanggan.dig(:alamat, :kota)\np pelanggan.dig(:kantor, :kota)\n\nproduk.each { |kunci, nilai| puts \"#{kunci}: #{nilai}\" }",
+    "lang": "ruby"
+   },
+   {
+    "t": "Referensi bersama dan dup",
+    "d": "b = a membuat dua nama untuk array yang sama; dup membuat salinan terpisah.",
+    "code": "a = [10_000, 20_000]\nb = a\nb << 30_000\np a\n\nc = a.dup\nc << 40_000\np a\np c\n\nh = { \"nama\" => \"Kopi\" }\np h[:nama]\np h[\"nama\"]",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method Array dan Hash yang sering dipakai",
+    "h": [
+     "Kebutuhan",
+     "Array",
+     "Hash"
+    ],
+    "r": [
+     [
+      "tambah",
+      "<code>a &lt;&lt; x</code>, <code>a.push(x)</code>",
+      "<code>h[:k] = v</code>"
+     ],
+     [
+      "baca aman",
+      "<code>a.fetch(i, cadangan)</code>",
+      "<code>h.fetch(:k, cadangan)</code>"
+     ],
+     [
+      "cek isi",
+      "<code>a.include?(x)</code>",
+      "<code>h.key?(:k)</code>"
+     ],
+     [
+      "hapus",
+      "<code>a.delete(x)</code>",
+      "<code>h.delete(:k)</code>"
+     ],
+     [
+      "jumlah elemen",
+      "<code>a.size</code>",
+      "<code>h.size</code>"
+     ],
+     [
+      "data bertingkat",
+      "<code>a.dig(0, 1)</code>",
+      "<code>h.dig(:a, :b)</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Enumerable</b> adalah modul berisi puluhan method (<code>map</code>, <code>select</code>, <code>reduce</code>, <code>group_by</code>, <code>sort_by</code>, dan lainnya). Semua method itu dibangun hanya di atas satu method, <code>each</code>. Karena Array, Hash, dan Range punya <code>each</code>, mereka mendapat semua kemampuan itu. Setiap method memanggil blokmu untuk setiap elemen lalu menyusun hasil baru tanpa mengubah koleksi asli.",
+   "<code>map(&amp;:upcase)</code> adalah singkatan dari <code>map { |x| x.upcase }</code>: tanda <code>&amp;</code> mengubah symbol menjadi blok yang memanggil method bernama sama.",
+   "### Praktik terbaik di industri",
+   "Pilih method yang paling menjelaskan maksud: <code>select</code> untuk menyaring, <code>map</code> untuk mengubah, <code>sum</code> untuk menjumlah, <code>count</code> dengan blok untuk menghitung, <code>find</code> untuk elemen pertama yang cocok. Hindari <code>each</code> lalu <code>&lt;&lt;</code> ke array kosong jika <code>map</code> atau <code>select</code> bisa melakukannya. Untuk data sangat besar, <code>.lazy</code> membuat rantai hanya memproses elemen yang dibutuhkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa bahwa <code>map</code> mengembalikan array baru sedangkan <code>each</code> mengembalikan array asli, sehingga <code>hasil = daftar.each { ... }</code> tidak mengubah apa pun. Memakai <code>map!</code> atau <code>select!</code> (versi bertanda seru) yang mengubah array asli tanpa sengaja. Saat rantai panjang memberi hasil aneh, sisipkan <code>.tap { |x| p x }</code> di tengah untuk melihat nilai di setiap tahap.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda map dan each?\"</b>, <b>\"Apa itu inject/reduce?\"</b>, dan <b>\"Bagaimana Enumerable bekerja hanya dengan each?\"</b> Latihan umum: hitung total belanja per kategori dari array hash; jawab dengan <code>group_by</code> dan <code>sum</code>."
+  ],
+  "cara": [
+   {
+    "t": "map, select, reject, sum",
+    "d": null,
+    "code": "harga = [85_000, 30_000, 12_000, 45_000]\n\np harga.map { |h| h * 90 / 100 }\np harga.select { |h| h >= 30_000 }\np harga.reject { |h| h >= 30_000 }\nputs harga.sum\nputs harga.count { |h| h > 40_000 }\np harga.find { |h| h < 20_000 }\np %w[kopi teh roti].map(&:upcase)",
+    "lang": "ruby"
+   },
+   {
+    "t": "Merangkai method pada array hash",
+    "d": null,
+    "code": "pesanan = [\n  { produk: \"Kopi Gayo\", kategori: :minuman, harga: 85_000, jumlah: 2 },\n  { produk: \"Teh Melati\", kategori: :minuman, harga: 30_000, jumlah: 1 },\n  { produk: \"Roti Sobek\", kategori: :makanan, harga: 18_000, jumlah: 3 },\n  { produk: \"Cokelat\", kategori: :makanan, harga: 45_000, jumlah: 0 }\n]\n\ntotal = pesanan\n        .reject { |p| p[:jumlah].zero? }\n        .sum { |p| p[:harga] * p[:jumlah] }\nputs \"Total: Rp#{total}\"\n\ntermahal = pesanan.max_by { |p| p[:harga] }\nputs \"Termahal: #{termahal[:produk]}\"\n\np pesanan.sort_by { |p| -p[:harga] }.map { |p| p[:produk] }.first(2)",
+    "lang": "ruby"
+   },
+   {
+    "t": "group_by, tally, dan reduce",
+    "d": "Di Ruby 3.4 ke atas, p menampilkan Hash dengan gaya baru seperti {minuman: 200000}; isinya sama.",
+    "code": "pesanan = [\n  { kategori: :minuman, subtotal: 170_000 },\n  { kategori: :minuman, subtotal: 30_000 },\n  { kategori: :makanan, subtotal: 54_000 }\n]\n\nper_kategori = pesanan.group_by { |p| p[:kategori] }\n                      .transform_values { |daftar| daftar.sum { |p| p[:subtotal] } }\np per_kategori\n\np %w[kopi teh kopi roti kopi teh].tally\n\nfaktorial = (1..5).reduce(1) { |hasil, n| hasil * n }\nputs \"5! = #{faktorial}\"",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method Enumerable yang paling sering dipakai",
+    "h": [
+     "Method",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>map</code>",
+      "array baru hasil perubahan"
+     ],
+     [
+      "<code>select</code> / <code>reject</code>",
+      "elemen yang cocok / tidak cocok"
+     ],
+     [
+      "<code>find</code>",
+      "elemen pertama yang cocok atau <code>nil</code>"
+     ],
+     [
+      "<code>sum</code>, <code>count</code>, <code>min_by</code>, <code>max_by</code>",
+      "ringkasan angka"
+     ],
+     [
+      "<code>sort_by</code>",
+      "array terurut menurut nilai blok"
+     ],
+     [
+      "<code>group_by</code>, <code>tally</code>",
+      "Hash kelompok / Hash hitungan"
+     ],
+     [
+      "<code>reduce</code>",
+      "satu nilai gabungan"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Method Ruby selalu mengembalikan nilai ekspresi terakhir yang dijalankan, sehingga <code>return</code> hanya perlu untuk keluar lebih awal. Argumen dikirim sebagai referensi ke objek: jika method mengubah isi objek (misalnya <code>&lt;&lt;</code> ke array), pemanggil ikut melihat perubahannya, tetapi memberi nilai baru ke parameter (<code>daftar = []</code>) tidak memengaruhi pemanggil.",
+   "Method bisa menerima blok dengan kata kunci <code>yield</code>. Konvensi nama: method berakhiran <code>?</code> mengembalikan true/false (<code>lunas?</code>), berakhiran <code>!</code> mengubah objek atau lebih berbahaya (<code>upcase!</code>).",
+   "### Praktik terbaik di industri",
+   "Pakai <b>keyword argument</b> untuk method dengan lebih dari dua parameter atau parameter boolean, agar pemanggilan terbaca jelas: <code>ongkir(berat: 2, kota: \"Medan\")</code>. Beri nilai bawaan untuk parameter opsional. Jaga method tetap pendek (RuboCop bawaannya memperingatkan di atas 10 baris) dan satu tugas. Gunakan *guard clause* <code>return 0 if berat &lt;= 0</code> di awal.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"wrong number of arguments (given 1, expected 2)\"*: jumlah argumen tidak cocok. *\"missing keyword: :berat\"*: keyword wajib belum diisi. Mengubah argumen yang diterima (misalnya <code>nama.upcase!</code>) ikut mengubah variabel pemanggil; buat salinan jika tidak diinginkan. Memanggil <code>yield</code> tanpa blok memicu *no block given*; cek dengan <code>block_given?</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu implicit return?\"</b>, <b>\"Apa arti tanda ? dan ! di nama method?\"</b>, dan <b>\"Apa itu yield?\"</b> Kemampuan menulis method kecil dengan nama yang jelas adalah hal pertama yang dinilai saat code review di tim Ruby."
+  ],
+  "cara": [
+   {
+    "t": "Implicit return, nilai bawaan, dan guard clause",
+    "d": null,
+    "code": "def subtotal(harga, jumlah = 1)\n  return 0 if jumlah <= 0\n\n  harga * jumlah\nend\n\ndef lunas?(dibayar, tagihan)\n  dibayar >= tagihan\nend\n\nputs subtotal(85_000, 3)\nputs subtotal(85_000)\nputs subtotal(85_000, 0)\nputs lunas?(300_000, 255_000)",
+    "lang": "ruby"
+   },
+   {
+    "t": "Keyword argument",
+    "d": null,
+    "code": "def ongkir(berat:, kota: \"Jakarta\", kilat: false)\n  tarif = { \"Jakarta\" => 9_000, \"Medan\" => 15_000 }.fetch(kota, 20_000)\n  biaya = tarif * [berat, 1].max\n  kilat ? biaya + 5_000 : biaya\nend\n\nputs ongkir(berat: 2)\nputs ongkir(berat: 2, kota: \"Medan\")\nputs ongkir(kota: \"Medan\", berat: 1, kilat: true)\nputs ongkir(berat: 0, kota: \"Ambon\")",
+    "lang": "ruby"
+   },
+   {
+    "t": "Method yang menerima blok dengan yield",
+    "d": null,
+    "code": "def ulangi_pengiriman(maks)\n  percobaan = 0\n  while percobaan < maks\n    percobaan += 1\n    return \"berhasil di percobaan #{percobaan}\" if yield(percobaan)\n  end\n  \"gagal setelah #{maks} percobaan\"\nend\n\nputs ulangi_pengiriman(5) { |n| n == 3 }\nputs ulangi_pengiriman(2) { |n| n == 3 }\n\ndef tambah_bonus(daftar)\n  daftar << \"stiker gratis\"\nend\n\npaket = [\"kopi\"]\ntambah_bonus(paket)\np paket",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk parameter method",
+    "h": [
+     "Bentuk",
+     "Contoh",
+     "Dipanggil"
+    ],
+    "r": [
+     [
+      "wajib",
+      "<code>def f(a)</code>",
+      "<code>f(1)</code>"
+     ],
+     [
+      "dengan bawaan",
+      "<code>def f(a = 1)</code>",
+      "<code>f</code> atau <code>f(2)</code>"
+     ],
+     [
+      "keyword wajib",
+      "<code>def f(berat:)</code>",
+      "<code>f(berat: 2)</code>"
+     ],
+     [
+      "keyword opsional",
+      "<code>def f(kota: \"Jakarta\")</code>",
+      "<code>f</code> atau <code>f(kota: \"Medan\")</code>"
+     ],
+     [
+      "banyak argumen",
+      "<code>def f(*harga)</code>",
+      "<code>f(1, 2, 3)</code>"
+     ],
+     [
+      "blok",
+      "<code>def f</code> + <code>yield</code>",
+      "<code>f { ... }</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Produk.new(...)</code> membuat objek kosong lalu memanggil <code>initialize</code> dengan argumen yang sama. Variabel berawalan <code>@</code> (*instance variable*) disimpan di dalam objek itu dan tidak bisa dibaca dari luar kecuali lewat method. <code>attr_reader :nama</code> hanyalah cara singkat menulis method <code>def nama; @nama; end</code>. Saat kamu memanggil method, Ruby mencari di class objek, lalu naik ke class induknya, terus sampai <code>BasicObject</code>; urutannya bisa dilihat dengan <code>Produk.ancestors</code>.",
+   "<code>self</code> di dalam method berarti objek yang sedang dipakai. Method yang didefinisikan dengan <code>def self.nama</code> adalah *class method*, dipanggil langsung dari class: <code>Produk.dari_hash(...)</code>.",
+   "### Praktik terbaik di industri",
+   "Buka hanya yang perlu dibaca dengan <code>attr_reader</code>; hindari <code>attr_accessor</code> untuk data yang punya aturan, misalnya saldo, dan ubah lewat method yang memvalidasi. Tulis <code>to_s</code> untuk tampilan bagi pengguna. Taruh method pembantu di bawah kata kunci <code>private</code>. Satu class satu tanggung jawab; jika class sudah ratusan baris, pecah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>@</code> sehingga variabel di <code>initialize</code> hanya hidup lokal dan hilang; jalankan <code>ruby -w</code> untuk melihat peringatan. *\"undefined method 'saldo' for an instance of Rekening\"*: belum ada <code>attr_reader :saldo</code>. *\"private method called\"*: method itu sengaja tertutup. Pakai <code>p objek</code> atau <code>objek.instance_variables</code> untuk melihat isi objek saat debugging.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda instance method dan class method?\"</b>, <b>\"Apa beda attr_reader dan attr_accessor?\"</b>, dan <b>\"Bagaimana Ruby mencari method yang dipanggil?\"</b> Contoh rekening dengan aturan saldo adalah cara klasik menunjukkan enkapsulasi."
+  ],
+  "cara": [
+   {
+    "t": "Class, initialize, dan attr_reader",
+    "d": null,
+    "code": "class Rekening\n  attr_reader :pemilik, :saldo\n\n  def initialize(pemilik, setoran_awal = 0)\n    @pemilik = pemilik\n    @saldo = setoran_awal\n  end\n\n  def setor(jumlah)\n    raise ArgumentError, \"setoran harus positif\" unless jumlah.positive?\n\n    @saldo += jumlah\n  end\n\n  def tarik(jumlah)\n    return false if jumlah > @saldo\n\n    @saldo -= jumlah\n    true\n  end\n\n  def to_s\n    \"#{pemilik}: Rp#{saldo}\"\n  end\nend\n\nr = Rekening.new(\"Rina\", 1_000_000)\nputs r.tarik(250_000)\nputs r.tarik(5_000_000)\nputs r",
+    "lang": "ruby"
+   },
+   {
+    "t": "Pewarisan, super, dan method private",
+    "d": null,
+    "code": "class Pengiriman\n  def initialize(berat_kg)\n    @berat_kg = [berat_kg, 1].max\n  end\n\n  def biaya\n    tarif_per_kg * @berat_kg\n  end\n\n  private\n\n  def tarif_per_kg\n    9_000\n  end\nend\n\nclass Kilat < Pengiriman\n  def biaya\n    super + 5_000\n  end\n\n  private\n\n  def tarif_per_kg\n    15_000\n  end\nend\n\nputs Pengiriman.new(2).biaya\nputs Kilat.new(2).biaya\np Kilat.ancestors.first(3)",
+    "lang": "ruby"
+   },
+   {
+    "t": "Class method sebagai constructor alternatif",
+    "d": null,
+    "code": "class Produk\n  attr_reader :nama, :harga\n\n  def initialize(nama:, harga:)\n    @nama = nama\n    @harga = harga\n  end\n\n  def self.dari_hash(data)\n    new(nama: data.fetch(:nama), harga: data.fetch(:harga, 0))\n  end\n\n  def mahal?\n    harga > 50_000\n  end\nend\n\nkatalog = [{ nama: \"Kopi Gayo\", harga: 85_000 }, { nama: \"Teh Melati\", harga: 30_000 }]\nkatalog.map { |d| Produk.dari_hash(d) }.each do |p|\n  puts \"#{p.nama} mahal? #{p.mahal?}\"\nend",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian class Ruby",
+    "h": [
+     "Bagian",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>initialize</code>",
+      "dipanggil oleh <code>new</code>"
+     ],
+     [
+      "<code>@nama</code>",
+      "instance variable milik objek"
+     ],
+     [
+      "<code>attr_reader</code> / <code>attr_writer</code> / <code>attr_accessor</code>",
+      "method baca / tulis / keduanya"
+     ],
+     [
+      "<code>def self.x</code>",
+      "class method"
+     ],
+     [
+      "<code>private</code>",
+      "method hanya untuk dipakai di dalam class"
+     ],
+     [
+      "<code>&lt; Induk</code> dan <code>super</code>",
+      "pewarisan dan memanggil versi induk"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>include NamaModule</code> menyisipkan module ke rantai pencarian method class, tepat di atas class itu dan di bawah induknya. Jadi method module tersedia seolah ditulis di class, tetapi method class sendiri tetap menang. <code>extend</code> menambahkan method module sebagai class method. Module juga dipakai sebagai <b>namespace</b> untuk mengelompokkan class agar namanya tidak bertabrakan: <code>Toko::Produk</code> dan <code>Gudang::Produk</code>.",
+   "Module bawaan seperti <code>Comparable</code> dan <code>Enumerable</code> adalah kontrak: cukup tulis satu method (<code>&lt;=&gt;</code> atau <code>each</code>), dan module memberi puluhan method lain secara gratis.",
+   "### Praktik terbaik di industri",
+   "Pakai module untuk perilaku yang dibagi banyak class yang tidak berhubungan (misalnya <code>BisaDiberiDiskon</code>, <code>DapatDilacak</code>), dan pewarisan hanya untuk hubungan \"adalah\" yang jelas. Di Rails, perilaku bersama model ditaruh di *concern*, yaitu module dengan sedikit gula sintaks. Bungkus seluruh kode pustaka di satu namespace module dengan nama gem-mu.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"uninitialized constant\"*: nama module salah tulis atau berkasnya belum di-<code>require</code>. Module yang memakai method yang tidak ada di class (<code>harga</code> misalnya) gagal saat dipanggil, bukan saat di-include; dokumentasikan method apa yang wajib dimiliki class. Dua module dengan method bernama sama: yang di-include terakhir menang. Periksa urutannya dengan <code>Class.ancestors</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda include, extend, dan prepend?\"</b>, <b>\"Apa itu mixin?\"</b>, dan <b>\"Kenapa Ruby tidak punya multiple inheritance?\"</b> (module menggantikan kebutuhan itu). Kemampuan memakai <code>Comparable</code> atau <code>Enumerable</code> di class sendiri menunjukkan pemahaman Ruby yang dalam."
+  ],
+  "cara": [
+   {
+    "t": "Mixin dengan include",
+    "d": null,
+    "code": "module Diskon\n  def harga_diskon(persen)\n    harga - (harga * persen / 100)\n  end\nend\n\nmodule BisaDilacak\n  def label_lacak\n    \"#{self.class.name.downcase}-#{object_id % 1000}\"\n  end\nend\n\nclass Produk\n  include Diskon\n  include BisaDilacak\n  attr_reader :harga\n\n  def initialize(harga)\n    @harga = harga\n  end\nend\n\nclass Paket\n  include BisaDilacak\nend\n\nkopi = Produk.new(85_000)\nputs kopi.harga_diskon(10)\nputs kopi.label_lacak.start_with?(\"produk-\")\nputs Paket.new.label_lacak.start_with?(\"paket-\")\np Produk.ancestors.first(3)",
+    "lang": "ruby"
+   },
+   {
+    "t": "Comparable: satu method, banyak kemampuan",
+    "d": null,
+    "code": "class Versi\n  include Comparable\n  attr_reader :angka\n\n  def initialize(teks)\n    @angka = teks.split(\".\").map(&:to_i)\n  end\n\n  def <=>(lain)\n    angka <=> lain.angka\n  end\n\n  def to_s\n    angka.join(\".\")\n  end\nend\n\na = Versi.new(\"3.4.1\")\nb = Versi.new(\"3.10.0\")\nputs a < b\nputs [b, a, Versi.new(\"2.7.8\")].sort.join(\", \")\nputs a.between?(Versi.new(\"3.0.0\"), Versi.new(\"4.0.0\"))\nputs [a, b].max",
+    "lang": "ruby"
+   },
+   {
+    "t": "Module sebagai namespace",
+    "d": null,
+    "code": "module Toko\n  PPN_PERSEN = 11\n\n  class Produk\n    def initialize(harga)\n      @harga = harga\n    end\n\n    def harga_dengan_ppn\n      @harga + (@harga * PPN_PERSEN / 100)\n    end\n  end\nend\n\nmodule Gudang\n  class Produk\n    def initialize(lokasi)\n      @lokasi = lokasi\n    end\n\n    def to_s\n      \"disimpan di #{@lokasi}\"\n    end\n  end\nend\n\nputs Toko::Produk.new(100_000).harga_dengan_ppn\nputs Gudang::Produk.new(\"Rak A3\")\nputs Toko::PPN_PERSEN",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "include, extend, dan prepend",
+    "h": [
+     "Kata kunci",
+     "Method module menjadi",
+     "Posisi di rantai pencarian"
+    ],
+    "r": [
+     [
+      "<code>include</code>",
+      "instance method",
+      "di atas class"
+     ],
+     [
+      "<code>extend</code>",
+      "class method (atau method satu objek)",
+      "pada objek class itu"
+     ],
+     [
+      "<code>prepend</code>",
+      "instance method yang menang atas class",
+      "di bawah class"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>raise</code> membuat objek exception lalu Ruby menelusuri mundur tumpukan pemanggilan untuk mencari <code>rescue</code> yang cocok dengan class exception itu atau induknya. Blok <code>ensure</code> selalu dijalankan, baik terjadi error maupun tidak, sehingga cocok untuk menutup file atau koneksi. Di dalam <code>def</code>, <code>begin</code> boleh dihilangkan: <code>rescue</code> dan <code>ensure</code> langsung ditulis sebelum <code>end</code> method.",
+   "Hampir semua error aplikasi turunan dari <code>StandardError</code>. <code>rescue =&gt; e</code> tanpa nama class hanya menangkap <code>StandardError</code>, bukan error sistem seperti <code>Interrupt</code> (Ctrl+C).",
+   "### Praktik terbaik di industri",
+   "Tangkap class error yang spesifik (<code>rescue ArgumentError</code>), bukan <code>Exception</code>, agar bug lain tidak tertelan. Buat hierarki error untuk aplikasi: <code>class TokoError &lt; StandardError; end</code> lalu <code>class StokHabis &lt; TokoError; end</code>. Lempar error dengan pesan yang membantu (<code>\"stok Kopi tinggal 2, diminta 5\"</code>). <code>retry</code> boleh dipakai untuk gangguan jaringan sementara, tetapi selalu dengan batas percobaan. Catat error ke layanan seperti Sentry atau Honeybadger di produksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>rescue Exception</code> menangkap juga Ctrl+C dan <code>exit</code>, sehingga program sulit dihentikan. <code>rescue</code> yang hanya <code>nil</code> atau kosong membuat error hilang tanpa jejak. <code>retry</code> tanpa batas menghasilkan perulangan tanpa akhir. Baca *backtrace* dari atas: baris pertama yang menyebut berkasmu adalah tempat terbaik untuk mulai. <code>e.full_message</code> menampilkan pesan beserta backtrace.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa tidak boleh rescue Exception?\"</b>, <b>\"Apa fungsi ensure?\"</b>, dan <b>\"Bagaimana membuat error sendiri?\"</b> Jawaban matang juga menyebut kapan <b>tidak</b> memakai exception: untuk alur normal seperti produk tidak ditemukan, mengembalikan <code>nil</code> sering lebih sederhana."
+  ],
+  "cara": [
+   {
+    "t": "begin, rescue, else, ensure",
+    "d": null,
+    "code": "def bagi_tagihan(total, orang)\n  total / orang\nend\n\n[3, 0].each do |orang|\n  begin\n    hasil = bagi_tagihan(255_000, orang)\n  rescue ZeroDivisionError => e\n    puts \"Tidak bisa dibagi: #{e.message}\"\n  else\n    puts \"Per orang Rp#{hasil}\"\n  ensure\n    puts \"Selesai menghitung untuk #{orang} orang\"\n  end\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "Hierarki error sendiri",
+    "d": null,
+    "code": "class TokoError < StandardError; end\n\nclass StokHabis < TokoError\n  def initialize(produk, sisa, minta)\n    super(\"stok #{produk} tinggal #{sisa}, diminta #{minta}\")\n  end\nend\n\nclass ProdukTidakAda < TokoError; end\n\nSTOK = { \"Kopi\" => 2 }.freeze\n\ndef pesan(produk, jumlah)\n  sisa = STOK.fetch(produk) { raise ProdukTidakAda, \"#{produk} tidak dijual\" }\n  raise StokHabis.new(produk, sisa, jumlah) if jumlah > sisa\n\n  \"#{jumlah} #{produk} dipesan\"\nend\n\n[[\"Kopi\", 1], [\"Kopi\", 5], [\"Cokelat\", 1]].each do |produk, jumlah|\n  puts pesan(produk, jumlah)\nrescue StokHabis => e\n  puts \"Tawarkan pre-order: #{e.message}\"\nrescue TokoError => e\n  puts \"Galat toko: #{e.message}\"\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "retry dengan batas percobaan",
+    "d": "Simulasi API pembayaran yang gagal dua kali lalu berhasil.",
+    "code": "class GangguanJaringan < StandardError; end\n\nclass ApiPembayaran\n  def initialize\n    @panggilan = 0\n  end\n\n  def kirim\n    @panggilan += 1\n    raise GangguanJaringan, \"timeout\" if @panggilan < 3\n\n    \"pembayaran diterima\"\n  end\nend\n\ndef bayar_dengan_retry(api, maks: 3)\n  percobaan = 0\n  begin\n    percobaan += 1\n    api.kirim\n  rescue GangguanJaringan => e\n    puts \"percobaan #{percobaan} gagal: #{e.message}\"\n    retry if percobaan < maks\n    \"menyerah setelah #{maks} percobaan\"\n  end\nend\n\nputs bayar_dengan_retry(ApiPembayaran.new)",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Class error bawaan yang sering muncul",
+    "h": [
+     "Error",
+     "Penyebab umum"
+    ],
+    "r": [
+     [
+      "<code>NoMethodError</code>",
+      "memanggil method pada <code>nil</code> atau tipe yang salah"
+     ],
+     [
+      "<code>ArgumentError</code>",
+      "jumlah atau nilai argumen salah"
+     ],
+     [
+      "<code>KeyError</code>",
+      "<code>fetch</code> pada kunci yang tidak ada"
+     ],
+     [
+      "<code>ZeroDivisionError</code>",
+      "pembagian bilangan bulat dengan 0"
+     ],
+     [
+      "<code>TypeError</code>",
+      "menggabung tipe yang tidak cocok"
+     ],
+     [
+      "<code>NameError</code>",
+      "variabel atau konstanta tidak dikenal"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Gem</b> adalah paket pustaka Ruby yang diunduh dari rubygems.org. <b>Bundler</b> membaca <code>Gemfile</code> (daftar gem dan batas versinya), mencari kombinasi versi yang cocok satu sama lain, lalu mencatat versi persisnya di <code>Gemfile.lock</code>. <code>bundle exec</code> menjalankan perintah dengan tepat versi yang terkunci itu, sehingga semua anggota tim dan server produksi memakai pustaka yang sama.",
+   "Penanda versi <code>\"~&gt; 2.6\"</code> (*pessimistic*) berarti boleh 2.6 sampai sebelum 3.0, sehingga pembaruan kecil masuk tetapi perubahan besar yang bisa merusak tidak.",
+   "### Praktik terbaik di industri",
+   "Commit <code>Gemfile.lock</code> untuk aplikasi. Kelompokkan gem dengan <code>group :development, :test do ... end</code> agar gem test tidak terpasang di produksi. Jalankan <code>bundle audit</code> atau <code>bundler-audit</code> di CI untuk mencari gem dengan celah keamanan, dan perbarui dependensi secara rutin dengan bantuan Dependabot. Pilih gem yang aktif dirawat: lihat tanggal rilis terakhir dan jumlah unduhan.",
+   "### Kesalahan umum dan cara men-debug",
+   "*\"Could not find gem 'x' in locally installed gems\"*: jalankan <code>bundle install</code>. Perintah jalan di laptop tetapi beda versi di server karena tidak memakai <code>bundle exec</code>. Konflik versi saat <code>bundle update</code> sering diselesaikan dengan memperbarui satu gem saja: <code>bundle update nama_gem</code>. Lihat dari mana sebuah gem dipasang dengan <code>bundle info nama_gem</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa fungsi Gemfile.lock?\"</b> dan <b>\"Apa arti ~> di Gemfile?\"</b> Di tim, pull request yang mengubah <code>Gemfile.lock</code> biasanya diperiksa lebih teliti karena bisa memengaruhi seluruh aplikasi."
+  ],
+  "cara": [
+   {
+    "t": "Gemfile proyek",
+    "d": null,
+    "code": "# Gemfile\nsource \"https://rubygems.org\"\n\nruby \"4.0.0\"\n\ngem \"sinatra\", \"~> 4.2\"\ngem \"puma\"\n\ngroup :development, :test do\n  gem \"minitest\"\n  gem \"rubocop\", require: false\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "Perintah Bundler sehari-hari",
+    "d": null,
+    "code": "bundle init                  # buat Gemfile kosong\nbundle add sinatra          # tambah gem ke Gemfile lalu pasang\nbundle install              # pasang semua gem, buat Gemfile.lock\nbundle exec ruby app.rb     # jalankan dengan versi terkunci\nbundle outdated             # lihat gem yang punya versi baru\nbundle update sinatra       # perbarui satu gem saja",
+    "lang": "bash"
+   },
+   {
+    "t": "Memakai gem bawaan: JSON dan Time",
+    "d": "Beberapa gem sudah ikut terpasang bersama Ruby, cukup di-require.",
+    "code": "require \"json\"\nrequire \"time\"\n\npesanan = { id: 12, produk: \"Kopi Gayo\", jumlah: 3, dibuat: Time.utc(2026, 12, 18, 9, 0).iso8601 }\nteks = JSON.generate(pesanan)\nputs teks\n\ndata = JSON.parse(teks, symbolize_names: true)\nputs data[:produk]\nputs Time.iso8601(data[:dibuat]).year",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penanda versi di Gemfile",
+    "h": [
+     "Penanda",
+     "Versi yang diizinkan"
+    ],
+    "r": [
+     [
+      "<code>\"4.1.0\"</code>",
+      "tepat 4.1.0"
+     ],
+     [
+      "<code>\"&gt;= 4.0\"</code>",
+      "4.0 atau lebih baru, termasuk 5.x"
+     ],
+     [
+      "<code>\"~&gt; 4.1\"</code>",
+      "4.1 sampai sebelum 5.0"
+     ],
+     [
+      "<code>\"~&gt; 4.1.2\"</code>",
+      "4.1.2 sampai sebelum 4.2"
+     ],
+     [
+      "tanpa penanda",
+      "versi terbaru yang cocok"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Minitest ikut terpasang bersama Ruby. <code>require \"minitest/autorun\"</code> mendaftarkan semua class turunan <code>Minitest::Test</code>, lalu setelah berkas selesai dibaca, setiap method berawalan <code>test_</code> dijalankan dalam <b>urutan acak</b>. Urutan acak sengaja dipakai untuk membongkar test yang diam-diam bergantung satu sama lain; nomor *seed* dicetak agar urutan yang gagal bisa diulang. Method <code>setup</code> dijalankan sebelum setiap test.",
+   "RSpec adalah alternatif populer dengan gaya kalimat (<code>expect(total).to eq(255_000)</code>); keduanya memakai konsep yang sama: siapkan data, jalankan, periksa.",
+   "### Praktik terbaik di industri",
+   "Satu test memeriksa satu perilaku, dengan nama yang menjelaskan (<code>test_diskon_tidak_melebihi_total</code>). Ikuti pola *arrange, act, assert*. Uji kasus batas dan error dengan <code>assert_raises</code>. Di Rails, test dijalankan dengan <code>bin/rails test</code>, dan CI menjalankan test beserta RuboCop di setiap pull request. Cakupan kode bisa diukur dengan gem <code>simplecov</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama method tanpa awalan <code>test_</code> tidak pernah dijalankan tanpa pesan apa pun. Membandingkan Float dengan <code>assert_equal</code>; pakai <code>assert_in_delta</code>. Test yang bergantung pada variabel global atau waktu sekarang menjadi *flaky*. Ulangi urutan yang gagal dengan <code>ruby test_kasir.rb --seed 12345</code>, dan jalankan satu test dengan <code>--name test_diskon</code>.",
+   "### Catatan mentor",
+   "Di tim Ruby, budaya test sangat kuat; banyak perusahaan menerapkan TDD. Pertanyaan wawancara: <b>\"Apa beda Minitest dan RSpec?\"</b>, <b>\"Kenapa test dijalankan acak?\"</b>, dan <b>\"Bagaimana menguji kode yang memanggil API luar?\"</b> (ganti dengan objek palsu atau gem seperti WebMock)."
+  ],
+  "cara": [
+   {
+    "t": "Kode yang diuji dan test-nya dalam satu berkas",
+    "d": "Jalankan dengan ruby test_kasir.rb. Di proyek nyata, class Kasir ada di lib/kasir.rb dan di-require.",
+    "code": "require \"minitest/autorun\"\n\nclass Kasir\n  class StokKurang < StandardError; end\n\n  def initialize(stok)\n    @stok = stok\n  end\n\n  def diskon(total, persen)\n    persen = persen.clamp(0, 100)\n    total * persen / 100\n  end\n\n  def jual(produk, jumlah)\n    sisa = @stok.fetch(produk, 0)\n    raise StokKurang, \"#{produk} tinggal #{sisa}\" if jumlah > sisa\n\n    @stok[produk] = sisa - jumlah\n  end\nend\n\nclass TestKasir < Minitest::Test\n  def setup\n    @kasir = Kasir.new({ \"kopi\" => 5 })\n  end\n\n  def test_diskon_sepuluh_persen\n    assert_equal 17_000, @kasir.diskon(170_000, 10)\n  end\n\n  def test_diskon_dibatasi_seratus_persen\n    assert_equal 170_000, @kasir.diskon(170_000, 150)\n  end\n\n  def test_jual_mengurangi_stok\n    assert_equal 2, @kasir.jual(\"kopi\", 3)\n  end\n\n  def test_jual_melebihi_stok_melempar_error\n    error = assert_raises(Kasir::StokKurang) { @kasir.jual(\"kopi\", 9) }\n    assert_match(/tinggal 5/, error.message)\n  end\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "Test yang sama dengan gaya RSpec",
+    "d": "Perlu gem rspec; jalankan dengan bundle exec rspec.",
+    "code": "# spec/kasir_spec.rb\nrequire_relative \"../lib/kasir\"\n\nRSpec.describe Kasir do\n  subject(:kasir) { described_class.new({ \"kopi\" => 5 }) }\n\n  describe \"#diskon\" do\n    it \"menghitung sepuluh persen\" do\n      expect(kasir.diskon(170_000, 10)).to eq(17_000)\n    end\n  end\n\n  describe \"#jual\" do\n    it \"menolak jumlah melebihi stok\" do\n      expect { kasir.jual(\"kopi\", 9) }.to raise_error(Kasir::StokKurang)\n    end\n  end\nend",
+    "lang": "ruby"
+   },
+   {
+    "t": "Perintah test sehari-hari",
+    "d": null,
+    "code": "ruby test_kasir.rb                       # jalankan semua test di berkas\nruby test_kasir.rb --name test_diskon_sepuluh_persen\nruby test_kasir.rb --seed 12345          # ulangi urutan acak tertentu\nbundle exec rspec                        # jika memakai RSpec\nbin/rails test                           # di aplikasi Rails",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Assertion Minitest yang sering dipakai",
+    "h": [
+     "Assertion",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "<code>assert_equal harap, dapat</code>",
+      "dua nilai sama"
+     ],
+     [
+      "<code>assert</code> / <code>refute</code>",
+      "kondisi benar / salah"
+     ],
+     [
+      "<code>assert_nil</code>",
+      "nilai <code>nil</code>"
+     ],
+     [
+      "<code>assert_includes koleksi, x</code>",
+      "koleksi berisi x"
+     ],
+     [
+      "<code>assert_raises(Class) { }</code>",
+      "blok melempar error itu"
+     ],
+     [
+      "<code>assert_in_delta a, b, 0.01</code>",
+      "Float hampir sama"
+     ]
+    ]
+   }
+  ]
+ },
+ "ruby-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Rails memakai pola <b>MVC</b>. Saat browser meminta <code>/produk/1</code>, *router* (<code>config/routes.rb</code>) memilih *controller* dan *action*; controller meminta data ke *model* (class turunan <code>ApplicationRecord</code> yang terhubung ke tabel database lewat <b>Active Record</b>); lalu *view* menyusun HTML atau JSON. Prinsip *convention over configuration* membuat class <code>Produk</code> otomatis terhubung ke tabel <code>produks</code>, dan <code>ProduksController#show</code> otomatis memakai view <code>produks/show</code>.",
+   "Struktur database diubah lewat <b>migration</b>, berkas Ruby bernomor waktu yang bisa dijalankan maju (<code>bin/rails db:migrate</code>) dan dibatalkan, sehingga semua anggota tim punya skema yang sama.",
+   "### Praktik terbaik di industri",
+   "Ikuti konvensi penamaan Rails agar tidak perlu konfigurasi tambahan. Taruh validasi di model (<code>validates :harga, numericality: { greater_than: 0 }</code>), dan jaga controller tetap tipis. Hindari query N+1 dengan <code>includes</code>. Pekerjaan lambat seperti mengirim email dijalankan di latar belakang lewat <b>Active Job</b>. Rails 8 sudah menyertakan Solid Queue, Solid Cache, dan Kamal untuk deploy, sehingga aplikasi kecil tidak wajib memakai Redis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa menjalankan <code>bin/rails db:migrate</code> setelah menarik kode baru sehingga muncul *PendingMigrationError*. Query N+1 terlihat di log sebagai puluhan <code>SELECT</code> berulang; gem <code>bullet</code> membantu mendeteksinya. Lupa *strong parameters* (<code>params.require(:produk).permit(:nama, :harga)</code>) memicu *ForbiddenAttributesError*. Buka <code>bin/rails console</code> untuk mencoba model langsung, dan baca <code>log/development.log</code> untuk melihat setiap request.",
+   "### Catatan mentor",
+   "Jalur karier Ruby: <b>Rails Developer</b> (backend atau full-stack dengan Hotwire), <b>Backend Engineer</b> di perusahaan seperti Shopify dan GitHub, dan <b>DevOps</b> untuk aplikasi Rails. Portofolio yang kuat: aplikasi Rails dengan autentikasi, relasi model, test, dan deploy ke server. Pertanyaan wawancara: <b>\"Apa itu N+1 query dan cara mengatasinya?\"</b>, <b>\"Apa itu migration?\"</b>, dan <b>\"Jelaskan alur request di Rails.\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Membuat aplikasi dan resource dengan generator",
+    "d": null,
+    "code": "gem install rails\nrails new toko -d postgresql\ncd toko\nbin/rails generate scaffold Produk nama:string harga:integer stok:integer\nbin/rails db:create db:migrate\nbin/rails server            # buka http://localhost:3000/produks",
+    "lang": "bash"
+   },
+   {
+    "t": "Model dengan validasi dan relasi",
+    "d": "Model terhubung ke tabel produks dan pesanans; includes menghindari query N+1.",
+    "code": "# app/models/produk.rb\nclass Produk < ApplicationRecord\n  has_many :pesanans, dependent: :restrict_with_error\n\n  validates :nama, presence: true, uniqueness: true\n  validates :harga, numericality: { greater_than: 0 }\n\n  scope :tersedia, -> { where(\"stok > 0\") }\n\n  def mahal?\n    harga > 50_000\n  end\nend\n\n# app/models/pesanan.rb\nclass Pesanan < ApplicationRecord\n  belongs_to :produk\nend\n\n# di bin/rails console:\n# Produk.tersedia.order(harga: :desc).limit(5)\n# Pesanan.includes(:produk).each { |p| puts p.produk.nama }",
+    "lang": "ruby"
+   },
+   {
+    "t": "Controller API dengan strong parameters",
+    "d": null,
+    "code": "# config/routes.rb\nRails.application.routes.draw do\n  namespace :api do\n    resources :produks, only: %i[index show create]\n  end\nend\n\n# app/controllers/api/produks_controller.rb\nmodule Api\n  class ProduksController < ApplicationController\n    def index\n      render json: Produk.tersedia\n    end\n\n    def show\n      render json: Produk.find(params[:id])\n    end\n\n    def create\n      produk = Produk.new(produk_params)\n      if produk.save\n        render json: produk, status: :created\n      else\n        render json: { errors: produk.errors.full_messages }, status: :unprocessable_entity\n      end\n    end\n\n    private\n\n    def produk_params\n      params.require(:produk).permit(:nama, :harga, :stok)\n    end\n  end\nend",
+    "lang": "ruby"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah Rails yang paling sering dipakai",
+    "h": [
+     "Perintah",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>bin/rails server</code>",
+      "menjalankan aplikasi"
+     ],
+     [
+      "<code>bin/rails console</code>",
+      "konsol dengan model aplikasi"
+     ],
+     [
+      "<code>bin/rails generate model/controller/scaffold</code>",
+      "membuat berkas sesuai konvensi"
+     ],
+     [
+      "<code>bin/rails db:migrate</code> / <code>db:rollback</code>",
+      "menjalankan / membatalkan migration"
+     ],
+     [
+      "<code>bin/rails routes</code>",
+      "melihat semua rute"
+     ],
+     [
+      "<code>bin/rails test</code>",
+      "menjalankan test"
+     ]
+    ]
+   }
+  ]
+ }
+}
