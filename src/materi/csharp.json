@@ -1,0 +1,875 @@
+{
+ "csharp-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kode C# tidak langsung dijalankan seperti Python. Perintah <code>dotnet run</code> memanggil <b>compiler Roslyn</b> yang menerjemahkan kode menjadi <i>Intermediate Language</i> (IL) di dalam berkas <code>.dll</code>. Saat program dijalankan, <b>CLR</b> (Common Language Runtime) memakai <i>JIT compiler</i> untuk mengubah IL menjadi kode mesin prosesormu. Karena dikompilasi dulu, banyak kesalahan seperti salah tipe atau salah ketik nama sudah tertangkap sebelum program berjalan.",
+   "Sejak C# 9 ada <b>top-level statements</b>: kamu boleh langsung menulis perintah di <code>Program.cs</code> tanpa membuat <code>class Program</code> dan <code>static void Main</code>; compiler membuatkannya di belakang layar. Sejak .NET 10 kamu bahkan bisa menjalankan satu berkas saja dengan <code>dotnet run halo.cs</code>, tanpa berkas proyek. Versi terbaru adalah .NET 11 dengan C# 15 (rilis November 2026), sedangkan .NET 10 adalah versi <b>LTS</b> yang didukung tiga tahun.",
+   "### Praktik terbaik di industri",
+   "Untuk aplikasi produksi, pilih versi <b>LTS</b> (.NET 10) karena didukung lebih lama; versi STS seperti .NET 11 cocok untuk mencoba fitur baru. Buat proyek dengan <code>dotnet new console -n NamaProyek</code> agar ada berkas <code>.csproj</code> yang mencatat versi .NET dan paket. Gunakan Visual Studio, VS Code dengan C# Dev Kit, atau JetBrains Rider.",
+   "Ikuti konvensi penamaan .NET: <code>PascalCase</code> untuk nama class dan method (<code>HitungTotal</code>), <code>camelCase</code> untuk variabel lokal (<code>totalBelanja</code>). Biarkan fitur <i>nullable reference types</i> tetap aktif (bawaan template) agar compiler memperingatkan kemungkinan nilai <code>null</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error compiler selalu menyebut kode, nomor baris, dan kolom, misalnya <i>\"error CS1002: ; expected\"</i> berarti titik koma hilang, <i>\"CS0103: The name 'nama' does not exist\"</i> berarti variabel belum dibuat atau salah huruf besar-kecil. C# membedakan <code>Nama</code> dan <code>nama</code>, dan <code>Console.Writeline</code> (huruf l kecil) juga error.",
+   "<code>Console.ReadLine()</code> bisa mengembalikan <code>null</code> jika input berakhir, sehingga compiler memberi warning <i>CS8600</i>. Atasi dengan operator <code>??</code> untuk memberi nilai cadangan. Warning berbeda dengan error: program tetap jalan, tetapi baca dan bereskan.",
+   "### Catatan mentor",
+   "C# dipakai luas di perbankan dan perusahaan besar (sistem internal, API), game dengan Unity, dan aplikasi desktop Windows. Pertanyaan wawancara pembuka: <b>\"Apa beda .NET dan C#?\"</b> Jawab: C# adalah bahasa pemrogramannya, sedangkan .NET adalah platform yang berisi runtime (CLR), pustaka standar, dan alat seperti <code>dotnet</code> CLI; F# dan VB.NET juga berjalan di .NET."
+  ],
+  "cara": [
+   {
+    "t": "Membuat dan menjalankan proyek",
+    "d": "Pasang .NET SDK dari dot.net, lalu jalankan di terminal.",
+    "code": "dotnet --version\ndotnet new console -n HaloToko\ncd HaloToko\ndotnet run\n# Output: Hello, World!",
+    "lang": "bash"
+   },
+   {
+    "t": "String interpolation",
+    "d": "Tanda $ di depan string membuat {nama} diganti nilai variabelnya.",
+    "code": "string namaToko = \"Toko Nusantara\";\nint tahunBerdiri = 2026;\n\nConsole.WriteLine(\"Halo dari C#!\");\nConsole.WriteLine($\"Selamat datang di {namaToko}.\");\nConsole.WriteLine($\"Berdiri tahun {tahunBerdiri}, ulang tahun ke-10 pada {tahunBerdiri + 10}.\");\n// Output:\n// Halo dari C#!\n// Selamat datang di Toko Nusantara.\n// Berdiri tahun 2026, ulang tahun ke-10 pada 2036.",
+    "lang": "csharp"
+   },
+   {
+    "t": "Membaca input pengguna",
+    "d": "ReadLine membaca satu baris; ?? memberi nilai cadangan jika null.",
+    "code": "Console.Write(\"Nama kamu: \");\nstring nama = Console.ReadLine() ?? \"Tamu\";\nConsole.Write(\"Kota asal: \");\nstring kota = Console.ReadLine() ?? \"-\";\n\nConsole.WriteLine();\nConsole.WriteLine($\"Halo {nama} dari {kota}!\");\nConsole.WriteLine($\"Nama kamu terdiri dari {nama.Length} huruf.\");\n// Output (Sari dan Medan adalah yang kamu ketik):\n// Nama kamu: Sari\n// Kota asal: Medan\n//\n// Halo Sari dari Medan!\n// Nama kamu terdiri dari 4 huruf.",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah dotnet yang sering dipakai",
+    "h": [
+     "Perintah",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>dotnet new console -n Nama</code>",
+      "Membuat proyek aplikasi console"
+     ],
+     [
+      "<code>dotnet run</code>",
+      "Mengompilasi lalu menjalankan proyek"
+     ],
+     [
+      "<code>dotnet run halo.cs</code>",
+      "Menjalankan satu berkas tanpa proyek (.NET 10+)"
+     ],
+     [
+      "<code>dotnet build</code>",
+      "Mengompilasi saja, menampilkan error dan warning"
+     ],
+     [
+      "<code>dotnet add package Nama</code>",
+      "Menambah paket NuGet"
+     ],
+     [
+      "<code>dotnet test</code>",
+      "Menjalankan unit test"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "C# adalah bahasa <b>bertipe statis</b>: tipe setiap variabel ditentukan saat kompilasi dan tidak bisa berubah. <code>var</code> tidak membuat variabel tanpa tipe; compiler menebak tipenya dari nilai awal, jadi <code>var jumlah = 3;</code> tetap <code>int</code> selamanya. Tipe seperti <code>int</code>, <code>double</code>, <code>decimal</code>, dan <code>bool</code> adalah <i>value type</i> yang nilainya disimpan langsung, sedangkan <code>string</code> adalah <i>reference type</i> yang isinya tidak bisa diubah (immutable).",
+   "<code>double</code> menyimpan angka dalam bentuk biner, sehingga 0,1 tidak bisa disimpan persis dan <code>0.1 + 0.2</code> menjadi 0,30000000000000004. <code>decimal</code> menyimpan angka dalam basis 10 dengan 28 sampai 29 digit presisi, sehingga hitungan uang selalu tepat. Akhiran <code>m</code> (<code>125000m</code>) menandai literal decimal. Format angka seperti <code>{total:N0}</code> mengikuti <b>culture</b> sistem: di komputer berbahasa Indonesia pemisah ribuan adalah titik.",
+   "### Praktik terbaik di industri",
+   "Selalu pakai <code>decimal</code> untuk uang, harga, dan saldo; pakai <code>double</code> untuk ukuran ilmiah atau koordinat. Pakai <code>var</code> jika tipenya sudah jelas dari sisi kanan (<code>var daftar = new List&lt;string&gt;()</code>), tetapi tulis tipe eksplisit jika tidak jelas. Simpan nilai yang tidak pernah berubah sebagai <code>const</code>, misalnya <code>const decimal Ppn = 0.12m;</code>.",
+   "Atur culture secara eksplisit di aplikasi yang menampilkan angka ke pengguna, seperti contoh di bawah, agar hasil sama di semua server. Untuk input dari pengguna, gunakan <code>TryParse</code> alih-alih <code>Parse</code>, karena <code>TryParse</code> tidak membuat program berhenti saat input salah.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"CS0029: Cannot implicitly convert type 'double' to 'int'\"</i> muncul saat kamu memasukkan angka desimal ke variabel <code>int</code>; gunakan cast <code>(int)</code> dengan sadar bahwa desimalnya dibuang. <i>\"CS0664: Literal of type double cannot be implicitly converted to type 'decimal'\"</i> artinya kamu lupa akhiran <code>m</code>.",
+   "<code>int.Parse(\"12a\")</code> melempar <code>FormatException</code> dan program berhenti. Pembagian dua <code>int</code> juga sering mengejutkan: <code>7 / 2</code> hasilnya <code>3</code>, bukan 3,5. Ubah salah satunya menjadi decimal atau double: <code>7m / 2</code>.",
+   "### Catatan mentor",
+   "Salah memilih tipe untuk uang adalah bug nyata yang pernah membuat selisih saldo di sistem keuangan. Pertanyaan wawancara: <b>\"Kenapa memakai decimal, bukan double, untuk uang?\"</b> Jawab: double menyimpan angka dalam biner sehingga pecahan seperti 0,1 tidak tepat dan selisih kecil bisa menumpuk; decimal menyimpan dalam basis 10 sehingga hitungan rupiah selalu persis."
+  ],
+  "cara": [
+   {
+    "t": "Tipe dasar dan var",
+    "d": "GetType() menampilkan tipe yang ditebak compiler untuk var.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nint stok = 25;\nlong penduduk = 280_000_000L;     // garis bawah hanya untuk keterbacaan\ndouble suhu = 31.5;\ndecimal harga = 125000m;\nbool tersedia = stok > 0;\nchar kodeKelas = 'A';\nvar jumlah = 3;                   // ditebak sebagai int\n\nConsole.WriteLine($\"stok={stok}, penduduk={penduduk:N0}, suhu={suhu}\");\nConsole.WriteLine($\"harga={harga:N0}, tersedia={tersedia}, kelas={kodeKelas}\");\nConsole.WriteLine($\"Tipe jumlah: {jumlah.GetType().Name}\");\n// Output:\n// stok=25, penduduk=280.000.000, suhu=31,5\n// harga=125.000, tersedia=True, kelas=A\n// Tipe jumlah: Int32",
+    "lang": "csharp"
+   },
+   {
+    "t": "decimal untuk uang, double untuk sains",
+    "d": "Bandingkan hasil 0,1 + 0,2 pada kedua tipe.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nconst decimal Ppn = 0.12m;\ndecimal harga = 125000m;\ndecimal diskon = 0.15m;\nint jumlah = 3;\n\ndecimal subtotal = harga * jumlah * (1 - diskon);\ndecimal total = subtotal * (1 + Ppn);\nConsole.WriteLine($\"Subtotal: Rp{subtotal:N0}\");\nConsole.WriteLine($\"Total + PPN: Rp{total:N0}\");\n\nConsole.WriteLine($\"0.1 + 0.2 (double)  = {0.1 + 0.2}\");\nConsole.WriteLine($\"0.1 + 0.2 (decimal) = {0.1m + 0.2m}\");\nConsole.WriteLine($\"7 / 2 = {7 / 2}, 7m / 2 = {7m / 2}\");\n// Output:\n// Subtotal: Rp318.750\n// Total + PPN: Rp357.000\n// 0.1 + 0.2 (double)  = 0,30000000000000004\n// 0.1 + 0.2 (decimal) = 0,3\n// 7 / 2 = 3, 7m / 2 = 3,5",
+    "lang": "csharp"
+   },
+   {
+    "t": "Konversi teks ke angka dengan aman",
+    "d": "TryParse mengembalikan true atau false dan mengisi variabel lewat out.",
+    "code": "string[] masukan = { \"42\", \"3,5\", \"dua belas\", \"\" };\n\nforeach (string teks in masukan)\n{\n    if (int.TryParse(teks, out int angka))\n        Console.WriteLine($\"'{teks}' -> {angka * 2} (dikali dua)\");\n    else\n        Console.WriteLine($\"'{teks}' bukan bilangan bulat\");\n}\n\ndouble rata = 7 / 2.0;\nint dibulatkan = (int)Math.Round(rata);\nConsole.WriteLine($\"rata = {rata}, dibulatkan = {dibulatkan}\");\n// Output:\n// '42' -> 84 (dikali dua)\n// '3,5' bukan bilangan bulat\n// 'dua belas' bukan bilangan bulat\n// '' bukan bilangan bulat\n// rata = 3.5, dibulatkan = 4",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih tipe data",
+    "h": [
+     "Tipe",
+     "Contoh",
+     "Dipakai untuk"
+    ],
+    "r": [
+     [
+      "<code>int</code>",
+      "<code>25</code>",
+      "Jumlah, stok, umur"
+     ],
+     [
+      "<code>long</code>",
+      "<code>280_000_000L</code>",
+      "Angka bulat sangat besar"
+     ],
+     [
+      "<code>double</code>",
+      "<code>31.5</code>",
+      "Ukuran, suhu, koordinat"
+     ],
+     [
+      "<code>decimal</code>",
+      "<code>125000m</code>",
+      "Uang dan harga"
+     ],
+     [
+      "<code>bool</code>",
+      "<code>true</code>",
+      "Ya atau tidak"
+     ],
+     [
+      "<code>string</code>",
+      "<code>\"Medan\"</code>",
+      "Teks"
+     ],
+     [
+      "<code>char</code>",
+      "<code>'A'</code>",
+      "Satu karakter"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>if</code> mengevaluasi ekspresi <code>bool</code>; C# tidak mengizinkan angka sebagai kondisi seperti di C, jadi <code>if (stok)</code> adalah error. <b>Switch expression</b> (<code>nilai switch { ... }</code>) mencocokkan pola dari atas ke bawah dan berhenti di pola pertama yang cocok; <code>_</code> adalah pola \"selain itu\". Compiler memperingatkan jika ada nilai yang tidak tertangani, dan program melempar exception jika benar-benar tidak ada pola yang cocok.",
+   "<code>for</code> cocok saat kamu butuh indeks, <code>foreach</code> untuk menelusuri semua elemen tanpa indeks, dan <code>while</code> untuk mengulang selama kondisi benar. <code>break</code> keluar dari perulangan, <code>continue</code> melompat ke putaran berikutnya. Indeks array dimulai dari 0, dan <code>Length</code> adalah jumlah elemennya.",
+   "### Praktik terbaik di industri",
+   "Pakai <i>switch expression</i> dengan pola relasional (<code>&gt;= 85 =&gt;</code>) untuk aturan bertingkat seperti predikat nilai atau tarif ongkir; jauh lebih rapi daripada rantai <code>if else</code> panjang. Utamakan <code>foreach</code> jika tidak perlu indeks, karena lebih sulit salah batas.",
+   "Keluar lebih awal (<i>guard clause</i>) dengan <code>continue</code> atau <code>return</code> untuk data yang tidak valid, sehingga logika utama tidak terkubur di dalam banyak tingkat <code>if</code>. Selalu pakai kurung kurawal <code>{ }</code> untuk blok yang lebih dari satu baris.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>IndexOutOfRangeException</code> muncul jika kamu memakai <code>i &lt;= nilai.Length</code>; batas yang benar adalah <code>i &lt; nilai.Length</code>. Menulis <code>if (x = 5)</code> adalah error compiler di C# (bagus!), yang benar <code>==</code>.",
+   "Perulangan <code>while</code> yang lupa mengubah variabel kondisinya akan berjalan selamanya; hentikan dengan Ctrl+C. Untuk men-debug, pasang <i>breakpoint</i> (F9 di Visual Studio, klik di samping nomor baris di VS Code) lalu jalankan dengan F5 dan periksa nilai variabel di setiap putaran.",
+   "### Catatan mentor",
+   "Pattern matching adalah fitur C# modern yang sering ditanyakan untuk posisi .NET developer. Pertanyaan wawancara: <b>\"Apa beda switch statement dan switch expression?\"</b> Jawab: switch statement menjalankan blok perintah per <code>case</code> dan butuh <code>break</code>; switch expression menghasilkan sebuah <b>nilai</b>, lebih ringkas, mendukung pola seperti <code>&gt;= 85</code>, dan compiler memeriksa apakah semua kemungkinan sudah tertangani."
+  ],
+  "cara": [
+   {
+    "t": "if, else if, dan operator logika",
+    "d": "&& berarti dan, || berarti atau.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\ndecimal totalBelanja = 275000m;\nbool member = true;\n\nif (totalBelanja >= 300000m || member)\n    Console.WriteLine(\"Gratis ongkir\");\nelse\n    Console.WriteLine(\"Ongkir Rp15.000\");\n\nif (totalBelanja >= 500000m)\n    Console.WriteLine(\"Diskon 10%\");\nelse if (totalBelanja >= 250000m && member)\n    Console.WriteLine(\"Diskon member 5%\");\nelse\n    Console.WriteLine(\"Belum dapat diskon\");\n// Output:\n// Gratis ongkir\n// Diskon member 5%",
+    "lang": "csharp"
+   },
+   {
+    "t": "Switch expression dengan pola",
+    "d": "Pola dicek dari atas; >= 85 harus sebelum >= 70.",
+    "code": "int[] nilai = { 92, 78, 64, 85 };\nstring[] nama = { \"Ani\", \"Bayu\", \"Cici\", \"Dodi\" };\n\nfor (int i = 0; i < nilai.Length; i++)\n{\n    string huruf = nilai[i] switch\n    {\n        >= 85 => \"A\",\n        >= 70 => \"B\",\n        >= 60 => \"C\",\n        _ => \"D\",\n    };\n    Console.WriteLine($\"{nama[i],-5} {nilai[i]} -> {huruf}\");\n}\n// Output:\n// Ani   92 -> A\n// Bayu  78 -> B\n// Cici  64 -> C\n// Dodi  85 -> A",
+    "lang": "csharp"
+   },
+   {
+    "t": "foreach, while, break, dan continue",
+    "d": "continue melewati data kosong, break berhenti saat target tercapai.",
+    "code": "int[] setoranHarian = { 50000, 0, 75000, 120000, 0, 90000, 60000 };\nint target = 300000;\nint terkumpul = 0;\nint hari = 0;\n\nforeach (int setoran in setoranHarian)\n{\n    hari++;\n    if (setoran == 0) continue;           // hari libur, lewati\n    terkumpul += setoran;\n    if (terkumpul >= target) break;\n}\nConsole.WriteLine($\"Target tercapai di hari ke-{hari}, terkumpul {terkumpul}\");\n\nint saldo = 1000;\nint bulan = 0;\nwhile (saldo < 1500)\n{\n    saldo += saldo / 10;                  // naik 10% per bulan\n    bulan++;\n}\nConsole.WriteLine($\"Saldo {saldo} setelah {bulan} bulan\");\n// Output:\n// Target tercapai di hari ke-6, terkumpul 335000\n// Saldo 1610 setelah 5 bulan",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih jenis perulangan",
+    "h": [
+     "Bentuk",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>for (int i = 0; i &lt; n; i++)</code>",
+      "Butuh indeks atau jumlah putaran pasti"
+     ],
+     [
+      "<code>foreach (var x in data)</code>",
+      "Menelusuri semua elemen"
+     ],
+     [
+      "<code>while (kondisi)</code>",
+      "Ulang selama kondisi benar, jumlah tak pasti"
+     ],
+     [
+      "<code>do { } while (kondisi);</code>",
+      "Minimal jalan sekali, misalnya menu"
+     ],
+     [
+      "<code>break</code> / <code>continue</code>",
+      "Keluar / lompat ke putaran berikutnya"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Method adalah blok kode bernama yang menerima <b>parameter</b> dan bisa mengembalikan nilai. Saat dipanggil, nilai argumen <i>value type</i> seperti <code>int</code> dan <code>decimal</code> <b>disalin</b> ke parameter, jadi mengubah parameter di dalam method tidak mengubah variabel asalnya. Kata kunci <code>out</code> membuat method bisa mengisi variabel milik pemanggil, seperti <code>int.TryParse</code> yang sudah kamu pakai.",
+   "Di program dengan top-level statements, method yang ditulis di berkas yang sama menjadi <i>local function</i>; tambahkan <code>static</code> agar method tidak bisa diam-diam memakai variabel di luarnya. Tanda <code>=&gt;</code> adalah <i>expression-bodied member</i>: singkatan untuk method yang isinya satu ekspresi <code>return</code>. <b>Tuple</b> seperti <code>(decimal Total, decimal Hemat)</code> memungkinkan satu method mengembalikan beberapa nilai sekaligus.",
+   "### Praktik terbaik di industri",
+   "Satu method sebaiknya mengerjakan <b>satu hal</b> dan namanya berupa kata kerja dalam PascalCase: <code>HitungTotal</code>, <code>FormatRupiah</code>. Pakai parameter opsional (<code>decimal diskonPersen = 0</code>) untuk nilai yang jarang diubah, dan argumen bernama (<code>diskonPersen: 10</code>) saat memanggil agar kode mudah dibaca tanpa menebak urutan.",
+   "Validasi parameter di awal method dan lempar exception yang jelas jika tidak valid; kamu akan mempelajarinya lebih dalam di modul exception. Method yang tidak mengubah apa pun di luar dirinya (<i>pure function</i>) paling mudah diuji.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"CS0161: not all code paths return a value\"</i> berarti ada cabang <code>if</code> yang tidak memiliki <code>return</code>. <i>\"CS7036: There is no argument given that corresponds to the required parameter\"</i> berarti jumlah argumen saat memanggil kurang.",
+   "Kesalahan logika yang sering: berharap method mengubah variabel <code>int</code> pemanggil, padahal yang berubah hanya salinannya. Kembalikan nilai baru dengan <code>return</code>, atau gunakan tuple jika perlu lebih dari satu hasil.",
+   "### Catatan mentor",
+   "Kemampuan memecah masalah menjadi method kecil yang bernama jelas adalah tanda pertama programmer yang siap kerja. Pertanyaan wawancara: <b>\"Apa beda parameter ref dan out?\"</b> Jawab: keduanya mengoper variabel berdasarkan referensi; <code>ref</code> mengharuskan variabel sudah diisi sebelum dipanggil, sedangkan <code>out</code> tidak, tetapi method wajib mengisinya sebelum selesai."
+  ],
+  "cara": [
+   {
+    "t": "Method dengan parameter opsional dan bernama",
+    "d": "static mencegah method memakai variabel dari luar secara tidak sengaja.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nConsole.WriteLine(FormatRupiah(HitungTotal(20000m, 3)));\nConsole.WriteLine(FormatRupiah(HitungTotal(20000m, 3, diskonPersen: 10)));\nConsole.WriteLine(FormatRupiah(HitungTotal(jumlah: 2, harga: 45000m)));\n\nstatic decimal HitungTotal(decimal harga, int jumlah, decimal diskonPersen = 0) =>\n    harga * jumlah * (1 - diskonPersen / 100);\n\nstatic string FormatRupiah(decimal x) => $\"Rp{x:N0}\";\n// Output:\n// Rp60.000\n// Rp54.000\n// Rp90.000",
+    "lang": "csharp"
+   },
+   {
+    "t": "Mengembalikan beberapa nilai dengan tuple",
+    "d": "Nama elemen tuple membuat hasil mudah dibaca.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nvar hasil = HitungBelanja(new decimal[] { 85000m, 30000m, 120000m }, kodeVoucher: \"HEMAT10\");\nConsole.WriteLine($\"Total: Rp{hasil.Total:N0}\");\nConsole.WriteLine($\"Kamu hemat: Rp{hasil.Hemat:N0}\");\n\nvar (total, hemat) = HitungBelanja(new decimal[] { 50000m }, kodeVoucher: \"\");\nConsole.WriteLine($\"Tanpa voucher: Rp{total:N0}, hemat Rp{hemat:N0}\");\n\nstatic (decimal Total, decimal Hemat) HitungBelanja(decimal[] harga, string kodeVoucher)\n{\n    decimal subtotal = 0;\n    foreach (decimal h in harga) subtotal += h;\n    decimal potongan = kodeVoucher == \"HEMAT10\" ? subtotal * 0.10m : 0;\n    return (subtotal - potongan, potongan);\n}\n// Output:\n// Total: Rp211.500\n// Kamu hemat: Rp23.500\n// Tanpa voucher: Rp50.000, hemat Rp0",
+    "lang": "csharp"
+   },
+   {
+    "t": "Salinan nilai, out, dan params",
+    "d": "params membuat method menerima jumlah argumen bebas.",
+    "code": "int stok = 10;\nTambahStok(stok);\nConsole.WriteLine($\"Setelah TambahStok: {stok}\");   // tetap 10, yang berubah hanya salinan\n\nstok = TambahStokBenar(stok);\nConsole.WriteLine($\"Setelah TambahStokBenar: {stok}\");\n\nif (CobaBagi(100, 0, out int hasil)) Console.WriteLine(hasil);\nelse Console.WriteLine(\"Tidak bisa membagi dengan nol\");\n\nConsole.WriteLine($\"Jumlah: {Jumlahkan(5, 10, 15, 20)}\");\n\nstatic void TambahStok(int s) => s += 5;\nstatic int TambahStokBenar(int s) => s + 5;\n\nstatic bool CobaBagi(int a, int b, out int hasil)\n{\n    hasil = 0;\n    if (b == 0) return false;\n    hasil = a / b;\n    return true;\n}\n\nstatic int Jumlahkan(params int[] angka)\n{\n    int total = 0;\n    foreach (int x in angka) total += x;\n    return total;\n}\n// Output:\n// Setelah TambahStok: 10\n// Setelah TambahStokBenar: 15\n// Tidak bisa membagi dengan nol\n// Jumlah: 50",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk parameter",
+    "h": [
+     "Bentuk",
+     "Contoh",
+     "Artinya"
+    ],
+    "r": [
+     [
+      "Biasa",
+      "<code>int jumlah</code>",
+      "Nilai disalin"
+     ],
+     [
+      "Opsional",
+      "<code>decimal diskon = 0</code>",
+      "Boleh tidak diisi"
+     ],
+     [
+      "Bernama",
+      "<code>HitungTotal(jumlah: 2, harga: 5m)</code>",
+      "Urutan bebas, lebih jelas"
+     ],
+     [
+      "<code>out</code>",
+      "<code>out int hasil</code>",
+      "Method wajib mengisi"
+     ],
+     [
+      "<code>ref</code>",
+      "<code>ref int saldo</code>",
+      "Mengubah variabel pemanggil"
+     ],
+     [
+      "<code>params</code>",
+      "<code>params int[] angka</code>",
+      "Jumlah argumen bebas"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Array (<code>int[]</code>) berukuran tetap. <code>List&lt;T&gt;</code> menyimpan elemen di dalam array internal; saat penuh, List membuat array baru dua kali lebih besar dan menyalin isinya, sehingga <code>Add</code> tetap cepat rata-rata. Huruf <code>T</code> adalah <b>generic</b>: <code>List&lt;string&gt;</code> hanya menerima string, dan kesalahan memasukkan angka langsung ditolak compiler.",
+   "<code>Dictionary&lt;TKey, TValue&gt;</code> adalah <i>hash table</i>: kunci diubah menjadi angka hash untuk menentukan lokasinya, sehingga mencari berdasarkan kunci hampir sama cepatnya berapa pun jumlah datanya. <code>HashSet&lt;T&gt;</code> memakai mekanisme yang sama tetapi hanya menyimpan kunci, cocok untuk mengecek keanggotaan dan membuang duplikat.",
+   "### Praktik terbaik di industri",
+   "Pilih koleksi sesuai cara datamu diakses: <code>List</code> untuk urutan dan perulangan, <code>Dictionary</code> untuk mencari berdasarkan kode atau ID, <code>HashSet</code> untuk cek \"sudah ada atau belum\". Gunakan <code>TryGetValue</code> untuk membaca Dictionary agar tidak terjadi exception jika kunci tidak ada.",
+   "Jika jumlah elemen kira-kira sudah diketahui, beri kapasitas awal (<code>new List&lt;Produk&gt;(1000)</code>) agar tidak perlu memperbesar array berkali-kali. Untuk perbandingan kunci teks tanpa peduli huruf besar-kecil, buat Dictionary dengan <code>StringComparer.OrdinalIgnoreCase</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>stok[\"Spidol\"]</code> untuk kunci yang tidak ada melempar <code>KeyNotFoundException</code>. <code>Add</code> dengan kunci yang sudah ada melempar <code>ArgumentException</code>; gunakan pengindeks <code>stok[kunci] = nilai</code> untuk menimpa atau <code>TryAdd</code> untuk menambah jika belum ada.",
+   "<i>\"Collection was modified; enumeration operation may not execute\"</i> muncul jika kamu menghapus elemen List di dalam <code>foreach</code> yang sedang menelusuri List itu. Gunakan <code>RemoveAll(kondisi)</code> atau buat List baru.",
+   "### Catatan mentor",
+   "Memilih struktur data yang tepat adalah pertanyaan favorit di tes teknis. Pertanyaan wawancara: <b>\"Kapan memakai Dictionary dibanding List?\"</b> Jawab: Dictionary saat sering mencari data berdasarkan kunci unik seperti kode produk, karena pencariannya hampir konstan waktunya; List saat urutan penting dan data lebih sering ditelusuri satu per satu."
+  ],
+  "cara": [
+   {
+    "t": "List: menambah, menghapus, dan mencari",
+    "d": "Count adalah jumlah elemen; Contains mencari elemen.",
+    "code": "var keranjang = new List<string> { \"Buku\", \"Pulpen\" };\nkeranjang.Add(\"Penghapus\");\nkeranjang.Insert(0, \"Tas\");\nkeranjang.Remove(\"Pulpen\");\n\nConsole.WriteLine($\"Isi ({keranjang.Count}): {string.Join(\", \", keranjang)}\");\nConsole.WriteLine($\"Ada buku? {keranjang.Contains(\"Buku\")}\");\nConsole.WriteLine($\"Barang pertama: {keranjang[0]}\");\n\nvar angka = new List<int> { 5, 12, 8, 3, 15 };\nangka.RemoveAll(x => x < 6);   // x => x < 6 adalah fungsi kecil (lambda)\nangka.Sort();\nConsole.WriteLine(string.Join(\" \", angka));\n// Output:\n// Isi (3): Tas, Buku, Penghapus\n// Ada buku? True\n// Barang pertama: Tas\n// 8 12 15",
+    "lang": "csharp"
+   },
+   {
+    "t": "Dictionary untuk mencari berdasarkan kunci",
+    "d": "TryGetValue aman untuk kunci yang mungkin tidak ada.",
+    "code": "var stok = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)\n{\n    [\"Buku\"] = 10,\n    [\"Penghapus\"] = 0,\n};\nstok[\"Spidol\"] = 7;       // menambah kunci baru\nstok[\"Buku\"] -= 2;        // mengubah nilai\n\nforeach (var barang in new[] { \"buku\", \"Penghapus\", \"Kertas\" })\n{\n    if (stok.TryGetValue(barang, out int n))\n        Console.WriteLine($\"{barang}: {(n > 0 ? $\"tersedia {n}\" : \"habis\")}\");\n    else\n        Console.WriteLine($\"{barang}: tidak dijual\");\n}\n\nforeach (var (nama, jumlah) in stok)\n    Console.WriteLine($\"- {nama} = {jumlah}\");\n// Output:\n// buku: tersedia 8\n// Penghapus: habis\n// Kertas: tidak dijual\n// - Buku = 8\n// - Penghapus = 0\n// - Spidol = 7",
+    "lang": "csharp"
+   },
+   {
+    "t": "HashSet untuk data unik",
+    "d": "Add mengembalikan false jika elemen sudah ada.",
+    "code": "string[] pengunjung = { \"ani\", \"budi\", \"ani\", \"cici\", \"budi\", \"dodi\" };\nvar unik = new HashSet<string>();\nforeach (var p in pengunjung)\n{\n    if (!unik.Add(p)) Console.WriteLine($\"{p} sudah tercatat\");\n}\nConsole.WriteLine($\"Pengunjung unik: {unik.Count}\");\n\nvar kelasA = new HashSet<string> { \"ani\", \"budi\", \"cici\" };\nvar kelasB = new HashSet<string> { \"budi\", \"dodi\" };\nkelasA.IntersectWith(kelasB);\nConsole.WriteLine($\"Ikut dua kelas: {string.Join(\", \", kelasA)}\");\n// Output:\n// ani sudah tercatat\n// budi sudah tercatat\n// Pengunjung unik: 4\n// Ikut dua kelas: budi",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih koleksi",
+    "h": [
+     "Koleksi",
+     "Kelebihan",
+     "Contoh pemakaian"
+    ],
+    "r": [
+     [
+      "<code>T[]</code>",
+      "Ukuran tetap, paling ringan",
+      "Nilai bulanan (12 elemen)"
+     ],
+     [
+      "<code>List&lt;T&gt;</code>",
+      "Urutan, bisa bertambah",
+      "Isi keranjang belanja"
+     ],
+     [
+      "<code>Dictionary&lt;K, V&gt;</code>",
+      "Cari cepat berdasarkan kunci",
+      "Stok per kode produk"
+     ],
+     [
+      "<code>HashSet&lt;T&gt;</code>",
+      "Unik, cek keanggotaan cepat",
+      "Daftar pengunjung unik"
+     ],
+     [
+      "<code>Queue&lt;T&gt;</code>",
+      "Masuk pertama keluar pertama",
+      "Antrean pesanan"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "LINQ (<i>Language Integrated Query</i>) adalah kumpulan method seperti <code>Where</code>, <code>Select</code>, dan <code>OrderBy</code> yang bekerja pada semua koleksi yang bisa ditelusuri (<code>IEnumerable&lt;T&gt;</code>). Parameter <code>p =&gt; p.Nilai &gt;= 200000</code> adalah <b>lambda</b>: fungsi kecil tanpa nama yang dioper sebagai argumen, seperti yang sudah kamu lihat di <code>RemoveAll</code>.",
+   "Sebagian besar operator LINQ bersifat <b>deferred execution</b>: <code>Where</code> dan <code>Select</code> hanya membuat \"resep\" kueri, dan data baru benar-benar diproses saat hasilnya ditelusuri dengan <code>foreach</code> atau dipaksa dengan <code>ToList()</code>, <code>Count()</code>, atau <code>Sum()</code>. Akibatnya, jika data sumber berubah sebelum kueri ditelusuri, hasilnya ikut berubah. Kueri yang sama nanti diterjemahkan menjadi SQL oleh Entity Framework Core.",
+   "### Praktik terbaik di industri",
+   "Tulis satu operator per baris agar kueri mudah dibaca dan di-debug. Panggil <code>ToList()</code> jika hasil kueri akan dipakai berkali-kali, supaya tidak dihitung ulang setiap kali ditelusuri. Pakai <code>Any()</code> untuk mengecek \"ada atau tidak\", bukan <code>Count() &gt; 0</code>, karena <code>Any()</code> berhenti di elemen pertama yang cocok.",
+   "Untuk data besar di database, biarkan penyaringan terjadi di sisi database (LINQ ke EF Core), jangan menarik semua baris ke memori lalu memfilter. Pakai record atau tipe anonim di <code>Select</code> untuk mengambil hanya kolom yang perlu.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>First()</code> melempar <i>\"Sequence contains no elements\"</i> jika tidak ada yang cocok; gunakan <code>FirstOrDefault()</code> lalu cek <code>null</code>. <code>Single()</code> melempar exception jika hasilnya lebih dari satu, jadi pakai hanya jika kamu yakin datanya unik.",
+   "Jika hasil kueri tiba-tiba berbeda, ingat deferred execution: mungkin data sumber sudah berubah. Untuk melihat isi di tengah rantai, pecah kueri ke beberapa variabel dan periksa dengan debugger, atau sisipkan <code>ToList()</code> sementara.",
+   "### Catatan mentor",
+   "LINQ dipakai di hampir setiap baris kode .NET di industri, dari mengolah list sampai query database. Pertanyaan wawancara: <b>\"Apa itu deferred execution di LINQ?\"</b> Jawab: kueri seperti <code>Where</code> dan <code>Select</code> tidak langsung dijalankan saat ditulis; data baru diproses saat hasilnya ditelusuri atau dipaksa dengan <code>ToList()</code>, <code>Count()</code>, dan sejenisnya."
+  ],
+  "cara": [
+   {
+    "t": "Where, OrderBy, dan Select",
+    "d": "Rantai method dibaca dari atas ke bawah seperti kalimat.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nvar penjualan = new[]\n{\n    new { Produk = \"Kopi\", Kota = \"Medan\", Nilai = 450000m },\n    new { Produk = \"Teh\", Kota = \"Bandung\", Nilai = 120000m },\n    new { Produk = \"Kopi\", Kota = \"Bandung\", Nilai = 300000m },\n    new { Produk = \"Coklat\", Kota = \"Medan\", Nilai = 210000m },\n    new { Produk = \"Teh\", Kota = \"Surabaya\", Nilai = 95000m },\n};\n\nvar besar = penjualan\n    .Where(p => p.Nilai >= 200000m)\n    .OrderByDescending(p => p.Nilai)\n    .Select(p => $\"{p.Produk} {p.Kota} Rp{p.Nilai:N0}\");\nforeach (var baris in besar) Console.WriteLine(baris);\n// Output:\n// Kopi Medan Rp450.000\n// Kopi Bandung Rp300.000\n// Coklat Medan Rp210.000",
+    "lang": "csharp"
+   },
+   {
+    "t": "GroupBy dan agregasi",
+    "d": "g.Key adalah kunci kelompok; Sum, Count, Max menghitung per kelompok.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nvar penjualan = new[]\n{\n    new { Produk = \"Kopi\", Kota = \"Medan\", Nilai = 450000m },\n    new { Produk = \"Teh\", Kota = \"Bandung\", Nilai = 120000m },\n    new { Produk = \"Kopi\", Kota = \"Bandung\", Nilai = 300000m },\n    new { Produk = \"Coklat\", Kota = \"Medan\", Nilai = 210000m },\n    new { Produk = \"Teh\", Kota = \"Surabaya\", Nilai = 95000m },\n};\n\nvar perKota = penjualan\n    .GroupBy(p => p.Kota)\n    .Select(g => new { Kota = g.Key, Total = g.Sum(p => p.Nilai), Transaksi = g.Count() })\n    .OrderByDescending(k => k.Total);\nforeach (var k in perKota)\n    Console.WriteLine($\"{k.Kota,-9} Rp{k.Total,9:N0} ({k.Transaksi} transaksi)\");\n\nConsole.WriteLine($\"Total semua: Rp{penjualan.Sum(p => p.Nilai):N0}\");\nConsole.WriteLine($\"Ada di atas 400 ribu? {penjualan.Any(p => p.Nilai > 400000m)}\");\n// Output:\n// Medan     Rp  660.000 (2 transaksi)\n// Bandung   Rp  420.000 (2 transaksi)\n// Surabaya  Rp   95.000 (1 transaksi)\n// Total semua: Rp1.175.000\n// Ada di atas 400 ribu? True",
+    "lang": "csharp"
+   },
+   {
+    "t": "FirstOrDefault dan deferred execution",
+    "d": "Kueri dijalankan saat ditelusuri, bukan saat ditulis.",
+    "code": "var antrean = new List<int> { 3, 8, 12 };\nvar genap = antrean.Where(x => x % 2 == 0);    // belum dijalankan\nantrean.Add(20);                                // data berubah dulu\nConsole.WriteLine(string.Join(\", \", genap));     // baru dijalankan sekarang\n\nvar tetap = antrean.Where(x => x % 2 == 0).ToList();   // dijalankan sekarang\nantrean.Add(30);\nConsole.WriteLine(string.Join(\", \", tetap));\n\nint? diAtas100 = antrean.Where(x => x > 100).Select(x => (int?)x).FirstOrDefault();\nConsole.WriteLine(diAtas100 is null ? \"Tidak ada yang di atas 100\" : $\"Ketemu {diAtas100}\");\n// Output:\n// 8, 12, 20\n// 8, 12, 20\n// Tidak ada yang di atas 100",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator LINQ yang paling sering dipakai",
+    "h": [
+     "Operator",
+     "Gunanya",
+     "Mirip SQL"
+    ],
+    "r": [
+     [
+      "<code>Where</code>",
+      "Menyaring",
+      "<code>WHERE</code>"
+     ],
+     [
+      "<code>Select</code>",
+      "Mengubah bentuk",
+      "<code>SELECT kolom</code>"
+     ],
+     [
+      "<code>OrderBy</code> / <code>OrderByDescending</code>",
+      "Mengurutkan",
+      "<code>ORDER BY</code>"
+     ],
+     [
+      "<code>GroupBy</code>",
+      "Mengelompokkan",
+      "<code>GROUP BY</code>"
+     ],
+     [
+      "<code>Sum</code> / <code>Count</code> / <code>Max</code>",
+      "Agregasi",
+      "<code>SUM()</code> / <code>COUNT()</code>"
+     ],
+     [
+      "<code>FirstOrDefault</code>",
+      "Elemen pertama atau default",
+      "<code>LIMIT 1</code>"
+     ],
+     [
+      "<code>Any</code>",
+      "Cek ada yang cocok",
+      "<code>EXISTS</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>class</code> adalah <b>reference type</b>: variabel hanya menyimpan alamat objek di <i>heap</i>, sehingga dua variabel bisa menunjuk objek yang sama dan perubahan lewat satu variabel terlihat dari yang lain. Membandingkan dua objek class dengan <code>==</code> secara bawaan mengecek apakah <b>alamatnya</b> sama, bukan isinya. <i>Property</i> (<code>public decimal Saldo { get; private set; }</code>) terlihat seperti variabel, tetapi sebenarnya pasangan method get dan set yang bisa dibatasi aksesnya.",
+   "<code>record</code> adalah class yang dibuat compiler lengkap dengan perbandingan <b>berdasarkan isi</b>, <code>ToString()</code> yang rapi, dan ekspresi <code>with</code> untuk membuat salinan dengan sebagian nilai diubah. <code>interface</code> adalah kontrak: daftar member yang wajib dimiliki class yang mengimplementasikannya. Kode yang memakai interface tidak perlu tahu class aslinya; inilah <b>polimorfisme</b>. Bentuk <code>class EWallet(string nama)</code> adalah <i>primary constructor</i> (C# 12) yang membuat parameter konstruktor bisa dipakai di seluruh class.",
+   "### Praktik terbaik di industri",
+   "Lindungi aturan bisnis di dalam class (<b>enkapsulasi</b>): jadikan <code>set</code> privat dan ubah data hanya lewat method yang memvalidasi, seperti <code>Setor</code> dan <code>Tarik</code>. Dengan begitu saldo tidak mungkin negatif dari mana pun kodenya dipanggil. Pakai <code>record</code> untuk data yang tidak berubah seperti pesanan, DTO API, atau pesan antarlayanan.",
+   "Bergantunglah pada interface, bukan class konkret (<code>IPembayaran</code>, bukan <code>TransferBank</code>). Ini memudahkan menambah metode pembayaran baru tanpa mengubah kode lama dan memudahkan pengujian dengan objek tiruan. Prinsip ini bagian dari <b>SOLID</b> yang sering ditanyakan di wawancara.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>NullReferenceException</code> adalah error runtime paling terkenal di .NET: kamu memanggil member pada variabel yang berisi <code>null</code>. Perhatikan warning nullable (<i>CS8618</i>, <i>CS8602</i>) dari compiler; warning itu memberi tahu letak bug sebelum terjadi. Kata kunci <code>required</code> memaksa property diisi saat objek dibuat.",
+   "<i>\"CS0535: does not implement interface member\"</i> berarti class belum memiliki semua member yang diminta interface. Jika dua objek class yang isinya sama dianggap tidak sama oleh <code>==</code>, itu karena class dibandingkan berdasarkan referensi; pakai record atau bandingkan property-nya.",
+   "### Catatan mentor",
+   "Desain class yang baik adalah inti pekerjaan backend .NET di bank, e-commerce, dan perusahaan teknologi. Pertanyaan wawancara: <b>\"Apa beda class dan record di C#?\"</b> Jawab: keduanya reference type, tetapi record dibandingkan berdasarkan nilai property, punya <code>ToString()</code> otomatis dan ekspresi <code>with</code>, sehingga cocok untuk data yang tidak berubah; class dibandingkan berdasarkan referensi dan cocok untuk objek yang punya perilaku dan status."
+  ],
+  "cara": [
+   {
+    "t": "Class dengan enkapsulasi",
+    "d": "Saldo hanya bisa diubah lewat Setor dan Tarik yang memeriksa aturan.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nvar tabungan = new Rekening(\"Sari\", 100000m);\ntabungan.Setor(250000m);\nConsole.WriteLine(tabungan.Tarik(500000m) ? \"Berhasil\" : \"Saldo tidak cukup\");\nConsole.WriteLine(tabungan.Tarik(150000m) ? \"Berhasil\" : \"Saldo tidak cukup\");\nConsole.WriteLine($\"{tabungan.Pemilik}: Rp{tabungan.Saldo:N0}\");\n\nvar sama = tabungan;             // menunjuk objek yang sama\nsama.Setor(50000m);\nConsole.WriteLine($\"Saldo lewat variabel asli: Rp{tabungan.Saldo:N0}\");\n\nclass Rekening\n{\n    public string Pemilik { get; }\n    public decimal Saldo { get; private set; }\n\n    public Rekening(string pemilik, decimal saldoAwal)\n    {\n        Pemilik = pemilik;\n        Saldo = saldoAwal;\n    }\n\n    public void Setor(decimal jumlah) => Saldo += jumlah;\n\n    public bool Tarik(decimal jumlah)\n    {\n        if (jumlah > Saldo) return false;\n        Saldo -= jumlah;\n        return true;\n    }\n}\n// Output:\n// Saldo tidak cukup\n// Berhasil\n// Sari: Rp200.000\n// Saldo lewat variabel asli: Rp250.000",
+    "lang": "csharp"
+   },
+   {
+    "t": "Record: data yang dibandingkan berdasarkan isi",
+    "d": "with membuat salinan baru; objek asli tidak berubah.",
+    "code": "var pesanan = new Pesanan(\"INV-001\", \"Medan\", 150000m);\nvar pesananSama = new Pesanan(\"INV-001\", \"Medan\", 150000m);\nvar pindahKota = pesanan with { Kota = \"Bandung\" };\n\nConsole.WriteLine(pesanan);\nConsole.WriteLine(pindahKota);\nConsole.WriteLine($\"Sama isinya? {pesanan == pesananSama}\");\nConsole.WriteLine($\"Pesanan asli tetap di {pesanan.Kota}\");\n\nrecord Pesanan(string Kode, string Kota, decimal Total);\n// Output:\n// Pesanan { Kode = INV-001, Kota = Medan, Total = 150000 }\n// Pesanan { Kode = INV-001, Kota = Bandung, Total = 150000 }\n// Sama isinya? True\n// Pesanan asli tetap di Medan",
+    "lang": "csharp"
+   },
+   {
+    "t": "Interface dan polimorfisme",
+    "d": "Loop yang sama bekerja untuk semua class yang mengimplementasikan IPembayaran.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nIPembayaran[] metode = { new TransferBank(\"BCA\"), new EWallet(\"OVO\", 2500m), new Kartu(0.02m) };\ndecimal belanja = 150000m;\nforeach (var m in metode)\n    Console.WriteLine($\"{m.Nama,-14} Rp{m.TotalBayar(belanja):N0}\");\n\ninterface IPembayaran\n{\n    string Nama { get; }\n    decimal TotalBayar(decimal total);\n}\n\nclass TransferBank(string bank) : IPembayaran\n{\n    public string Nama => $\"Transfer {bank}\";\n    public decimal TotalBayar(decimal total) => total;\n}\n\nclass EWallet(string nama, decimal biayaAdmin) : IPembayaran\n{\n    public string Nama => nama;\n    public decimal TotalBayar(decimal total) => total + biayaAdmin;\n}\n\nclass Kartu(decimal persenBiaya) : IPembayaran\n{\n    public string Nama => \"Kartu kredit\";\n    public decimal TotalBayar(decimal total) => total * (1 + persenBiaya);\n}\n// Output:\n// Transfer BCA   Rp150.000\n// OVO            Rp152.500\n// Kartu kredit   Rp153.000",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih bentuk tipe",
+    "h": [
+     "Bentuk",
+     "Dibandingkan",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>class</code>",
+      "Referensi (alamat)",
+      "Objek dengan perilaku dan status, misalnya Rekening"
+     ],
+     [
+      "<code>record</code>",
+      "Isi property",
+      "Data tetap: pesanan, DTO API"
+     ],
+     [
+      "<code>struct</code>",
+      "Isi, disalin per nilai",
+      "Nilai kecil seperti koordinat"
+     ],
+     [
+      "<code>interface</code>",
+      "(kontrak, tanpa data)",
+      "Abstraksi: IPembayaran, IRepository"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat <code>throw</code> dijalankan, CLR berhenti di baris itu dan <b>mencari ke atas tumpukan panggilan</b> (<i>call stack</i>) blok <code>catch</code> pertama yang cocok dengan tipe exception-nya. Semua method di antaranya ditinggalkan. Jika tidak ada <code>catch</code> sama sekali, program berhenti dan mencetak <i>stack trace</i>. Blok <code>finally</code> <b>selalu</b> dijalankan, baik terjadi exception maupun tidak, sehingga cocok untuk menutup berkas atau koneksi.",
+   "Semua exception mewarisi class <code>Exception</code>, yang menyimpan <code>Message</code> dan <code>StackTrace</code>. Urutan <code>catch</code> penting: tulis tipe yang paling spesifik dulu (<code>ArgumentOutOfRangeException</code>) sebelum yang umum (<code>Exception</code>). Melempar exception jauh lebih lambat daripada <code>if</code> biasa, jadi exception dipakai untuk kondisi <b>luar biasa</b>, bukan alur normal.",
+   "### Praktik terbaik di industri",
+   "Validasi input di batas sistem (form, API) dan kembalikan pesan yang ramah; gunakan <code>TryParse</code> untuk input pengguna. Di dalam aturan bisnis, lempar exception yang jelas dengan helper bawaan seperti <code>ArgumentOutOfRangeException.ThrowIfNegativeOrZero(jumlah)</code> atau <code>ArgumentException.ThrowIfNullOrWhiteSpace(nama)</code>.",
+   "Jangan pernah menelan exception dengan <code>catch { }</code> kosong, karena bug jadi tidak terlihat. Tangkap hanya exception yang bisa kamu tangani, catat (log) sisanya, dan lempar ulang dengan <code>throw;</code> (bukan <code>throw e;</code>) agar stack trace asli tidak hilang. Buat exception sendiri untuk aturan bisnis, misalnya <code>StokHabisException</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Baca stack trace dari <b>atas</b>: baris pertama adalah tipe dan pesan, baris <code>at ...</code> berikutnya menunjukkan method dan nomor baris tempat exception dilempar. Di Visual Studio atau VS Code, debugger otomatis berhenti di baris yang melempar exception yang tidak tertangkap.",
+   "Kesalahan umum: menangkap <code>Exception</code> di mana-mana sehingga bug pemrograman seperti <code>NullReferenceException</code> ikut tersembunyi, atau memakai exception untuk alur biasa seperti \"data tidak ditemukan\" yang lebih tepat dikembalikan sebagai <code>null</code> atau <code>bool</code>.",
+   "### Catatan mentor",
+   "Penanganan error yang rapi membedakan aplikasi produksi dari tugas kuliah, dan reviewer kode akan memperhatikannya. Pertanyaan wawancara: <b>\"Apa beda throw; dan throw ex; di dalam catch?\"</b> Jawab: <code>throw;</code> melempar ulang exception yang sama dengan stack trace asli tetap utuh; <code>throw ex;</code> mereset stack trace ke baris catch itu sehingga lokasi asli error hilang."
+  ],
+  "cara": [
+   {
+    "t": "try, catch, dan finally",
+    "d": "Input yang bukan angka ditangani TryParse; nilai nol ditolak dengan exception.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nforeach (var input in new[] { \"4\", \"nol\", \"0\" })\n{\n    try\n    {\n        if (!int.TryParse(input, out int orang))\n        {\n            Console.WriteLine($\"'{input}' bukan angka\");\n            continue;\n        }\n        Console.WriteLine($\"Patungan per orang: Rp{Bagi(200000m, orang):N0}\");\n    }\n    catch (ArgumentOutOfRangeException e)\n    {\n        Console.WriteLine($\"Ditolak: {e.ParamName} harus lebih dari 0\");\n    }\n    finally\n    {\n        Console.WriteLine($\"-- selesai memproses {input}\");\n    }\n}\n\nstatic decimal Bagi(decimal total, int orang)\n{\n    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(orang);\n    return total / orang;\n}\n// Output:\n// Patungan per orang: Rp50.000\n// -- selesai memproses 4\n// 'nol' bukan angka\n// -- selesai memproses nol\n// Ditolak: orang harus lebih dari 0\n// -- selesai memproses 0",
+    "lang": "csharp"
+   },
+   {
+    "t": "Exception buatan sendiri untuk aturan bisnis",
+    "d": "StokHabisException membawa data tambahan untuk ditampilkan.",
+    "code": "var gudang = new Dictionary<string, int> { [\"Kopi\"] = 5, [\"Teh\"] = 0 };\n\nforeach (var (produk, jumlah) in new[] { (\"Kopi\", 3), (\"Teh\", 1), (\"Kopi\", 4) })\n{\n    try\n    {\n        Ambil(gudang, produk, jumlah);\n        Console.WriteLine($\"OK: {jumlah} {produk}, sisa {gudang[produk]}\");\n    }\n    catch (StokHabisException e)\n    {\n        Console.WriteLine($\"Gagal: {e.Message} (tersedia {e.Tersedia})\");\n    }\n}\n\nstatic void Ambil(Dictionary<string, int> gudang, string produk, int jumlah)\n{\n    int ada = gudang[produk];\n    if (jumlah > ada) throw new StokHabisException(produk, ada);\n    gudang[produk] = ada - jumlah;\n}\n\nclass StokHabisException(string produk, int tersedia)\n    : Exception($\"Stok {produk} tidak cukup\")\n{\n    public int Tersedia { get; } = tersedia;\n}\n// Output:\n// OK: 3 Kopi, sisa 2\n// Gagal: Stok Teh tidak cukup (tersedia 0)\n// Gagal: Stok Kopi tidak cukup (tersedia 2)",
+    "lang": "csharp"
+   },
+   {
+    "t": "Urutan catch dan melempar ulang",
+    "d": "Catch spesifik dulu; throw; menjaga stack trace asli.",
+    "code": "try\n{\n    ProsesPesanan(null);\n}\ncatch (ArgumentNullException e)\n{\n    Console.WriteLine($\"Data kosong: {e.ParamName}\");\n}\n\ntry\n{\n    ProsesBerkas();\n}\ncatch (InvalidOperationException e)\n{\n    Console.WriteLine($\"Di luar: {e.Message}\");\n    Console.WriteLine($\"Asal error masih tercatat: {e.StackTrace!.Contains(\"BacaKonfigurasi\")}\");\n}\n\nstatic void ProsesPesanan(string? kode)\n{\n    ArgumentNullException.ThrowIfNull(kode);\n}\n\nstatic void ProsesBerkas()\n{\n    try\n    {\n        BacaKonfigurasi();\n    }\n    catch (InvalidOperationException)\n    {\n        Console.WriteLine(\"Di dalam: catat ke log, lalu lempar ulang\");\n        throw;\n    }\n}\n\nstatic void BacaKonfigurasi() => throw new InvalidOperationException(\"Konfigurasi tidak lengkap\");\n// Output:\n// Data kosong: kode\n// Di dalam: catat ke log, lalu lempar ulang\n// Di luar: Konfigurasi tidak lengkap\n// Asal error masih tercatat: True",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Exception bawaan yang sering dipakai",
+    "h": [
+     "Exception",
+     "Kapan dilempar"
+    ],
+    "r": [
+     [
+      "<code>ArgumentNullException</code>",
+      "Argumen bernilai null padahal wajib"
+     ],
+     [
+      "<code>ArgumentOutOfRangeException</code>",
+      "Angka di luar batas (negatif, nol)"
+     ],
+     [
+      "<code>ArgumentException</code>",
+      "Argumen tidak valid lainnya"
+     ],
+     [
+      "<code>InvalidOperationException</code>",
+      "Objek dalam keadaan yang tidak tepat"
+     ],
+     [
+      "<code>FormatException</code>",
+      "Teks tidak bisa diubah ke angka (<code>Parse</code>)"
+     ],
+     [
+      "<code>KeyNotFoundException</code>",
+      "Kunci Dictionary tidak ada"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Method <code>async</code> mengembalikan <code>Task</code> atau <code>Task&lt;T&gt;</code>, yaitu janji bahwa hasilnya akan tersedia nanti. Saat bertemu <code>await</code> pada pekerjaan yang belum selesai (misalnya menunggu jaringan), method <b>berhenti sementara dan melepaskan thread</b>, lalu dilanjutkan otomatis saat pekerjaan selesai. Compiler mengubah method async menjadi <i>state machine</i> di belakang layar. Karena thread tidak ditahan, satu server ASP.NET Core bisa melayani ribuan permintaan sekaligus.",
+   "<code>Task.WhenAll</code> menunggu beberapa task yang <b>berjalan bersamaan</b>, sehingga total waktunya kira-kira sama dengan task yang paling lama, bukan jumlah semuanya. <code>CancellationToken</code> adalah cara standar .NET untuk membatalkan pekerjaan, misalnya saat pengguna menutup halaman atau batas waktu habis; method yang mendukungnya akan melempar <code>OperationCanceledException</code>.",
+   "### Praktik terbaik di industri",
+   "Gunakan async untuk pekerjaan <b>I/O</b> (HTTP, database, berkas), bukan untuk perhitungan berat CPU. Terapkan \"async sepanjang jalan\": jika method memanggil method async, jadikan juga async dan <code>await</code> hasilnya. Beri akhiran <code>Async</code> pada nama method (<code>AmbilOngkirAsync</code>) dan terima <code>CancellationToken</code> sebagai parameter terakhir.",
+   "Jangan pernah memanggil <code>.Result</code> atau <code>.Wait()</code> pada task di aplikasi web, karena bisa menyebabkan <i>deadlock</i> dan menahan thread. Untuk HTTP, pakai satu <code>HttpClient</code> yang dibuat lewat <code>IHttpClientFactory</code>, bukan <code>new HttpClient()</code> setiap permintaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>await</code> adalah bug paling sering: compiler memberi warning <i>CS4014</i> dan program melanjutkan tanpa menunggu hasil, kadang exception-nya hilang begitu saja. Hindari <code>async void</code> kecuali untuk event handler, karena exception di dalamnya tidak bisa ditangkap pemanggil.",
+   "Jika program async terasa lambat, periksa apakah kamu tanpa sengaja menunggu satu per satu (<code>await A(); await B();</code>) padahal bisa dijalankan bersamaan dengan <code>Task.WhenAll</code>. Ukur dengan <code>Stopwatch</code> seperti contoh di bawah.",
+   "### Catatan mentor",
+   "async/await adalah topik wajib untuk backend .NET dan juga dipakai di Unity dan aplikasi MAUI. Pertanyaan wawancara: <b>\"Apakah async membuat kode berjalan di thread baru?\"</b> Jawab: tidak selalu; async membebaskan thread saat menunggu I/O sehingga thread bisa melayani pekerjaan lain, dan kelanjutannya dijalankan saat I/O selesai. Untuk pekerjaan CPU berat yang memang perlu thread lain, gunakan <code>Task.Run</code>."
+  ],
+  "cara": [
+   {
+    "t": "async, await, dan Task<T>",
+    "d": "Task.Delay meniru panggilan API yang butuh waktu.",
+    "code": "using System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\nConsole.WriteLine(\"Mengecek ongkir JNE...\");\nint ongkir = await AmbilOngkirAsync(\"JNE\", 18000);\nConsole.WriteLine($\"Ongkir JNE: Rp{ongkir:N0}\");\n\nstatic async Task<int> AmbilOngkirAsync(string kurir, int harga)\n{\n    await Task.Delay(300);          // menunggu jaringan, thread tidak ditahan\n    return harga;\n}\n// Output:\n// Mengecek ongkir JNE...\n// Ongkir JNE: Rp18.000",
+    "lang": "csharp"
+   },
+   {
+    "t": "Menjalankan bersamaan dengan Task.WhenAll",
+    "d": "Tiga panggilan selesai dalam waktu sekitar panggilan terlama, bukan jumlahnya.",
+    "code": "using System.Diagnostics;\nusing System.Globalization;\nCultureInfo.CurrentCulture = new CultureInfo(\"id-ID\");\n\nvar sw = Stopwatch.StartNew();\nawait CekOngkirAsync(\"JNE\", 300, 18000);\nawait CekOngkirAsync(\"SiCepat\", 200, 16000);\nawait CekOngkirAsync(\"AnterAja\", 250, 17000);\nConsole.WriteLine($\"Berurutan: {(sw.ElapsedMilliseconds >= 750 ? \"minimal 750 ms\" : \"?\")}\");\n\nsw.Restart();\nvar hasil = await Task.WhenAll(\n    CekOngkirAsync(\"JNE\", 300, 18000),\n    CekOngkirAsync(\"SiCepat\", 200, 16000),\n    CekOngkirAsync(\"AnterAja\", 250, 17000));\nConsole.WriteLine($\"Bersamaan: {(sw.ElapsedMilliseconds < 500 ? \"kurang dari 500 ms\" : \"?\")}\");\n\nforeach (var (kurir, ongkir) in hasil.OrderBy(h => h.Ongkir))\n    Console.WriteLine($\"{kurir}: Rp{ongkir:N0}\");\n\nstatic async Task<(string Kurir, int Ongkir)> CekOngkirAsync(string kurir, int ms, int harga)\n{\n    await Task.Delay(ms);\n    return (kurir, harga);\n}\n// Output:\n// Berurutan: minimal 750 ms\n// Bersamaan: kurang dari 500 ms\n// SiCepat: Rp16.000\n// AnterAja: Rp17.000\n// JNE: Rp18.000",
+    "lang": "csharp"
+   },
+   {
+    "t": "Batas waktu dengan CancellationToken",
+    "d": "CancellationTokenSource dengan waktu membatalkan pekerjaan yang terlalu lama.",
+    "code": "using var batas = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));\n\nforeach (var (kurir, ms) in new[] { (\"JNE\", 200), (\"Kurir Lambat\", 2000) })\n{\n    try\n    {\n        string status = await LacakPaketAsync(kurir, ms, batas.Token);\n        Console.WriteLine(status);\n    }\n    catch (OperationCanceledException)\n    {\n        Console.WriteLine($\"{kurir}: dibatalkan, melewati batas 500 ms\");\n    }\n}\n\nstatic async Task<string> LacakPaketAsync(string kurir, int ms, CancellationToken ct)\n{\n    await Task.Delay(ms, ct);\n    return $\"{kurir}: paket sedang dikirim\";\n}\n// Output:\n// JNE: paket sedang dikirim\n// Kurir Lambat: dibatalkan, melewati batas 500 ms",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pola async yang benar dan salah",
+    "h": [
+     "Tulis",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "<code>await TugasAsync();</code>",
+      "Benar: menunggu tanpa menahan thread"
+     ],
+     [
+      "<code>await Task.WhenAll(a, b, c);</code>",
+      "Benar: beberapa I/O bersamaan"
+     ],
+     [
+      "<code>TugasAsync().Result</code>",
+      "Hindari: menahan thread, bisa deadlock"
+     ],
+     [
+      "<code>async void Proses()</code>",
+      "Hindari: exception tidak bisa ditangkap"
+     ],
+     [
+      "<code>TugasAsync();</code> tanpa await",
+      "Bug: tidak ditunggu, warning CS4014"
+     ],
+     [
+      "<code>Task.Run(() =&gt; Hitung())</code>",
+      "Untuk kerja CPU berat di thread lain"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "ASP.NET Core menjalankan server web <b>Kestrel</b> di dalam aplikasimu. Setiap permintaan HTTP melewati rangkaian <i>middleware</i> (logging, HTTPS, autentikasi), lalu dicocokkan dengan rute seperti <code>/produk/{id:int}</code>. Pada <b>Minimal API</b>, method <code>MapGet</code> dan <code>MapPost</code> menghubungkan rute ke sebuah lambda. Parameter lambda diisi otomatis: dari rute (<code>int id</code>), dari query string (<code>decimal? hargaMaks</code>), dari body JSON (<code>ProdukBaru input</code>), atau dari <i>dependency injection</i> (<code>IKatalog katalog</code>).",
+   "Nilai yang dikembalikan diubah menjadi JSON oleh <code>System.Text.Json</code>, dengan nama property otomatis menjadi camelCase (<code>Harga</code> menjadi <code>harga</code>). <code>Results.Ok</code>, <code>Results.NotFound</code>, <code>Results.BadRequest</code>, dan <code>Results.Created</code> menentukan <b>kode status HTTP</b> (200, 404, 400, 201). <code>builder.Services.AddSingleton&lt;IKatalog, KatalogMemori&gt;()</code> mendaftarkan layanan ke <i>container</i> DI, sehingga ASP.NET Core yang membuat objeknya dan mengopernya ke setiap endpoint.",
+   "### Praktik terbaik di industri",
+   "Ikuti konvensi REST: kata benda jamak untuk rute (<code>/produk</code>), <code>GET</code> untuk membaca, <code>POST</code> untuk membuat (balas 201 dengan header <code>Location</code>), <code>PUT</code>/<code>PATCH</code> untuk mengubah, <code>DELETE</code> untuk menghapus. Validasi setiap input dan balas 400 dengan pesan yang jelas; jangan pernah percaya data dari klien. Kelompokkan rute dengan <code>MapGroup</code> dan pindahkan logika ke service yang didaftarkan lewat DI.",
+   "Pisahkan model input (<code>ProdukBaru</code>) dari model data (<code>Produk</code>), agar klien tidak bisa mengisi field yang tidak boleh, seperti <code>Id</code>. Aktifkan dokumentasi OpenAPI (<code>builder.Services.AddOpenApi()</code>) agar tim frontend dan mobile tahu bentuk API-mu. Untuk produksi, pakai .NET 10 LTS.",
+   "### Kesalahan umum dan cara men-debug",
+   "Selalu menerima 404 padahal rute ada? Periksa pola rute dan batasannya: <code>/produk/{id:int}</code> tidak cocok dengan <code>/produk/abc</code>. Body POST tidak terbaca (properti bernilai null atau 0)? Pastikan header <code>Content-Type: application/json</code> dikirim dan nama field JSON sesuai.",
+   "Error <i>\"Unable to resolve service for type 'IKatalog'\"</i> berarti layanan belum didaftarkan dengan <code>builder.Services.Add...</code>. Gunakan <code>curl -i</code> untuk melihat kode status dan header, atau berkas <code>.http</code> di Visual Studio/VS Code untuk menyimpan contoh permintaan.",
+   "### Catatan mentor",
+   "Web API dengan ASP.NET Core adalah pekerjaan utama .NET developer di bank, fintech, e-commerce, dan perusahaan konsultan. Pertanyaan wawancara: <b>\"Apa itu dependency injection dan kenapa dipakai?\"</b> Jawab: objek tidak membuat sendiri layanan yang dibutuhkannya, tetapi menerimanya dari luar (container DI); hasilnya kode lebih longgar ketergantungannya, mudah diganti implementasinya, dan mudah diuji dengan objek tiruan."
+  ],
+  "cara": [
+   {
+    "t": "Endpoint GET dan POST",
+    "d": "Buat proyek dengan dotnet new web -n TokoApi, ganti isi Program.cs, lalu dotnet run.",
+    "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\nvar produk = new List<Produk>\n{\n    new(1, \"Kopi Gayo\", 85000m),\n    new(2, \"Teh Melati\", 30000m),\n};\n\napp.MapGet(\"/\", () => \"API Toko berjalan\");\napp.MapGet(\"/produk\", () => produk);\n\napp.MapGet(\"/produk/{id:int}\", (int id) =>\n    produk.FirstOrDefault(p => p.Id == id) is { } p\n        ? Results.Ok(p)\n        : Results.NotFound(new { pesan = $\"Produk {id} tidak ada\" }));\n\napp.MapPost(\"/produk\", (ProdukBaru input) =>\n{\n    if (string.IsNullOrWhiteSpace(input.Nama) || input.Harga <= 0)\n        return Results.BadRequest(new { pesan = \"Nama wajib diisi dan harga harus lebih dari 0\" });\n\n    var baru = new Produk(produk.Max(p => p.Id) + 1, input.Nama, input.Harga);\n    produk.Add(baru);\n    return Results.Created($\"/produk/{baru.Id}\", baru);\n});\n\napp.Run();\n\nrecord Produk(int Id, string Nama, decimal Harga);\nrecord ProdukBaru(string Nama, decimal Harga);",
+    "lang": "csharp"
+   },
+   {
+    "t": "Mencoba API dengan curl",
+    "d": "Jalankan di terminal kedua selama API berjalan. -i menampilkan kode status.",
+    "code": "curl localhost:5000/produk\n# [{\"id\":1,\"nama\":\"Kopi Gayo\",\"harga\":85000},{\"id\":2,\"nama\":\"Teh Melati\",\"harga\":30000}]\ncurl -i localhost:5000/produk/9 | head -1\n# HTTP/1.1 404 Not Found\ncurl -X POST localhost:5000/produk -H \"Content-Type: application/json\" -d '{\"nama\":\"Gula Aren\",\"harga\":25000}'\n# {\"id\":3,\"nama\":\"Gula Aren\",\"harga\":25000}\ncurl -X POST localhost:5000/produk -H \"Content-Type: application/json\" -d '{\"nama\":\"\",\"harga\":0}'\n# {\"pesan\":\"Nama wajib diisi dan harga harus lebih dari 0\"}\ncurl localhost:5000/produk/3\n# {\"id\":3,\"nama\":\"Gula Aren\",\"harga\":25000}",
+    "lang": "bash"
+   },
+   {
+    "t": "Route group dan dependency injection",
+    "d": "IKatalog didaftarkan sekali dan dioper otomatis ke setiap endpoint.",
+    "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddSingleton<IKatalog, KatalogMemori>();\nvar app = builder.Build();\n\napp.MapGet(\"/\", () => \"API Toko berjalan\");\nvar api = app.MapGroup(\"/api/produk\");\n\napi.MapGet(\"/\", (IKatalog katalog, decimal? hargaMaks) =>\n    katalog.Semua().Where(p => hargaMaks is null || p.Harga <= hargaMaks));\n\napi.MapGet(\"/{id:int}\", (int id, IKatalog katalog) =>\n    katalog.Cari(id) is { } p ? Results.Ok(p) : Results.NotFound());\n\napp.Run();\n\nrecord Produk(int Id, string Nama, decimal Harga);\n\ninterface IKatalog\n{\n    IEnumerable<Produk> Semua();\n    Produk? Cari(int id);\n}\n\nclass KatalogMemori : IKatalog\n{\n    private readonly List<Produk> _data =\n    [\n        new(1, \"Kopi Gayo\", 85000m),\n        new(2, \"Teh Melati\", 30000m),\n        new(3, \"Gula Aren\", 25000m),\n    ];\n\n    public IEnumerable<Produk> Semua() => _data;\n    public Produk? Cari(int id) => _data.FirstOrDefault(p => p.Id == id);\n}\n\n// Coba di terminal:\n// curl \"localhost:5000/api/produk?hargaMaks=30000\"\n// # [{\"id\":2,\"nama\":\"Teh Melati\",\"harga\":30000},{\"id\":3,\"nama\":\"Gula Aren\",\"harga\":25000}]\n// curl -s -o /dev/null -w \"%{http_code}\" localhost:5000/api/produk/7\n// # 404",
+    "lang": "csharp"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kode status HTTP di Minimal API",
+    "h": [
+     "Kembalian",
+     "Kode",
+     "Kapan"
+    ],
+    "r": [
+     [
+      "<code>Results.Ok(data)</code>",
+      "200",
+      "Berhasil membaca"
+     ],
+     [
+      "<code>Results.Created(url, data)</code>",
+      "201",
+      "Data baru dibuat"
+     ],
+     [
+      "<code>Results.NoContent()</code>",
+      "204",
+      "Berhasil, tanpa isi (misalnya DELETE)"
+     ],
+     [
+      "<code>Results.BadRequest(pesan)</code>",
+      "400",
+      "Input tidak valid"
+     ],
+     [
+      "<code>Results.NotFound()</code>",
+      "404",
+      "Data tidak ditemukan"
+     ],
+     [
+      "<code>Results.Unauthorized()</code>",
+      "401",
+      "Belum login"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Entity Framework Core adalah <b>ORM</b> (<i>Object-Relational Mapper</i>): class C# dipetakan ke tabel, property ke kolom, dan objek ke baris. <code>DbContext</code> mewakili satu sesi kerja dengan database, dan <code>DbSet&lt;Produk&gt;</code> mewakili tabel. Konvensi EF menebak banyak hal sendiri: property <code>Id</code> menjadi <i>primary key</i>, dan pasangan <code>KategoriId</code> + <code>Kategori</code> menjadi <i>foreign key</i> ke tabel Kategori.",
+   "Kueri LINQ pada <code>DbSet</code> tidak dijalankan di memori. EF menerjemahkan <b>expression tree</b> dari lambda-mu menjadi SQL, dan karena deferred execution, SQL baru dikirim saat hasil ditelusuri. <code>ToQueryString()</code> memperlihatkan SQL itu. Objek yang dibaca dilacak oleh <i>change tracker</i>; saat <code>SaveChanges()</code> dipanggil, EF membandingkan nilai lama dan baru lalu mengirim <code>INSERT</code>, <code>UPDATE</code>, atau <code>DELETE</code> yang diperlukan dalam satu transaksi.",
+   "### Praktik terbaik di industri",
+   "Di proyek nyata, ubah struktur database dengan <b>migrations</b> (<code>dotnet ef migrations add</code>, lalu <code>dotnet ef database update</code>) dan simpan berkas migrasi di Git; <code>EnsureCreated()</code> hanya untuk contoh dan prototipe. Daftarkan DbContext lewat DI (<code>builder.Services.AddDbContext&lt;TokoDb&gt;(...)</code>) dan simpan <i>connection string</i> di <code>appsettings.json</code> atau variabel lingkungan, bukan di kode.",
+   "Pakai <code>AsNoTracking()</code> untuk kueri yang hanya dibaca agar lebih cepat, <code>Select</code> untuk mengambil kolom yang perlu saja, dan <code>ExecuteUpdate</code>/<code>ExecuteDelete</code> untuk mengubah banyak baris sekaligus tanpa memuatnya ke memori. Selalu gunakan versi async (<code>ToListAsync</code>, <code>SaveChangesAsync</code>) di aplikasi web.",
+   "### Kesalahan umum dan cara men-debug",
+   "Masalah <b>N+1 query</b>: menelusuri produk lalu mengakses <code>p.Kategori</code> satu per satu bisa memicu satu query per produk, atau malah <code>Kategori</code> bernilai null karena tidak dimuat. Muat data terkait dengan <code>Include(p =&gt; p.Kategori)</code> atau <code>Select</code>. Aktifkan log SQL dengan <code>o.LogTo(Console.WriteLine)</code> untuk melihat query yang sebenarnya dikirim.",
+   "Error <i>\"The LINQ expression could not be translated\"</i> berarti kamu memakai method C# buatan sendiri di dalam <code>Where</code> yang tidak bisa diubah ke SQL. Error <i>\"no such table: Produk\"</i> berarti database belum dibuat atau migrasi belum dijalankan.",
+   "### Catatan mentor",
+   "EF Core dipakai di sebagian besar aplikasi .NET perusahaan, berpasangan dengan SQL Server, PostgreSQL, atau MySQL. Tetap pelajari SQL, karena kamu harus bisa membaca query yang dibuat EF. Pertanyaan wawancara: <b>\"Apa itu masalah N+1 dan bagaimana mengatasinya di EF Core?\"</b> Jawab: satu query untuk daftar utama lalu satu query tambahan untuk setiap baris saat mengakses data terkait; atasi dengan <code>Include</code>, proyeksi <code>Select</code>, atau memuat data terkait sekaligus."
+  ],
+  "cara": [
+   {
+    "t": "Model, DbContext, dan menyimpan data",
+    "d": "Tambahkan paket: dotnet add package Microsoft.EntityFrameworkCore.Sqlite",
+    "code": "using Microsoft.EntityFrameworkCore;\n\nusing var db = new TokoDb();\ndb.Database.EnsureDeleted();\ndb.Database.EnsureCreated();          // membuat toko.db beserta tabelnya\n\nvar minuman = new Kategori { Nama = \"Minuman\" };\ndb.Produk.AddRange(\n    new Produk { Nama = \"Kopi Gayo\", Harga = 85000m, Kategori = minuman },\n    new Produk { Nama = \"Teh Melati\", Harga = 30000m, Kategori = minuman },\n    new Produk { Nama = \"Gula Aren\", Harga = 25000m, Kategori = new Kategori { Nama = \"Bahan\" } });\nint disimpan = db.SaveChanges();\nConsole.WriteLine($\"{disimpan} baris disimpan\");\n\nforeach (var p in db.Produk.Include(p => p.Kategori).OrderBy(p => p.Harga))\n    Console.WriteLine($\"{p.Id}. {p.Nama} ({p.Kategori.Nama}) {p.Harga}\");\n\npublic class TokoDb : DbContext\n{\n    public DbSet<Produk> Produk => Set<Produk>();\n    public DbSet<Kategori> Kategori => Set<Kategori>();\n\n    protected override void OnConfiguring(DbContextOptionsBuilder o) =>\n        o.UseSqlite(\"Data Source=toko.db\");\n}\n\npublic class Produk\n{\n    public int Id { get; set; }\n    public required string Nama { get; set; }\n    public decimal Harga { get; set; }\n    public int KategoriId { get; set; }\n    public Kategori Kategori { get; set; } = null!;\n}\n\npublic class Kategori\n{\n    public int Id { get; set; }\n    public required string Nama { get; set; }\n    public List<Produk> Produk { get; set; } = [];\n}\n// Output:\n// 5 baris disimpan\n// 3. Gula Aren (Bahan) 25000\n// 2. Teh Melati (Minuman) 30000\n// 1. Kopi Gayo (Minuman) 85000",
+    "lang": "csharp"
+   },
+   {
+    "t": "Kueri LINQ menjadi SQL, update, dan delete",
+    "d": "ToQueryString memperlihatkan SQL yang dibuat EF dari kueri LINQ.",
+    "code": "using Microsoft.EntityFrameworkCore;\n\nusing var db = new TokoDb();\ndb.Database.EnsureDeleted();\ndb.Database.EnsureCreated();\ndb.Produk.AddRange(\n    new Produk { Nama = \"Kopi Gayo\", Harga = 85000 },\n    new Produk { Nama = \"Teh Melati\", Harga = 30000 },\n    new Produk { Nama = \"Gula Aren\", Harga = 25000 });\ndb.SaveChanges();\n\nvar kueri = db.Produk\n    .Where(p => p.Harga < 50000)\n    .OrderBy(p => p.Harga)\n    .Select(p => new { p.Nama, p.Harga });\n\nConsole.WriteLine(kueri.ToQueryString());      // SQL yang dikirim ke database\nConsole.WriteLine(\"---\");\nforeach (var p in kueri.AsNoTracking()) Console.WriteLine($\"{p.Nama}: {p.Harga}\");\n\nvar kopi = db.Produk.First(p => p.Nama == \"Kopi Gayo\");\nkopi.Harga = 90000;                             // EF mencatat perubahan\ndb.SaveChanges();                               // UPDATE dikirim di sini\n\nint terhapus = db.Produk.Where(p => p.Harga < 26000).ExecuteDelete();\nConsole.WriteLine($\"Harga kopi kini {db.Produk.Single(p => p.Id == kopi.Id).Harga}, {terhapus} produk dihapus\");\n\npublic class TokoDb : DbContext\n{\n    public DbSet<Produk> Produk => Set<Produk>();\n    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlite(\"Data Source=toko.db\");\n}\n\npublic class Produk\n{\n    public int Id { get; set; }\n    public required string Nama { get; set; }\n    public int Harga { get; set; }\n}\n// Output:\n// SELECT \"p\".\"Nama\", \"p\".\"Harga\"\n// FROM \"Produk\" AS \"p\"\n// WHERE \"p\".\"Harga\" < 50000\n// ORDER BY \"p\".\"Harga\"\n// ---\n// Gula Aren: 25000\n// Teh Melati: 30000\n// Harga kopi kini 90000, 1 produk dihapus",
+    "lang": "csharp"
+   },
+   {
+    "t": "Migrations untuk proyek sungguhan",
+    "d": "Jalankan di folder proyek. Berkas migrasi disimpan di folder Migrations dan di-commit ke Git.",
+    "code": "dotnet tool install --global dotnet-ef\ndotnet add package Microsoft.EntityFrameworkCore.Design\n\ndotnet ef migrations add BuatTabelProduk   # membuat berkas migrasi dari model\ndotnet ef database update                   # menerapkan ke database\n\n# Setelah menambah property baru di class Produk:\ndotnet ef migrations add TambahStokProduk\ndotnet ef database update\n\n# Daftarkan di Program.cs web API:\n# builder.Services.AddDbContext<TokoDb>(o =>\n#     o.UseSqlite(builder.Configuration.GetConnectionString(\"Toko\")));",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah EF Core yang sering dipakai",
+    "h": [
+     "Kode",
+     "SQL yang dihasilkan"
+    ],
+    "r": [
+     [
+      "<code>db.Produk.Add(p); db.SaveChanges();</code>",
+      "<code>INSERT</code>"
+     ],
+     [
+      "ubah property lalu <code>SaveChanges()</code>",
+      "<code>UPDATE</code> kolom yang berubah"
+     ],
+     [
+      "<code>.Where(...).ExecuteDelete()</code>",
+      "<code>DELETE ... WHERE</code> langsung"
+     ],
+     [
+      "<code>.Where(...).ExecuteUpdate(...)</code>",
+      "<code>UPDATE ... WHERE</code> langsung"
+     ],
+     [
+      "<code>.Include(p =&gt; p.Kategori)</code>",
+      "<code>JOIN</code> ke tabel terkait"
+     ],
+     [
+      "<code>.AsNoTracking()</code>",
+      "<code>SELECT</code> tanpa pelacakan perubahan"
+     ]
+    ]
+   }
+  ]
+ },
+ "csharp-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>xUnit</b> adalah kerangka pengujian paling populer di .NET (bersama NUnit dan MSTest). Saat <code>dotnet test</code> dijalankan, <i>test runner</i> memuat proyek uji, mencari method bertanda <code>[Fact]</code> (satu kasus) dan <code>[Theory]</code> (satu method untuk banyak data dari <code>[InlineData]</code>), lalu menjalankan setiap kasus secara terpisah. Setiap <code>Assert</code> yang gagal melempar exception khusus, dan runner mencatatnya sebagai tes gagal lengkap dengan nilai yang diharapkan dan yang didapat.",
+   "Proyek uji adalah proyek terpisah (<code>Toko.Tests</code>) yang mereferensikan proyek utama, sehingga kode uji tidak ikut terkirim ke produksi. Pola <b>Arrange, Act, Assert</b> membagi setiap tes menjadi tiga bagian: menyiapkan data, menjalankan kode yang diuji, lalu memeriksa hasilnya. xUnit v3 adalah generasi terbaru; template bawaan .NET 10 masih memakai v2, dan cara menulis tesnya sama.",
+   "### Praktik terbaik di industri",
+   "Uji <b>nilai batas</b> (tepat 3,51 dan tepat di bawahnya), bukan hanya nilai tengah, karena di situlah bug biasanya bersembunyi. Beri nama tes yang menjelaskan perilaku (<code>Ipk_di_atas_4_ditolak</code>), satu perilaku per tes, dan buat tes yang cepat serta tidak bergantung pada urutan atau jaringan. Untuk API, <code>WebApplicationFactory</code> dari paket <code>Microsoft.AspNetCore.Mvc.Testing</code> bisa menguji endpoint tanpa server sungguhan.",
+   "Jalankan <code>dotnet test</code> otomatis di setiap pull request lewat GitHub Actions atau Azure DevOps, dan tolak merge jika ada tes yang gagal. Jangan mengejar angka <i>code coverage</i> 100%; fokus pada logika bisnis yang penting seperti perhitungan harga, saldo, dan aturan diskon.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tes tidak ditemukan (<i>\"No test is available\"</i>)? Pastikan method <code>public</code>, bertanda <code>[Fact]</code> atau <code>[Theory]</code>, dan class-nya <code>public</code>. <i>\"The type or namespace 'Predikat' could not be found\"</i> berarti proyek uji belum mereferensikan proyek utama; jalankan <code>dotnet add reference</code>.",
+   "Pesan gagal xUnit seperti <i>\"Assert.Equal() Failure: Expected: Memuaskan, Actual: Cukup\"</i> menunjukkan nilai yang diharapkan dan yang didapat; mulai dari sana. Jalankan satu tes saja dengan <code>dotnet test --filter Kategori_sesuai_batas_ipk</code>, atau debug tes langsung dari Test Explorer di Visual Studio/VS Code.",
+   "### Catatan mentor",
+   "Jalur karier C#: <b>Backend .NET Developer</b> (bank, fintech, e-commerce, pemerintahan), <b>Game Developer</b> dengan Unity, <b>Desktop/Mobile Developer</b> dengan WPF atau .NET MAUI, dan <b>Cloud Engineer</b> di Azure. Portofolio yang kuat: Web API toko dengan EF Core dan PostgreSQL, lengkap dengan unit test dan GitHub Actions. Sertifikasi seperti Microsoft Azure Developer Associate (AZ-204) menambah nilai. Pertanyaan wawancara: <b>\"Apa beda [Fact] dan [Theory] di xUnit?\"</b> Jawab: <code>[Fact]</code> adalah satu tes tanpa parameter yang selalu benar untuk satu kondisi; <code>[Theory]</code> adalah tes berparameter yang dijalankan berulang untuk setiap set data dari <code>[InlineData]</code>."
+  ],
+  "cara": [
+   {
+    "t": "Menyiapkan proyek uji",
+    "d": "Satu solution berisi proyek utama dan proyek uji yang mereferensikannya.",
+    "code": "dotnet new sln -n Toko\ndotnet new classlib -n Toko.Core\ndotnet new xunit -n Toko.Tests\ndotnet sln add Toko.Core Toko.Tests\ndotnet add Toko.Tests reference Toko.Core",
+    "lang": "bash"
+   },
+   {
+    "t": "Menulis Fact dan Theory",
+    "d": "Predikat ada di Toko.Core; class tes ada di Toko.Tests. Di sini digabung agar mudah dibaca.",
+    "code": "public static class Predikat\n{\n    public static string Kategori(decimal ipk)\n    {\n        ArgumentOutOfRangeException.ThrowIfNegative(ipk);\n        ArgumentOutOfRangeException.ThrowIfGreaterThan(ipk, 4.00m);\n        return ipk switch\n        {\n            >= 3.51m => \"Dengan pujian\",\n            >= 3.01m => \"Sangat memuaskan\",\n            >= 2.76m => \"Memuaskan\",\n            _ => \"Cukup\",\n        };\n    }\n}\n\npublic class PredikatTests\n{\n    [Theory]\n    [InlineData(3.80, \"Dengan pujian\")]\n    [InlineData(3.51, \"Dengan pujian\")]      // tepat di batas\n    [InlineData(3.50, \"Sangat memuaskan\")]\n    [InlineData(2.76, \"Memuaskan\")]\n    [InlineData(2.00, \"Cukup\")]\n    public void Kategori_sesuai_batas_ipk(double ipk, string harapan)\n    {\n        // Arrange dan Act\n        string hasil = Predikat.Kategori((decimal)ipk);\n\n        // Assert\n        Assert.Equal(harapan, hasil);\n    }\n\n    [Fact]\n    public void Ipk_di_atas_4_ditolak()\n    {\n        Assert.Throws<ArgumentOutOfRangeException>(() => Predikat.Kategori(4.10m));\n    }\n}",
+    "lang": "csharp"
+   },
+   {
+    "t": "Menjalankan tes",
+    "d": "Jalankan dari folder solution. --filter menjalankan sebagian tes saja.",
+    "code": "dotnet test\n# Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6\n\ndotnet test --filter Ipk_di_atas_4_ditolak\ndotnet test --logger \"console;verbosity=detailed\"   # tampilkan setiap kasus",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Assert yang sering dipakai",
+    "h": [
+     "Assert",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "<code>Assert.Equal(harapan, hasil)</code>",
+      "Nilai sama"
+     ],
+     [
+      "<code>Assert.True(kondisi)</code>",
+      "Kondisi benar"
+     ],
+     [
+      "<code>Assert.Null(x)</code> / <code>Assert.NotNull(x)</code>",
+      "Null atau tidak"
+     ],
+     [
+      "<code>Assert.Contains(item, koleksi)</code>",
+      "Koleksi berisi item"
+     ],
+     [
+      "<code>Assert.Throws&lt;T&gt;(() =&gt; ...)</code>",
+      "Kode melempar exception tipe T"
+     ],
+     [
+      "<code>Assert.Empty(koleksi)</code>",
+      "Koleksi kosong"
+     ]
+    ]
+   }
+  ]
+ }
+}
