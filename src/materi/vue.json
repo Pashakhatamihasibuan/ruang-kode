@@ -1,0 +1,1001 @@
+{
+ "vue-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Vue 3 terdiri dari dua bagian besar. <b>Sistem reaktivitas</b> membungkus data dengan *Proxy* JavaScript, sehingga Vue tahu setiap kali sebuah nilai dibaca (dicatat sebagai dependensi) dan diubah (memicu pembaruan). <b>Compiler template</b> mengubah bagian <code>&lt;template&gt;</code> menjadi fungsi render yang efisien saat build, lengkap dengan penanda bagian mana yang statis dan mana yang dinamis, sehingga saat data berubah Vue hanya memeriksa bagian dinamis. File <code>.vue</code> (*Single File Component*) menyatukan <code>&lt;script setup&gt;</code>, <code>&lt;template&gt;</code>, dan <code>&lt;style&gt;</code> dalam satu file; <b>Vite</b> mengompilasinya saat pengembangan dan build.",
+   "<code>ref(0)</code> membuat wadah reaktif dengan properti <code>.value</code>; <code>computed(() =&gt; ...)</code> membuat nilai turunan yang otomatis dihitung ulang hanya jika dependensinya berubah, dan hasilnya disimpan (*cached*).",
+   "### Praktik terbaik di industri",
+   "Mulai proyek dengan <code>npm create vue@latest</code> (alat resmi berbasis Vite) dan aktifkan TypeScript, Vue Router, Pinia, Vitest, dan ESLint sesuai kebutuhan. Pakai <b>Composition API</b> dengan <code>&lt;script setup&gt;</code> untuk kode baru; Options API (<code>data</code>, <code>methods</code>) masih ada di proyek lama. Pasang ekstensi VS Code <b>Vue - Official</b> dan <b>Vue DevTools</b> di browser. Satu komponen per file dengan nama PascalCase multi-kata, misalnya <code>KartuProduk.vue</code>, sesuai panduan gaya resmi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>.value</code> saat membaca atau mengubah ref di dalam <code>&lt;script&gt;</code>; di template, <code>.value</code> tidak perlu karena dibuka otomatis. Mengubah nilai di dalam <code>computed</code>; computed seharusnya hanya menghitung. Menyalin nilai ref ke variabel biasa sehingga kehilangan reaktivitas. Lihat nilai ref dan computed di tab Components pada Vue DevTools.",
+   "### Catatan mentor",
+   "Vue banyak dipakai di startup dan perusahaan Indonesia, terutama bersama Laravel. Pertanyaan wawancara: <b>\"Apa beda Composition API dan Options API?\"</b> dan <b>\"Bagaimana reaktivitas Vue 3 bekerja?\"</b> Jawaban kedua: Proxy yang melacak baca dan tulis."
+  ],
+  "cara": [
+   {
+    "t": "Buat proyek Vue",
+    "d": null,
+    "code": "npm create vue@latest toko-vue\n# pilih: TypeScript, Vue Router, Pinia, Vitest, ESLint\ncd toko-vue\nnpm install\nnpm run dev",
+    "lang": "bash"
+   },
+   {
+    "t": "Struktur proyek yang dihasilkan",
+    "d": null,
+    "code": "toko-vue/\n  index.html          titik masuk, memuat src/main.ts\n  src/\n    main.ts           createApp(App).mount(\"#app\")\n    App.vue           komponen akar\n    components/       komponen yang dipakai ulang\n    views/            komponen halaman (dipakai Vue Router)\n    stores/           store Pinia\n  vite.config.ts",
+    "lang": "text"
+   },
+   {
+    "t": "ref dan computed di dalam script",
+    "d": "Di script, nilai ref dibaca dan diubah lewat .value.",
+    "code": "import { ref, computed } from \"vue\"\n\nconst jumlah = ref(2)\nconst harga = ref(85000)\nconst subtotal = computed(() => jumlah.value * harga.value)\n\nconsole.log(subtotal.value)\njumlah.value = 3\nconsole.log(subtotal.value)",
+    "lang": "ts"
+   },
+   {
+    "t": "Komponen pertama",
+    "d": "Script setup dan template dalam satu file.",
+    "code": "<script setup lang=\"ts\">\nconst toko = \"Toko Nusantara\"\nconsole.log(\"komponen dibuat untuk\", toko)\n</script>\n\n<template>\n  <header>\n    <h1>Selamat datang di Toko Nusantara</h1>\n    <p>Produk lokal pilihan</p>\n  </header>\n</template>\n\n<style scoped>\nh1 { color: #0f766e; }\n</style>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian file .vue",
+    "h": [
+     "Blok",
+     "Isi"
+    ],
+    "r": [
+     [
+      "<code>&lt;script setup&gt;</code>",
+      "logika: data, fungsi, impor komponen"
+     ],
+     [
+      "<code>&lt;template&gt;</code>",
+      "tampilan HTML dengan sintaks Vue"
+     ],
+     [
+      "<code>&lt;style scoped&gt;</code>",
+      "gaya yang hanya berlaku di komponen ini"
+     ]
+    ]
+   },
+   {
+    "c": "Composition API lawan Options API",
+    "h": [
+     "",
+     "Composition API",
+     "Options API"
+    ],
+    "r": [
+     [
+      "Gaya",
+      "<code>&lt;script setup&gt;</code> dengan <code>ref</code>, <code>computed</code>",
+      "objek <code>data</code>, <code>methods</code>, <code>computed</code>"
+     ],
+     [
+      "Berbagi logika",
+      "composable (pelajaran 2-3)",
+      "mixin (rawan bentrok)"
+     ],
+     [
+      "Dukungan TypeScript",
+      "sangat baik",
+      "lebih terbatas"
+     ],
+     [
+      "Dipakai di",
+      "proyek baru",
+      "proyek lama, Vue 2"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Compiler template membaca <code>{{ }}</code> dan direktif lalu menghasilkan fungsi render. <code>{{ ekspresi }}</code> disisipkan sebagai <b>teks</b> (di-escape otomatis, aman dari XSS). Direktif adalah atribut khusus berawalan <code>v-</code>: <code>v-bind</code> (singkatan <code>:</code>) mengikat atribut ke data, <code>v-on</code> (singkatan <code>@</code>) memasang event, <code>v-if</code> menambah atau membuang elemen dari DOM, <code>v-show</code> hanya menyembunyikan dengan CSS, dan <code>v-for</code> mengulang elemen. Vue butuh <code>:key</code> yang unik di <code>v-for</code> untuk mencocokkan elemen lama dan baru saat data berubah.",
+   "### Praktik terbaik di industri",
+   "Selalu beri <code>:key</code> dari id data di <code>v-for</code>. Jangan memakai <code>v-if</code> dan <code>v-for</code> di elemen yang sama; saring datanya dengan computed dulu. Pilih <code>v-show</code> untuk elemen yang sering dibuka-tutup (tab, dropdown) dan <code>v-if</code> untuk yang jarang tampil. Taruh logika yang lebih dari satu operasi di computed atau fungsi, bukan langsung di template. Pakai singkatan <code>:</code> dan <code>@</code> secara konsisten.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>v-html</code> untuk teks dari pengguna sehingga rawan XSS. Lupa <code>:</code> sehingga atribut berisi teks literal (<code>disabled=\"habis\"</code> alih-alih <code>:disabled=\"habis\"</code>). <code>v-else</code> yang tidak tepat setelah elemen <code>v-if</code>. Peringatan \"Duplicate keys\" di console berarti key tidak unik.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda v-if dan v-show?\"</b> dan <b>\"Kenapa v-for butuh key?\"</b> Keduanya hampir selalu ditanyakan di wawancara Vue."
+  ],
+  "cara": [
+   {
+    "t": "Interpolasi dan v-bind",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nconst produk = { nama: \"Kopi Gayo\", harga: 85000, gambar: \"/kopi.jpg\", stok: 0 }\n</script>\n\n<template>\n  <article class=\"kartu\">\n    <img :src=\"produk.gambar\" :alt=\"produk.nama\" width=\"120\" />\n    <h3>{{ produk.nama }}</h3>\n    <p>Rp{{ produk.harga.toLocaleString(\"id-ID\") }}</p>\n    <button :disabled=\"produk.stok === 0\">{{ produk.stok === 0 ? \"Stok habis\" : \"Beli\" }}</button>\n  </article>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "v-for dengan key dan v-if",
+    "d": "Daftar kosong punya tampilan sendiri.",
+    "code": "<script setup lang=\"ts\">\nconst daftar = [\n  { id: 1, nama: \"Kopi Gayo\", stok: 40 },\n  { id: 2, nama: \"Teh Melati\", stok: 4 },\n  { id: 7, nama: \"Rendang Kaleng\", stok: 0 },\n]\n</script>\n\n<template>\n  <ul v-if=\"daftar.length > 0\">\n    <li v-for=\"p in daftar\" :key=\"p.id\">\n      {{ p.nama }}\n      <span v-if=\"p.stok === 0\">(habis)</span>\n      <span v-else-if=\"p.stok < 10\">(tinggal {{ p.stok }})</span>\n    </li>\n  </ul>\n  <p v-else>Belum ada produk.</p>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Event dengan v-on dan ref",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst jumlah = ref(0)\nconst detailBuka = ref(false)\nfunction tambah(n: number) {\n  jumlah.value = Math.max(0, jumlah.value + n)\n}\n</script>\n\n<template>\n  <p>Di keranjang: {{ jumlah }}</p>\n  <button @click=\"tambah(-1)\">−</button>\n  <button @click=\"tambah(1)\">+</button>\n  <button @click=\"detailBuka = !detailBuka\">Detail</button>\n  <p v-show=\"detailBuka\">Arabika dari dataran tinggi Gayo.</p>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Kelas dan gaya dinamis",
+    "d": "Objek atau array untuk :class.",
+    "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nconst aktif = ref(\"Minuman\")\nconst kategori = [\"Semua\", \"Minuman\", \"Camilan\"]\n</script>\n\n<template>\n  <nav>\n    <button v-for=\"k in kategori\" :key=\"k\" :class=\"{ aktif: k === aktif, tombol: true }\" @click=\"aktif = k\">{{ k }}</button>\n  </nav>\n  <p :style=\"{ color: aktif === 'Semua' ? 'gray' : 'teal' }\">Kategori: {{ aktif }}</p>\n</template>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Direktif inti",
+    "h": [
+     "Direktif",
+     "Singkatan",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>{{ x }}</code>",
+      "",
+      "menampilkan teks"
+     ],
+     [
+      "<code>v-bind:src</code>",
+      "<code>:src</code>",
+      "mengikat atribut"
+     ],
+     [
+      "<code>v-on:click</code>",
+      "<code>@click</code>",
+      "memasang event"
+     ],
+     [
+      "<code>v-if</code> / <code>v-else-if</code> / <code>v-else</code>",
+      "",
+      "menambah atau membuang elemen"
+     ],
+     [
+      "<code>v-show</code>",
+      "",
+      "menyembunyikan dengan CSS"
+     ],
+     [
+      "<code>v-for</code>",
+      "",
+      "mengulang elemen, wajib <code>:key</code>"
+     ]
+    ]
+   },
+   {
+    "c": "v-if lawan v-show",
+    "h": [
+     "",
+     "v-if",
+     "v-show"
+    ],
+    "r": [
+     [
+      "Saat kondisi salah",
+      "elemen tidak ada di DOM",
+      "elemen ada, <code>display: none</code>"
+     ],
+     [
+      "Biaya awal",
+      "rendah jika salah",
+      "selalu dirender"
+     ],
+     [
+      "Biaya buka-tutup",
+      "lebih tinggi",
+      "sangat rendah"
+     ],
+     [
+      "Cocok untuk",
+      "jarang berubah",
+      "sering dibuka-tutup"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>v-model</code> adalah singkatan: pada input teks, <code>v-model=\"nama\"</code> sama dengan <code>:value=\"nama\"</code> ditambah <code>@input=\"nama = $event.target.value\"</code>. Untuk checkbox, Vue memakai <code>checked</code> dan event <code>change</code>; untuk select memakai <code>value</code>. Modifier mengubah perilakunya: <code>.trim</code> membuang spasi tepi, <code>.number</code> mengubah ke angka dengan <code>parseFloat</code>, dan <code>.lazy</code> memakai event <code>change</code> sehingga data diperbarui saat input kehilangan fokus. Checkbox yang terikat ke array menambah atau membuang nilai dari array itu.",
+   "### Praktik terbaik di industri",
+   "Simpan field form dalam satu objek reaktif atau beberapa ref yang jelas namanya. Hitung status valid dengan <code>computed</code>, tampilkan pesan error di dekat field, dan validasi setelah field disentuh atau saat submit. Selalu pakai <code>@submit.prevent</code> pada form. Untuk form besar, pakai pustaka seperti <b>VeeValidate</b> dengan skema <b>Zod</b>, atau <b>FormKit</b>, agar validasi, pesan error, dan status submit konsisten.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>.number</code> sehingga jumlah dijumlahkan sebagai teks (<code>\"1\" + 1</code> = <code>\"11\"</code>). Menulis <code>value=\"...\"</code> bersama <code>v-model</code>; v-model mengabaikan atribut value awal, isi nilai awal di data. Lupa <code>.prevent</code> sehingga halaman dimuat ulang. Periksa tipe nilai dengan <code>{{ typeof jumlah }}</code> sementara di template.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana v-model bekerja di balik layar?\"</b> Jawab: gabungan <code>:value</code> dan <code>@input</code>. Tambahan poin jika menyebut <code>defineModel</code> untuk komponen buatan sendiri (pelajaran 2-2)."
+  ],
+  "cara": [
+   {
+    "t": "v-model dengan modifier",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nconst nama = ref(\"\")\nconst jumlah = ref(1)\n</script>\n\n<template>\n  <label>Nama <input v-model.trim=\"nama\" /></label>\n  <label>Jumlah <input v-model.number=\"jumlah\" type=\"number\" min=\"1\" /></label>\n  <p>{{ nama || \"(belum diisi)\" }} memesan {{ jumlah + 1 }} item jika ditambah satu</p>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Checkbox, radio, dan select",
+    "d": "Checkbox yang terikat ke array mengumpulkan pilihan.",
+    "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nconst kurir = ref(\"reguler\")\nconst kota = ref(\"Jakarta\")\nconst tambahan = ref<string[]>([\"bungkus kado\"])\nconst setuju = ref(false)\n</script>\n\n<template>\n  <label><input type=\"radio\" value=\"reguler\" v-model=\"kurir\" /> Reguler</label>\n  <label><input type=\"radio\" value=\"kilat\" v-model=\"kurir\" /> Kilat</label>\n\n  <select v-model=\"kota\">\n    <option>Jakarta</option><option>Bandung</option><option>Surabaya</option>\n  </select>\n\n  <label><input type=\"checkbox\" value=\"bungkus kado\" v-model=\"tambahan\" /> Bungkus kado</label>\n  <label><input type=\"checkbox\" value=\"kartu ucapan\" v-model=\"tambahan\" /> Kartu ucapan</label>\n  <label><input type=\"checkbox\" v-model=\"setuju\" /> Saya setuju syarat</label>\n\n  <p>{{ kurir }} ke {{ kota }}, tambahan: {{ tambahan.join(\", \") || \"-\" }}, setuju: {{ setuju }}</p>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Validasi dengan computed dan submit.prevent",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nimport { ref, computed } from \"vue\"\n\nconst email = ref(\"\")\nconst disentuh = ref(false)\nconst terkirim = ref(false)\nconst error = computed(() => {\n  if (!email.value) return \"Email wajib diisi\"\n  if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email.value)) return \"Format email tidak valid\"\n  return \"\"\n})\n\nfunction kirim() {\n  disentuh.value = true\n  if (!error.value) terkirim.value = true\n}\n</script>\n\n<template>\n  <form @submit.prevent=\"kirim\" novalidate>\n    <label for=\"email\">Email</label>\n    <input id=\"email\" v-model.trim=\"email\" @blur=\"disentuh = true\" :aria-invalid=\"disentuh && !!error\" />\n    <p v-if=\"disentuh && error\" role=\"alert\">{{ error }}</p>\n    <button type=\"submit\">Daftar promo</button>\n    <p v-if=\"terkirim\">Terima kasih, cek email kamu.</p>\n  </form>\n</template>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "v-model per jenis input",
+    "h": [
+     "Elemen",
+     "Properti dan event",
+     "Tipe data"
+    ],
+    "r": [
+     [
+      "input teks, textarea",
+      "<code>value</code> + <code>input</code>",
+      "string"
+     ],
+     [
+      "input number + <code>.number</code>",
+      "<code>value</code> + <code>input</code>",
+      "number"
+     ],
+     [
+      "checkbox tunggal",
+      "<code>checked</code> + <code>change</code>",
+      "boolean"
+     ],
+     [
+      "checkbox ke array",
+      "<code>checked</code> + <code>change</code>",
+      "array nilai terpilih"
+     ],
+     [
+      "radio",
+      "<code>checked</code> + <code>change</code>",
+      "nilai yang dipilih"
+     ],
+     [
+      "select",
+      "<code>value</code> + <code>change</code>",
+      "nilai option"
+     ]
+    ]
+   },
+   {
+    "c": "Modifier v-model",
+    "h": [
+     "Modifier",
+     "Efek"
+    ],
+    "r": [
+     [
+      "<code>.trim</code>",
+      "buang spasi di awal dan akhir"
+     ],
+     [
+      "<code>.number</code>",
+      "ubah ke angka"
+     ],
+     [
+      "<code>.lazy</code>",
+      "perbarui saat input kehilangan fokus"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>reactive({...})</code> mengembalikan <b>Proxy</b> dari objek; setiap properti yang dibaca dicatat sebagai dependensi efek yang sedang berjalan (render, computed, watch), dan setiap properti yang ditulis memicu efek-efek itu. <code>ref</code> membungkus nilai apa pun (termasuk primitif) dalam objek dengan getter/setter <code>.value</code>; jika isinya objek, Vue otomatis membuatnya reactive. <code>watch(sumber, callback)</code> menjalankan callback saat sumber berubah, dengan nilai baru dan lama. <code>watchEffect(fn)</code> menjalankan fn segera dan melacak semua yang dibacanya secara otomatis. Pembaruan DOM dikumpulkan dan dijalankan bersamaan di *tick* berikutnya; pakai <code>await nextTick()</code> jika perlu membaca DOM setelah perubahan.",
+   "### Praktik terbaik di industri",
+   "Banyak tim memilih <b>ref untuk semuanya</b> karena konsisten dan aman saat di-destructure. Jika memakai reactive, jangan men-destructure langsung; pakai <code>toRefs</code>. Utamakan <b>computed</b> untuk nilai turunan; pakai <b>watch</b> hanya untuk efek samping (memanggil API, menyimpan ke localStorage, mencatat analitik). Beri opsi <code>{ immediate: true }</code> jika watch harus jalan saat pertama kali, dan <code>{ deep: true }</code> hanya jika benar-benar perlu memantau objek bersarang.",
+   "### Kesalahan umum dan cara men-debug",
+   "Men-destructure objek reactive (<code>const { nama } = state</code>) sehingga <code>nama</code> tidak reaktif lagi. Mengganti seluruh objek reactive (<code>state = {...}</code>) sehingga ikatan putus. Memakai watch untuk menghitung nilai yang seharusnya computed. Watch yang mengubah sumbernya sendiri membuat loop. Pasang <code>onTrigger</code> di computed atau watch saat debug untuk melihat apa yang memicunya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda ref dan reactive?\"</b> dan <b>\"Kapan watch, kapan computed?\"</b> Jawaban kedua: computed untuk nilai turunan yang di-cache, watch untuk efek samping."
+  ],
+  "cara": [
+   {
+    "t": "reactive untuk objek",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nimport { reactive, computed } from \"vue\"\n\nconst keranjang = reactive({\n  item: [{ nama: \"Kopi Gayo\", harga: 85000, jumlah: 2 }],\n  ongkir: 15000,\n})\nconst total = computed(() => keranjang.item.reduce((t, x) => t + x.harga * x.jumlah, 0) + keranjang.ongkir)\n\nfunction tambahTeh() {\n  keranjang.item.push({ nama: \"Teh Melati\", harga: 25000, jumlah: 1 })\n}\n</script>\n\n<template>\n  <ul><li v-for=\"x in keranjang.item\" :key=\"x.nama\">{{ x.nama }} × {{ x.jumlah }}</li></ul>\n  <p>Total: Rp{{ total.toLocaleString(\"id-ID\") }}</p>\n  <button @click=\"tambahTeh\">Tambah teh</button>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "watch untuk efek samping",
+    "d": "Menyimpan pilihan kota setiap kali berubah.",
+    "code": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nconst kota = ref(\"Jakarta\")\nconst log = ref<string[]>([])\n\nwatch(kota, (baru, lama) => {\n  log.value.push(`kota berubah dari ${lama} ke ${baru}`)\n})\n\nwatch(kota, (k) => {\n  log.value.push(`hitung ongkir untuk ${k}`)\n}, { immediate: true })\n</script>\n\n<template>\n  <select v-model=\"kota\"><option>Jakarta</option><option>Bandung</option></select>\n  <ol><li v-for=\"(baris, i) in log\" :key=\"i\">{{ baris }}</li></ol>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "watchEffect melacak otomatis",
+    "d": null,
+    "code": "import { ref, watchEffect } from \"vue\"\n\nconst kata = ref(\"kopi\")\nconst kategori = ref(\"Minuman\")\n\nwatchEffect(() => {\n  console.log(`cari \"${kata.value}\" di ${kategori.value}`)\n})\n\nkata.value = \"teh\"",
+    "lang": "ts"
+   },
+   {
+    "t": "toRefs agar destructuring tetap reaktif",
+    "d": null,
+    "code": "import { reactive, toRefs, watch } from \"vue\"\n\nconst profil = reactive({ nama: \"Sari\", poin: 1200 })\nconst { poin } = toRefs(profil)\n\nwatch(poin, (p) => console.log(\"poin sekarang\", p))\nprofil.poin += 300\nsetTimeout(() => console.log(poin.value), 0)",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "ref lawan reactive",
+    "h": [
+     "",
+     "ref",
+     "reactive"
+    ],
+    "r": [
+     [
+      "Isi",
+      "nilai apa saja",
+      "hanya objek, array, Map, Set"
+     ],
+     [
+      "Akses di script",
+      "<code>.value</code>",
+      "langsung <code>state.nama</code>"
+     ],
+     [
+      "Destructuring",
+      "aman",
+      "kehilangan reaktivitas, pakai <code>toRefs</code>"
+     ],
+     [
+      "Mengganti seluruh nilai",
+      "<code>x.value = baru</code>",
+      "tidak bisa, ubah per properti"
+     ]
+    ]
+   },
+   {
+    "c": "computed, watch, watchEffect",
+    "h": [
+     "Alat",
+     "Kegunaan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>computed</code>",
+      "nilai turunan yang di-cache",
+      "total keranjang"
+     ],
+     [
+      "<code>watch</code>",
+      "efek samping dari sumber tertentu, punya nilai lama",
+      "panggil API saat kota berubah"
+     ],
+     [
+      "<code>watchEffect</code>",
+      "efek samping, dependensi dilacak otomatis",
+      "sinkronisasi ke localStorage"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Komponen berkomunikasi dua arah dengan aturan jelas. <b>Props</b> mengalir dari induk ke anak dan bersifat hanya-baca. <b>Emit</b> mengirim event dari anak ke induk (<code>emit(\"tambah\", 2)</code>), lalu induk mendengarnya dengan <code>@tambah</code>. <code>defineProps</code> dan <code>defineEmits</code> adalah *compiler macro*: tidak perlu diimpor, dan compiler memakai tipe TypeScript di dalamnya untuk menghasilkan validasi runtime. <b>Slot</b> membuat induk bisa menyisipkan isi template ke dalam anak; *named slot* (<code>&lt;template #header&gt;</code>) untuk beberapa area, *scoped slot* untuk mengoper data dari anak ke isi slot. <code>defineModel</code> (Vue 3.4+) menyederhanakan v-model untuk komponen buatan sendiri.",
+   "### Praktik terbaik di industri",
+   "Tulis props dan emit dengan tipe TypeScript (<code>defineProps&lt;{ nama: string; harga: number }&gt;()</code>), beri nilai bawaan dengan <code>withDefaults</code> atau destructuring props reaktif (Vue 3.5). Beri nama event berupa kata kerja (<code>tambah</code>, <code>hapus</code>, <code>update:modelValue</code>). Gunakan slot untuk komponen pembungkus (Kartu, Modal, Layout) agar fleksibel tanpa puluhan props. Hindari mengoper props lebih dari dua atau tiga lapis; pakai provide/inject atau Pinia.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah props di anak (<code>props.jumlah++</code>), yang memicu peringatan; emit event dan biarkan induk yang mengubah. Memakai nama event camelCase di template induk yang tidak cocok; Vue menerima <code>@tambah-item</code> untuk <code>tambahItem</code>. Lupa mendeklarasikan emit sehingga atribut event jatuh ke elemen akar. Periksa props dan event di tab Components dan Timeline Vue DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana komponen anak mengirim data ke induk di Vue?\"</b> dan <b>\"Apa itu scoped slot?\"</b>"
+  ],
+  "cara": [
+   {
+    "t": "Props bertipe dan nilai bawaan",
+    "d": "Komponen anak ditulis sebagai file sendiri.",
+    "code": "<!-- KartuProduk.vue -->\n<script setup lang=\"ts\">\nconst { nama, harga, diskon = 0 } = defineProps<{ nama: string; harga: number; diskon?: number }>()\n</script>\n\n<template>\n  <article class=\"kartu\">\n    <h3>{{ nama }}</h3>\n    <p>Rp{{ (harga - (harga * diskon) / 100).toLocaleString(\"id-ID\") }}</p>\n    <small v-if=\"diskon > 0\">hemat {{ diskon }}%</small>\n  </article>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Emit dari anak, dengar di induk",
+    "d": null,
+    "code": "<!-- PilihJumlah.vue -->\n<script setup lang=\"ts\">\nconst props = defineProps<{ jumlah: number }>()\nconst emit = defineEmits<{ ubah: [nilai: number] }>()\n</script>\n\n<template>\n  <button @click=\"emit('ubah', Math.max(0, props.jumlah - 1))\">−</button>\n  <span>{{ props.jumlah }}</span>\n  <button @click=\"emit('ubah', props.jumlah + 1)\">+</button>\n</template>\n\n<!-- Di induk -->\n<!-- <PilihJumlah :jumlah=\"qty\" @ubah=\"qty = $event\" /> -->",
+    "lang": "html"
+   },
+   {
+    "t": "Slot bernama dan scoped slot",
+    "d": "Anak menentukan kerangka, induk mengisi isinya.",
+    "code": "<!-- DaftarProduk.vue -->\n<script setup lang=\"ts\">\ndefineProps<{ produk: { id: number; nama: string; harga: number }[] }>()\n</script>\n\n<template>\n  <section>\n    <header><slot name=\"judul\">Daftar produk</slot></header>\n    <ul>\n      <li v-for=\"p in produk\" :key=\"p.id\">\n        <slot name=\"baris\" :item=\"p\">{{ p.nama }}</slot>\n      </li>\n    </ul>\n  </section>\n</template>\n\n<!-- Di induk -->\n<!--\n<DaftarProduk :produk=\"semua\">\n  <template #judul><h2>Promo hari ini</h2></template>\n  <template #baris=\"{ item }\"><b>{{ item.nama }}</b> Rp{{ item.harga }}</template>\n</DaftarProduk>\n-->",
+    "lang": "html"
+   },
+   {
+    "t": "v-model di komponen sendiri dengan defineModel",
+    "d": null,
+    "code": "<!-- InputCari.vue -->\n<script setup lang=\"ts\">\nconst kata = defineModel<string>({ default: \"\" })\n</script>\n\n<template>\n  <input v-model=\"kata\" placeholder=\"Cari produk\" />\n  <button v-if=\"kata\" @click=\"kata = ''\">Hapus</button>\n</template>\n\n<!-- Di induk: <InputCari v-model=\"pencarian\" /> -->",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara komponen berkomunikasi",
+    "h": [
+     "Arah",
+     "Alat",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Induk ke anak",
+      "props",
+      "<code>:harga=\"85000\"</code>"
+     ],
+     [
+      "Anak ke induk",
+      "emit",
+      "<code>emit('ubah', 2)</code> didengar <code>@ubah</code>"
+     ],
+     [
+      "Dua arah",
+      "<code>defineModel</code> + <code>v-model</code>",
+      "<code>&lt;InputCari v-model=\"kata\" /&gt;</code>"
+     ],
+     [
+      "Isi template dari induk",
+      "slot",
+      "<code>&lt;template #judul&gt;</code>"
+     ],
+     [
+      "Ke turunan jauh",
+      "provide/inject atau Pinia",
+      "tema, pengguna login"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap komponen melalui siklus: dibuat (kode <code>&lt;script setup&gt;</code> dijalankan), <b>dipasang</b> ke DOM (<code>onMounted</code>), <b>diperbarui</b> setiap kali data reaktif yang dipakai template berubah (<code>onUpdated</code>), dan <b>dilepas</b> (<code>onUnmounted</code>). Hook harus dipanggil secara sinkron di dalam <code>setup</code> agar Vue tahu komponen mana pemiliknya. <b>Composable</b> adalah fungsi <code>useXxx()</code> yang memakai ref, computed, watch, dan lifecycle hook di dalamnya; karena dipanggil dari setup komponen, hook di dalamnya otomatis terikat ke komponen itu, termasuk pembersihan saat komponen dilepas.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>onMounted</code> untuk kode yang butuh DOM (fokus input, library grafik) dan <code>onUnmounted</code> untuk membersihkan timer, event listener, dan langganan. Ekstrak logika yang dipakai ulang menjadi composable di folder <code>src/composables/</code>. Sebelum menulis sendiri, cek <b>VueUse</b>, koleksi lebih dari 200 composable siap pakai (<code>useLocalStorage</code>, <code>useDebounceFn</code>, <code>useIntersectionObserver</code>, <code>useDark</code>). Composable mengembalikan objek berisi ref agar bisa di-destructure tanpa kehilangan reaktivitas.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil lifecycle hook setelah <code>await</code> di setup atau di dalam setTimeout, sehingga Vue memberi peringatan karena tidak tahu pemiliknya. Lupa melepas event listener sehingga menumpuk setiap kali komponen dipasang ulang. Mengakses DOM di setup sebelum mounted. Composable yang mengembalikan nilai biasa, bukan ref, sehingga tidak reaktif.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu composable dan bedanya dengan mixin?\"</b> Composable jelas asal setiap nilainya dan tidak bentrok nama, mixin sebaliknya."
+  ],
+  "cara": [
+   {
+    "t": "onMounted dan onUnmounted",
+    "d": "Timer dibersihkan saat komponen dilepas.",
+    "code": "<script setup lang=\"ts\">\nimport { ref, onMounted, onUnmounted } from \"vue\"\n\nconst detik = ref(10)\nlet id: ReturnType<typeof setInterval> | undefined\n\nonMounted(() => {\n  id = setInterval(() => { if (detik.value > 0) detik.value-- }, 1000)\n})\nonUnmounted(() => clearInterval(id))\n</script>\n\n<template>\n  <p>{{ detik > 0 ? `Promo berakhir dalam ${detik} detik` : \"Promo berakhir\" }}</p>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Composable pertama: useHitung",
+    "d": "Setiap pemanggil mendapat state sendiri.",
+    "code": "// src/composables/useHitung.ts\nimport { ref, computed } from \"vue\"\n\nexport function useHitung(awal = 0, maks = 10) {\n  const n = ref(awal)\n  const penuh = computed(() => n.value >= maks)\n  const tambah = () => { if (!penuh.value) n.value++ }\n  const kurang = () => { if (n.value > 0) n.value-- }\n  return { n, penuh, tambah, kurang }\n}\n\nconst kopi = useHitung()\nconst teh = useHitung(9)\nkopi.tambah(); teh.tambah(); teh.tambah()\nconsole.log(kopi.n.value, teh.n.value, teh.penuh.value)",
+    "lang": "ts"
+   },
+   {
+    "t": "Composable dengan lifecycle: ukuran layar",
+    "d": "Event listener dipasang dan dilepas otomatis.",
+    "code": "// src/composables/useLebarLayar.ts\nimport { ref, onMounted, onUnmounted } from \"vue\"\n\nexport function useLebarLayar() {\n  const lebar = ref(1024)\n  const ukur = () => { lebar.value = window.innerWidth }\n  onMounted(() => { ukur(); window.addEventListener(\"resize\", ukur) })\n  onUnmounted(() => window.removeEventListener(\"resize\", ukur))\n  return { lebar }\n}\n\n// di komponen:\n// const { lebar } = useLebarLayar()\n// <p v-if=\"lebar < 640\">Tampilan ponsel</p>",
+    "lang": "ts"
+   },
+   {
+    "t": "Memakai VueUse",
+    "d": null,
+    "code": "// npm install @vueuse/core\nimport { useLocalStorage, useDebounceFn, useOnline } from \"@vueuse/core\"\n\nconst kota = useLocalStorage(\"kota-kirim\", \"Jakarta\")\nconst online = useOnline()\nconst cari = useDebounceFn((kata: string) => console.log(\"cari\", kata), 400)",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lifecycle hook",
+    "h": [
+     "Hook",
+     "Kapan dijalankan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>&lt;script setup&gt;</code>",
+      "saat komponen dibuat",
+      "membuat ref, memanggil composable"
+     ],
+     [
+      "<code>onMounted</code>",
+      "setelah masuk DOM",
+      "fokus input, inisialisasi grafik"
+     ],
+     [
+      "<code>onUpdated</code>",
+      "setelah DOM diperbarui",
+      "jarang, untuk sinkronisasi DOM manual"
+     ],
+     [
+      "<code>onUnmounted</code>",
+      "setelah dilepas",
+      "clearInterval, removeEventListener"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Vue Router</b> mencocokkan URL dengan daftar rute, lalu merender komponen yang cocok di posisi <code>&lt;RouterView /&gt;</code>. Mode <code>createWebHistory</code> memakai History API sehingga URL rapi tanpa <code>#</code>. <code>&lt;RouterLink&gt;</code> mencegah reload halaman dan menambah kelas aktif otomatis. Rute bisa bersarang (komponen induk punya RouterView sendiri), punya parameter dinamis (<code>/produk/:id</code>), dan dimuat malas dengan <code>component: () =&gt; import(...)</code> sehingga setiap halaman menjadi file JavaScript terpisah. <b>Navigation guard</b> seperti <code>router.beforeEach</code> dijalankan sebelum setiap perpindahan, cocok untuk memeriksa login.",
+   "### Praktik terbaik di industri",
+   "Simpan definisi rute di <code>src/router/index.ts</code>, beri setiap rute <code>name</code> agar navigasi tidak bergantung pada teks URL. Muat halaman dengan lazy import. Pakai <code>meta</code> (misalnya <code>meta: { butuhLogin: true }</code>) dan satu guard global untuk otorisasi. Simpan filter dan pencarian di query string (<code>route.query</code>) agar bisa dibagikan. Atur server agar semua rute mengembalikan <code>index.html</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Komponen yang sama tidak memuat ulang data saat hanya parameter berubah (<code>/produk/1</code> ke <code>/produk/2</code>), karena komponen dipakai ulang; pantau <code>route.params.id</code> dengan watch. Lupa <code>&lt;RouterView /&gt;</code> di layout. Guard yang lupa mengembalikan nilai atau membuat redirect berputar. Refresh halaman menghasilkan 404 karena server belum diatur.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana melindungi halaman yang butuh login di Vue?\"</b> Jawab dengan <code>meta</code> dan <code>router.beforeEach</code>."
+  ],
+  "cara": [
+   {
+    "t": "Definisikan rute",
+    "d": null,
+    "code": "// src/router/index.ts\nimport { createRouter, createWebHistory } from \"vue-router\"\nimport Beranda from \"@/views/Beranda.vue\"\n\nexport const router = createRouter({\n  history: createWebHistory(),\n  routes: [\n    { path: \"/\", name: \"beranda\", component: Beranda },\n    { path: \"/produk/:id\", name: \"produk\", component: () => import(\"@/views/DetailProduk.vue\"), props: true },\n    { path: \"/akun\", name: \"akun\", component: () => import(\"@/views/Akun.vue\"), meta: { butuhLogin: true } },\n    { path: \"/:pathMatch(.*)*\", name: \"tidak-ada\", component: () => import(\"@/views/TidakAda.vue\") },\n  ],\n})",
+    "lang": "ts"
+   },
+   {
+    "t": "Layout dengan RouterLink dan RouterView",
+    "d": null,
+    "code": "<!-- App.vue -->\n<script setup lang=\"ts\">\nimport { RouterLink, RouterView } from \"vue-router\"\n</script>\n\n<template>\n  <header>\n    <RouterLink :to=\"{ name: 'beranda' }\">Toko Nusantara</RouterLink>\n    <RouterLink :to=\"{ name: 'produk', params: { id: 1 } }\">Kopi Gayo</RouterLink>\n    <RouterLink to=\"/akun\">Akun</RouterLink>\n  </header>\n  <main><RouterView /></main>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Membaca parameter dan berpindah dari kode",
+    "d": "watch agar data dimuat ulang saat id berubah.",
+    "code": "<!-- views/DetailProduk.vue -->\n<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\nimport { useRoute, useRouter } from \"vue-router\"\n\nconst route = useRoute()\nconst router = useRouter()\nconst nama = ref(\"\")\nconst PRODUK: { [id: string]: string } = { \"1\": \"Kopi Gayo\", \"2\": \"Teh Melati\" }\n\nwatch(() => route.params.id, (id) => {\n  nama.value = PRODUK[String(id)] ?? \"Produk tidak ditemukan\"\n}, { immediate: true })\n</script>\n\n<template>\n  <h1>{{ nama }}</h1>\n  <button @click=\"router.push({ name: 'produk', params: { id: Number(route.params.id) + 1 } })\">Berikutnya</button>\n  <button @click=\"router.back()\">Kembali</button>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Guard untuk halaman yang butuh login",
+    "d": null,
+    "code": "// src/router/index.ts (lanjutan)\nrouter.beforeEach((to) => {\n  const sudahLogin = Boolean(localStorage.getItem(\"token\"))\n  if (to.meta.butuhLogin && !sudahLogin) {\n    return { name: \"beranda\", query: { masuk: \"1\", lanjut: to.fullPath } }\n  }\n})",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "API Vue Router",
+    "h": [
+     "API",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>createRouter</code> + <code>createWebHistory</code>",
+      "membuat router dengan URL rapi"
+     ],
+     [
+      "<code>&lt;RouterLink :to&gt;</code>",
+      "link tanpa reload"
+     ],
+     [
+      "<code>&lt;RouterView /&gt;</code>",
+      "tempat halaman dirender"
+     ],
+     [
+      "<code>useRoute()</code>",
+      "membaca params, query, meta"
+     ],
+     [
+      "<code>useRouter()</code>",
+      "<code>push</code>, <code>replace</code>, <code>back</code>"
+     ],
+     [
+      "<code>router.beforeEach</code>",
+      "guard global, misalnya cek login"
+     ],
+     [
+      "<code>component: () =&gt; import(...)</code>",
+      "lazy loading per halaman"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Pinia</b> adalah pustaka state resmi Vue. <code>defineStore</code> membuat store yang hanya dibuat <b>sekali</b> dan dibagikan ke semua komponen yang memanggil <code>useXxxStore()</code>. Store gaya *setup* ditulis persis seperti composable: ref menjadi <b>state</b>, computed menjadi <b>getter</b>, fungsi menjadi <b>action</b>. Karena store adalah objek reactive, men-destructure langsung membuat nilai kehilangan reaktivitas; <code>storeToRefs</code> mengubah state dan getter menjadi ref. Vue DevTools menampilkan isi setiap store dan riwayat perubahannya.",
+   "### Praktik terbaik di industri",
+   "Satu store per domain (<code>useKeranjangStore</code>, <code>usePenggunaStore</code>), disimpan di <code>src/stores/</code>. Taruh logika bisnis (menghitung total, menambah item, memanggil API checkout) di action, bukan di komponen. Untuk data server yang perlu cache dan refetch, pertimbangkan <b>TanStack Query untuk Vue</b> atau <b>Pinia Colada</b>, dan biarkan Pinia mengurus client state. Simpan keranjang ke localStorage dengan plugin <code>pinia-plugin-persistedstate</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>const { total } = useKeranjangStore()</code> membuat total tidak ikut berubah; pakai <code>storeToRefs</code>. Action boleh di-destructure langsung karena hanya fungsi. Memanggil store di luar setup sebelum <code>app.use(pinia)</code> dijalankan menyebabkan error \"getActivePinia was called with no active Pinia\". Mengubah state dari banyak komponen secara langsung sehingga sulit dilacak; arahkan perubahan lewat action.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Pinia menggantikan Vuex?\"</b> Jawab: API lebih sederhana tanpa mutation, dukungan TypeScript lebih baik, dan gaya setup yang sama dengan composable."
+  ],
+  "cara": [
+   {
+    "t": "Daftarkan Pinia",
+    "d": null,
+    "code": "// src/main.ts\nimport { createApp } from \"vue\"\nimport { createPinia } from \"pinia\"\nimport App from \"./App.vue\"\n\ncreateApp(App).use(createPinia()).mount(\"#app\")",
+    "lang": "ts"
+   },
+   {
+    "t": "Store keranjang gaya setup",
+    "d": "State, getter, dan action dalam satu fungsi.",
+    "code": "// src/stores/keranjang.ts\nimport { defineStore } from \"pinia\"\nimport { ref, computed } from \"vue\"\n\ntype Item = { id: number; nama: string; harga: number; jumlah: number }\n\nexport const useKeranjangStore = defineStore(\"keranjang\", () => {\n  const item = ref<Item[]>([])\n  const jumlahBarang = computed(() => item.value.reduce((n, x) => n + x.jumlah, 0))\n  const total = computed(() => item.value.reduce((t, x) => t + x.harga * x.jumlah, 0))\n\n  function tambah(p: Omit<Item, \"jumlah\">) {\n    const ada = item.value.find((x) => x.id === p.id)\n    if (ada) ada.jumlah++\n    else item.value.push({ ...p, jumlah: 1 })\n  }\n  function hapus(id: number) {\n    item.value = item.value.filter((x) => x.id !== id)\n  }\n  return { item, jumlahBarang, total, tambah, hapus }\n})",
+    "lang": "ts"
+   },
+   {
+    "t": "Pakai store di komponen",
+    "d": "storeToRefs untuk state dan getter, action langsung.",
+    "code": "<script setup lang=\"ts\">\nimport { storeToRefs } from \"pinia\"\nimport { useKeranjangStore } from \"@/stores/keranjang\"\n\nconst keranjang = useKeranjangStore()\nconst { item, total, jumlahBarang } = storeToRefs(keranjang)\nconst { tambah, hapus } = keranjang\n</script>\n\n<template>\n  <button @click=\"tambah({ id: 1, nama: 'Kopi Gayo', harga: 85000 })\">+ Kopi</button>\n  <p>🛒 {{ jumlahBarang }} barang · Rp{{ total.toLocaleString(\"id-ID\") }}</p>\n  <ul>\n    <li v-for=\"x in item\" :key=\"x.id\">{{ x.nama }} × {{ x.jumlah }} <button @click=\"hapus(x.id)\">hapus</button></li>\n  </ul>\n</template>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian store Pinia",
+    "h": [
+     "Bagian",
+     "Gaya setup",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "State",
+      "<code>ref(...)</code>",
+      "data yang disimpan"
+     ],
+     [
+      "Getter",
+      "<code>computed(...)</code>",
+      "nilai turunan seperti total"
+     ],
+     [
+      "Action",
+      "fungsi biasa, boleh async",
+      "logika bisnis dan pemanggilan API"
+     ]
+    ]
+   },
+   {
+    "c": "Mengambil isi store",
+    "h": [
+     "Cara",
+     "Reaktif?"
+    ],
+    "r": [
+     [
+      "<code>store.total</code>",
+      "ya"
+     ],
+     [
+      "<code>const { total } = store</code>",
+      "tidak"
+     ],
+     [
+      "<code>const { total } = storeToRefs(store)</code>",
+      "ya"
+     ],
+     [
+      "<code>const { tambah } = store</code>",
+      "aman, karena action hanya fungsi"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Mengambil data di Vue umumnya dilakukan dengan <code>fetch</code> di dalam fungsi async yang dipanggil saat komponen dibuat atau saat parameter berubah (lewat <code>watch</code> dengan <code>immediate: true</code>). Hasil disimpan di ref, dan template bereaksi otomatis. Seperti di semua framework, <code>fetch</code> tidak menganggap status 404 atau 500 sebagai error; periksa <code>res.ok</code>. Untuk mencegah respons lama menimpa respons baru, batalkan permintaan sebelumnya dengan <code>AbortController</code> lewat parameter <code>onCleanup</code> (atau <code>onWatcherCleanup</code> di Vue 3.5) pada watch.",
+   "### Praktik terbaik di industri",
+   "Bungkus pola ini dalam composable <code>useFetch</code> atau pakai <code>useFetch</code> dari VueUse, atau <b>TanStack Query untuk Vue</b> jika butuh cache, retry, dan refetch otomatis. Selalu tampilkan empat keadaan: memuat (skeleton), error dengan tombol coba lagi, kosong dengan arahan, dan data. Simpan fungsi pemanggil API di <code>src/api/</code> agar mudah diganti dan diuji. Di Nuxt, gunakan <code>useFetch</code> bawaan yang juga bekerja saat server rendering (pelajaran 4-2).",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa memeriksa <code>res.ok</code>. Status memuat tidak dikembalikan ke false saat error karena lupa <code>finally</code>. Data tidak dimuat ulang saat parameter rute berubah. Error CORS harus diperbaiki di server. Lihat tab Network untuk URL, status, dan isi respons.",
+   "### Catatan mentor",
+   "Soal live coding Vue yang umum: <b>\"Ambil daftar dari API dan tampilkan dengan memuat, error, dan kosong.\"</b> Tulis sebagai composable untuk nilai tambah."
+  ],
+  "cara": [
+   {
+    "t": "Komponen dengan empat keadaan",
+    "d": "Data contoh ditiru dengan Promise.",
+    "code": "<script setup lang=\"ts\">\nimport { ref, onMounted } from \"vue\"\n\ntype Produk = { id: number; nama: string }\nconst data = ref<Produk[]>([])\nconst memuat = ref(true)\nconst error = ref(\"\")\n\nasync function muat() {\n  memuat.value = true\n  error.value = \"\"\n  try {\n    data.value = await new Promise<Produk[]>((ok) => setTimeout(() => ok([{ id: 1, nama: \"Kopi Gayo\" }]), 300))\n  } catch {\n    error.value = \"Produk gagal dimuat. Periksa koneksi internetmu.\"\n  } finally {\n    memuat.value = false\n  }\n}\nonMounted(muat)\n</script>\n\n<template>\n  <p v-if=\"memuat\" class=\"skeleton\">Memuat produk...</p>\n  <div v-else-if=\"error\" role=\"alert\">{{ error }} <button @click=\"muat\">Coba lagi</button></div>\n  <p v-else-if=\"data.length === 0\">Belum ada produk.</p>\n  <ul v-else><li v-for=\"p in data\" :key=\"p.id\">{{ p.nama }}</li></ul>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "Composable useFetch dengan pembatalan",
+    "d": "Permintaan lama dibatalkan saat URL berubah.",
+    "code": "// src/composables/useFetch.ts\nimport { ref, watch, type Ref } from \"vue\"\n\nexport function useFetch<T>(url: Ref<string>) {\n  const data = ref<T | null>(null)\n  const error = ref<string | null>(null)\n  const memuat = ref(false)\n\n  watch(url, async (alamat, _lama, onCleanup) => {\n    const ctrl = new AbortController()\n    onCleanup(() => ctrl.abort())\n    memuat.value = true\n    error.value = null\n    try {\n      const res = await fetch(alamat, { signal: ctrl.signal })\n      if (!res.ok) throw new Error(`Gagal (${res.status})`)\n      data.value = await res.json()\n    } catch (e) {\n      if ((e as Error).name !== \"AbortError\") error.value = (e as Error).message\n    } finally {\n      memuat.value = false\n    }\n  }, { immediate: true })\n\n  return { data, error, memuat }\n}",
+    "lang": "ts"
+   },
+   {
+    "t": "Pakai composable dengan parameter rute",
+    "d": null,
+    "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\nimport { useRoute } from \"vue-router\"\nimport { useFetch } from \"@/composables/useFetch\"\n\nconst route = useRoute()\nconst url = computed(() => `https://api.contoh.id/produk/${route.params.id}`)\nconst { data, error, memuat } = useFetch<{ nama: string; harga: number }>(url)\n</script>\n\n<template>\n  <p v-if=\"memuat\">Memuat...</p>\n  <p v-else-if=\"error\" role=\"alert\">{{ error }}</p>\n  <h1 v-else-if=\"data\">{{ data.nama }} · Rp{{ data.harga.toLocaleString(\"id-ID\") }}</h1>\n</template>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Empat keadaan data di template",
+    "h": [
+     "Keadaan",
+     "Direktif"
+    ],
+    "r": [
+     [
+      "Memuat",
+      "<code>v-if=\"memuat\"</code>"
+     ],
+     [
+      "Error",
+      "<code>v-else-if=\"error\"</code>"
+     ],
+     [
+      "Kosong",
+      "<code>v-else-if=\"data.length === 0\"</code>"
+     ],
+     [
+      "Ada data",
+      "<code>v-else</code>"
+     ]
+    ]
+   },
+   {
+    "c": "Pilihan alat mengambil data",
+    "h": [
+     "Alat",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>fetch</code> + ref manual",
+      "belajar dan kasus sederhana"
+     ],
+     [
+      "<code>useFetch</code> VueUse",
+      "composable siap pakai"
+     ],
+     [
+      "TanStack Query untuk Vue / Pinia Colada",
+      "cache, retry, refetch otomatis"
+     ],
+     [
+      "<code>useFetch</code> / <code>useAsyncData</code> Nuxt",
+      "aplikasi dengan server rendering"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Vitest</b> adalah test runner yang memakai konfigurasi Vite yang sama, sehingga file <code>.vue</code>, alias <code>@/</code>, dan TypeScript langsung bekerja. <b>Vue Test Utils</b> memasang komponen ke DOM tiruan (jsdom atau happy-dom) dengan <code>mount</code>, lalu kamu mencari elemen, memicu event dengan <code>trigger</code> atau <code>setValue</code>, dan memeriksa hasil. Karena Vue memperbarui DOM secara asinkron, setiap interaksi perlu di-<code>await</code> agar DOM sudah diperbarui sebelum diperiksa. <b>@testing-library/vue</b> adalah alternatif yang mendorong pencarian elemen berdasarkan peran dan teks, seperti cara pengguna melihatnya.",
+   "### Praktik terbaik di industri",
+   "Uji perilaku yang terlihat: teks yang tampil, event yang di-emit, dan hasil setelah klik, bukan nilai ref internal. Uji composable dan store Pinia sebagai fungsi biasa (dengan <code>setActivePinia(createPinia())</code>) karena lebih cepat daripada me-mount komponen. Pakai <code>data-testid</code> hanya jika tidak ada cara lain mencari elemen. Jalankan <code>vitest</code> dalam mode watch saat bekerja dan <code>vitest run</code> di CI. Untuk alur penting end-to-end, pakai Playwright.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>await</code> pada <code>trigger</code> atau <code>setValue</code> sehingga DOM belum berubah saat diperiksa. Komponen yang memakai router atau Pinia gagal di-mount karena plugin tidak dipasang; tambahkan lewat <code>global.plugins</code>. Menguji detail internal sehingga tes rusak saat refactor. Cetak DOM dengan <code>console.log(wrapper.html())</code> saat tes gagal.",
+   "### Catatan mentor",
+   "Lowongan Vue tingkat menengah sering meminta pengalaman testing. Proyek portofolio dengan tes yang lulus di GitHub Actions memberi nilai tambah besar."
+  ],
+  "cara": [
+   {
+    "t": "Pasang alat tes",
+    "d": null,
+    "code": "npm install -D vitest @vue/test-utils jsdom\n# vite.config.ts -> test: { environment: \"jsdom\" }\nnpx vitest",
+    "lang": "bash"
+   },
+   {
+    "t": "Tes komponen penghitung",
+    "d": "await setiap interaksi agar DOM sudah diperbarui.",
+    "code": "import { describe, expect, it } from \"vitest\"\nimport { mount } from \"@vue/test-utils\"\nimport Penghitung from \"@/components/Penghitung.vue\"\n\ndescribe(\"Penghitung\", () => {\n  it(\"menambah jumlah saat + diklik\", async () => {\n    const wrapper = mount(Penghitung)\n    const tombol = wrapper.findAll(\"button\")\n    await tombol[1].trigger(\"click\")\n    await tombol[1].trigger(\"click\")\n    expect(wrapper.text()).toContain(\"Di keranjang: 2\")\n  })\n\n  it(\"tidak turun di bawah nol\", async () => {\n    const wrapper = mount(Penghitung)\n    await wrapper.findAll(\"button\")[0].trigger(\"click\")\n    expect(wrapper.text()).toContain(\"Di keranjang: 0\")\n  })\n})",
+    "lang": "ts"
+   },
+   {
+    "t": "Tes props dan emit",
+    "d": null,
+    "code": "import { expect, it } from \"vitest\"\nimport { mount } from \"@vue/test-utils\"\nimport PilihJumlah from \"@/components/PilihJumlah.vue\"\n\nit(\"mengirim event ubah dengan nilai baru\", async () => {\n  const wrapper = mount(PilihJumlah, { props: { jumlah: 3 } })\n  await wrapper.findAll(\"button\")[1].trigger(\"click\")\n  expect(wrapper.emitted(\"ubah\")?.[0]).toEqual([4])\n})",
+    "lang": "ts"
+   },
+   {
+    "t": "Tes store Pinia tanpa komponen",
+    "d": null,
+    "code": "import { beforeEach, expect, it } from \"vitest\"\nimport { createPinia, setActivePinia } from \"pinia\"\nimport { useKeranjangStore } from \"@/stores/keranjang\"\n\nbeforeEach(() => setActivePinia(createPinia()))\n\nit(\"menggabungkan produk yang sama\", () => {\n  const k = useKeranjangStore()\n  k.tambah({ id: 1, nama: \"Kopi Gayo\", harga: 85000 })\n  k.tambah({ id: 1, nama: \"Kopi Gayo\", harga: 85000 })\n  expect(k.jumlahBarang).toBe(2)\n  expect(k.total).toBe(170000)\n})",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "API Vue Test Utils yang paling sering dipakai",
+    "h": [
+     "API",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "<code>mount(K, { props })</code>",
+      "memasang komponen"
+     ],
+     [
+      "<code>wrapper.find</code> / <code>findAll</code>",
+      "mencari elemen dengan selector"
+     ],
+     [
+      "<code>await trigger(\"click\")</code>",
+      "memicu event"
+     ],
+     [
+      "<code>await setValue(\"teks\")</code>",
+      "mengisi input"
+     ],
+     [
+      "<code>wrapper.text()</code> / <code>html()</code>",
+      "membaca isi"
+     ],
+     [
+      "<code>wrapper.emitted(\"ubah\")</code>",
+      "memeriksa event yang dikirim"
+     ],
+     [
+      "<code>global.plugins</code>",
+      "memasang router atau Pinia saat tes"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Nuxt</b> adalah framework di atas Vue. Secara bawaan ia melakukan <b>server-side rendering (SSR)</b>: saat halaman diminta, server menjalankan komponen Vue, mengambil data, dan mengirim HTML lengkap ke browser, lalu Vue di browser mengambil alih (*hydration*) agar halaman interaktif. Hasilnya halaman cepat tampil dan mudah dibaca mesin pencari. Nuxt memakai <b>routing berbasis file</b> (<code>pages/produk/[id].vue</code> menjadi <code>/produk/:id</code>), impor otomatis untuk komponen dan composable, <code>useFetch</code> yang mengambil data sekali di server lalu mengirim hasilnya ke browser tanpa mengulang permintaan, serta folder <code>server/</code> untuk API endpoint dengan mesin <b>Nitro</b>.",
+   "### Praktik terbaik di industri",
+   "Pilih Nuxt untuk situs yang butuh SEO dan tampil cepat: toko online, blog, landing page, situs berita. Untuk dashboard internal di balik login, Vue + Vite biasa sudah cukup. Isi <code>useSeoMeta</code> di setiap halaman (judul, deskripsi, gambar Open Graph). Pilih mode render per rute dengan <code>routeRules</code>: halaman statis di-*prerender*, halaman produk di-cache beberapa menit (ISR), halaman akun tetap SSR atau SPA.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengakses <code>window</code> atau <code>localStorage</code> di setup yang juga dijalankan di server; pindahkan ke <code>onMounted</code> atau bungkus dengan <code>&lt;ClientOnly&gt;</code>. *Hydration mismatch* karena render server dan browser berbeda (tanggal, angka acak). Memakai <code>fetch</code> biasa di setup sehingga data diambil dua kali (server dan browser); pakai <code>useFetch</code>. Lihat peringatan hydration di console browser.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda SPA, SSR, dan SSG?\"</b> dan <b>\"Kenapa SSR baik untuk SEO?\"</b> Jawaban kedua: mesin pencari langsung menerima HTML berisi konten."
+  ],
+  "cara": [
+   {
+    "t": "Buat proyek Nuxt",
+    "d": null,
+    "code": "npx nuxi@latest init toko-nuxt\ncd toko-nuxt\nnpm run dev\n# pages/index.vue -> /\n# pages/produk/[id].vue -> /produk/:id\n# server/api/produk/[id].get.ts -> /api/produk/:id",
+    "lang": "bash"
+   },
+   {
+    "t": "Halaman dengan useFetch dan SEO",
+    "d": "Data diambil di server; HTML yang dikirim sudah berisi konten.",
+    "code": "<!-- pages/produk/[id].vue -->\n<script setup lang=\"ts\">\nconst route = useRoute()\nconst { data: produk, error } = await useFetch(`/api/produk/${route.params.id}`)\n\nif (error.value) throw createError({ statusCode: 404, statusMessage: \"Produk tidak ditemukan\" })\n\nuseSeoMeta({\n  title: () => `${produk.value?.nama} | Toko Nusantara`,\n  description: () => `Beli ${produk.value?.nama} asli dengan harga terbaik.`,\n  ogImage: () => produk.value?.gambar,\n})\n</script>\n\n<template>\n  <main v-if=\"produk\">\n    <h1>{{ produk.nama }}</h1>\n    <p>Rp{{ produk.harga.toLocaleString(\"id-ID\") }}</p>\n    <NuxtLink to=\"/\">Kembali</NuxtLink>\n  </main>\n</template>",
+    "lang": "html"
+   },
+   {
+    "t": "API endpoint di folder server",
+    "d": null,
+    "code": "// server/api/produk/[id].get.ts\nconst PRODUK = {\n  \"1\": { nama: \"Kopi Gayo\", harga: 85000, gambar: \"/kopi.jpg\" },\n  \"2\": { nama: \"Teh Melati\", harga: 25000, gambar: \"/teh.jpg\" },\n}\n\nexport default defineEventHandler((event) => {\n  const id = getRouterParam(event, \"id\") ?? \"\"\n  const p = PRODUK[id as keyof typeof PRODUK]\n  if (!p) throw createError({ statusCode: 404, statusMessage: \"Tidak ada\" })\n  return p\n})",
+    "lang": "ts"
+   },
+   {
+    "t": "Mode render per rute",
+    "d": null,
+    "code": "// nuxt.config.ts\nexport default defineNuxtConfig({\n  routeRules: {\n    \"/\": { prerender: true },\n    \"/produk/**\": { swr: 600 },\n    \"/akun/**\": { ssr: false },\n  },\n})",
+    "lang": "ts"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Mode render",
+    "h": [
+     "Mode",
+     "HTML dibuat",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "SPA (Vue + Vite)",
+      "di browser",
+      "dashboard di balik login"
+     ],
+     [
+      "SSR",
+      "di server setiap permintaan",
+      "halaman yang selalu berubah dan butuh SEO"
+     ],
+     [
+      "SSG / prerender",
+      "saat build",
+      "landing page, blog"
+     ],
+     [
+      "ISR / SWR",
+      "di server, lalu di-cache sementara",
+      "halaman produk"
+     ]
+    ]
+   }
+  ]
+ },
+ "vue-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>npm run build</code> menjalankan Vite (yang memakai Rollup) untuk membundel kode: menggabungkan modul, membuang kode yang tidak dipakai (*tree shaking*), memperkecil (*minify*), dan memberi hash pada nama file (<code>index-a1b2c3.js</code>) agar browser bisa menyimpan cache selamanya dan tetap mendapat versi baru saat isi berubah. Hasilnya folder <code>dist/</code> berisi file statis yang bisa disajikan server apa pun. Variabel lingkungan berawalan <code>VITE_</code> dari file <code>.env</code> <b>ditanam ke dalam kode</b> saat build, sehingga terlihat oleh siapa pun yang membuka file JavaScript-nya.",
+   "### Praktik terbaik di industri",
+   "Jangan pernah menaruh rahasia (kunci API privat, password database) di variabel <code>VITE_</code>; simpan di server. Pisahkan file <code>.env.development</code> dan <code>.env.production</code>, dan masukkan <code>.env*.local</code> ke <code>.gitignore</code>. Deploy otomatis dari Git ke <b>Vercel</b>, <b>Netlify</b>, atau <b>Cloudflare Pages</b>: setiap pull request mendapat URL preview, dan merge ke main langsung terbit. Atur *rewrite* agar semua rute mengembalikan <code>index.html</code> untuk aplikasi SPA. Jalankan <code>npm run build &amp;&amp; npm run preview</code> sebelum deploy untuk mencoba hasil produksi di laptop.",
+   "### Kesalahan umum dan cara men-debug",
+   "Variabel lingkungan tanpa awalan <code>VITE_</code> bernilai undefined di kode. Lupa mengisi variabel lingkungan di dashboard hosting. Halaman 404 saat refresh karena rewrite belum diatur. Gambar atau aset hilang setelah deploy di subfolder karena opsi <code>base</code> belum diatur. Analisis ukuran bundle dengan <code>rollup-plugin-visualizer</code> jika situs lambat.",
+   "### Catatan mentor",
+   "Selalu sertakan link demo yang sudah di-deploy di CV dan README. Pertanyaan wawancara: <b>\"Apakah aman menaruh API key di file .env frontend?\"</b> Jawabannya tidak, karena nilainya ikut dibundel ke browser."
+  ],
+  "cara": [
+   {
+    "t": "Build dan coba hasil produksi",
+    "d": null,
+    "code": "npm run build      # hasil di folder dist/\nnpm run preview    # menyajikan dist/ di http://localhost:4173\nls dist/assets     # index-a1b2c3.js, index-d4e5f6.css",
+    "lang": "bash"
+   },
+   {
+    "t": "Variabel lingkungan Vite",
+    "d": "Hanya yang berawalan VITE_ yang bisa dibaca kode.",
+    "code": "# .env.development\nVITE_API_URL=http://localhost:3000\n# .env.production\nVITE_API_URL=https://api.tokonusantara.id\n\n// src/api/klien.ts\nconst API = import.meta.env.VITE_API_URL\nexport const ambil = (jalur: string) => fetch(`${API}${jalur}`).then((r) => r.json())",
+    "lang": "text"
+   },
+   {
+    "t": "Rewrite untuk SPA di Netlify dan Vercel",
+    "d": "Semua rute dikembalikan ke index.html.",
+    "code": "# netlify.toml\n[[redirects]]\n  from = \"/*\"\n  to = \"/index.html\"\n  status = 200\n\n// vercel.json\n{ \"rewrites\": [{ \"source\": \"/(.*)\", \"destination\": \"/index.html\" }] }",
+    "lang": "text"
+   },
+   {
+    "t": "Deploy otomatis dari Git",
+    "d": null,
+    "code": "git add .\ngit commit -m \"Siap rilis\"\ngit push origin main\n# Vercel/Netlify mendeteksi push, menjalankan npm run build,\n# lalu menerbitkan dist/. Setiap pull request mendapat URL preview.",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Hosting untuk aplikasi Vue",
+    "h": [
+     "Layanan",
+     "Cocok untuk",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Vercel",
+      "Vue SPA dan Nuxt",
+      "preview per pull request"
+     ],
+     [
+      "Netlify",
+      "Vue SPA, situs statis",
+      "redirect lewat netlify.toml"
+     ],
+     [
+      "Cloudflare Pages",
+      "situs statis, Nuxt di edge",
+      "jaringan global, kuota gratis besar"
+     ],
+     [
+      "VPS + Nginx",
+      "kendali penuh",
+      "atur sendiri HTTPS dan rewrite"
+     ]
+    ]
+   }
+  ]
+ }
+}
