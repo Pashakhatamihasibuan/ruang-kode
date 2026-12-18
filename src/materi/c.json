@@ -1,0 +1,882 @@
+{
+ "c-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Program C tidak dijalankan langsung dari teksnya. Perintah <code>gcc</code> melewati empat tahap: <b>praproses</b> (mengganti <code>#include</code> dengan isi berkas header dan memproses <code>#define</code>), <b>kompilasi</b> (mengubah C menjadi bahasa assembly), <b>assembling</b> (menjadi kode mesin, berkas objek <code>.o</code>), dan <b>linking</b> (menggabungkan kode kita dengan pustaka standar seperti <code>printf</code> menjadi satu berkas yang bisa dijalankan). Hasilnya adalah program asli untuk prosesor dan sistem operasi itu, sehingga sangat cepat tetapi harus dikompilasi ulang untuk platform lain.",
+   "Nilai <code>return 0</code> dari <code>main</code> dikirim ke sistem operasi sebagai *exit code*. Skrip dan alat CI membaca angka ini: 0 berarti berhasil, selain 0 berarti gagal.",
+   "### Praktik terbaik di industri",
+   "Selalu kompilasi dengan peringatan menyala: <code>gcc -std=c17 -Wall -Wextra -g</code>. <code>-Wall -Wextra</code> menyalakan banyak peringatan berguna, <code>-g</code> menyimpan informasi debug untuk gdb, dan <code>-std=c17</code> memastikan standar bahasa yang sama di semua komputer tim. Di banyak perusahaan, peringatan dianggap galat (<code>-Werror</code>) agar tidak ada yang diabaikan. Pakai editor dengan dukungan C, misalnya VS Code dengan ekstensi C/C++ atau clangd.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>expected ';' before ...</code> hampir selalu berarti titik koma kurang di baris sebelumnya. <code>undefined reference to 'main'</code> berarti fungsi <code>main</code> salah ketik (misalnya <code>Main</code>). Di Windows, menjalankan <code>kasir</code> dari folder yang salah memberi *not recognized*; pastikan berada di folder berkas <code>.exe</code>. Baca pesan galat dari baris pertama, karena satu kesalahan bisa memicu puluhan pesan berikutnya.",
+   "### Catatan mentor",
+   "C jarang diminta untuk web, tetapi sangat dicari di embedded, otomotif, telekomunikasi, dan sistem. Pertanyaan wawancara dasar: <b>\"Apa beda bahasa yang dikompilasi dan yang diinterpretasi?\"</b> Sebutkan tahap kompilasi di atas dan bahwa hasil kompilasi C langsung dijalankan prosesor."
+  ],
+  "cara": [
+   {
+    "t": "Kompilasi dan jalankan",
+    "d": "Simpan kode di halo.c, lalu jalankan di terminal.",
+    "code": "gcc -std=c17 -Wall -Wextra -g halo.c -o halo\n./halo                 # Windows: halo.exe\necho $?                # exit code program terakhir: 0",
+    "lang": "bash"
+   },
+   {
+    "t": "Program pertama dengan beberapa baris",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Toko Nusantara\\n\");\n    printf(\"Kasir siap melayani.\\n\");\n    printf(\"Tab\\tmembuat jarak, \\\\n membuat baris baru.\\n\");\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Melihat setiap tahap kompilasi",
+    "d": "Tidak perlu dihafal, tetapi membantu memahami pesan galat.",
+    "code": "gcc -E halo.c -o halo.i     # 1. praproses: #include diganti isi stdio.h\ngcc -S halo.c -o halo.s     # 2. kompilasi ke assembly\ngcc -c halo.c -o halo.o     # 3. assembling ke berkas objek\ngcc halo.o -o halo          # 4. linking menjadi program\nwc -l halo.i                # ratusan baris dari satu #include",
+    "lang": "bash"
+   },
+   {
+    "t": "Peringatan yang menyelamatkan",
+    "d": "Tanpa -Wall program ini dikompilasi diam-diam dan mencetak angka acak.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int stok = 12;\n    printf(\"Stok: %d\\n\", stok);\n    // printf(\"Harga: %d\\n\");   // -Wall: format '%d' expects a matching 'int' argument\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Opsi gcc yang dipakai setiap hari",
+    "h": [
+     "Opsi",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>-o nama</code>",
+      "nama berkas hasil"
+     ],
+     [
+      "<code>-Wall -Wextra</code>",
+      "nyalakan peringatan penting"
+     ],
+     [
+      "<code>-std=c17</code>",
+      "pakai standar C17"
+     ],
+     [
+      "<code>-g</code>",
+      "sertakan info debug untuk gdb"
+     ],
+     [
+      "<code>-O2</code>",
+      "optimasi untuk rilis"
+     ],
+     [
+      "<code>-fsanitize=address</code>",
+      "deteksi kesalahan memori saat program berjalan"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap variabel adalah sejumlah byte di memori. Tipe menentukan berapa byte dan cara membacanya: <code>int</code> biasanya 4 byte (sekitar -2,1 miliar sampai 2,1 miliar), <code>double</code> 8 byte dengan presisi sekitar 15 digit, <code>char</code> 1 byte yang menyimpan kode angka sebuah huruf (<code>'A'</code> = 65). Ukuran pasti bisa berbeda antarplatform; <code>sizeof</code> memberi ukuran sebenarnya di mesin itu.",
+   "Jika hasil hitungan melewati batas tipe, terjadi <b>overflow</b>. Untuk bilangan bertanda seperti <code>int</code>, perilakunya tidak didefinisikan oleh standar C, sehingga hasilnya tidak bisa diandalkan.",
+   "### Praktik terbaik di industri",
+   "Selalu beri nilai awal saat membuat variabel. Variabel lokal tanpa nilai awal berisi sisa data acak di memori. Simpan uang dalam satuan terkecil sebagai bilangan bulat (rupiah atau sen dengan <code>long long</code>), bukan <code>double</code>, karena bilangan desimal biner tidak bisa menyimpan 0,1 dengan tepat. Pakai <code>const</code> untuk nilai yang tidak berubah, misalnya tarif pajak.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membagi dua <code>int</code> lalu kaget hasilnya dibulatkan: <code>7 / 2</code> menghasilkan 3; tulis <code>7 / 2.0</code> atau ubah salah satu ke <code>double</code>. Penanda format tidak cocok dengan tipe (<code>%d</code> untuk <code>double</code>) sehingga angka yang tercetak ngawur; <code>-Wall</code> memperingatkan ini. Lupa tanda kutip tunggal untuk <code>char</code> (<code>char u = L;</code>).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Mengapa tidak menyimpan uang dalam float atau double?\"</b> Jawab dengan contoh 0,1 + 0,2 yang tidak tepat sama dengan 0,3, dan sebutkan solusi bilangan bulat dalam satuan terkecil."
+  ],
+  "cara": [
+   {
+    "t": "Ukuran tipe di mesinmu",
+    "d": "%zu adalah penanda format untuk hasil sizeof.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"char      : %zu byte\\n\", sizeof(char));\n    printf(\"int       : %zu byte\\n\", sizeof(int));\n    printf(\"long long : %zu byte\\n\", sizeof(long long));\n    printf(\"double    : %zu byte\\n\", sizeof(double));\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Pembagian bulat dan desimal",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int total = 7, orang = 2;\n    printf(\"int / int       : %d\\n\", total / orang);\n    printf(\"sisa bagi       : %d\\n\", total % orang);\n    printf(\"double / int    : %.2f\\n\", (double)total / orang);\n    printf(\"kode huruf 'A'  : %d\\n\", 'A');\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Uang dalam rupiah bulat dan const",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    const int PPN_PERSEN = 11;\n    long long harga = 85000;\n    int jumlah = 3;\n\n    long long subtotal = harga * jumlah;\n    long long ppn = subtotal * PPN_PERSEN / 100;\n    printf(\"Subtotal : Rp%lld\\n\", subtotal);\n    printf(\"PPN 11%%  : Rp%lld\\n\", ppn);\n    printf(\"Total    : Rp%lld\\n\", subtotal + ppn);\n\n    double a = 0.1, b = 0.2;\n    printf(\"0.1 + 0.2 == 0.3 ? %d (0 artinya tidak sama)\\n\", a + b == 0.3);\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe dasar dan penanda format",
+    "h": [
+     "Tipe",
+     "Ukuran umum",
+     "printf",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>int</code>",
+      "4 byte",
+      "<code>%d</code>",
+      "stok, umur"
+     ],
+     [
+      "<code>long long</code>",
+      "8 byte",
+      "<code>%lld</code>",
+      "uang dalam rupiah"
+     ],
+     [
+      "<code>double</code>",
+      "8 byte",
+      "<code>%f</code>, <code>%.2f</code>",
+      "suhu, rata-rata"
+     ],
+     [
+      "<code>char</code>",
+      "1 byte",
+      "<code>%c</code>",
+      "ukuran 'L'"
+     ],
+     [
+      "teks (<code>char[]</code>)",
+      "panjang + 1",
+      "<code>%s</code>",
+      "nama produk"
+     ],
+     [
+      "hasil <code>sizeof</code>",
+      "8 byte (64-bit)",
+      "<code>%zu</code>",
+      "ukuran tipe"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di C, kondisi bernilai <b>benar jika bukan 0</b> dan salah jika 0. Operator perbandingan menghasilkan 1 atau 0, dan <code>&amp;&amp;</code> serta <code>||</code> berhenti lebih awal (*short-circuit*): pada <code>a != 0 &amp;&amp; b / a &gt; 2</code>, bagian kanan tidak dihitung jika <code>a</code> bernilai 0. Perulangan <code>for (awal; syarat; langkah)</code> sebenarnya bentuk ringkas dari <code>while</code>: bagian awal dijalankan sekali, syarat dicek sebelum setiap putaran, langkah dijalankan di akhir setiap putaran.",
+   "<code>break</code> keluar dari perulangan terdalam, <code>continue</code> langsung ke putaran berikutnya. <code>switch</code> membandingkan satu nilai bulat dengan beberapa <code>case</code> dan akan terus menjalankan case berikutnya jika <code>break</code> lupa ditulis.",
+   "### Praktik terbaik di industri",
+   "Selalu pakai kurung kurawal walau isi <code>if</code> hanya satu baris; banyak bug keamanan terkenal lahir dari baris tambahan yang dikira masuk ke <code>if</code>. Batasi perulangan dengan syarat yang jelas, dan untuk mencari sesuatu, keluar dengan <code>break</code> begitu ketemu. Tulis <code>default</code> di setiap <code>switch</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>if (x = 5)</code> selalu benar karena mengisi nilai, bukan membandingkan; <code>-Wall</code> memperingatkannya. Titik koma setelah <code>for (...)</code> membuat badan perulangan kosong. Batas <code>i &lt;= 5</code> pada array 5 elemen membaca indeks 5 di luar array. Perulangan tidak berhenti karena variabel syarat tidak pernah berubah; cetak nilainya di setiap putaran untuk melacak.",
+   "### Catatan mentor",
+   "Soal tes koding pemula hampir selalu memakai percabangan dan perulangan: FizzBuzz, menghitung nilai lulus, mencari maksimum. Latih menulisnya tanpa melihat contoh, lalu uji dengan kasus tepi (data kosong, semua lulus, nilai tepat di batas)."
+  ],
+  "cara": [
+   {
+    "t": "if, else if, else untuk predikat",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int nilai[] = {91, 78, 65, 40};\n    for (int i = 0; i < 4; i++) {\n        char predikat;\n        if (nilai[i] >= 85) {\n            predikat = 'A';\n        } else if (nilai[i] >= 75) {\n            predikat = 'B';\n        } else if (nilai[i] >= 60) {\n            predikat = 'C';\n        } else {\n            predikat = 'D';\n        }\n        printf(\"Nilai %d -> %c\\n\", nilai[i], predikat);\n    }\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "while, break, dan continue",
+    "d": "Mencari transaksi pertama di atas Rp100.000 dan melewati transaksi batal (0).",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int transaksi[] = {45000, 0, 82000, 150000, 99000};\n    int i = 0;\n    while (i < 5) {\n        if (transaksi[i] == 0) {\n            printf(\"Transaksi %d batal, dilewati\\n\", i + 1);\n            i++;\n            continue;\n        }\n        if (transaksi[i] > 100000) {\n            printf(\"Transaksi besar pertama: ke-%d, Rp%d\\n\", i + 1, transaksi[i]);\n            break;\n        }\n        i++;\n    }\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "switch untuk menu kasir",
+    "d": "Coba hapus satu break dan lihat case berikutnya ikut berjalan.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int pilihan = 2;\n    switch (pilihan) {\n        case 1:\n            printf(\"Tambah barang\\n\");\n            break;\n        case 2:\n            printf(\"Lihat keranjang\\n\");\n            break;\n        case 3:\n            printf(\"Bayar\\n\");\n            break;\n        default:\n            printf(\"Pilihan tidak dikenal\\n\");\n    }\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "FizzBuzz versi kasir",
+    "d": "Kelipatan 3 dapat stiker, kelipatan 5 dapat diskon, kelipatan keduanya dapat hadiah.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    for (int pembeli = 1; pembeli <= 15; pembeli++) {\n        if (pembeli % 15 == 0) {\n            printf(\"%d: hadiah\\n\", pembeli);\n        } else if (pembeli % 3 == 0) {\n            printf(\"%d: stiker\\n\", pembeli);\n        } else if (pembeli % 5 == 0) {\n            printf(\"%d: diskon\\n\", pembeli);\n        }\n    }\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator perbandingan dan logika",
+    "h": [
+     "Operator",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>==</code> / <code>!=</code>",
+      "sama / tidak sama",
+      "<code>stok == 0</code>"
+     ],
+     [
+      "<code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code>",
+      "lebih kecil / besar",
+      "<code>nilai &gt;= 70</code>"
+     ],
+     [
+      "<code>&amp;&amp;</code>",
+      "dan (berhenti jika kiri salah)",
+      "<code>stok &gt; 0 &amp;&amp; aktif</code>"
+     ],
+     [
+      "<code>||</code>",
+      "atau (berhenti jika kiri benar)",
+      "<code>vip || total &gt; 200000</code>"
+     ],
+     [
+      "<code>!</code>",
+      "bukan",
+      "<code>!habis</code>"
+     ],
+     [
+      "<code>%</code>",
+      "sisa bagi",
+      "<code>n % 2 == 0</code> genap"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat fungsi dipanggil, program menyiapkan <b>stack frame</b>: tempat di memori stack untuk parameter, variabel lokal, dan alamat kembali. Nilai argumen disalin ke parameter (*pass by value*). Saat <code>return</code>, hasil dikirim ke pemanggil dan frame dibuang, sehingga variabel lokal fungsi itu ikut hilang. Fungsi yang memanggil dirinya sendiri (*rekursi*) membuat frame baru di setiap panggilan, karena itu rekursi yang terlalu dalam bisa membuat *stack overflow*.",
+   "Prototipe memberi tahu compiler nama, tipe parameter, dan tipe hasil sebelum isi fungsi ditemukan, sehingga compiler bisa memeriksa setiap pemanggilan.",
+   "### Praktik terbaik di industri",
+   "Satu fungsi satu tugas, dengan nama kata kerja yang jelas (<code>hitung_diskon</code>, <code>cetak_struk</code>). Fungsi yang hanya dipakai di satu berkas diberi <code>static</code>. Hindari variabel global; kirim data lewat parameter agar fungsi mudah diuji. Fungsi yang bisa gagal biasanya mengembalikan kode status (0 berhasil, negatif gagal), pola yang dipakai luas di pustaka C.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>implicit declaration of function</code> berarti fungsi dipakai sebelum prototipenya ditulis. Lupa <code>return</code> di fungsi non-void sehingga hasilnya acak; <code>-Wall</code> memperingatkannya. Mengira mengubah parameter di dalam fungsi ikut mengubah variabel pemanggil. Tipe parameter <code>int</code> dipakai untuk harga desimal sehingga pecahan hilang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu pass by value?\"</b> dan <b>\"Apa risiko rekursi?\"</b> Jelaskan salinan nilai dan stack frame. Tunjukkan bahwa kamu bisa memecah soal panjang menjadi beberapa fungsi kecil; reviewer menilai ini sama pentingnya dengan hasil benar."
+  ],
+  "cara": [
+   {
+    "t": "Prototipe, isi fungsi, dan pemanggilan",
+    "d": null,
+    "code": "#include <stdio.h>\n\nlong long subtotal(long long harga, int qty);\nlong long diskon(long long nilai, int persen);\nvoid cetak_baris(const char label[], long long nilai);\n\nint main(void) {\n    long long s = subtotal(85000, 3);\n    long long d = diskon(s, 10);\n    cetak_baris(\"Subtotal\", s);\n    cetak_baris(\"Diskon\", d);\n    cetak_baris(\"Bayar\", s - d);\n    return 0;\n}\n\nlong long subtotal(long long harga, int qty) {\n    return harga * qty;\n}\n\nlong long diskon(long long nilai, int persen) {\n    return nilai * persen / 100;\n}\n\nvoid cetak_baris(const char label[], long long nilai) {\n    printf(\"%-10s Rp%lld\\n\", label, nilai);\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Pass by value: salinan tidak mengubah aslinya",
+    "d": null,
+    "code": "#include <stdio.h>\n\nvoid naikkan_harga(int harga) {\n    harga = harga + 5000;\n    printf(\"di dalam fungsi : %d\\n\", harga);\n}\n\nint main(void) {\n    int harga = 20000;\n    naikkan_harga(harga);\n    printf(\"di main         : %d\\n\", harga);   // tetap 20000\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Fungsi yang mengembalikan status",
+    "d": "0 berarti berhasil; nilai lain menjelaskan alasan gagal.",
+    "code": "#include <stdio.h>\n\nint cek_stok(int stok, int diminta) {\n    if (diminta <= 0) return -1;      // permintaan tidak valid\n    if (diminta > stok) return -2;    // stok kurang\n    return 0;\n}\n\nint main(void) {\n    int hasil[] = {cek_stok(10, 3), cek_stok(10, 15), cek_stok(10, 0)};\n    for (int i = 0; i < 3; i++) {\n        if (hasil[i] == 0) printf(\"Pesanan %d: OK\\n\", i + 1);\n        else if (hasil[i] == -2) printf(\"Pesanan %d: stok kurang\\n\", i + 1);\n        else printf(\"Pesanan %d: jumlah tidak valid\\n\", i + 1);\n    }\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Rekursi: faktorial",
+    "d": "Setiap panggilan membuat stack frame baru sampai kasus dasar n <= 1.",
+    "code": "#include <stdio.h>\n\nlong long faktorial(int n) {\n    if (n <= 1) return 1;              // kasus dasar\n    return n * faktorial(n - 1);\n}\n\nint main(void) {\n    for (int n = 1; n <= 5; n++) {\n        printf(\"%d! = %lld\\n\", n, faktorial(n));\n    }\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian fungsi",
+    "h": [
+     "Bagian",
+     "Contoh",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "tipe hasil",
+      "<code>long long</code>",
+      "<code>void</code> jika tidak mengembalikan apa pun"
+     ],
+     [
+      "nama",
+      "<code>hitung_diskon</code>",
+      "kata kerja, huruf kecil dengan garis bawah"
+     ],
+     [
+      "parameter",
+      "<code>(long long nilai, int persen)</code>",
+      "disalin saat dipanggil"
+     ],
+     [
+      "prototipe",
+      "<code>long long diskon(long long, int);</code>",
+      "ditulis sebelum dipakai, biasanya di <code>.h</code>"
+     ],
+     [
+      "<code>return</code>",
+      "<code>return nilai * persen / 100;</code>",
+      "mengakhiri fungsi dan mengirim hasil"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Array adalah blok memori berurutan. <code>int harga[3]</code> memesan 3 × 4 = 12 byte, dan <code>harga[i]</code> dihitung sebagai alamat awal + i × 4. Karena C tidak menyimpan panjang array, kita menghitungnya dengan <code>sizeof(arr) / sizeof(arr[0])</code>, dan cara ini hanya benar di tempat array dideklarasikan. Saat dikirim ke fungsi, array berubah menjadi alamat elemen pertama, sehingga panjangnya harus dikirim sebagai parameter tambahan.",
+   "String <code>\"Kopi\"</code> disimpan sebagai 5 byte: <code>K o p i \\0</code>. Semua fungsi string membaca sampai menemukan <code>\\0</code>; tanpa penanda itu, fungsi terus membaca memori di luar string.",
+   "### Praktik terbaik di industri",
+   "Selalu kirim panjang array bersama array-nya ke fungsi. Untuk menyalin atau menggabung string, pakai <code>snprintf(tujuan, sizeof tujuan, ...)</code> yang tidak pernah menulis melewati batas, bukan <code>strcpy</code> atau <code>sprintf</code>. Bandingkan string dengan <code>strcmp(a, b) == 0</code>, bukan <code>a == b</code>. Kompilasi dengan <code>-fsanitize=address</code> saat latihan agar akses di luar batas langsung ketahuan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>a == b</code> untuk string membandingkan alamat, bukan isi, sehingga hampir selalu salah. Wadah string kurang satu byte untuk <code>\\0</code> (<code>char kode[4] = \"KP01\";</code> tidak menyisakan tempat). <code>sizeof(arr)</code> di dalam fungsi menghasilkan ukuran pointer (8), bukan ukuran array. Program kadang crash kadang tidak: tanda klasik akses di luar batas; jalankan dengan AddressSanitizer.",
+   "### Catatan mentor",
+   "Buffer overflow adalah topik wajib di wawancara embedded dan keamanan. Pertanyaan umum: <b>\"Mengapa strcpy berbahaya?\"</b> Jawab: strcpy tidak tahu ukuran wadah tujuan, sehingga string sumber yang panjang menimpa memori di sebelahnya."
+  ],
+  "cara": [
+   {
+    "t": "Array angka: jumlah, rata-rata, maksimum",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int penjualan[] = {120, 95, 143, 88, 160, 132, 101};\n    int n = sizeof(penjualan) / sizeof(penjualan[0]);\n\n    int total = 0, maks = penjualan[0], hari_maks = 0;\n    for (int i = 0; i < n; i++) {\n        total += penjualan[i];\n        if (penjualan[i] > maks) {\n            maks = penjualan[i];\n            hari_maks = i;\n        }\n    }\n    printf(\"Hari: %d\\n\", n);\n    printf(\"Total: %d, rata-rata: %.1f\\n\", total, (double)total / n);\n    printf(\"Terlaris hari ke-%d (%d cup)\\n\", hari_maks + 1, maks);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Mengirim array ke fungsi beserta panjangnya",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint jumlah(const int data[], int n) {\n    int t = 0;\n    for (int i = 0; i < n; i++) t += data[i];\n    return t;\n}\n\nint main(void) {\n    int pagi[] = {12, 18, 9};\n    int sore[] = {22, 30, 17, 25};\n    printf(\"Pagi: %d\\n\", jumlah(pagi, 3));\n    printf(\"Sore: %d\\n\", jumlah(sore, 4));\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "String: panjang, perbandingan, dan snprintf",
+    "d": null,
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char kode[] = \"KP-01\";\n    printf(\"Panjang \\\"%s\\\": %zu huruf, ukuran wadah %zu byte\\n\", kode, strlen(kode), sizeof kode);\n\n    const char *dicari = \"KP-01\";\n    if (strcmp(kode, dicari) == 0) printf(\"Kode cocok\\n\");\n\n    char nama[40];\n    snprintf(nama, sizeof nama, \"%s\", \"Kopi Gayo Premium\");   // salin teks dengan aman\n    char label[16];\n    int perlu = snprintf(label, sizeof label, \"%s | %s\", kode, nama);\n    printf(\"Label: %s (%zu huruf)\\n\", label, strlen(label));\n    if (perlu >= (int)sizeof label) printf(\"Terpotong: butuh %d huruf, wadah hanya %zu byte\\n\", perlu, sizeof label);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Mengubah huruf dalam string",
+    "d": "Karakter diproses satu per satu sampai \\\\0.",
+    "code": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    char nama[] = \"kopi gayo aceh\";\n    int awal_kata = 1;\n    for (int i = 0; nama[i] != '\\0'; i++) {\n        if (awal_kata && nama[i] != ' ') nama[i] = (char)toupper((unsigned char)nama[i]);\n        awal_kata = (nama[i] == ' ');\n    }\n    printf(\"%s\\n\", nama);\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi string yang aman dipakai",
+    "h": [
+     "Fungsi",
+     "Gunanya",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "<code>strlen(s)</code>",
+      "panjang tanpa <code>\\0</code>",
+      "hasil <code>size_t</code>, cetak dengan <code>%zu</code>"
+     ],
+     [
+      "<code>strcmp(a, b)</code>",
+      "bandingkan isi",
+      "0 berarti sama"
+     ],
+     [
+      "<code>snprintf(d, n, ...)</code>",
+      "tulis/salin terformat dengan batas",
+      "pengganti <code>strcpy</code> dan <code>sprintf</code>"
+     ],
+     [
+      "<code>strncmp(a, b, n)</code>",
+      "bandingkan n huruf pertama",
+      "cek awalan kode"
+     ],
+     [
+      "<code>strchr(s, c)</code>",
+      "cari huruf",
+      "hasil alamat atau NULL"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>struct</code> menyusun anggotanya berurutan di memori, tetapi compiler boleh menambahkan <b>padding</b> (byte kosong) agar setiap anggota berada di alamat yang mudah dibaca prosesor. Karena itu <code>sizeof</code> sebuah struct bisa lebih besar dari jumlah ukuran anggotanya. Struct bisa disalin dengan <code>=</code> dan dikirim ke fungsi; yang dikirim adalah salinan seluruh isinya.",
+   "Array of struct menyimpan setiap record berurutan, mirip baris-baris tabel. Mengakses <code>gudang[i].stok</code> berarti melompat ke record ke-i lalu ke anggota stok.",
+   "### Praktik terbaik di industri",
+   "Beri nama tipe dengan <code>typedef</code> dan huruf awal besar (<code>Produk</code>), dan inisialisasi dengan nama anggota (<code>.nama = ..., .harga = ...</code>) agar urutan tidak tertukar. Untuk struct besar, kirim alamatnya ke fungsi (dibahas di materi pointer) agar tidak menyalin banyak byte. Simpan teks dengan ukuran tetap yang cukup dan gunakan <code>snprintf</code> saat mengisinya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengisi anggota teks dengan <code>p.nama = \"Kopi\";</code> tidak bisa karena array tidak bisa diisi ulang dengan <code>=</code>; pakai <code>snprintf</code>. Membandingkan dua struct dengan <code>==</code> tidak didukung; bandingkan anggota satu per satu. Mengubah salinan struct di dalam fungsi lalu heran data asli tidak berubah. Cetak <code>sizeof</code> untuk memahami padding.",
+   "### Catatan mentor",
+   "Struct adalah cara C memodelkan data dunia nyata: produk, sensor, paket jaringan. Pertanyaan wawancara embedded: <b>\"Mengapa sizeof struct bisa lebih besar dari jumlah anggotanya?\"</b> Jawab: padding untuk alignment."
+  ],
+  "cara": [
+   {
+    "t": "Array of struct sebagai tabel produk",
+    "d": null,
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    char nama[20];\n    int harga;\n    int stok;\n} Produk;\n\nint main(void) {\n    Produk gudang[] = {\n        {.nama = \"Kopi Gayo\", .harga = 85000, .stok = 12},\n        {.nama = \"Teh Melati\", .harga = 22000, .stok = 0},\n        {.nama = \"Madu Hutan\", .harga = 95000, .stok = 5},\n    };\n    int n = sizeof(gudang) / sizeof(gudang[0]);\n\n    long long nilai_stok = 0;\n    for (int i = 0; i < n; i++) {\n        printf(\"%-12s Rp%6d  stok %2d%s\\n\", gudang[i].nama, gudang[i].harga, gudang[i].stok,\n               gudang[i].stok == 0 ? \"  (habis)\" : \"\");\n        nilai_stok += (long long)gudang[i].harga * gudang[i].stok;\n    }\n    printf(\"Nilai stok: Rp%lld\\n\", nilai_stok);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Struct sebagai parameter dan nilai kembali",
+    "d": "Fungsi menerima salinan dan mengembalikan struct baru.",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    char nama[20];\n    int harga;\n} Produk;\n\nProduk beri_diskon(Produk p, int persen) {\n    p.harga = p.harga - p.harga * persen / 100;\n    return p;\n}\n\nint main(void) {\n    Produk kopi = {\"Kopi Gayo\", 85000};\n    Produk promo = beri_diskon(kopi, 10);\n    printf(\"Asli : %s Rp%d\\n\", kopi.nama, kopi.harga);\n    printf(\"Promo: %s Rp%d\\n\", promo.nama, promo.harga);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Struct bersarang dan padding",
+    "d": null,
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int tanggal, bulan, tahun;\n} Tanggal;\n\ntypedef struct {\n    char kode;        // 1 byte\n    int jumlah;       // 4 byte\n    Tanggal kirim;    // 12 byte\n} Pesanan;\n\nint main(void) {\n    Pesanan p = {'A', 3, {18, 12, 2026}};\n    printf(\"Pesanan %c, %d item, kirim %02d-%02d-%d\\n\", p.kode, p.jumlah,\n           p.kirim.tanggal, p.kirim.bulan, p.kirim.tahun);\n    printf(\"Jumlah ukuran anggota: %zu byte\\n\", sizeof(char) + sizeof(int) + sizeof(Tanggal));\n    printf(\"sizeof(Pesanan)      : %zu byte (ada padding)\\n\", sizeof(Pesanan));\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara bekerja dengan struct",
+    "h": [
+     "Kebutuhan",
+     "Cara"
+    ],
+    "r": [
+     [
+      "membuat tipe",
+      "<code>typedef struct { ... } Produk;</code>"
+     ],
+     [
+      "mengisi dengan nama anggota",
+      "<code>{.nama = \"Kopi\", .harga = 85000}</code>"
+     ],
+     [
+      "membaca anggota",
+      "<code>p.harga</code>"
+     ],
+     [
+      "mengisi teks",
+      "<code>snprintf(p.nama, sizeof p.nama, \"%s\", baru)</code>"
+     ],
+     [
+      "menyalin",
+      "<code>Produk b = a;</code> (salinan penuh)"
+     ],
+     [
+      "membandingkan",
+      "per anggota, bukan <code>a == b</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Memori bisa dibayangkan sebagai deretan kotak bernomor; nomornya adalah <b>alamat</b>. <code>int *p = &amp;poin;</code> menyimpan alamat <code>poin</code> di <code>p</code>. <code>*p</code> (dereferensi) berarti \"pergi ke alamat itu\": membaca atau menulis nilai di sana. Tipe pointer menentukan berapa byte yang dibaca dan seberapa jauh <code>p + 1</code> melompat: untuk <code>int *</code>, <code>p + 1</code> maju 4 byte ke <code>int</code> berikutnya. Inilah sebabnya <code>arr[i]</code> sama dengan <code>*(arr + i)</code>.",
+   "Fungsi tidak bisa mengubah variabel pemanggil lewat salinan nilai, tetapi bisa jika diberi alamatnya. Itulah cara <code>scanf(\"%d\", &amp;umur)</code> mengisi <code>umur</code>, dan cara fungsi mengembalikan lebih dari satu hasil.",
+   "### Praktik terbaik di industri",
+   "Isi pointer dengan <code>NULL</code> jika belum menunjuk apa pun, dan periksa <code>NULL</code> sebelum dereferensi di fungsi yang menerima pointer. Tandai parameter pointer yang hanya dibaca dengan <code>const</code> (<code>const Produk *p</code>) agar compiler mencegah perubahan tidak sengaja. Untuk struct besar, kirim alamat (<code>&amp;p</code>) dan akses anggota dengan panah <code>p-&gt;harga</code> alih-alih menyalin seluruh struct.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>&amp;</code> di <code>scanf(\"%d\", umur)</code> sehingga program crash. Pointer belum diisi lalu didereferensi (*wild pointer*): segmentation fault. Mengembalikan alamat variabel lokal dari fungsi; variabel itu hilang saat fungsi selesai. Di gdb, <code>print p</code> menampilkan alamat dan <code>print *p</code> menampilkan isinya; AddressSanitizer menunjukkan baris akses yang salah.",
+   "### Catatan mentor",
+   "Pointer adalah topik wawancara C paling penting. Siapkan jawaban untuk: **beda <code>*p</code> dan <code>&amp;x</code><b>, </b>mengapa <code>swap</code> butuh pointer<b>, </b>apa itu NULL pointer dan dangling pointer<b>, dan </b>hubungan array dengan pointer**. Gambar kotak memori di kertas saat menjelaskan; pewawancara menyukainya."
+  ],
+  "cara": [
+   {
+    "t": "Alamat, pointer, dan dereferensi",
+    "d": "Alamat yang tercetak berbeda di setiap komputer dan setiap kali dijalankan.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int poin = 100;\n    int *p = &poin;\n\n    printf(\"nilai poin    : %d\\n\", poin);\n    printf(\"alamat poin   : %p\\n\", (void *)&poin);\n    printf(\"isi p         : %p (sama)\\n\", (void *)p);\n    printf(\"*p            : %d\\n\", *p);\n\n    *p = 150;                       // ubah poin lewat pointer\n    printf(\"poin sekarang : %d\\n\", poin);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "swap dan beberapa hasil dari satu fungsi",
+    "d": null,
+    "code": "#include <stdio.h>\n\nvoid tukar(int *a, int *b) {\n    int sementara = *a;\n    *a = *b;\n    *b = sementara;\n}\n\nvoid min_maks(const int data[], int n, int *min, int *maks) {\n    *min = data[0];\n    *maks = data[0];\n    for (int i = 1; i < n; i++) {\n        if (data[i] < *min) *min = data[i];\n        if (data[i] > *maks) *maks = data[i];\n    }\n}\n\nint main(void) {\n    int x = 3, y = 8;\n    tukar(&x, &y);\n    printf(\"x = %d, y = %d\\n\", x, y);\n\n    int suhu[] = {27, 31, 29, 25, 33};\n    int rendah, tinggi;\n    min_maks(suhu, 5, &rendah, &tinggi);\n    printf(\"suhu terendah %d, tertinggi %d\\n\", rendah, tinggi);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Pointer ke struct dan operator panah",
+    "d": "Fungsi mengubah stok asli tanpa menyalin struct.",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    char nama[20];\n    int stok;\n} Produk;\n\nint jual(Produk *p, int qty) {\n    if (p == NULL || qty <= 0) return -1;\n    if (qty > p->stok) return -2;\n    p->stok -= qty;                 // sama dengan (*p).stok -= qty\n    return 0;\n}\n\nint main(void) {\n    Produk kopi = {\"Kopi Gayo\", 12};\n    int hasil1 = jual(&kopi, 5);\n    int hasil2 = jual(&kopi, 10);\n    printf(\"jual 5  -> %d, sisa %d\\n\", hasil1, kopi.stok);\n    printf(\"jual 10 -> %d (stok kurang), sisa %d\\n\", hasil2, kopi.stok);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Array dan aritmetika pointer",
+    "d": "arr[i] dan *(arr + i) adalah hal yang sama.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int harga[] = {22000, 18000, 25000};\n    int *p = harga;                 // nama array = alamat elemen pertama\n\n    for (int i = 0; i < 3; i++) {\n        printf(\"harga[%d] = %d, *(p + %d) = %d\\n\", i, harga[i], i, *(p + i));\n    }\n    printf(\"selisih alamat elemen: %td byte\\n\", (char *)(p + 1) - (char *)p);\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Simbol pointer",
+    "h": [
+     "Tulisan",
+     "Arti"
+    ],
+    "r": [
+     [
+      "<code>int *p</code>",
+      "p adalah pointer ke int"
+     ],
+     [
+      "<code>&amp;x</code>",
+      "alamat x"
+     ],
+     [
+      "<code>*p</code>",
+      "nilai di alamat yang disimpan p"
+     ],
+     [
+      "<code>p-&gt;anggota</code>",
+      "anggota struct lewat pointer, sama dengan <code>(*p).anggota</code>"
+     ],
+     [
+      "<code>NULL</code>",
+      "pointer yang tidak menunjuk apa pun"
+     ],
+     [
+      "<code>const int *p</code>",
+      "nilai yang ditunjuk tidak boleh diubah lewat p"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Variabel lokal tinggal di <b>stack</b> yang ukurannya terbatas (sering 1-8 MB) dan otomatis dibuang saat fungsi selesai. <code>malloc</code> meminjam memori dari <b>heap</b>, area yang lebih besar dan bertahan sampai <code>free</code> dipanggil. <code>malloc</code> mengembalikan alamat awal blok, atau <code>NULL</code> jika gagal. <code>realloc</code> mengubah ukuran blok; isinya dipertahankan, tetapi alamatnya bisa pindah, sehingga hasilnya harus ditampung dulu di pointer sementara.",
+   "Memori dari <code>malloc</code> tidak diisi nol; <code>calloc(n, ukuran)</code> memesan dan sekaligus mengisi nol.",
+   "### Praktik terbaik di industri",
+   "Tulis <code>free</code> segera setelah menulis <code>malloc</code>, lalu isi kode di antaranya. Setelah <code>free</code>, isi pointer dengan <code>NULL</code> agar tidak dipakai lagi. Hitung ukuran dengan <code>n * sizeof *ptr</code> agar tetap benar walau tipe berubah. Banyak firmware embedded justru melarang <code>malloc</code> setelah inisialisasi karena memori terbatas dan risiko fragmentasi; mereka memakai array statis berukuran tetap.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>Memory leak</b>: lupa <code>free</code>, atau pointer ditimpa sebelum di-free. <b>Use after free</b>: memakai pointer setelah di-free. <b>Double free</b>: memanggil <code>free</code> dua kali pada alamat yang sama. <b>Off by one</b>: memesan <code>n</code> elemen tetapi menulis elemen ke-<code>n</code>. Semua ini ditemukan dengan <code>gcc -fsanitize=address -g</code> atau <code>valgrind --leak-check=full ./program</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda stack dan heap?\"</b> dan <b>\"Bagaimana Anda menemukan memory leak?\"</b> Sebutkan AddressSanitizer dan Valgrind dengan yakin; itu menunjukkan kebiasaan kerja yang profesional."
+  ],
+  "cara": [
+   {
+    "t": "malloc, cek NULL, dan free",
+    "d": "Jumlah hari baru diketahui saat program berjalan.",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n = 5;\n    int *penjualan = malloc(n * sizeof *penjualan);\n    if (penjualan == NULL) {\n        printf(\"Memori tidak cukup\\n\");\n        return 1;\n    }\n\n    for (int i = 0; i < n; i++) penjualan[i] = 100 + i * 15;\n\n    int total = 0;\n    for (int i = 0; i < n; i++) total += penjualan[i];\n    printf(\"Total %d hari: %d cup\\n\", n, total);\n\n    free(penjualan);\n    penjualan = NULL;\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Array yang tumbuh dengan realloc",
+    "d": "Kapasitas digandakan setiap kali penuh, pola yang dipakai banyak pustaka.",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int kapasitas = 2, jumlah = 0;\n    int *data = malloc(kapasitas * sizeof *data);\n    if (!data) return 1;\n\n    int masuk[] = {45000, 82000, 150000, 99000, 61000};\n    for (int i = 0; i < 5; i++) {\n        if (jumlah == kapasitas) {\n            int baru = kapasitas * 2;\n            int *tmp = realloc(data, baru * sizeof *data);\n            if (!tmp) { free(data); return 1; }   // data lama tetap aman jika gagal\n            data = tmp;\n            kapasitas = baru;\n            printf(\"kapasitas naik menjadi %d\\n\", kapasitas);\n        }\n        data[jumlah++] = masuk[i];\n    }\n    printf(\"tersimpan %d transaksi, terakhir Rp%d\\n\", jumlah, data[jumlah - 1]);\n    free(data);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Struct di heap dan fungsi pembersih",
+    "d": null,
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    char nama[20];\n    int *nilai;\n    int n;\n} Siswa;\n\nSiswa *buat_siswa(const char *nama, int n) {\n    Siswa *s = malloc(sizeof *s);\n    if (!s) return NULL;\n    s->nilai = calloc(n, sizeof *s->nilai);    // diisi 0\n    if (!s->nilai) { free(s); return NULL; }\n    snprintf(s->nama, sizeof s->nama, \"%s\", nama);\n    s->n = n;\n    return s;\n}\n\nvoid hapus_siswa(Siswa *s) {\n    if (!s) return;\n    free(s->nilai);       // bebaskan bagian dalam dulu\n    free(s);\n}\n\nint main(void) {\n    Siswa *ayu = buat_siswa(\"Ayu\", 3);\n    if (!ayu) return 1;\n    ayu->nilai[0] = 88; ayu->nilai[1] = 79;\n    printf(\"%s: %d, %d, %d\\n\", ayu->nama, ayu->nilai[0], ayu->nilai[1], ayu->nilai[2]);\n    hapus_siswa(ayu);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Menangkap kesalahan memori dengan AddressSanitizer",
+    "d": null,
+    "code": "gcc -std=c17 -Wall -Wextra -g -fsanitize=address program.c -o program\n./program\n# contoh laporan jika ada leak:\n#   ERROR: LeakSanitizer: detected memory leaks\n#   Direct leak of 20 byte(s) ... allocated by ... program.c:6\n\nvalgrind --leak-check=full ./program     # alternatif di Linux",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi memori dinamis",
+    "h": [
+     "Fungsi",
+     "Gunanya",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "<code>malloc(ukuran)</code>",
+      "pesan blok memori",
+      "isi acak, cek NULL"
+     ],
+     [
+      "<code>calloc(n, ukuran)</code>",
+      "pesan dan isi nol",
+      "cocok untuk array"
+     ],
+     [
+      "<code>realloc(p, ukuran)</code>",
+      "ubah ukuran blok",
+      "tampung hasil di pointer sementara"
+     ],
+     [
+      "<code>free(p)</code>",
+      "kembalikan memori",
+      "lalu isi <code>p = NULL</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>fopen</code> meminta sistem operasi membuka berkas dan mengembalikan <code>FILE *</code>, sebuah struct berisi posisi baca-tulis dan <b>buffer</b>. <code>fprintf</code> tidak langsung menulis ke disk; data dikumpulkan di buffer lalu ditulis sekaligus, karena menulis ke disk lambat. <code>fclose</code> (atau <code>fflush</code>) memastikan sisa buffer tertulis. Jika program crash sebelum <code>fclose</code>, baris terakhir bisa hilang.",
+   "<code>fgets(buf, ukuran, f)</code> membaca satu baris sampai <code>\\n</code> atau sampai buffer penuh, lalu mengembalikan <code>NULL</code> di akhir berkas. Karakter <code>\\n</code> ikut tersimpan di buffer.",
+   "### Praktik terbaik di industri",
+   "Selalu periksa hasil <code>fopen</code>, dan tampilkan alasannya dengan <code>perror(\"log_suhu.csv\")</code>. Baca per baris dengan <code>fgets</code> lalu urai dengan <code>sscanf</code> atau <code>strtok</code>, bukan <code>fscanf</code> langsung, agar baris rusak bisa dilewati tanpa merusak baris berikutnya. Tulis baris judul di CSV dan pakai pemisah titik untuk desimal agar mudah dibaca alat lain. Untuk log perangkat, mode <code>\"a\"</code> menambah tanpa menghapus data lama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Berkas kosong karena <code>fclose</code> lupa dipanggil atau program keluar lebih awal. Membuka dengan <code>\"w\"</code> padahal ingin menambah, sehingga data lama terhapus. <code>fopen</code> gagal karena program dijalankan dari folder lain (path relatif dihitung dari folder kerja, bukan folder berkas <code>.c</code>). Baris terakhir terbaca dua kali karena memakai <code>while (!feof(f))</code>; pakai <code>while (fgets(...) != NULL)</code>.",
+   "### Catatan mentor",
+   "Membaca dan menulis CSV adalah tugas nyata di embedded (log sensor) dan alat internal. Di portofolio, tunjukkan program yang membaca CSV, menghitung ringkasan, dan menangani baris rusak dengan pesan yang jelas."
+  ],
+  "cara": [
+   {
+    "t": "Menulis log CSV",
+    "d": null,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"log_suhu.csv\", \"w\");\n    if (f == NULL) {\n        perror(\"log_suhu.csv\");\n        return 1;\n    }\n    fprintf(f, \"jam,suhu\\n\");\n    int jam[] = {8, 12, 16, 20};\n    double suhu[] = {27.5, 31.2, 30.4, 28.1};\n    for (int i = 0; i < 4; i++) {\n        fprintf(f, \"%02d:00,%.1f\\n\", jam[i], suhu[i]);\n    }\n    fclose(f);\n    printf(\"4 baris ditulis ke log_suhu.csv\\n\");\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Membaca CSV per baris dan menghitung ringkasan",
+    "d": "Program menulis contoh berkas lalu membacanya; baris rusak dilewati.",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"penjualan.csv\", \"w\");\n    if (!f) { perror(\"tulis\"); return 1; }\n    fprintf(f, \"produk,qty,harga\\nKopi Gayo,3,85000\\nTeh Melati,x,22000\\nMadu Hutan,2,95000\\n\");\n    fclose(f);\n\n    f = fopen(\"penjualan.csv\", \"r\");\n    if (!f) { perror(\"baca\"); return 1; }\n\n    char baris[128], nama[40];\n    int qty, harga, no = 0;\n    long long total = 0;\n    fgets(baris, sizeof baris, f);                       // lewati judul\n    while (fgets(baris, sizeof baris, f) != NULL) {\n        no++;\n        if (sscanf(baris, \"%39[^,],%d,%d\", nama, &qty, &harga) != 3) {\n            printf(\"baris %d rusak, dilewati\\n\", no);\n            continue;\n        }\n        total += (long long)qty * harga;\n        printf(\"%-12s %d x %d\\n\", nama, qty, harga);\n    }\n    fclose(f);\n    printf(\"Total: Rp%lld\\n\", total);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Menambah data dengan mode a",
+    "d": "Jalankan dua kali; jumlah baris bertambah, bukan diganti.",
+    "code": "#include <stdio.h>\n\nint hitung_baris(const char *nama_berkas) {\n    FILE *f = fopen(nama_berkas, \"r\");\n    if (!f) return 0;\n    int n = 0, c;\n    while ((c = fgetc(f)) != EOF) if (c == '\\n') n++;\n    fclose(f);\n    return n;\n}\n\nint main(void) {\n    FILE *f = fopen(\"absen.txt\", \"a\");\n    if (!f) { perror(\"absen.txt\"); return 1; }\n    fprintf(f, \"Rina hadir\\n\");\n    fclose(f);\n    printf(\"absen.txt sekarang berisi %d baris\\n\", hitung_baris(\"absen.txt\"));\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Mode fopen",
+    "h": [
+     "Mode",
+     "Fungsi",
+     "Jika berkas tidak ada"
+    ],
+    "r": [
+     [
+      "<code>\"r\"</code>",
+      "baca",
+      "gagal, hasil NULL"
+     ],
+     [
+      "<code>\"w\"</code>",
+      "tulis, isi lama dihapus",
+      "dibuat"
+     ],
+     [
+      "<code>\"a\"</code>",
+      "tambah di akhir",
+      "dibuat"
+     ],
+     [
+      "<code>\"r+\"</code>",
+      "baca dan tulis",
+      "gagal"
+     ],
+     [
+      "<code>\"rb\"</code> / <code>\"wb\"</code>",
+      "mode biner (gambar, data mentah)",
+      "seperti r / w"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap berkas <code>.c</code> dikompilasi terpisah menjadi berkas objek <code>.o</code> (*translation unit*). Header <code>.h</code> hanya berisi janji (prototipe, typedef, konstanta) yang disalin oleh <code>#include</code> ke setiap berkas yang membutuhkan. Linker lalu mencocokkan setiap pemanggilan fungsi dengan isinya di salah satu berkas objek. Make membandingkan waktu ubah berkas: target dibangun ulang hanya jika salah satu prasyaratnya lebih baru.",
+   "Include guard (<code>#ifndef KASIR_H / #define KASIR_H / ... / #endif</code>) mencegah isi header disalin dua kali ke berkas yang sama, yang akan menyebabkan galat *redefinition*.",
+   "### Praktik terbaik di industri",
+   "Satu modul satu pasang berkas: <code>kasir.h</code> (antarmuka publik) dan <code>kasir.c</code> (implementasi). Fungsi pembantu yang tidak perlu dilihat modul lain diberi <code>static</code> di <code>.c</code>. Struktur folder umum: <code>include/</code>, <code>src/</code>, <code>tests/</code>, dan <code>build/</code> yang tidak di-commit. Proyek lintas platform memakai <b>CMake</b>; banyak IDE (CLion, VS Code) membacanya langsung.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>undefined reference to 'total_belanja'</code> berarti berkas <code>.c</code> berisi fungsi itu tidak ikut dikompilasi atau di-link. <code>multiple definition</code> berarti isi fungsi (bukan hanya prototipe) ditulis di header lalu di-include di dua berkas. Makefile gagal dengan *missing separator* karena baris perintah diawali spasi, padahal harus TAB. Jalankan <code>make -n</code> untuk melihat perintah tanpa menjalankannya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa isi berkas header dan apa isi berkas .c?\"</b> dan <b>\"Untuk apa include guard?\"</b> Repositori portofolio dengan struktur folder rapi, Makefile, dan README cara build langsung terlihat profesional."
+  ],
+  "cara": [
+   {
+    "t": "Header dengan include guard",
+    "d": null,
+    "code": "// kasir.h\n#ifndef KASIR_H\n#define KASIR_H\n\ntypedef struct {\n    char nama[20];\n    int harga;\n    int qty;\n} Item;\n\nlong long total_belanja(const Item item[], int n);\nlong long hitung_ppn(long long subtotal);\n\n#endif",
+    "lang": "c"
+   },
+   {
+    "t": "Implementasi dan program utama",
+    "d": null,
+    "code": "// kasir.c\n#include \"kasir.h\"\n\nstatic const int PPN_PERSEN = 11;      // hanya terlihat di berkas ini\n\nlong long total_belanja(const Item item[], int n) {\n    long long t = 0;\n    for (int i = 0; i < n; i++) t += (long long)item[i].harga * item[i].qty;\n    return t;\n}\n\nlong long hitung_ppn(long long subtotal) {\n    return subtotal * PPN_PERSEN / 100;\n}\n\n// main.c\n#include <stdio.h>\n#include \"kasir.h\"\n\nint main(void) {\n    Item belanja[] = {{\"Kopi Gayo\", 85000, 2}, {\"Teh Melati\", 22000, 3}};\n    long long sub = total_belanja(belanja, 2);\n    printf(\"Subtotal Rp%lld, PPN Rp%lld, total Rp%lld\\n\", sub, hitung_ppn(sub), sub + hitung_ppn(sub));\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Makefile dengan target build, test, dan clean",
+    "d": "Baris perintah di bawah target wajib diawali TAB.",
+    "code": "CC      = gcc\nCFLAGS  = -std=c17 -Wall -Wextra -g\nOBJ     = main.o kasir.o\n\nkasir: $(OBJ)\n\t$(CC) $(CFLAGS) -o $@ $(OBJ)\n\n%.o: %.c kasir.h\n\t$(CC) $(CFLAGS) -c $< -o $@\n\ntest: tes_kasir.c kasir.c kasir.h\n\t$(CC) $(CFLAGS) -fsanitize=address -o tes_kasir tes_kasir.c kasir.c\n\t./tes_kasir\n\nclean:\n\trm -f *.o kasir tes_kasir\n\n.PHONY: test clean\n\n# pemakaian:\n#   make          → bangun kasir\n#   make test     → jalankan tes\n#   make clean    → hapus hasil build",
+    "lang": "makefile"
+   },
+   {
+    "t": "CMake untuk lintas platform",
+    "d": null,
+    "code": "# CMakeLists.txt\ncmake_minimum_required(VERSION 3.16)\nproject(kasir C)\nset(CMAKE_C_STANDARD 17)\nadd_compile_options(-Wall -Wextra)\nadd_executable(kasir main.c kasir.c)\n\n# terminal:\n#   cmake -S . -B build\n#   cmake --build build\n#   ./build/kasir",
+    "lang": "cmake"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi header lawan berkas .c",
+    "h": [
+     "Taruh di .h",
+     "Taruh di .c"
+    ],
+    "r": [
+     [
+      "prototipe fungsi publik",
+      "isi fungsi"
+     ],
+     [
+      "<code>typedef struct</code>",
+      "fungsi pembantu <code>static</code>"
+     ],
+     [
+      "konstanta <code>#define</code>",
+      "variabel global (jika terpaksa)"
+     ],
+     [
+      "include guard",
+      "<code>#include</code> header sendiri dan pustaka"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>assert(kondisi)</code> adalah makro: jika kondisi bernilai 0, program mencetak berkas, baris, dan teks kondisi lalu berhenti. Jika dikompilasi dengan <code>-DNDEBUG</code>, semua assert dihapus, sehingga assert hanya untuk memeriksa asumsi programmer, bukan untuk validasi input pengguna. gdb menjalankan program di bawah kendalinya: breakpoint menghentikan program di baris tertentu, lalu kita bisa melihat variabel, melangkah baris demi baris, dan melihat urutan pemanggilan fungsi (*backtrace*).",
+   "### Praktik terbaik di industri",
+   "Pisahkan logika murni (perhitungan) dari input-output agar mudah diuji. Tulis tes untuk kasus normal, kasus tepi (array kosong, nilai nol, nilai maksimum), dan kasus salah. Proyek tim memakai framework seperti <b>Unity</b> (populer di embedded), <b>CMocka</b>, atau <b>Check</b>, dan menjalankan tes otomatis di CI. Untuk crash, kompilasi dengan <code>-g -fsanitize=address,undefined</code> dulu; laporannya sering langsung menunjuk baris penyebab.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>assert</code> untuk mengecek input pengguna, lalu validasi hilang saat build rilis dengan <code>-DNDEBUG</code>. Men-debug dengan menambah <code>printf</code> di mana-mana lalu lupa menghapusnya; gdb lebih rapi. Breakpoint tidak berhenti karena program dikompilasi tanpa <code>-g</code> atau dengan optimasi tinggi. Tes lulus di komputer sendiri tetapi gagal di CI karena memakai variabel yang tidak diinisialisasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Anda men-debug segmentation fault?\"</b> Jawaban yang baik berurutan: reproduksi, kompilasi ulang dengan <code>-g</code> dan sanitizer, jalankan di gdb, lihat <code>bt</code> (backtrace), periksa variabel di frame yang crash, lalu tulis tes agar bug tidak kembali."
+  ],
+  "cara": [
+   {
+    "t": "Unit test sederhana dengan assert",
+    "d": null,
+    "code": "#include <assert.h>\n#include <stdio.h>\n\nint total_belanja(const int harga[], int n) {\n    int t = 0;\n    for (int i = 0; i < n; i++) t += harga[i];\n    return t;\n}\n\nint diskon_member(int total) {\n    if (total >= 200000) return total / 10;   // 10% untuk belanja >= 200 ribu\n    return 0;\n}\n\nint main(void) {\n    int a[] = {10000, 25000, 5000};\n    assert(total_belanja(a, 3) == 40000);\n    assert(total_belanja(a, 0) == 0);           // kasus tepi: kosong\n    assert(diskon_member(199999) == 0);         // tepat di bawah batas\n    assert(diskon_member(200000) == 20000);     // tepat di batas\n    printf(\"Semua tes lulus\\n\");\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Tes yang melaporkan semua kegagalan",
+    "d": "Tidak berhenti di kegagalan pertama, seperti framework tes sungguhan.",
+    "code": "#include <stdio.h>\n\nstatic int gagal = 0, jalan = 0;\n\n#define CEK(kondisi) do { jalan++; if (!(kondisi)) { gagal++; \\\n    printf(\"GAGAL baris %d: %s\\n\", __LINE__, #kondisi); } } while (0)\n\nint ongkir(int berat_gram) {\n    if (berat_gram <= 0) return -1;\n    int kg = (berat_gram + 999) / 1000;     // dibulatkan ke atas per kg\n    return kg * 9000;\n}\n\nint main(void) {\n    CEK(ongkir(500) == 9000);\n    CEK(ongkir(1000) == 9000);\n    CEK(ongkir(1001) == 18000);\n    CEK(ongkir(0) == -1);\n    printf(\"%d dari %d tes lulus\\n\", jalan - gagal, jalan);\n    return gagal ? 1 : 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Sesi gdb dasar",
+    "d": null,
+    "code": "gcc -std=c17 -Wall -g kasir.c -o kasir\ngdb ./kasir\n(gdb) break total_belanja        # berhenti saat fungsi dipanggil\n(gdb) run\n(gdb) next                       # jalankan satu baris\n(gdb) print t                    # lihat isi variabel\n(gdb) print harga[0]@n           # lihat n elemen array\n(gdb) bt                         # urutan pemanggilan fungsi\n(gdb) continue\n(gdb) quit",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah gdb yang paling sering dipakai",
+    "h": [
+     "Perintah",
+     "Singkat",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "<code>break nama</code> / <code>break 12</code>",
+      "<code>b</code>",
+      "pasang breakpoint di fungsi atau baris"
+     ],
+     [
+      "<code>run</code>",
+      "<code>r</code>",
+      "jalankan program"
+     ],
+     [
+      "<code>next</code> / <code>step</code>",
+      "<code>n</code> / <code>s</code>",
+      "baris berikutnya / masuk ke fungsi"
+     ],
+     [
+      "<code>print x</code>",
+      "<code>p</code>",
+      "tampilkan nilai"
+     ],
+     [
+      "<code>bt</code>",
+      "",
+      "backtrace saat crash"
+     ],
+     [
+      "<code>continue</code>",
+      "<code>c</code>",
+      "lanjut sampai breakpoint berikutnya"
+     ]
+    ]
+   }
+  ]
+ },
+ "c-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di mikrokontroler, perangkat keras dikendalikan lewat <b>register</b>: alamat memori khusus yang setiap bitnya terhubung ke sesuatu, misalnya pin LED. Menyalakan satu LED berarti mengubah satu bit tanpa mengganggu bit lain, sehingga dipakai operasi bit: <code>port |= MASK</code> menyalakan, <code>port &amp;= ~MASK</code> mematikan, <code>port ^= MASK</code> membalik, dan <code>(port &amp; MASK) != 0</code> membaca. <code>1u &lt;&lt; n</code> membuat mask dengan bit ke-n bernilai 1.",
+   "Variabel register ditandai <code>volatile</code> agar compiler tidak mengoptimasi pembacaan berulang, karena nilainya bisa berubah oleh perangkat keras kapan saja.",
+   "### Praktik terbaik di industri",
+   "Pakai tipe berukuran pasti dari <code>&lt;stdint.h&gt;</code> (<code>uint8_t</code>, <code>uint16_t</code>, <code>uint32_t</code>) untuk data perangkat keras dan protokol. Beri nama mask dengan <code>#define</code> atau <code>enum</code>, bukan angka ajaib. Banyak perusahaan otomotif mengikuti aturan <b>MISRA C</b> (misalnya tanpa <code>malloc</code> setelah inisialisasi, semua <code>switch</code> punya <code>default</code>). Uji logika di PC dulu (seperti contoh ini) sebelum dipasang ke perangkat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>port = LED_HIJAU</code> sehingga semua bit lain mati; pakai <code>|=</code>. Menggeser <code>1 &lt;&lt; 31</code> dengan <code>int</code> bertanda menghasilkan perilaku tidak terdefinisi; pakai <code>1u</code>. Lupa <code>volatile</code> sehingga program optimasi membaca register sekali saja. Overflow <code>uint8_t</code> (255 + 1 = 0) saat menghitung tanpa sadar.",
+   "### Catatan mentor",
+   "Lowongan Embedded/Firmware Engineer sering menanyakan operasi bit, <code>volatile</code>, interrupt, dan perbedaan stack/heap. Proyek portofolio yang kuat: ESP32 atau Arduino yang membaca sensor suhu, menyimpan log, dan mengirim data lewat Wi-Fi, lengkap dengan kode di GitHub dan video singkat."
+  ],
+  "cara": [
+   {
+    "t": "Menyalakan, mematikan, dan membalik bit",
+    "d": null,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\n#define LED_MERAH  (1u << 0)\n#define LED_HIJAU  (1u << 1)\n#define BUZZER     (1u << 2)\n\nvoid tampil(const char *aksi, uint8_t port) {\n    printf(\"%-18s PORT = \", aksi);\n    for (int i = 7; i >= 0; i--) printf(\"%u\", (port >> i) & 1u);\n    printf(\"\\n\");\n}\n\nint main(void) {\n    uint8_t port = 0;\n    port |= LED_HIJAU;              tampil(\"hijau nyala\", port);\n    port |= BUZZER;                 tampil(\"buzzer nyala\", port);\n    port &= (uint8_t)~BUZZER;       tampil(\"buzzer mati\", port);\n    port ^= LED_MERAH;              tampil(\"merah dibalik\", port);\n    printf(\"hijau menyala? %s\\n\", (port & LED_HIJAU) ? \"ya\" : \"tidak\");\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Mengemas data sensor ke dalam byte",
+    "d": "Suhu dan kelembapan dikirim dalam 3 byte untuk menghemat bandwidth.",
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int16_t suhu_x10 = 287;          // 28,7 derajat disimpan sebagai 287\n    uint8_t lembap = 65;             // 65 persen\n\n    uint8_t paket[3];\n    paket[0] = (uint8_t)(suhu_x10 >> 8);     // byte tinggi\n    paket[1] = (uint8_t)(suhu_x10 & 0xFF);   // byte rendah\n    paket[2] = lembap;\n    printf(\"paket: %02X %02X %02X\\n\", paket[0], paket[1], paket[2]);\n\n    int16_t suhu_terima = (int16_t)((paket[0] << 8) | paket[1]);\n    printf(\"diterima: suhu %.1f C, lembap %u%%\\n\", suhu_terima / 10.0, paket[2]);\n    return 0;\n}",
+    "lang": "c"
+   },
+   {
+    "t": "Mesin keadaan untuk lampu lalu lintas",
+    "d": "Pola state machine sangat umum di firmware.",
+    "code": "#include <stdio.h>\n\ntypedef enum { MERAH, HIJAU, KUNING } Lampu;\n\nLampu berikutnya(Lampu s) {\n    switch (s) {\n        case MERAH:  return HIJAU;\n        case HIJAU:  return KUNING;\n        case KUNING: return MERAH;\n        default:     return MERAH;\n    }\n}\n\nint main(void) {\n    const char *nama[] = {\"MERAH\", \"HIJAU\", \"KUNING\"};\n    const int detik[] = {30, 25, 5};\n    Lampu s = MERAH;\n    for (int langkah = 0; langkah < 5; langkah++) {\n        printf(\"%-6s selama %2d detik\\n\", nama[s], detik[s]);\n        s = berikutnya(s);\n    }\n    return 0;\n}",
+    "lang": "c"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operasi bit di firmware",
+    "h": [
+     "Tujuan",
+     "Kode"
+    ],
+    "r": [
+     [
+      "nyalakan bit",
+      "<code>port |= MASK;</code>"
+     ],
+     [
+      "matikan bit",
+      "<code>port &amp;= ~MASK;</code>"
+     ],
+     [
+      "balik bit",
+      "<code>port ^= MASK;</code>"
+     ],
+     [
+      "baca bit",
+      "<code>(port &amp; MASK) != 0</code>"
+     ],
+     [
+      "buat mask bit ke-n",
+      "<code>(1u &lt;&lt; n)</code>"
+     ],
+     [
+      "ambil byte rendah",
+      "<code>x &amp; 0xFF</code>"
+     ]
+    ]
+   }
+  ]
+ }
+}
