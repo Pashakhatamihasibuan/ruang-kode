@@ -1,0 +1,1834 @@
+{
+ "slm-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Layar ponsel punya kepadatan piksel berbeda: ponsel murah mungkin 2 piksel fisik per dp, ponsel flagship 3 atau lebih. Sistem operasi mengalikan setiap ukuran dp dengan rasio itu (<code>devicePixelRatio</code>), sehingga tombol 48 dp terlihat sama besar di semua ponsel. Figma bekerja di satuan logis yang sama, jadi angka di Dev Mode bisa langsung dipakai. Teks memakai sp, yaitu dp yang ikut dikali skala huruf pilihan pengguna di pengaturan.",
+   "Inset sistem (status bar, notch, gesture bar, keyboard) dilaporkan oleh sistem ke aplikasi sebagai jarak di setiap sisi. <code>SafeArea</code> dan <code>innerPadding</code> membaca jarak itu dan memberi padding otomatis.",
+   "### Praktik terbaik di industri",
+   "Sebelum menulis kode, minta atau buat catatan spesifikasi: ukuran frame yang dipakai, token warna dan teks, komponen yang dipakai ulang, dan state yang tidak digambar (error, kosong, memuat). Pakai Dev Mode Figma untuk membaca jarak, bukan mengira-ngira dengan mata. Selalu tanyakan perilaku yang tidak terlihat di gambar statis: apa yang terjadi saat teks panjang, saat keyboard muncul, dan saat layar diputar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengonversi px Figma ke dp dengan rumus kepadatan padahal frame sudah dalam satuan logis. Konten tertutup status bar karena lupa SafeArea, terutama setelah Android 15 yang edge-to-edge. Ikon 24 dp tanpa area sentuh 48 dp sehingga sulit ditekan. Untuk memeriksa, aktifkan \"Show layout bounds\" di Opsi Pengembang Android atau Widget Inspector di Flutter.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda dp dan sp?\"</b> Jawab: dp adalah satuan ukuran yang tidak bergantung kepadatan layar, sedangkan sp sama seperti dp tetapi ikut berubah sesuai ukuran huruf yang dipilih pengguna, jadi sp hanya untuk teks."
+  ],
+  "cara": [
+   {
+    "t": "Membaca spesifikasi satu blok dari Dev Mode",
+    "d": null,
+    "code": "Blok: Kartu saldo\n  Frame        : 360 × 800 (Android)\n  Ukuran       : lebar fill (312), tinggi hug\n  Padding      : 20 semua sisi\n  Radius       : 16\n  Warna latar  : primaryContainer\n  Isi          : label (labelMedium), nilai (headlineSmall, w600), 2 tombol ikon\n  Jarak isi    : 8 antar teks, 16 sebelum tombol\n  Tidak terlihat: nilai sangat besar? -> turunkan ukuran atau singkat (Rp1,2 jt)",
+    "lang": "text"
+   },
+   {
+    "t": "Safe area dan target sentuh di Flutter",
+    "d": null,
+    "code": "class LayarBeranda extends StatelessWidget {\n  const LayarBeranda({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      body: SafeArea( // jauhkan dari status bar, notch, gesture bar\n        child: Padding(\n          padding: const EdgeInsets.symmetric(horizontal: 24),\n          child: Row(\n            children: [\n              const Expanded(child: Text('Halo, Rina')),\n              IconButton( // ikon 24, area sentuh 48 × 48 bawaan\n                onPressed: () {},\n                icon: const Icon(Icons.notifications_outlined),\n                tooltip: 'Notifikasi',\n              ),\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Daftar periksa inset dan target sentuh",
+    "d": null,
+    "code": "[ ] Konten penting tidak berada di bawah status bar atau notch\n[ ] Tombol bawah tidak tertutup gesture bar\n[ ] Form tetap terlihat saat keyboard muncul\n[ ] Semua ikon yang bisa ditekan punya area 48 × 48 dp (iOS 44 pt)\n[ ] Jarak antar target sentuh minimal 8 dp\n[ ] Uji di layar 320 dp dan skala huruf 1,3×",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ukuran frame yang sering dipakai",
+    "h": [
+     "Frame",
+     "Ukuran (dp/pt)",
+     "Platform"
+    ],
+    "r": [
+     [
+      "Android kecil",
+      "360 × 800",
+      "Android"
+     ],
+     [
+      "Pixel 7",
+      "412 × 915",
+      "Android"
+     ],
+     [
+      "iPhone 15/16",
+      "393 × 852",
+      "iOS"
+     ],
+     [
+      "Ponsel kecil untuk uji",
+      "320 × 640",
+      "Keduanya"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "SVG adalah gambar vektor: berisi perintah menggambar garis dan kurva, sehingga tajam di ukuran berapa pun. Android mengubah SVG menjadi VectorDrawable XML saat diimpor, sedangkan Flutter memakai flutter_svg yang membaca dan menggambar SVG saat aplikasi berjalan. Gambar raster (PNG, JPG, WebP) punya jumlah piksel tetap, jadi Flutter memilih file dari folder <code>2.0x</code> atau <code>3.0x</code> sesuai kepadatan layar, dan Android memilih dari folder <code>drawable-xxhdpi</code> dan sejenisnya.",
+   "### Praktik terbaik di industri",
+   "Ikon selalu vektor; foto selalu raster dalam WebP agar kecil. Beri nama file dengan awalan jenis dan huruf kecil: <code>ic_cart.svg</code>, <code>img_hero.webp</code>. Sebelum ekspor, minta desainer meratakan (flatten) ikon dan menghapus efek yang tidak didukung SVG seperti blur. Pakai Material Symbols atau Cupertino Icons bila ikon sudah tersedia, agar tidak menambah ukuran aplikasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Aset tidak muncul karena folder belum didaftarkan di <code>pubspec.yaml</code> atau indentasinya salah. SVG tampil hitam karena memakai fitur yang tidak didukung (mask, filter); ekspor ulang dengan outline stroke. Gambar buram karena hanya menyediakan 1x. Setelah menambah aset, lakukan hot restart atau <code>flutter run</code> ulang, bukan hot reload.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai SVG dan kapan PNG/WebP?\"</b> Jawab: SVG untuk ikon dan ilustrasi garis yang harus tajam di semua ukuran dan bisa diwarnai ulang; WebP atau PNG untuk foto dan gambar dengan banyak gradasi."
+  ],
+  "cara": [
+   {
+    "t": "Struktur aset dan pubspec",
+    "d": null,
+    "code": "# pubspec.yaml\ndependencies:\n  flutter_svg: ^2.0.10\n\nflutter:\n  assets:\n    - assets/icons/\n    - assets/images/\n\n# assets/\n#   icons/ic_cart.svg\n#   images/img_hero.webp        <- 1x\n#   images/2.0x/img_hero.webp   <- 2x\n#   images/3.0x/img_hero.webp   <- 3x",
+    "lang": "yaml"
+   },
+   {
+    "t": "Menampilkan ikon SVG dan gambar di Flutter",
+    "d": null,
+    "code": "Widget ikonKeranjang(BuildContext context) => SvgPicture.asset(\n      'assets/icons/ic_cart.svg',\n      width: 24,\n      height: 24,\n      colorFilter: ColorFilter.mode(\n        Theme.of(context).colorScheme.onSurface, // warna ikut tema\n        BlendMode.srcIn,\n      ),\n      semanticsLabel: 'Keranjang',\n    );\n\n// Flutter memilih 1x/2x/3x sendiri sesuai layar\nconst hero = Image(image: AssetImage('assets/images/img_hero.webp'));",
+    "lang": "dart"
+   },
+   {
+    "t": "Hasil impor SVG menjadi VectorDrawable Android",
+    "d": null,
+    "code": "<!-- res/drawable/ic_cart.xml (dibuat Resource Manager -> Vector Asset) -->\n<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:width=\"24dp\"\n    android:height=\"24dp\"\n    android:viewportWidth=\"24\"\n    android:viewportHeight=\"24\">\n  <path\n      android:fillColor=\"#FF000000\"\n      android:pathData=\"M7,18c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM17,18c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM7.2,14.6L8.1,13h7.4c0.8,0 1.4,-0.4 1.7,-1l3.9,-7H5.2l-0.9,-2H1v2h2l3.6,7.6L5.2,14c-0.1,0.3 -0.2,0.6 -0.2,1 0,1.1 0.9,2 2,2h12v-2H7.4c-0.1,0 -0.2,-0.1 -0.2,-0.2z\"/>\n</vector>",
+    "lang": "xml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Format aset",
+    "h": [
+     "Jenis",
+     "Format",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Ikon",
+      "SVG / VectorDrawable",
+      "Bisa diwarnai lewat tema"
+     ],
+     [
+      "Foto produk",
+      "WebP",
+      "Lebih kecil dari PNG/JPG"
+     ],
+     [
+      "Ilustrasi datar",
+      "SVG",
+      "Hindari blur dan mask"
+     ],
+     [
+      "Ikon aplikasi",
+      "PNG adaptif",
+      "Buat dengan flutter_launcher_icons atau Image Asset Studio"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tema adalah objek yang diletakkan di puncak pohon tampilan. Di Flutter, <code>MaterialApp(theme: ...)</code> menyimpan <code>ThemeData</code>, dan setiap widget Material membacanya lewat <code>Theme.of(context)</code>. Di Compose, <code>MaterialTheme</code> menyediakan <code>colorScheme</code>, <code>typography</code>, dan <code>shapes</code> lewat CompositionLocal. Saat tema berganti (misalnya ke mode gelap), semua widget yang membacanya otomatis digambar ulang dengan nilai baru.",
+   "Token yang tidak punya tempat di Material (misalnya warna sukses atau jarak khusus merek) bisa ditambahkan lewat <code>ThemeExtension</code> di Flutter atau CompositionLocal sendiri di Compose.",
+   "### Praktik terbaik di industri",
+   "Satu sumber token: ekspor <code>tokens.json</code> dari Figma (Variables atau Tokens Studio), lalu ubah menjadi kode tema, bila perlu dengan skrip. Beri nama sesuai peran (primary, surface, onSurface), bukan warnanya (cokelat). Simpan tinggi baris sebagai rasio (<code>height: 32 / 24</code>) agar sama dengan Figma. Siapkan skema terang dan gelap sejak awal.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>Color(0xFF...)</code> langsung di widget sehingga mode gelap rusak. Mengira <code>fontSize</code> di Flutter otomatis sp; Flutter memang sudah mengalikan dengan skala teks, jadi jangan dikalikan lagi. Tinggi teks berbeda dari Figma karena <code>height</code> tidak diatur. Periksa dengan Widget Inspector: klik teks dan lihat style yang benar-benar dipakai.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menambah warna kustom seperti 'sukses' ke tema Flutter?\"</b> Jawab: buat class turunan <code>ThemeExtension</code>, daftarkan di <code>ThemeData.extensions</code>, lalu baca dengan <code>Theme.of(context).extension&lt;NamaClass&gt;()</code>."
+  ],
+  "cara": [
+   {
+    "t": "Token Figma menjadi ThemeData",
+    "d": null,
+    "code": "// tokens.json (dari Figma)\n// color.primary = #6D4C41, text.headline = 24/32 w600, radius.md = 12\n\nfinal temaKopi = ThemeData(\n  colorScheme: ColorScheme.fromSeed(\n    seedColor: const Color(0xFF6D4C41),\n    primary: const Color(0xFF6D4C41),\n  ),\n  textTheme: const TextTheme(\n    headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, height: 32 / 24),\n    bodyMedium: TextStyle(fontSize: 14, height: 20 / 14),\n  ),\n  inputDecorationTheme: InputDecorationTheme(\n    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),\n  ),\n);",
+    "lang": "dart"
+   },
+   {
+    "t": "Warna merek tambahan dengan ThemeExtension",
+    "d": null,
+    "code": "@immutable\nclass WarnaMerek extends ThemeExtension<WarnaMerek> {\n  const WarnaMerek({required this.sukses, required this.peringatan});\n  final Color sukses;\n  final Color peringatan;\n\n  @override\n  WarnaMerek copyWith({Color? sukses, Color? peringatan}) =>\n      WarnaMerek(sukses: sukses ?? this.sukses, peringatan: peringatan ?? this.peringatan);\n\n  @override\n  WarnaMerek lerp(WarnaMerek? lain, double t) => lain == null\n      ? this\n      : WarnaMerek(\n          sukses: Color.lerp(sukses, lain.sukses, t)!,\n          peringatan: Color.lerp(peringatan, lain.peringatan, t)!,\n        );\n}\n\n// daftarkan: ThemeData(extensions: const [WarnaMerek(sukses: Color(0xFF2E7D32), peringatan: Color(0xFFF9A825))])\n// pakai:     Theme.of(context).extension<WarnaMerek>()!.sukses",
+    "lang": "dart"
+   },
+   {
+    "t": "Skema gelap dari token yang sama",
+    "d": null,
+    "code": "final temaKopiGelap = ThemeData(\n  colorScheme: ColorScheme.fromSeed(\n    seedColor: const Color(0xFF6D4C41),\n    brightness: Brightness.dark, // palet gelap dihitung dari benih yang sama\n  ),\n  textTheme: temaKopi.textTheme,  // gaya teks tetap sama\n  inputDecorationTheme: temaKopi.inputDecorationTheme,\n);\n\n// MaterialApp(theme: temaKopi, darkTheme: temaKopiGelap, themeMode: ThemeMode.system)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Token ke tema",
+    "h": [
+     "Token Figma",
+     "Flutter",
+     "Compose"
+    ],
+    "r": [
+     [
+      "color/primary",
+      "colorScheme.primary",
+      "colorScheme.primary"
+     ],
+     [
+      "text/headline 24/32",
+      "TextStyle(fontSize: 24, height: 32/24)",
+      "TextStyle(24.sp, lineHeight = 32.sp)"
+     ],
+     [
+      "radius/md 12",
+      "BorderRadius.circular(12)",
+      "RoundedCornerShape(12.dp)"
+     ],
+     [
+      "color/success (kustom)",
+      "ThemeExtension",
+      "CompositionLocal sendiri"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Auto layout Figma dan Row/Column bekerja dengan logika yang sama: induk memberi batas ukuran, anak memilih ukuran di dalam batas itu, lalu induk menyusun posisinya. Hug contents berarti anak mengambil ukuran sekecil isinya. Fill container berarti anak mengambil sisa ruang, yang di Flutter dikerjakan oleh <code>Expanded</code> (berbagi sisa ruang berdasarkan <code>flex</code>) dan di Compose oleh <code>Modifier.weight</code>. Gap menjadi <code>spacing</code> atau <code>Arrangement.spacedBy</code>.",
+   "### Praktik terbaik di industri",
+   "Terjemahkan dari luar ke dalam: frame layar, lalu blok besar, lalu komponen. Satu frame auto layout di Figma biasanya menjadi satu Row atau Column. Pakai <code>spacing</code> (Flutter 3.27+) agar kode lebih bersih daripada menyisipkan SizedBox. Untuk daftar data, selalu pakai builder malas (<code>ListView.builder</code>, <code>LazyColumn</code>).",
+   "### Kesalahan umum dan cara men-debug",
+   "Teks panjang di dalam Row meluap ke kanan karena tidak dibungkus Expanded. ListView di dalam Column tanpa Expanded memicu error unbounded height. Alignment sumbu silang salah karena tertukar antara <code>mainAxisAlignment</code> dan <code>crossAxisAlignment</code>. Bandingkan pohon widget di Widget Inspector dengan panel Layers di Figma untuk menemukan frame yang terlewat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menerjemahkan 'fill container' di Figma ke Flutter?\"</b> Jawab: di sumbu utama pakai <code>Expanded</code>, di sumbu silang pakai <code>crossAxisAlignment: CrossAxisAlignment.stretch</code> atau lebar <code>double.infinity</code>."
+  ],
+  "cara": [
+   {
+    "t": "Satu kartu dari auto layout",
+    "d": null,
+    "code": "Figma: Kartu (horizontal, gap 12, padding 16, align center)\n├─ Avatar 48 × 48                  (fixed)\n├─ Teks (vertical, gap 4)          (fill container)\n│  ├─ Nama   titleMedium\n│  └─ Alamat bodySmall, max 1 baris\n└─ Ikon chevron 24                 (fixed)",
+    "lang": "text"
+   },
+   {
+    "t": "Kartu yang sama di Flutter",
+    "d": null,
+    "code": "Widget kartuToko() {\n  return Padding(\n    padding: const EdgeInsets.all(16),\n    child: Row(\n      spacing: 12,\n      children: [\n        const CircleAvatar(radius: 24, child: Icon(Icons.store)),\n        Expanded( // fill container\n          child: Column(\n            crossAxisAlignment: CrossAxisAlignment.start,\n            spacing: 4,\n            children: const [\n              Text('Kedai Kopi Nusa'),\n              Text('Jl. Merdeka No. 10, Bandung, Jawa Barat',\n                  maxLines: 1, overflow: TextOverflow.ellipsis),\n            ],\n          ),\n        ),\n        const Icon(Icons.chevron_right),\n      ],\n    ),\n  );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Elemen bertumpuk: foto dengan lencana diskon",
+    "d": null,
+    "code": "Widget fotoDenganLencana(String url) {\n  return Stack(\n    children: [\n      ClipRRect(\n        borderRadius: BorderRadius.circular(12),\n        child: Image.network(url, width: 160, height: 160, fit: BoxFit.cover),\n      ),\n      Positioned( // posisi absolut di dalam frame, seperti di Figma\n        top: 8,\n        left: 8,\n        child: Container(\n          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),\n          decoration: BoxDecoration(\n            color: Colors.red,\n            borderRadius: BorderRadius.circular(8),\n          ),\n          child: const Text('-20%', style: TextStyle(color: Colors.white)),\n        ),\n      ),\n    ],\n  );\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pengaturan ukuran Figma",
+    "h": [
+     "Figma",
+     "Flutter",
+     "Compose"
+    ],
+    "r": [
+     [
+      "Hug contents",
+      "Bawaan",
+      "Bawaan (wrapContent)"
+     ],
+     [
+      "Fixed 48",
+      "SizedBox(width: 48)",
+      "Modifier.size(48.dp)"
+     ],
+     [
+      "Fill (sumbu utama)",
+      "Expanded",
+      "Modifier.weight(1f)"
+     ],
+     [
+      "Fill (sumbu silang)",
+      "CrossAxisAlignment.stretch",
+      "Modifier.fillMaxWidth()"
+     ],
+     [
+      "Absolute position",
+      "Stack + Positioned",
+      "Box + Modifier.align / offset"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat keyboard muncul, sistem melaporkan tinggi keyboard sebagai inset bawah. <code>Scaffold</code> Flutter secara bawaan mengecilkan body sebesar itu (<code>resizeToAvoidBottomInset: true</code>), sehingga isi yang dibungkus <code>SingleChildScrollView</code> bisa digulir agar field yang sedang diisi tetap terlihat. <code>AutofillGroup</code> memberi tahu sistem bahwa field email dan sandi adalah satu formulir login, sehingga password manager bisa mengisinya dan menawarkan menyimpan sandi.",
+   "### Praktik terbaik di industri",
+   "Lengkapi semua atribut yang tidak terlihat di desain: <code>keyboardType</code>, <code>textInputAction</code> (Next lalu Done), <code>autofillHints</code>, dan tombol tampilkan sandi dengan tooltip. Tombol utama lebar penuh setinggi 48 dp. Batasi lebar form di tablet (misalnya maksimal 400) agar tidak melar. Pastikan urutan fokus logis dari atas ke bawah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Keyboard menutupi tombol Masuk karena isi tidak bisa digulir. Password manager tidak menawarkan isi otomatis karena <code>autofillHints</code> tidak diberi atau field tidak dibungkus <code>AutofillGroup</code>. Tombol tampilkan sandi tanpa label sehingga pembaca layar hanya menyebut \"tombol\". Uji di emulator dengan keyboard sungguhan dan TalkBack aktif.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang kamu periksa di layar login selain tampilannya?\"</b> Jawab: tipe keyboard, aksi tombol keyboard, autofill, tampil-sembunyi sandi, perilaku saat keyboard muncul, pesan error, keadaan memuat, dan aksesibilitas."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka layar login",
+    "d": null,
+    "code": "class LoginPage extends StatelessWidget {\n  const LoginPage({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final teks = Theme.of(context).textTheme;\n    return Scaffold(\n      body: SafeArea(\n        child: Center(\n          child: SingleChildScrollView( // bisa digulir saat keyboard muncul\n            padding: const EdgeInsets.all(24),\n            child: ConstrainedBox(\n              constraints: const BoxConstraints(maxWidth: 400),\n              child: Column(\n                crossAxisAlignment: CrossAxisAlignment.stretch,\n                children: [\n                  Text('Masuk', style: teks.headlineSmall),\n                  const SizedBox(height: 4),\n                  Text('Selamat datang kembali', style: teks.bodyMedium),\n                  const SizedBox(height: 32),\n                  const FieldLogin(),\n                ],\n              ),\n            ),\n          ),\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Field email dan sandi dengan autofill",
+    "d": null,
+    "code": "class FieldLogin extends StatefulWidget {\n  const FieldLogin({super.key});\n  @override\n  State<FieldLogin> createState() => _FieldLoginState();\n}\n\nclass _FieldLoginState extends State<FieldLogin> {\n  bool _sembunyi = true;\n\n  @override\n  Widget build(BuildContext context) {\n    return AutofillGroup(\n      child: Column(\n        crossAxisAlignment: CrossAxisAlignment.stretch,\n        spacing: 16,\n        children: [\n          const TextField(\n            keyboardType: TextInputType.emailAddress,\n            textInputAction: TextInputAction.next,\n            autofillHints: [AutofillHints.email],\n            decoration: InputDecoration(labelText: 'Email'),\n          ),\n          TextField(\n            obscureText: _sembunyi,\n            textInputAction: TextInputAction.done,\n            autofillHints: const [AutofillHints.password],\n            decoration: InputDecoration(\n              labelText: 'Kata sandi',\n              suffixIcon: IconButton(\n                tooltip: _sembunyi ? 'Tampilkan sandi' : 'Sembunyikan sandi',\n                icon: Icon(_sembunyi ? Icons.visibility : Icons.visibility_off),\n                onPressed: () => setState(() => _sembunyi = !_sembunyi),\n              ),\n            ),\n          ),\n          Align(\n            alignment: Alignment.centerRight,\n            child: TextButton(onPressed: () {}, child: const Text('Lupa kata sandi?')),\n          ),\n          FilledButton(\n            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),\n            onPressed: () {},\n            child: const Text('Masuk'),\n          ),\n        ],\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Teks daftar di bagian bawah",
+    "d": null,
+    "code": "Row(\n  mainAxisAlignment: MainAxisAlignment.center,\n  children: [\n    const Text('Belum punya akun?'),\n    TextButton(onPressed: () {}, child: const Text('Daftar')),\n  ],\n)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Atribut field login",
+    "h": [
+     "Field",
+     "keyboardType",
+     "autofillHints",
+     "textInputAction"
+    ],
+    "r": [
+     [
+      "Email",
+      "emailAddress",
+      "email",
+      "next"
+     ],
+     [
+      "Kata sandi",
+      "visiblePassword (bawaan teks)",
+      "password",
+      "done"
+     ],
+     [
+      "Nomor HP",
+      "phone",
+      "telephoneNumber",
+      "next"
+     ],
+     [
+      "Kode OTP",
+      "number",
+      "oneTimeCode",
+      "done"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di Compose, state field disimpan di luar composable dengan <code>remember</code> dan <code>mutableStateOf</code>. Setiap ketikan memanggil <code>onValueChange</code>, state berubah, lalu Compose menjalankan ulang (recompose) hanya bagian yang membaca state itu. <code>rememberSaveable</code> menyimpan nilai ke Bundle sehingga tetap ada saat layar diputar atau proses dimatikan sistem. <code>imePadding()</code> menambah padding bawah setinggi keyboard, dan <code>verticalScroll</code> membuat kolom bisa digulir.",
+   "### Praktik terbaik di industri",
+   "Angkat state (state hoisting): composable layar menerima nilai dan callback, sementara state disimpan di ViewModel atau di composable induk. Pakai <code>KeyboardOptions</code> untuk tipe keyboard dan aksi, serta <code>KeyboardActions</code> untuk pindah fokus. Gunakan <code>OutlinedTextField</code> sesuai desain Material 3, dan beri <code>contentDescription</code> pada ikon tampilkan sandi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>remember</code> biasa sehingga isi field hilang saat layar diputar. Lupa <code>enableEdgeToEdge()</code> atau <code>imePadding()</code> sehingga keyboard menutupi tombol. Menyimpan objek yang tidak bisa disimpan ke Bundle di <code>rememberSaveable</code> lalu crash. Pakai Layout Inspector di Android Studio untuk melihat jumlah recomposition per composable.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda remember dan rememberSaveable?\"</b> Jawab: remember bertahan selama recomposition, rememberSaveable juga bertahan saat perubahan konfigurasi seperti rotasi dan saat proses dipulihkan, karena disimpan ke Bundle."
+  ],
+  "cara": [
+   {
+    "t": "Layar login dengan state field",
+    "d": null,
+    "code": "@Composable\nfun LoginScreen(onMasuk: (String, String) -> Unit) {\n    var email by rememberSaveable { mutableStateOf(\"\") }\n    var sandi by rememberSaveable { mutableStateOf(\"\") }\n    var sembunyi by rememberSaveable { mutableStateOf(true) }\n\n    Scaffold { innerPadding ->\n        Column(\n            modifier = Modifier\n                .padding(innerPadding)\n                .imePadding()                     // naik di atas keyboard\n                .verticalScroll(rememberScrollState())\n                .padding(24.dp),\n            verticalArrangement = Arrangement.spacedBy(16.dp),\n        ) {\n            Text(\"Masuk\", style = MaterialTheme.typography.headlineSmall)\n            OutlinedTextField(\n                value = email,\n                onValueChange = { email = it },\n                label = { Text(\"Email\") },\n                keyboardOptions = KeyboardOptions(\n                    keyboardType = KeyboardType.Email,\n                    imeAction = ImeAction.Next,\n                ),\n                modifier = Modifier.fillMaxWidth(),\n            )\n            OutlinedTextField(\n                value = sandi,\n                onValueChange = { sandi = it },\n                label = { Text(\"Kata sandi\") },\n                visualTransformation = if (sembunyi) PasswordVisualTransformation() else VisualTransformation.None,\n                trailingIcon = {\n                    IconButton(onClick = { sembunyi = !sembunyi }) {\n                        Icon(\n                            if (sembunyi) Icons.Default.Visibility else Icons.Default.VisibilityOff,\n                            contentDescription = if (sembunyi) \"Tampilkan sandi\" else \"Sembunyikan sandi\",\n                        )\n                    }\n                },\n                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),\n                modifier = Modifier.fillMaxWidth(),\n            )\n            Button(\n                onClick = { onMasuk(email, sandi) },\n                modifier = Modifier.fillMaxWidth().height(48.dp),\n            ) { Text(\"Masuk\") }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Mengaktifkan edge-to-edge di Activity",
+    "d": null,
+    "code": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge() // konten digambar di bawah status bar, inset ditangani Scaffold\n        setContent {\n            TemaKopi { LoginScreen(onMasuk = { _, _ -> }) }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Pratinjau di Android Studio",
+    "d": null,
+    "code": "@Preview(showBackground = true, widthDp = 360, heightDp = 800)\n@Composable\nfun PratinjauLogin() {\n    TemaKopi { LoginScreen(onMasuk = { _, _ -> }) }\n}\n\n@Preview(showBackground = true, widthDp = 320, fontScale = 1.3f)\n@Composable\nfun PratinjauLoginKecil() {\n    TemaKopi { LoginScreen(onMasuk = { _, _ -> }) }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Login Flutter dibanding Compose",
+    "h": [
+     "Bagian",
+     "Flutter",
+     "Compose"
+    ],
+    "r": [
+     [
+      "Isi field",
+      "TextField / TextEditingController",
+      "OutlinedTextField + state"
+     ],
+     [
+      "Naik di atas keyboard",
+      "Scaffold + SingleChildScrollView",
+      "imePadding() + verticalScroll"
+     ],
+     [
+      "Tipe keyboard",
+      "keyboardType",
+      "KeyboardOptions(keyboardType)"
+     ],
+     [
+      "Sembunyikan sandi",
+      "obscureText",
+      "PasswordVisualTransformation"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>GridView.builder</code> hanya membangun kartu yang terlihat ditambah sedikit cadangan, lalu memakai ulang ruangnya saat digulir. <code>SliverGridDelegateWithMaxCrossAxisExtent</code> menghitung jumlah kolom dari lebar layar: kolom sebanyak mungkin dengan lebar tidak lebih dari <code>maxCrossAxisExtent</code>. <code>childAspectRatio</code> menentukan tinggi kartu dari lebarnya, jadi kartu tidak bisa \"hug\"; tinggi harus diperkirakan dari isi.",
+   "### Praktik terbaik di industri",
+   "Buat <code>KartuProduk</code> sebagai widget sendiri dengan parameter, lalu uji dengan nama yang sangat panjang dan harga besar. Pakai <code>AspectRatio(1)</code> untuk foto agar ukurannya tetap. Format harga dengan <code>NumberFormat.currency</code> dari package intl, bukan menyusun string sendiri. Muat foto dengan <code>cached_network_image</code> dan sediakan placeholder seukuran.",
+   "### Kesalahan umum dan cara men-debug",
+   "Overflow di bawah kartu karena <code>childAspectRatio</code> terlalu besar untuk isi; turunkan nilainya atau pakai <code>mainAxisExtent</code> tetap. Nama produk dua baris menggeser harga di kartu sebelahnya; beri <code>maxLines: 2</code> dan ruang tetap. Foto berkedip saat digulir karena tidak di-cache.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memakai GridView.builder, bukan GridView biasa dengan children?\"</b> Jawab: builder membuat item secara malas hanya saat terlihat, sehingga hemat memori dan cepat untuk daftar panjang."
+  ],
+  "cara": [
+   {
+    "t": "Komponen KartuProduk",
+    "d": null,
+    "code": "final rupiah = NumberFormat.currency(locale: 'id', symbol: 'Rp', decimalDigits: 0);\n\nclass KartuProduk extends StatelessWidget {\n  const KartuProduk({super.key, required this.nama, required this.harga, required this.foto, required this.onTambah});\n  final String nama;\n  final int harga;\n  final String foto;\n  final VoidCallback onTambah;\n\n  @override\n  Widget build(BuildContext context) {\n    final warna = Theme.of(context).colorScheme;\n    final teks = Theme.of(context).textTheme;\n    return Column(\n      crossAxisAlignment: CrossAxisAlignment.start,\n      children: [\n        AspectRatio(\n          aspectRatio: 1,\n          child: ClipRRect(\n            borderRadius: BorderRadius.circular(12),\n            child: Image.network(foto, fit: BoxFit.cover),\n          ),\n        ),\n        const SizedBox(height: 8),\n        Text(nama, maxLines: 2, overflow: TextOverflow.ellipsis, style: teks.bodyMedium),\n        const Spacer(),\n        Row(\n          children: [\n            Expanded(\n              child: Text(rupiah.format(harga),\n                  style: teks.titleSmall?.copyWith(color: warna.primary, fontWeight: FontWeight.w700)),\n            ),\n            IconButton.filledTonal(onPressed: onTambah, icon: const Icon(Icons.add), tooltip: 'Tambah'),\n          ],\n        ),\n      ],\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Grid katalog",
+    "d": null,
+    "code": "Widget katalog(List<({String nama, int harga, String foto})> produk) {\n  return GridView.builder(\n    padding: const EdgeInsets.all(16),\n    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(\n      maxCrossAxisExtent: 200,   // 2 kolom di ponsel, lebih banyak di tablet\n      mainAxisSpacing: 12,\n      crossAxisSpacing: 12,\n      childAspectRatio: 0.62,    // tinggi kira-kira 1,6 x lebar\n    ),\n    itemCount: produk.length,\n    itemBuilder: (_, i) => KartuProduk(\n      nama: produk[i].nama,\n      harga: produk[i].harga,\n      foto: produk[i].foto,\n      onTambah: () {},\n    ),\n  );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Data uji kasus ekstrem",
+    "d": null,
+    "code": "final produkUji = [\n  (nama: 'Kopi', harga: 5000, foto: 'https://contoh.id/1.jpg'),\n  (nama: 'Kopi Susu Gula Aren Ekstra Shot dengan Topping Keju Spesial', harga: 1250000, foto: 'https://contoh.id/2.jpg'),\n  (nama: 'Teh', harga: 0, foto: 'https://contoh.id/tidak-ada.jpg'), // foto gagal dimuat\n];",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Delegate grid",
+    "h": [
+     "Delegate",
+     "Jumlah kolom",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "WithFixedCrossAxisCount(2)",
+      "Tetap 2",
+      "Desain yang pasti 2 kolom"
+     ],
+     [
+      "WithMaxCrossAxisExtent(200)",
+      "Menyesuaikan lebar layar",
+      "Ponsel dan tablet"
+     ],
+     [
+      "mainAxisExtent: 260",
+      "Tinggi kartu tetap",
+      "Isi kartu tingginya pasti"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>LazyVerticalGrid</code> hanya menyusun item yang terlihat, seperti <code>GridView.builder</code>. <code>GridCells.Adaptive(160.dp)</code> membagi lebar menjadi kolom sebanyak mungkin dengan lebar minimal 160 dp, lalu melebarkannya sama rata. Parameter <code>key</code> pada <code>items</code> memberi identitas stabil sehingga Compose bisa mempertahankan state dan animasi item saat daftar berubah.",
+   "### Praktik terbaik di industri",
+   "Selalu beri <code>key</code> (id produk) pada <code>items</code>. Pakai <code>contentPadding</code> untuk padding tepi agar bayangan dan ripple tidak terpotong. Muat gambar dengan Coil (<code>AsyncImage</code>) dan beri <code>contentScale = ContentScale.Crop</code>. Bungkus formatter angka dengan <code>remember</code> agar tidak dibuat ulang setiap recomposition.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh <code>LazyVerticalGrid</code> di dalam <code>Column</code> dengan <code>verticalScroll</code> memicu crash karena tinggi tak terbatas. Tanpa <code>key</code>, item yang dihapus membuat state item lain tertukar. Membuat <code>NumberFormat</code> di dalam composable tanpa <code>remember</code> membuat gulir terasa berat; cek di Layout Inspector bagian jumlah recomposition.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa key penting di LazyColumn atau LazyVerticalGrid?\"</b> Jawab: key membuat Compose mengenali item yang sama walau posisinya berubah, sehingga state seperti centang atau animasi tidak berpindah ke item lain."
+  ],
+  "cara": [
+   {
+    "t": "Kartu produk di Compose",
+    "d": null,
+    "code": "@Composable\nfun KartuProduk(produk: Produk, rupiah: NumberFormat, onTambah: () -> Unit) {\n    Card(shape = RoundedCornerShape(12.dp)) {\n        Column {\n            AsyncImage(\n                model = produk.foto,\n                contentDescription = produk.nama,\n                contentScale = ContentScale.Crop,\n                modifier = Modifier.fillMaxWidth().aspectRatio(1f),\n            )\n            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {\n                Text(produk.nama, maxLines = 2, overflow = TextOverflow.Ellipsis)\n                Row(verticalAlignment = Alignment.CenterVertically) {\n                    Text(\n                        rupiah.format(produk.harga),\n                        color = MaterialTheme.colorScheme.primary,\n                        fontWeight = FontWeight.Bold,\n                        modifier = Modifier.weight(1f),\n                    )\n                    FilledTonalIconButton(onClick = onTambah) {\n                        Icon(Icons.Default.Add, contentDescription = \"Tambah ${produk.nama}\")\n                    }\n                }\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Grid adaptif dengan key",
+    "d": null,
+    "code": "@Composable\nfun KatalogGrid(produk: List<Produk>, onTambah: (Produk) -> Unit) {\n    val rupiah = remember {\n        NumberFormat.getCurrencyInstance(Locale(\"id\", \"ID\")).apply { maximumFractionDigits = 0 }\n    }\n    LazyVerticalGrid(\n        columns = GridCells.Adaptive(minSize = 160.dp),\n        contentPadding = PaddingValues(16.dp),\n        horizontalArrangement = Arrangement.spacedBy(12.dp),\n        verticalArrangement = Arrangement.spacedBy(12.dp),\n    ) {\n        items(produk, key = { it.id }) { p ->\n            KartuProduk(p, rupiah, onTambah = { onTambah(p) })\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Judul bagian yang memenuhi seluruh baris",
+    "d": null,
+    "code": "LazyVerticalGrid(columns = GridCells.Fixed(2)) {\n    item(span = { GridItemSpan(maxLineSpan) }) {\n        Text(\"Paling laris\", style = MaterialTheme.typography.titleMedium)\n    }\n    items(terlaris, key = { it.id }) { p -> KartuProduk(p, rupiah) {} }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Grid di Flutter dan Compose",
+    "h": [
+     "Kebutuhan",
+     "Flutter",
+     "Compose"
+    ],
+    "r": [
+     [
+      "Grid malas",
+      "GridView.builder",
+      "LazyVerticalGrid"
+     ],
+     [
+      "Kolom menyesuaikan",
+      "MaxCrossAxisExtent(200)",
+      "GridCells.Adaptive(160.dp)"
+     ],
+     [
+      "Kolom tetap",
+      "FixedCrossAxisCount(2)",
+      "GridCells.Fixed(2)"
+     ],
+     [
+      "Item selebar baris",
+      "SliverToBoxAdapter di CustomScrollView",
+      "item(span = { GridItemSpan(maxLineSpan) })"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>NavigationBar</code> hanya menggambar tujuan dan indikator; ia tidak mengganti layar sendiri. Kamu yang menyimpan indeks aktif dan menampilkan halaman yang sesuai. Agar posisi gulir dan isi setiap tab tidak hilang saat berpindah, halaman disimpan bersama, misalnya dengan <code>IndexedStack</code> di Flutter atau <code>StatefulShellRoute</code> di go_router. <code>SliverAppBar</code> dan <code>LargeTopAppBar</code> mengecil saat konten digulir karena mendengarkan posisi gulir.",
+   "### Praktik terbaik di industri",
+   "Tiga sampai lima tujuan, label selalu tampil, ikon outline untuk tidak aktif dan filled untuk aktif. Jangan menaruh aksi (seperti \"Tambah\") di NavigationBar; pakai FAB. Judul app bar singkat. Pertahankan state setiap tab dan kembalikan ke atas saat tab aktif ditekan lagi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Layar dibangun ulang dan posisi gulir hilang setiap ganti tab karena hanya menampilkan satu halaman. Lencana (badge) jumlah keranjang tidak diperbarui karena tidak terhubung ke state. NavigationBar tertutup gesture bar karena inset tidak ditangani. Tombol kembali Android menutup aplikasi dari tab kedua; pertimbangkan kembali ke tab pertama dulu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana mempertahankan state setiap tab di bottom navigation?\"</b> Jawab: simpan semua halaman di IndexedStack atau pakai StatefulShellRoute go_router sehingga setiap tab punya navigator dan state sendiri."
+  ],
+  "cara": [
+   {
+    "t": "NavigationBar dengan IndexedStack di Flutter",
+    "d": null,
+    "code": "class KerangkaUtama extends StatefulWidget {\n  const KerangkaUtama({super.key});\n  @override\n  State<KerangkaUtama> createState() => _KerangkaUtamaState();\n}\n\nclass _KerangkaUtamaState extends State<KerangkaUtama> {\n  int indeks = 0;\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      body: IndexedStack( // semua tab tetap hidup, gulir tidak hilang\n        index: indeks,\n        children: const [Text('Beranda'), Text('Pesanan'), Text('Profil')],\n      ),\n      bottomNavigationBar: NavigationBar(\n        selectedIndex: indeks,\n        onDestinationSelected: (i) => setState(() => indeks = i),\n        destinations: const [\n          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),\n          NavigationDestination(\n            icon: Badge(label: Text('2'), child: Icon(Icons.receipt_long_outlined)),\n            selectedIcon: Icon(Icons.receipt_long),\n            label: 'Pesanan',\n          ),\n          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),\n        ],\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "App bar yang mengecil saat digulir",
+    "d": null,
+    "code": "CustomScrollView(\n  slivers: [\n    const SliverAppBar.large(title: Text('Pesanan')),\n    SliverList.builder(\n      itemCount: 30,\n      itemBuilder: (_, i) => ListTile(title: Text('Pesanan #${1000 + i}')),\n    ),\n  ],\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "NavigationBar di Compose",
+    "d": null,
+    "code": "@Composable\nfun KerangkaUtama() {\n    var indeks by rememberSaveable { mutableIntStateOf(0) }\n    val tujuan = listOf(\"Beranda\" to Icons.Default.Home, \"Pesanan\" to Icons.Default.ReceiptLong, \"Profil\" to Icons.Default.Person)\n    Scaffold(\n        topBar = { CenterAlignedTopAppBar(title = { Text(tujuan[indeks].first) }) },\n        bottomBar = {\n            NavigationBar {\n                tujuan.forEachIndexed { i, (label, ikon) ->\n                    NavigationBarItem(\n                        selected = indeks == i,\n                        onClick = { indeks = i },\n                        icon = { Icon(ikon, contentDescription = null) },\n                        label = { Text(label) },\n                    )\n                }\n            }\n        },\n    ) { innerPadding -> Box(Modifier.padding(innerPadding)) { Text(tujuan[indeks].first) } }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis top app bar Material 3",
+    "h": [
+     "Jenis",
+     "Flutter",
+     "Compose"
+    ],
+    "r": [
+     [
+      "Kecil",
+      "AppBar",
+      "TopAppBar"
+     ],
+     [
+      "Judul di tengah",
+      "AppBar(centerTitle: true)",
+      "CenterAlignedTopAppBar"
+     ],
+     [
+      "Sedang, mengecil",
+      "SliverAppBar.medium",
+      "MediumTopAppBar"
+     ],
+     [
+      "Besar, mengecil",
+      "SliverAppBar.large",
+      "LargeTopAppBar"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi tidak tahu ia berjalan di \"ponsel\" atau \"tablet\"; ia hanya tahu lebar jendela yang diberikan sistem. Di layar terpisah (split screen) atau ponsel lipat, lebar itu bisa berubah saat aplikasi berjalan. Karena itu keputusan tata letak dibuat dari lebar jendela saat ini. Material 3 membaginya menjadi kelas ukuran: compact (< 600 dp), medium (600–839), dan expanded (≥ 840). Di Compose, <code>currentWindowAdaptiveInfo()</code> memberi kelas itu; di Flutter, <code>MediaQuery.sizeOf</code> dan <code>LayoutBuilder</code> memberi lebar dalam dp.",
+   "### Praktik terbaik di industri",
+   "Rancang untuk compact lebih dulu, lalu tentukan apa yang berubah di medium dan expanded: jumlah kolom, navigasi samping, dan pola daftar-detail berdampingan. Batasi lebar baca teks dan form sekitar 600 dp. Uji di emulator Pixel Fold dan Pixel Tablet, serta saat jendela diubah ukurannya. Jangan mengunci orientasi potret kecuali benar-benar perlu, karena Android 16 mulai mengabaikan kunci itu di layar besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memeriksa jenis perangkat (<code>isTablet</code>) alih-alih lebar jendela. Grid 2 kolom yang melar menjadi kartu raksasa di tablet. Teks terpotong di ponsel 320 dp karena lebar tetap. State hilang saat jendela berubah ukuran karena tidak memakai <code>rememberSaveable</code> atau state di luar widget.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat aplikasi yang mendukung ponsel lipat?\"</b> Jawab: buat tata letak berdasarkan kelas ukuran jendela, bukan jenis perangkat, pertahankan state saat ukuran berubah, dan tampilkan navigasi serta pola daftar-detail yang sesuai untuk setiap kelas."
+  ],
+  "cara": [
+   {
+    "t": "Jumlah kolom dari lebar yang tersedia (Flutter)",
+    "d": null,
+    "code": "Widget gridAdaptif(List<Widget> kartu) {\n  return LayoutBuilder(\n    builder: (context, c) {\n      final kolom = c.maxWidth >= 840 ? 4 : c.maxWidth >= 600 ? 3 : 2;\n      return GridView.count(\n        crossAxisCount: kolom,\n        padding: const EdgeInsets.all(16),\n        mainAxisSpacing: 12,\n        crossAxisSpacing: 12,\n        children: kartu,\n      );\n    },\n  );\n}\n\nWidget batasiLebar(Widget isi) => Center(\n      child: ConstrainedBox(\n        constraints: const BoxConstraints(maxWidth: 600), // lebar baca nyaman\n        child: isi,\n      ),\n    );",
+    "lang": "dart"
+   },
+   {
+    "t": "Navigasi menyesuaikan kelas ukuran (Compose)",
+    "d": null,
+    "code": "@Composable\nfun KerangkaAdaptif() {\n    var tujuan by rememberSaveable { mutableStateOf(Tujuan.BERANDA) }\n    NavigationSuiteScaffold( // bar bawah di compact, rail di medium/expanded\n        navigationSuiteItems = {\n            Tujuan.entries.forEach { t ->\n                item(\n                    selected = t == tujuan,\n                    onClick = { tujuan = t },\n                    icon = { Icon(t.ikon, contentDescription = null) },\n                    label = { Text(t.label) },\n                )\n            }\n        },\n    ) {\n        val kelas = currentWindowAdaptiveInfo().windowSizeClass\n        val lebar = kelas.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)\n        if (lebar) DaftarDanDetail() else HanyaDaftar()\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Ukuran uji wajib",
+    "d": null,
+    "code": "Ponsel kecil      320 × 640 dp, skala huruf 1,3×\nPonsel umum       360 × 800 dp\nPonsel lipat      673 × 841 dp (terbuka)\nTablet tegak      800 × 1280 dp\nTablet mendatar   1280 × 800 dp\nSplit screen      setengah lebar layar",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kelas ukuran jendela Material 3",
+    "h": [
+     "Kelas",
+     "Lebar",
+     "Tata letak umum"
+    ],
+    "r": [
+     [
+      "Compact",
+      "< 600 dp",
+      "1 kolom, NavigationBar"
+     ],
+     [
+      "Medium",
+      "600–839 dp",
+      "2 kolom, NavigationRail"
+     ],
+     [
+      "Expanded",
+      "840–1199 dp",
+      "Daftar + detail berdampingan"
+     ],
+     [
+      "Large / Extra large",
+      "≥ 1200 dp",
+      "Panel samping tetap, konten dibatasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Golden test merender widget di memori dengan ukuran dan kepadatan yang ditentukan, lalu menyimpan hasilnya sebagai file PNG (golden). Saat tes berikutnya berjalan, gambar baru dibandingkan piksel demi piksel dengan golden. Bila berbeda, tes gagal dan Flutter menyimpan gambar selisih di folder <code>failures/</code>. <code>--update-goldens</code> menulis ulang golden setelah perubahan desain disetujui. Di Android, Roborazzi atau Paparazzi melakukan hal serupa untuk Compose tanpa emulator.",
+   "### Praktik terbaik di industri",
+   "Buat golden untuk komponen penting (kartu, tombol, form) dalam beberapa keadaan: normal, error, teks panjang, mode gelap, dan skala huruf besar. Kunci ukuran layar dan font di tes agar hasil stabil. Hasilkan golden di satu sistem operasi (biasanya Linux di CI), karena rendering font berbeda antar OS. Tinjau gambar selisih dalam pull request, bukan langsung update.",
+   "### Kesalahan umum dan cara men-debug",
+   "Golden gagal di CI padahal lolos di laptop karena perbedaan font atau OS. Teks tampil sebagai kotak hitam karena font asli tidak dimuat di tes; muat font dengan <code>FontLoader</code> atau package golden_toolkit/alchemist. Gambar dari internet tidak muncul di tes; ganti dengan gambar lokal. Lupa mengembalikan <code>tester.view</code> setelah tes sehingga tes lain ikut terpengaruh.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa manfaat golden test?\"</b> Jawab: menangkap perubahan tampilan yang tidak disengaja secara otomatis, misalnya jarak atau warna yang bergeser setelah refactor, yang tidak tertangkap oleh tes logika."
+  ],
+  "cara": [
+   {
+    "t": "Golden test satu komponen",
+    "d": null,
+    "code": "// test/kartu_produk_golden_test.dart\nvoid main() {\n  testWidgets('KartuProduk sesuai desain', (tester) async {\n    tester.view.physicalSize = const Size(360, 300);\n    tester.view.devicePixelRatio = 1.0;\n    addTearDown(tester.view.reset); // kembalikan ukuran untuk tes lain\n\n    await tester.pumpWidget(MaterialApp(\n      theme: temaKopi,\n      home: Scaffold(\n        body: Center(\n          child: SizedBox(\n            width: 160,\n            child: KartuProduk(nama: 'Kopi Susu', harga: 18000, foto: 'assets/uji.png', onTambah: () {}),\n          ),\n        ),\n      ),\n    ));\n\n    await expectLater(find.byType(KartuProduk), matchesGoldenFile('goldens/kartu_produk.png'));\n  });\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Menjalankan dan memperbarui golden",
+    "d": null,
+    "code": "flutter test test/kartu_produk_golden_test.dart          # bandingkan\nflutter test --update-goldens                            # tulis ulang setelah desain disetujui\nls test/failures/                                        # gambar selisih saat gagal",
+    "lang": "bash"
+   },
+   {
+    "t": "Screenshot test Compose dengan Roborazzi",
+    "d": null,
+    "code": "@RunWith(AndroidJUnit4::class)\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\n@Config(qualifiers = \"w360dp-h800dp-xhdpi\")\nclass KartuProdukScreenshotTest {\n    @get:Rule val compose = createComposeRule()\n\n    @Test\n    fun kartuProduk() {\n        compose.setContent { TemaKopi { KartuProduk(contohProduk, rupiahUji) {} } }\n        compose.onRoot().captureRoboImage(\"screenshots/kartu_produk.png\")\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara membandingkan dengan desain",
+    "h": [
+     "Cara",
+     "Kapan",
+     "Otomatis?"
+    ],
+    "r": [
+     [
+      "Tumpuk tangkapan layar di Figma (opacity 50%)",
+      "Saat slicing pertama",
+      "Tidak"
+     ],
+     [
+      "Golden test Flutter",
+      "Setiap perubahan kode",
+      "Ya, di CI"
+     ],
+     [
+      "Roborazzi / Paparazzi",
+      "Compose, setiap perubahan",
+      "Ya, di CI"
+     ],
+     [
+      "Review desainer",
+      "Sebelum rilis",
+      "Tidak"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek slicing yang rapi dibangun dari bawah ke atas. Token menjadi tema, tema dipakai oleh komponen kecil, komponen disusun menjadi layar, dan layar dihubungkan oleh navigasi. Data dummy disimpan di satu file sehingga nanti mudah diganti dengan API. Setiap lapisan bisa diuji dan dibandingkan dengan desain secara terpisah.",
+   "### Praktik terbaik di industri",
+   "Buat satu branch per layar dan pull request kecil. Simpan tangkapan layar perbandingan di README. Tulis golden test untuk komponen utama. Periksa aksesibilitas: label pembaca layar, kontras, target sentuh. Catat keputusan yang menyimpang dari desain (misalnya karena teks terlalu panjang) dan alasannya, seperti yang dilakukan slicer profesional saat serah terima.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung menyusun layar penuh tanpa komponen, sehingga kode berulang dan sulit diubah. Warna hex tersebar di banyak file. Navigasi kembali dari detail tidak bekerja karena memakai <code>go</code> bukan <code>push</code>. Lupa menguji di 320 dp dan skala huruf besar sehingga penilai menemukan overflow.",
+   "### Catatan mentor",
+   "Proyek ini adalah bahan portofolio. Pertanyaan wawancara yang sering muncul: <b>\"Ceritakan bagaimana kamu menerjemahkan desain menjadi kode.\"</b> Jawab dengan urutan: membaca spesifikasi, token ke tema, komponen, layar, state yang tidak terlihat di desain, lalu QA dengan desain."
+  ],
+  "cara": [
+   {
+    "t": "Struktur folder proyek KopiNusa",
+    "d": null,
+    "code": "lib/\n├── main.dart\n├── tema/tema_kopi.dart          // token -> ThemeData\n├── data/dummy.dart              // daftar produk contoh\n├── komponen/\n│   ├── kartu_produk.dart\n│   ├── chip_kategori.dart\n│   └── baris_keranjang.dart\n└── layar/\n    ├── login_page.dart\n    ├── beranda_page.dart\n    ├── detail_page.dart\n    └── keranjang_page.dart\ntest/\n└── goldens/                     // golden komponen",
+    "lang": "text"
+   },
+   {
+    "t": "Pilihan ukuran dan gula di layar detail",
+    "d": null,
+    "code": "class PilihanMinuman extends StatefulWidget {\n  const PilihanMinuman({super.key});\n  @override\n  State<PilihanMinuman> createState() => _PilihanMinumanState();\n}\n\nclass _PilihanMinumanState extends State<PilihanMinuman> {\n  String ukuran = 'Reguler';\n  String gula = 'Normal';\n\n  @override\n  Widget build(BuildContext context) {\n    return Column(\n      crossAxisAlignment: CrossAxisAlignment.start,\n      spacing: 12,\n      children: [\n        SegmentedButton<String>(\n          segments: const [\n            ButtonSegment(value: 'Reguler', label: Text('Reguler')),\n            ButtonSegment(value: 'Besar', label: Text('Besar')),\n          ],\n          selected: {ukuran},\n          onSelectionChanged: (s) => setState(() => ukuran = s.first),\n        ),\n        Wrap(\n          spacing: 8,\n          children: [\n            for (final g in ['Kurang', 'Normal', 'Ekstra'])\n              ChoiceChip(\n                label: Text(g),\n                selected: gula == g,\n                onSelected: (_) => setState(() => gula = g),\n              ),\n          ],\n        ),\n      ],\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Urutan kerja",
+    "d": null,
+    "code": "1. Tema: warna, teks, bentuk dari token desain\n2. Komponen: KartuProduk, ChipKategori, BarisKeranjang (+ golden)\n3. Layar statis: Login, Beranda, Detail, Keranjang dengan data dummy\n4. Navigasi: NavigationBar 4 tujuan, push ke Detail, kembali\n5. State: tambah ke keranjang, hitung total\n6. QA: 320 dp, 412 dp, tablet, skala huruf 1,3×, mode gelap, TalkBack\n7. README: tangkapan layar berdampingan dengan desain",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kriteria penilaian portofolio",
+    "h": [
+     "Aspek",
+     "Yang dilihat penilai"
+    ],
+    "r": [
+     [
+      "Kemiripan visual",
+      "Jarak, ukuran teks, warna sesuai desain"
+     ],
+     [
+      "Kerapian kode",
+      "Komponen dipakai ulang, tidak ada hex di layar"
+     ],
+     [
+      "Ketahanan",
+      "Tidak overflow di layar kecil dan huruf besar"
+     ],
+     [
+      "Dokumentasi",
+      "README dengan tangkapan layar dan cara menjalankan"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Frame Figma untuk layar Masuk berisi lapisan-lapisan yang sudah memakai auto layout. Setiap lapisan punya ukuran, jarak, dan gaya yang terhubung ke variabel (token). Dev Mode menampilkan nilai itu dan cuplikan kode, tetapi cuplikan otomatis hanya titik awal: ia tidak tahu komponen tema, state, atau aksesibilitas. Tugas slicer adalah menerjemahkan maksud desain, bukan menyalin angka mentah.",
+   "### Praktik terbaik di industri",
+   "Sebelum mulai, lakukan sesi singkat dengan desainer: konfirmasi frame acuan, token, komponen yang dipakai ulang, dan state yang belum digambar. Catat pertanyaan di komentar Figma agar terdokumentasi. Ukur sekali, tulis di catatan spesifikasi, lalu kerjakan dari catatan itu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyalin cuplikan kode Dev Mode apa adanya sehingga muncul warna hex dan ukuran tetap di mana-mana. Mengabaikan perbedaan px dan sp untuk teks. Tidak bertanya soal state error dan memuat, lalu menebak sendiri. Bila hasil terlihat beda, bandingkan nilai satu per satu: font, tinggi baris, padding, radius.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang kamu lakukan bila desain tidak menunjukkan state error?\"</b> Jawab: tanyakan ke desainer lebih dulu; bila harus jalan, pakai pola standar Material (teks error di bawah field, warna error dari tema) dan catat sebagai keputusan untuk ditinjau."
+  ],
+  "cara": [
+   {
+    "t": "Spesifikasi layar Masuk dari frame",
+    "d": null,
+    "code": "Frame: Masuk (360 × 800 dp)\nMargin layar      : 24\nJudul             : 24/32 sp, w600, onSurface\nSubjudul          : 14/20 sp, onSurfaceVariant\nInput             : tinggi 56, radius 12, jarak antar field 16\nTombol utama      : tinggi 48, radius 12, lebar penuh, primary\nTautan lupa sandi : rata kanan, labelLarge\nPemisah \"atau\"    : garis 1 dp, outlineVariant",
+    "lang": "text"
+   },
+   {
+    "t": "Pertanyaan untuk desainer sebelum mulai",
+    "d": null,
+    "code": "[ ] Pesan error tampil di bawah field atau sebagai snackbar?\n[ ] Tombol Masuk nonaktif sampai form valid, atau selalu aktif?\n[ ] Tampilan saat memuat: spinner di tombol atau layar penuh?\n[ ] Mode gelap: warna sudah disiapkan di variabel?\n[ ] Tablet: form di tengah dengan lebar maksimal berapa?\n[ ] Masuk dengan Google: pakai tombol resmi Google?",
+    "lang": "text"
+   },
+   {
+    "t": "Token frame menjadi konstanta",
+    "d": null,
+    "code": "abstract final class Jarak {\n  static const layar = 24.0;\n  static const antarField = 16.0;\n  static const judulKeForm = 32.0;\n}\n\nabstract final class Ukuran {\n  static const tinggiInput = 56.0;\n  static const tinggiTombol = 48.0;\n  static const radius = 12.0;\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Satuan desain mobile",
+    "h": [
+     "Satuan",
+     "Untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "dp",
+      "Ukuran dan jarak",
+      "padding 24 dp"
+     ],
+     [
+      "sp",
+      "Ukuran teks",
+      "judul 24 sp"
+     ],
+     [
+      "Tinggi baris",
+      "Rasio di Flutter, sp di Compose",
+      "32 / 24 atau 32.sp"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Memecah layar adalah membuat pohon tampilan di atas kertas sebelum menulis kode. Setiap blok di Figma menjadi satu simpul dengan informasi ukuran, jarak ke blok berikutnya, gaya, dan perilaku. Pohon ini nantinya hampir sama persis dengan pohon widget, sehingga kode tinggal mengikuti catatan.",
+   "### Praktik terbaik di industri",
+   "Pecah dari atas ke bawah dan dari luar ke dalam. Tandai blok yang muncul juga di layar lain sebagai kandidat komponen. Catat juga perilaku: tipe keyboard, aksi tombol, apa yang terjadi saat ditekan. Simpan catatan di repo (misalnya <code>docs/spesifikasi-masuk.md</code>) agar tim bisa meninjau.",
+   "### Kesalahan umum dan cara men-debug",
+   "Melewatkan blok kecil seperti pemisah \"atau\" lalu lupa dibuat. Tidak mencatat jarak antar blok sehingga semua jarak dibuat sama. Mencampur jarak dalam (padding) dan jarak luar (gap). Bila hasil tidak cocok, bandingkan pohon catatan dengan Widget Inspector baris per baris.",
+   "### Catatan mentor",
+   "Kebiasaan menulis catatan spesifikasi membuat estimasi waktu lebih akurat, karena jumlah blok dan komponen sudah terlihat. Pertanyaan wawancara: <b>\"Bagaimana kamu memperkirakan waktu slicing satu layar?\"</b> Jawab: pecah layar menjadi blok, tandai komponen yang sudah ada dan yang baru, lalu perkirakan per komponen ditambah waktu state dan QA."
+  ],
+  "cara": [
+   {
+    "t": "Pohon blok layar Masuk",
+    "d": null,
+    "code": "Masuk (360 × 800 dp)\n├─ SafeArea, padding 24\n├─ Logo 48 × 48, r12              jarak bawah 24\n├─ Judul \"Masuk\" headlineSmall      jarak bawah 4\n├─ Subjudul bodyMedium, onSurfaceVariant   jarak bawah 32\n├─ TextField Email (56, r12)       keyboard email, aksi next   jarak bawah 16\n├─ TextField Sandi (56, r12)       ikon mata, aksi done        jarak bawah 8\n├─ Tautan \"Lupa kata sandi?\"       rata kanan                  jarak bawah 24\n├─ Tombol Masuk (48, lebar penuh)  memuat: spinner             jarak bawah 24\n├─ Pemisah \"atau\"                                              jarak bawah 24\n├─ Tombol Google (48, outlined)                                jarak bawah 24\n└─ Baris \"Belum punya akun? Daftar\" tengah",
+    "lang": "text"
+   },
+   {
+    "t": "Daftar komponen yang dipakai ulang",
+    "d": null,
+    "code": "Komponen        Dipakai di                 Sudah ada?\nFieldTeks       Masuk, Daftar, Profil      Belum -> buat\nTombolUtama     Semua layar                Belum -> buat\nPemisahAtau     Masuk, Daftar              Belum -> buat\nTautanTeks      Masuk, Daftar              Pakai TextButton bawaan",
+    "lang": "text"
+   },
+   {
+    "t": "Perilaku yang tidak terlihat di gambar",
+    "d": null,
+    "code": "Email kosong / format salah   -> error di bawah field saat Masuk ditekan\nSandi kurang dari 8 karakter  -> error di bawah field\nTombol Masuk ditekan          -> nonaktif + spinner sampai respons\nServer gagal                  -> snackbar \"Gagal masuk, coba lagi\"\nKeyboard muncul               -> isi bisa digulir, tombol tetap terjangkau\nLayar diputar                 -> isi field tetap ada",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi catatan per blok",
+    "h": [
+     "Kolom",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Ukuran",
+      "56 × fill"
+     ],
+     [
+      "Jarak ke blok berikutnya",
+      "16"
+     ],
+     [
+      "Gaya",
+      "bodyLarge, outline, radius 12"
+     ],
+     [
+      "Perilaku",
+      "keyboard email, aksi next"
+     ],
+     [
+      "Komponen?",
+      "Ya, FieldTeks"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat <code>MaterialApp</code> menerima <code>theme</code>, semua widget Material di bawahnya otomatis memakai warna, teks, dan bentuk dari tema itu. <code>inputDecorationTheme</code> menentukan tampilan semua TextField, dan <code>filledButtonTheme</code> menentukan semua FilledButton. Karena itu, layar Masuk nanti hampir tidak perlu menulis gaya sendiri; cukup memakai widget standar.",
+   "### Praktik terbaik di industri",
+   "Isi tema selengkap mungkin sebelum menyusun layar: skema warna, <code>textTheme</code>, <code>inputDecorationTheme</code>, dan tema tombol. Bila warna merek harus persis, timpa <code>primary</code> di <code>fromSeed</code>. Siapkan juga tema gelap dari benih yang sama. Simpan tema di file tersendiri agar mudah ditinjau desainer.",
+   "### Kesalahan umum dan cara men-debug",
+   "Radius input sudah diatur di tema tetapi TextField tetap tajam karena sebuah widget menimpa <code>decoration</code> dengan <code>border</code> sendiri. Warna tombol tidak berubah karena yang dipakai <code>ElevatedButton</code>, bukan <code>FilledButton</code> yang diatur di tema. Tinggi tombol 40 padahal desain 48; atur <code>minimumSize</code> di tema.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa gaya sebaiknya diatur di tema, bukan di setiap widget?\"</b> Jawab: satu perubahan desain cukup diubah di satu tempat, mode gelap otomatis konsisten, dan kode layar menjadi pendek serta mudah dibaca."
+  ],
+  "cara": [
+   {
+    "t": "Tema lengkap untuk layar Masuk",
+    "d": null,
+    "code": "final temaKopi = ThemeData(\n  colorScheme: ColorScheme.fromSeed(\n    seedColor: const Color(0xFF8A4B2A),\n    primary: const Color(0xFF8A4B2A),\n    surface: const Color(0xFFFBF7F2),\n  ),\n  textTheme: const TextTheme(\n    headlineSmall: TextStyle(fontSize: 24, height: 32 / 24, fontWeight: FontWeight.w600),\n    bodyMedium: TextStyle(fontSize: 14, height: 20 / 14),\n  ),\n  inputDecorationTheme: InputDecorationTheme(\n    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),\n    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16), // tinggi 56\n  ),\n  filledButtonTheme: FilledButtonThemeData(\n    style: FilledButton.styleFrom(\n      minimumSize: const Size.fromHeight(48),\n      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),\n    ),\n  ),\n);",
+    "lang": "dart"
+   },
+   {
+    "t": "Memasang tema dan mode gelap",
+    "d": null,
+    "code": "final temaKopiGelap = temaKopi.copyWith(\n  colorScheme: ColorScheme.fromSeed(\n    seedColor: const Color(0xFF8A4B2A),\n    brightness: Brightness.dark,\n  ),\n);\n\nvoid main() => runApp(MaterialApp(\n      theme: temaKopi,\n      darkTheme: temaKopiGelap,\n      themeMode: ThemeMode.system,\n      home: const LayarMasuk(),\n    ));",
+    "lang": "dart"
+   },
+   {
+    "t": "Tema yang sama di Compose",
+    "d": null,
+    "code": "@Composable\nfun TemaKopi(content: @Composable () -> Unit) {\n    val warna = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xFFFFB68F))\n                else lightColorScheme(primary = Color(0xFF8A4B2A), surface = Color(0xFFFBF7F2))\n    MaterialTheme(\n        colorScheme = warna,\n        typography = Typography(\n            headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),\n        ),\n        shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(12.dp)),\n        content = content,\n    )\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Token Masuk ke tema",
+    "h": [
+     "Token",
+     "Bagian tema Flutter"
+    ],
+    "r": [
+     [
+      "Warna utama #8A4B2A",
+      "colorScheme.primary"
+     ],
+     [
+      "Judul 24/32 w600",
+      "textTheme.headlineSmall"
+     ],
+     [
+      "Input r12, tinggi 56",
+      "inputDecorationTheme"
+     ],
+     [
+      "Tombol r12, tinggi 48",
+      "filledButtonTheme"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Scaffold</code> memberi struktur halaman Material dan secara bawaan memperkecil body saat keyboard muncul. <code>SafeArea</code> menambah padding sebesar inset sistem. <code>SingleChildScrollView</code> membuat isi bisa digulir bila lebih tinggi dari ruang yang tersisa, dan <code>Center</code> plus <code>ConstrainedBox</code> menjaga form tetap di tengah dengan lebar maksimal di layar besar.",
+   "### Praktik terbaik di industri",
+   "Urutan pembungkus yang umum: Scaffold → SafeArea → Center → SingleChildScrollView → ConstrainedBox → Column. Ambil semua jarak dari konstanta token. Pakai <code>crossAxisAlignment: CrossAxisAlignment.stretch</code> agar field dan tombol lebar penuh tanpa menulis lebar. Uji dengan keyboard terbuka di layar 320 × 640.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>Spacer</code> di dalam <code>SingleChildScrollView</code> memicu error karena tinggi tak terbatas. Isi tidak bisa digulir karena <code>resizeToAvoidBottomInset: false</code>. Form melebar penuh di tablet karena tidak ada <code>ConstrainedBox</code>. Gunakan Widget Inspector untuk melihat batas setiap pembungkus.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa layar form perlu bisa digulir walau desainnya muat di satu layar?\"</b> Jawab: di ponsel kecil, dengan keyboard terbuka, atau dengan ukuran huruf besar, isi tidak lagi muat dan pengguna harus tetap bisa mencapai tombol."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka layar Masuk",
+    "d": null,
+    "code": "class LayarMasuk extends StatelessWidget {\n  const LayarMasuk({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final t = Theme.of(context).textTheme;\n    final w = Theme.of(context).colorScheme;\n    return Scaffold(\n      body: SafeArea(\n        child: Center(\n          child: SingleChildScrollView(\n            padding: const EdgeInsets.all(Jarak.layar),\n            child: ConstrainedBox(\n              constraints: const BoxConstraints(maxWidth: 400),\n              child: Column(\n                crossAxisAlignment: CrossAxisAlignment.stretch,\n                children: [\n                  const Align(alignment: Alignment.centerLeft, child: FlutterLogo(size: 48)),\n                  const SizedBox(height: 24),\n                  Text('Masuk', style: t.headlineSmall),\n                  const SizedBox(height: 4),\n                  Text('Pesan kopi favoritmu lebih cepat',\n                      style: t.bodyMedium?.copyWith(color: w.onSurfaceVariant)),\n                  const SizedBox(height: Jarak.judulKeForm),\n                  const FormMasuk(),\n                ],\n              ),\n            ),\n          ),\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Pemisah \"atau\" sebagai komponen",
+    "d": null,
+    "code": "class PemisahAtau extends StatelessWidget {\n  const PemisahAtau({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final w = Theme.of(context).colorScheme;\n    return Row(\n      spacing: 12,\n      children: [\n        Expanded(child: Divider(color: w.outlineVariant)),\n        Text('atau', style: Theme.of(context).textTheme.labelMedium),\n        Expanded(child: Divider(color: w.outlineVariant)),\n      ],\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Urutan pembungkus dan alasannya",
+    "d": null,
+    "code": "Scaffold                 -> struktur halaman, mengecil saat keyboard muncul\n└ SafeArea               -> menjauh dari status bar, notch, gesture bar\n  └ Center               -> form di tengah layar besar\n    └ SingleChildScrollView  -> bisa digulir saat ruang kurang\n      └ ConstrainedBox   -> lebar maksimal 400 di tablet\n        └ Column (stretch) -> blok dari atas ke bawah, lebar penuh",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pembungkus layar form",
+    "h": [
+     "Widget",
+     "Masalah yang dicegah"
+    ],
+    "r": [
+     [
+      "SafeArea",
+      "Konten tertutup notch atau gesture bar"
+     ],
+     [
+      "SingleChildScrollView",
+      "Tombol tertutup keyboard"
+     ],
+     [
+      "ConstrainedBox(maxWidth)",
+      "Form melar di tablet"
+     ],
+     [
+      "CrossAxisAlignment.stretch",
+      "Menulis lebar penuh berulang-ulang"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>TextFormField</code> adalah <code>TextField</code> yang terhubung ke <code>Form</code> terdekat. Saat <code>Form.validate()</code> dipanggil, setiap field menjalankan <code>validator</code> dan menampilkan teks error yang dikembalikan. <code>AutofillGroup</code> mengelompokkan field agar layanan autofill sistem (Google Password Manager, iCloud Keychain) bisa mengisi dan menawarkan menyimpan kredensial setelah login berhasil.",
+   "### Praktik terbaik di industri",
+   "Lengkapi atribut tak terlihat: <code>keyboardType</code>, <code>textInputAction</code>, <code>autofillHints</code>, <code>onFieldSubmitted</code> untuk pindah fokus, dan <code>TextCapitalization.none</code> untuk email. Beri tooltip pada tombol mata. Panggil <code>TextInput.finishAutofillContext()</code> setelah login berhasil agar sistem menawarkan menyimpan sandi. Simpan controller di State dan buang di <code>dispose</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Email otomatis berhuruf besar di awal karena kapitalisasi tidak dimatikan. Tombol Done di keyboard tidak melakukan apa-apa karena <code>onFieldSubmitted</code> kosong. Autofill tidak muncul di emulator karena layanan autofill belum diatur di pengaturan. Controller tidak dibuang sehingga muncul kebocoran memori.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda TextField dan TextFormField?\"</b> Jawab: TextFormField membungkus TextField dan terhubung ke Form, sehingga punya validator dan bisa divalidasi, disimpan, atau direset bersama field lain."
+  ],
+  "cara": [
+   {
+    "t": "Field email dan sandi lengkap",
+    "d": null,
+    "code": "class FormMasuk extends StatefulWidget {\n  const FormMasuk({super.key});\n  @override\n  State<FormMasuk> createState() => _FormMasukState();\n}\n\nclass _FormMasukState extends State<FormMasuk> {\n  final _form = GlobalKey<FormState>();\n  final email = TextEditingController();\n  final sandi = TextEditingController();\n  bool sembunyi = true;\n\n  @override\n  void dispose() {\n    email.dispose();\n    sandi.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Form(\n      key: _form,\n      child: AutofillGroup(\n        child: Column(\n          crossAxisAlignment: CrossAxisAlignment.stretch,\n          spacing: Jarak.antarField,\n          children: [\n            TextFormField(\n              controller: email,\n              keyboardType: TextInputType.emailAddress,\n              textInputAction: TextInputAction.next,\n              textCapitalization: TextCapitalization.none,\n              autofillHints: const [AutofillHints.email],\n              decoration: const InputDecoration(labelText: 'Email'),\n              validator: (v) => (v == null || !v.contains('@')) ? 'Masukkan email yang valid' : null,\n            ),\n            TextFormField(\n              controller: sandi,\n              obscureText: sembunyi,\n              textInputAction: TextInputAction.done,\n              autofillHints: const [AutofillHints.password],\n              decoration: InputDecoration(\n                labelText: 'Kata sandi',\n                suffixIcon: IconButton(\n                  tooltip: sembunyi ? 'Tampilkan sandi' : 'Sembunyikan sandi',\n                  icon: Icon(sembunyi ? Icons.visibility_outlined : Icons.visibility_off_outlined),\n                  onPressed: () => setState(() => sembunyi = !sembunyi),\n                ),\n              ),\n              validator: (v) => (v == null || v.length < 8) ? 'Minimal 8 karakter' : null,\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Tombol Google dan tautan daftar",
+    "d": null,
+    "code": "Column(\n  crossAxisAlignment: CrossAxisAlignment.stretch,\n  spacing: 24,\n  children: [\n    const PemisahAtau(),\n    OutlinedButton.icon(\n      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),\n      onPressed: () {},\n      icon: const Icon(Icons.account_circle_outlined),\n      label: const Text('Masuk dengan Google'),\n    ),\n    Row(\n      mainAxisAlignment: MainAxisAlignment.center,\n      children: [\n        const Text('Belum punya akun?'),\n        TextButton(onPressed: () {}, child: const Text('Daftar')),\n      ],\n    ),\n  ],\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Field yang sama di Compose",
+    "d": null,
+    "code": "OutlinedTextField(\n    value = email,\n    onValueChange = { email = it },\n    label = { Text(\"Email\") },\n    isError = errorEmail != null,\n    supportingText = { errorEmail?.let { Text(it) } },\n    keyboardOptions = KeyboardOptions(\n        keyboardType = KeyboardType.Email,\n        imeAction = ImeAction.Next,\n        capitalization = KeyboardCapitalization.None,\n    ),\n    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress },\n)",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Atribut tak terlihat di desain",
+    "h": [
+     "Atribut",
+     "Email",
+     "Kata sandi"
+    ],
+    "r": [
+     [
+      "keyboardType",
+      "emailAddress",
+      "teks (obscureText)"
+     ],
+     [
+      "textInputAction",
+      "next",
+      "done"
+     ],
+     [
+      "autofillHints",
+      "email",
+      "password"
+     ],
+     [
+      "validator",
+      "harus ada @",
+      "minimal 8 karakter"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat tombol Masuk ditekan, alurnya: validasi form, ubah state <code>memuat</code> menjadi true (tombol nonaktif dan spinner tampil), panggil layanan login secara asinkron, lalu tangani hasil. Karena ada <code>await</code>, widget bisa saja sudah ditutup saat jawaban datang; pemeriksaan <code>mounted</code> mencegah memakai <code>context</code> yang sudah tidak berlaku. Blok <code>finally</code> memastikan <code>memuat</code> kembali false apa pun hasilnya.",
+   "### Praktik terbaik di industri",
+   "Validasi saat tombol ditekan, lalu ubah <code>autovalidateMode</code> menjadi <code>onUserInteraction</code> agar error hilang saat pengguna memperbaiki. Nonaktifkan tombol selama memuat untuk mencegah dua kali kirim. Tampilkan pesan error yang manusiawi dan spesifik (\"Email atau sandi salah\"), bukan kode error. Beri tahu pembaca layar tentang error lewat <code>SemanticsService</code> atau widget error bawaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>context</code> setelah <code>await</code> tanpa memeriksa <code>mounted</code> sehingga muncul peringatan lint atau crash. Spinner terus berputar karena error tidak ditangkap. Pesan error server mentah tampil ke pengguna. Uji dengan layanan palsu yang sengaja lambat dan gagal untuk melihat setiap state.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"State apa saja yang harus ada di tombol kirim form?\"</b> Jawab: normal, nonaktif bila perlu, memuat dengan indikator dan tidak bisa ditekan, lalu kembali normal dengan pesan sukses atau error."
+  ],
+  "cara": [
+   {
+    "t": "Alur masuk dengan memuat dan error",
+    "d": null,
+    "code": "bool memuat = false;\nAutovalidateMode modeValidasi = AutovalidateMode.disabled;\n\nFuture<void> masuk() async {\n  if (!_form.currentState!.validate()) {\n    setState(() => modeValidasi = AutovalidateMode.onUserInteraction);\n    return;\n  }\n  setState(() => memuat = true);\n  try {\n    await auth.masuk(email.text.trim(), sandi.text);\n    TextInput.finishAutofillContext(); // tawarkan simpan sandi\n    if (mounted) context.go('/beranda');\n  } on AuthGagal catch (e) {\n    if (!mounted) return;\n    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.pesanRamah)));\n  } finally {\n    if (mounted) setState(() => memuat = false);\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Tombol dengan state memuat",
+    "d": null,
+    "code": "FilledButton(\n  onPressed: memuat ? null : masuk, // null = nonaktif\n  child: memuat\n      ? const SizedBox(\n          width: 20,\n          height: 20,\n          child: CircularProgressIndicator(strokeWidth: 2),\n        )\n      : const Text('Masuk'),\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Layanan palsu untuk menguji semua state",
+    "d": null,
+    "code": "class AuthGagal implements Exception {\n  AuthGagal(this.pesanRamah);\n  final String pesanRamah;\n}\n\nclass AuthPalsu {\n  Future<void> masuk(String email, String sandi) async {\n    await Future.delayed(const Duration(seconds: 2)); // lihat spinner\n    if (sandi != 'rahasia123') {\n      throw AuthGagal('Email atau kata sandi salah');\n    }\n  }\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "State layar Masuk",
+    "h": [
+     "State",
+     "Tampilan"
+    ],
+    "r": [
+     [
+      "Awal",
+      "Field kosong, tombol aktif"
+     ],
+     [
+      "Error validasi",
+      "Teks error di bawah field"
+     ],
+     [
+      "Memuat",
+      "Tombol nonaktif dengan spinner"
+     ],
+     [
+      "Gagal dari server",
+      "Snackbar pesan ramah, tombol aktif lagi"
+     ],
+     [
+      "Berhasil",
+      "Pindah ke beranda, tawarkan simpan sandi"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-5-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "QA visual membandingkan hasil dengan desain dalam ukuran yang sama. Tes golden mengunci ukuran layar logis (misalnya 360 × 800 dp dengan rasio piksel 3) sehingga hasilnya bisa ditumpuk dengan ekspor frame Figma. Uji tambahan mengubah <code>textScaler</code> dan <code>platformBrightness</code> untuk melihat tampilan dengan huruf besar dan mode gelap tanpa mengubah pengaturan perangkat.",
+   "### Praktik terbaik di industri",
+   "Siapkan daftar periksa serah terima: perbandingan visual, ukuran layar ekstrem, huruf besar, mode gelap, TalkBack/VoiceOver, dan keadaan error. Lampirkan tangkapan layar berdampingan di pull request. Catat penyimpangan dari desain beserta alasannya, lalu minta desainer menyetujui. Rekam video singkat alur login untuk reviewer.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membandingkan di ukuran emulator yang berbeda dari frame sehingga semua terlihat bergeser. Hanya menguji jalur bahagia. Mengabaikan TalkBack sehingga ikon mata dibaca \"tombol tanpa label\". Pakai Accessibility Scanner di Android dan Accessibility Inspector di Xcode untuk menemukan masalah kontras dan target sentuh.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang kamu serahkan saat slicing selesai?\"</b> Jawab: kode di pull request, tangkapan layar berdampingan dengan desain di beberapa ukuran, golden test, daftar penyimpangan beserta alasannya, dan catatan state yang ditambahkan."
+  ],
+  "cara": [
+   {
+    "t": "Golden layar Masuk di ukuran frame",
+    "d": null,
+    "code": "testWidgets('layar Masuk sesuai desain', (tester) async {\n  tester.view.physicalSize = const Size(1080, 2400); // 360 × 800 dp pada 3x\n  tester.view.devicePixelRatio = 3;\n  addTearDown(tester.view.reset);\n\n  await tester.pumpWidget(MaterialApp(theme: temaKopi, home: const LayarMasuk()));\n  await expectLater(find.byType(LayarMasuk), matchesGoldenFile('goldens/masuk_360.png'));\n});",
+    "lang": "dart"
+   },
+   {
+    "t": "Uji huruf besar dan mode gelap",
+    "d": null,
+    "code": "testWidgets('tidak overflow dengan huruf 1,3x', (tester) async {\n  tester.view.physicalSize = const Size(960, 1920); // 320 × 640 dp\n  tester.view.devicePixelRatio = 3;\n  addTearDown(tester.view.reset);\n\n  await tester.pumpWidget(MaterialApp(\n    theme: temaKopi,\n    home: MediaQuery(\n      data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),\n      child: const LayarMasuk(),\n    ),\n  ));\n  expect(tester.takeException(), isNull); // tidak ada error overflow\n});\n\ntestWidgets('mode gelap', (tester) async {\n  await tester.pumpWidget(MaterialApp(\n    theme: temaKopi,\n    darkTheme: temaKopiGelap,\n    themeMode: ThemeMode.dark,\n    home: const LayarMasuk(),\n  ));\n  await expectLater(find.byType(LayarMasuk), matchesGoldenFile('goldens/masuk_gelap.png'));\n});",
+    "lang": "dart"
+   },
+   {
+    "t": "Daftar periksa serah terima",
+    "d": null,
+    "code": "[ ] Tangkapan layar 360 dp ditumpuk dengan frame Figma, selisih < 2 dp\n[ ] 320 dp + huruf 1,3×: tidak ada overflow\n[ ] Tablet: form di tengah, lebar maksimal 400\n[ ] Mode gelap: kontras teks cukup\n[ ] TalkBack: semua tombol dan field punya label\n[ ] Error validasi, memuat, dan gagal server sudah dicoba\n[ ] Penyimpangan dari desain dicatat dan disetujui desainer",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat QA mobile",
+    "h": [
+     "Alat",
+     "Platform",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "Golden test",
+      "Flutter",
+      "Perubahan visual"
+     ],
+     [
+      "Accessibility Scanner",
+      "Android",
+      "Kontras, target sentuh, label"
+     ],
+     [
+      "Accessibility Inspector",
+      "iOS (Xcode)",
+      "Label VoiceOver"
+     ],
+     [
+      "Widget / Layout Inspector",
+      "Flutter / Android Studio",
+      "Ukuran dan jarak"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi offline menyimpan data di perangkat (misalnya SQLite lewat drift, atau Room di Android). Layar tidak membaca database langsung; ia mendengarkan aliran data (Stream/Flow). Saat transaksi baru disimpan, database memancarkan daftar baru dan layar ikut berubah tanpa perlu dimuat ulang. Saldo dihitung dari daftar transaksi, bukan disimpan terpisah, supaya angkanya tidak pernah berbeda.",
+   "### Praktik terbaik di industri",
+   "Simpan uang sebagai bilangan bulat rupiah (<code>int</code>), jangan <code>double</code>, agar tidak ada selisih pembulatan. Format angka dengan pemisah ribuan Indonesia (<code>Rp 1.250.000</code>). Kelompokkan daftar per tanggal dengan judul lengket. Sediakan state kosong yang mengajak menambah transaksi pertama, dan beri warna pemasukan/pengeluaran yang tetap terbaca di mode gelap.",
+   "### Kesalahan umum dan cara men-debug",
+   "Saldo salah karena pengeluaran disimpan positif lalu lupa dikurangi; simpan jenisnya dengan jelas. Daftar tidak berubah setelah menyimpan karena layar membaca sekali (<code>Future</code>) bukan mendengarkan (<code>Stream</code>). Tombol simpan bisa ditekan dua kali; nonaktifkan saat menyimpan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa uang tidak boleh disimpan sebagai double?\"</b> Jawab: karena double tidak bisa menyimpan semua pecahan desimal dengan tepat, sehingga 0,1 + 0,2 tidak persis 0,3. Untuk rupiah pakai int, untuk mata uang bersen pakai satuan terkecil (sen) atau tipe desimal."
+  ],
+  "cara": [
+   {
+    "t": "Model transaksi dan ringkasan saldo",
+    "d": null,
+    "code": "enum Jenis { masuk, keluar }\n\nclass Transaksi {\n  final int id;\n  final String catatan;\n  final int jumlah; // rupiah, selalu positif\n  final Jenis jenis;\n  final DateTime waktu;\n  const Transaksi(this.id, this.catatan, this.jumlah, this.jenis, this.waktu);\n}\n\nint saldo(List<Transaksi> semua) => semua.fold(\n    0, (total, t) => t.jenis == Jenis.masuk ? total + t.jumlah : total - t.jumlah);\n\nString rupiah(int n) {\n  final s = n.abs().toString().replaceAllMapped(\n      RegExp(r'\\B(?=(\\d{3})+(?!\\d))'), (m) => '.');\n  return '${n < 0 ? '-' : ''}Rp $s';\n}\n\nvoid main() {\n  final data = [\n    Transaksi(1, 'Gaji', 5000000, Jenis.masuk, DateTime(2026, 12, 1)),\n    Transaksi(2, 'Kos', 1250000, Jenis.keluar, DateTime(2026, 12, 2)),\n  ];\n  print(rupiah(saldo(data))); // Rp 3.750.000\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Kartu saldo dari tokens",
+    "d": null,
+    "code": "class KartuSaldo extends StatelessWidget {\n  const KartuSaldo({super.key, required this.saldo});\n  final int saldo;\n\n  @override\n  Widget build(BuildContext context) {\n    final t = Theme.of(context);\n    return Card(\n      color: t.colorScheme.primaryContainer,\n      child: Padding(\n        padding: const EdgeInsets.all(20),\n        child: Column(\n          crossAxisAlignment: CrossAxisAlignment.start,\n          children: [\n            Text('Saldo', style: t.textTheme.labelLarge),\n            const SizedBox(height: 4),\n            Text(rupiah(saldo),\n                style: t.textTheme.headlineMedium,\n                semanticsLabel: 'Saldo ${rupiah(saldo)}'),\n          ],\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Daftar dikelompokkan per hari",
+    "d": null,
+    "code": "Map<DateTime, List<Transaksi>> perHari(List<Transaksi> semua) {\n  final hasil = <DateTime, List<Transaksi>>{};\n  for (final t in semua) {\n    final hari = DateTime(t.waktu.year, t.waktu.month, t.waktu.day);\n    hasil.putIfAbsent(hari, () => []).add(t);\n  }\n  return hasil;\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rencana kerja dompet offline",
+    "h": [
+     "Hari",
+     "Fokus",
+     "Bukti selesai"
+    ],
+    "r": [
+     [
+      "1",
+      "Tokens ke ThemeData, kartu saldo, item transaksi",
+      "Golden test komponen"
+     ],
+     [
+      "2",
+      "Beranda: daftar per hari dan state kosong",
+      "Tangkapan 360 dp vs Figma"
+     ],
+     [
+      "3",
+      "Form tambah transaksi dan validasi",
+      "Uji widget simpan"
+     ],
+     [
+      "4",
+      "Grafik mingguan, mode gelap, aksesibilitas",
+      "Laporan TalkBack"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pencarian dengan debounce menunggu pengguna berhenti mengetik (misalnya 300 ms) sebelum memfilter atau memanggil server. Setiap ketukan membatalkan timer sebelumnya. Infinite scroll memantau posisi gulir; saat mendekati ujung daftar, halaman berikutnya dimuat dan ditambahkan. Filter kategori dan kata kunci digabung menjadi satu kueri supaya hasilnya konsisten.",
+   "### Praktik terbaik di industri",
+   "Tampilkan skeleton saat memuat halaman pertama dan indikator kecil di bawah saat memuat halaman berikutnya. Simpan posisi gulir dan filter saat kembali dari detail. Gambar produk diberi ukuran tetap dan rasio 1:1 agar grid tidak melompat. State tidak ditemukan menawarkan jalan keluar: hapus filter atau ubah kata kunci.",
+   "### Kesalahan umum dan cara men-debug",
+   "Permintaan dikirim di setiap huruf sehingga server kebanjiran; pakai debounce. Hasil lama muncul belakangan menimpa hasil baru; abaikan respons yang bukan untuk kueri terakhir. Halaman yang sama dimuat dua kali karena tidak ada penanda sedang memuat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa bedanya debounce dan throttle?\"</b> Jawab: debounce menunggu sampai aksi berhenti selama jeda tertentu lalu menjalankan sekali, cocok untuk kotak cari. Throttle menjalankan paling banyak sekali per selang waktu walau aksi terus terjadi, cocok untuk event gulir."
+  ],
+  "cara": [
+   {
+    "t": "Debounce kotak cari",
+    "d": null,
+    "code": "class Debouncer {\n  Debouncer(this.jeda);\n  final Duration jeda;\n  Timer? _timer;\n\n  void jalankan(void Function() aksi) {\n    _timer?.cancel();\n    _timer = Timer(jeda, aksi);\n  }\n\n  void buang() => _timer?.cancel();\n}\n\n// di State:\nfinal cari = Debouncer(const Duration(milliseconds: 300));\n// SearchBar(onChanged: (q) => cari.jalankan(() => muatUlang(q)))",
+    "lang": "dart"
+   },
+   {
+    "t": "Muat halaman berikutnya saat mendekati ujung",
+    "d": null,
+    "code": "bool _memuat = false;\n\nbool _diGulir(ScrollNotification n) {\n  final dekatUjung = n.metrics.extentAfter < 400;\n  if (dekatUjung && !_memuat && adaLagi) {\n    _memuat = true;\n    muatHalaman(halaman + 1).whenComplete(() => _memuat = false);\n  }\n  return false;\n}\n\n// NotificationListener<ScrollNotification>(\n//   onNotification: _diGulir,\n//   child: GridView.builder(...),\n// )",
+    "lang": "dart"
+   },
+   {
+    "t": "State tidak ditemukan",
+    "d": null,
+    "code": "Widget kosong(BuildContext context, String q, VoidCallback hapusFilter) {\n  final t = Theme.of(context);\n  return Center(\n    child: Padding(\n      padding: const EdgeInsets.all(32),\n      child: Column(mainAxisSize: MainAxisSize.min, children: [\n        Icon(Icons.search_off, size: 64, color: t.colorScheme.outline),\n        const SizedBox(height: 16),\n        Text('\"$q\" tidak ditemukan', style: t.textTheme.titleMedium),\n        const SizedBox(height: 8),\n        const Text('Coba kata lain atau hapus filter kategori.'),\n        const SizedBox(height: 16),\n        OutlinedButton(onPressed: hapusFilter, child: const Text('Hapus filter')),\n      ]),\n    ),\n  );\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "State layar katalog",
+    "h": [
+     "State",
+     "Tampilan",
+     "Aksi pengguna"
+    ],
+    "r": [
+     [
+      "Memuat awal",
+      "Skeleton 6 kartu",
+      "Menunggu"
+     ],
+     [
+      "Ada hasil",
+      "Grid 2 kolom",
+      "Gulir, buka detail"
+     ],
+     [
+      "Memuat lagi",
+      "Indikator di bawah grid",
+      "Tetap bisa gulir"
+     ],
+     [
+      "Tidak ditemukan",
+      "Ikon + saran",
+      "Hapus filter"
+     ],
+     [
+      "Gagal",
+      "Pesan + tombol coba lagi",
+      "Coba lagi"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pengingat dijadwalkan ke sistem operasi lewat notifikasi lokal, sehingga tetap muncul walau aplikasi ditutup. Android 13 ke atas meminta izin notifikasi, dan alarm tepat waktu butuh izin terpisah. Saat ponsel dinyalakan ulang, jadwal harus didaftarkan lagi. Status \"sudah minum\" disimpan per jadwal per hari agar riwayat bisa ditampilkan.",
+   "### Praktik terbaik di industri",
+   "Untuk lansia: ukuran teks dasar minimal 18 sp, kontras tinggi (AAA bila bisa), target sentuh 56 dp, dan satu aksi utama per kartu. Jangan hanya mengandalkan warna untuk status; tambahkan ikon dan teks \"Sudah\". Uji dengan ukuran huruf sistem 200%. Minta izin notifikasi setelah menjelaskan manfaatnya, bukan di layar pertama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Notifikasi tidak muncul karena izin belum diminta atau optimasi baterai mematikan aplikasi. Jadwal hilang setelah restart karena tidak mendaftar ulang. Teks terpotong di huruf besar karena tinggi kartu dikunci.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu memastikan aplikasi bisa dipakai pengguna lansia?\"</b> Jawab: perbesar teks dan target sentuh, kontras tinggi, label yang jelas tanpa ikon misterius, satu tugas per layar, uji dengan ukuran huruf besar dan TalkBack, serta lakukan uji pengguna langsung dengan lansia."
+  ],
+  "cara": [
+   {
+    "t": "Kartu jadwal yang tetap terbaca di huruf besar",
+    "d": null,
+    "code": "class KartuObat extends StatelessWidget {\n  const KartuObat({super.key, required this.nama, required this.jam, required this.sudah, required this.tandai});\n  final String nama, jam;\n  final bool sudah;\n  final VoidCallback tandai;\n\n  @override\n  Widget build(BuildContext context) {\n    final t = Theme.of(context);\n    return Card(\n      child: Padding(\n        padding: const EdgeInsets.all(20),\n        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n          Text(jam, style: t.textTheme.titleLarge),\n          Text(nama, style: t.textTheme.headlineSmall),\n          const SizedBox(height: 16),\n          SizedBox(\n            width: double.infinity,\n            height: 56,\n            child: sudah\n                ? const OutlinedButton.icon(onPressed: null, icon: Icon(Icons.check), label: Text('Sudah diminum'))\n                : FilledButton(onPressed: tandai, child: const Text('Tandai sudah minum')),\n          ),\n        ]),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Tema kontras tinggi dengan teks besar",
+    "d": null,
+    "code": "final temaLansia = ThemeData(\n  colorScheme: ColorScheme.fromSeed(\n    seedColor: const Color(0xFF0B5CAD),\n    contrastLevel: 1.0, // kontras tertinggi\n  ),\n  textTheme: const TextTheme(\n    bodyLarge: TextStyle(fontSize: 20, height: 1.5),\n    titleLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),\n  ),\n);",
+    "lang": "dart"
+   },
+   {
+    "t": "Uji di ukuran huruf 2×",
+    "d": null,
+    "code": "testWidgets('kartu obat tidak overflow di huruf 2x', (tester) async {\n  await tester.pumpWidget(MaterialApp(\n    theme: temaLansia,\n    home: MediaQuery(\n      data: const MediaQueryData(textScaler: TextScaler.linear(2)),\n      child: Scaffold(\n        body: KartuObat(nama: 'Amlodipin 5 mg', jam: '07.00', sudah: false, tandai: () {}),\n      ),\n    ),\n  ));\n  expect(tester.takeException(), isNull);\n});",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ukuran minimal untuk pengguna lansia",
+    "h": [
+     "Elemen",
+     "Standar umum",
+     "Aplikasi ini"
+    ],
+    "r": [
+     [
+      "Teks isi",
+      "14 - 16 sp",
+      "20 sp"
+     ],
+     [
+      "Target sentuh",
+      "48 dp",
+      "56 dp"
+     ],
+     [
+      "Kontras teks",
+      "4,5 : 1 (AA)",
+      "7 : 1 (AAA)"
+     ],
+     [
+      "Aksi per kartu",
+      "Bebas",
+      "Satu aksi utama"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Form multi-langkah memecah satu formulir panjang menjadi beberapa layar, tetapi datanya tetap satu objek. Setiap langkah memvalidasi bagiannya sendiri sebelum lanjut. Draf disimpan otomatis (misalnya ke penyimpanan lokal setiap kali field berubah, dengan debounce), jadi saat aplikasi tertutup pengguna bisa melanjutkan. Persetujuan data pribadi dipisah dan tidak boleh dicentang otomatis, sesuai UU PDP.",
+   "### Praktik terbaik di industri",
+   "Tampilkan posisi \"Langkah 2 dari 3\" dalam teks, bukan hanya garis progres. Validasi saat field ditinggalkan, bukan saat setiap huruf diketik. Tombol kembali tidak menghapus isi. Beri tahu pengguna berapa lama perkiraan pengisian. Di langkah terakhir tampilkan ringkasan agar bisa diperiksa sebelum dikirim.",
+   "### Kesalahan umum dan cara men-debug",
+   "Data langkah 1 hilang saat pindah ke langkah 2 karena setiap layar punya state sendiri; simpan di satu objek di atasnya. Keyboard menutupi tombol lanjut; bungkus isi dengan scroll. Persetujuan dicentang bawaan, yang melanggar aturan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa persetujuan pemrosesan data harus dipisah dari syarat layanan?\"</b> Jawab: karena UU PDP meminta persetujuan yang spesifik, jelas, dan sukarela untuk setiap tujuan. Menggabungkannya membuat pengguna tidak bisa memilih, dan centang bawaan tidak dihitung sebagai persetujuan yang sah."
+  ],
+  "cara": [
+   {
+    "t": "Satu objek data untuk semua langkah",
+    "d": null,
+    "code": "class DataPasien {\n  String nama = '';\n  String nik = '';\n  DateTime? lahir;\n  String telepon = '';\n  bool setujuDataKesehatan = false; // selalu mulai false\n\n  Map<String, Object?> keJson() => {\n        'nama': nama,\n        'nik': nik,\n        'lahir': lahir?.toIso8601String(),\n        'telepon': telepon,\n        'setuju': setujuDataKesehatan,\n      };\n}\n\nString? cekNik(String? v) =>\n    (v == null || !RegExp(r'^\\d{16}$').hasMatch(v)) ? 'NIK harus 16 angka' : null;",
+    "lang": "dart"
+   },
+   {
+    "t": "Penunjuk langkah yang terbaca pembaca layar",
+    "d": null,
+    "code": "Widget penunjuk(BuildContext context, int langkah, int total) {\n  final t = Theme.of(context);\n  return Semantics(\n    label: 'Langkah $langkah dari $total',\n    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n      Text('Langkah $langkah dari $total', style: t.textTheme.labelLarge),\n      const SizedBox(height: 8),\n      LinearProgressIndicator(value: langkah / total),\n    ]),\n  );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Persetujuan terpisah di langkah 3",
+    "d": null,
+    "code": "CheckboxListTile(\n  value: data.setujuDataKesehatan,\n  onChanged: (v) => setState(() => data.setujuDataKesehatan = v ?? false),\n  title: const Text('Saya setuju data kesehatan saya diproses untuk layanan klinik'),\n  subtitle: const Text('Baca kebijakan privasi. Kamu bisa menarik persetujuan kapan saja.'),\n  controlAffinity: ListTileControlAffinity.leading,\n)\n// FilledButton aktif hanya jika data.setujuDataKesehatan == true",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi setiap langkah",
+    "h": [
+     "Langkah",
+     "Field",
+     "Validasi"
+    ],
+    "r": [
+     [
+      "1 Identitas",
+      "Nama, NIK, tanggal lahir",
+      "NIK 16 angka, usia masuk akal"
+     ],
+     [
+      "2 Kontak",
+      "Telepon, alamat",
+      "Nomor HP minimal 10 digit"
+     ],
+     [
+      "3 Persetujuan",
+      "Persetujuan data, ringkasan",
+      "Centang manual, tidak bawaan"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Deep link adalah alamat yang membuka layar tertentu di aplikasi. Skema khusus (<code>dapurnusantara://resep/rendang</code>) didaftarkan di AndroidManifest dan Info.plist. Saat tautan dibuka, sistem meneruskan URI ke aplikasi, lalu router (misalnya go_router) mencocokkan pola <code>/resep/:id</code> dan membuka layar detail. App Links/Universal Links memakai domain https dan butuh file verifikasi di server.",
+   "### Praktik terbaik di industri",
+   "Uji deep link saat aplikasi tertutup, di latar belakang, dan sudah terbuka. Detail yang dibuka dari tautan tetap punya tombol kembali ke beranda. Tangani id yang tidak ada dengan layar \"resep tidak ditemukan\". Untuk produksi, pakai App Links https agar tautan tidak bisa dibajak aplikasi lain.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tautan membuka beranda, bukan detail, karena rute tidak cocok (huruf besar/kecil, garis miring). Tombol kembali menutup aplikasi karena tumpukan navigasi kosong. Lupa menambahkan intent-filter sehingga sistem tidak mengenali skema.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa bedanya custom scheme dan App Links?\"</b> Jawab: custom scheme seperti myapp:// mudah dibuat tetapi bisa diklaim aplikasi lain dan tidak bisa dibuka di browser. App Links memakai domain https yang diverifikasi lewat file assetlinks.json, sehingga hanya aplikasi pemilik domain yang membukanya."
+  ],
+  "cara": [
+   {
+    "t": "Rute detail resep dengan go_router",
+    "d": null,
+    "code": "final router = GoRouter(\n  routes: [\n    GoRoute(\n      path: '/',\n      builder: (_, __) => const BerandaResep(),\n      routes: [\n        GoRoute(\n          path: 'resep/:id',\n          builder: (_, s) => DetailResep(id: s.pathParameters['id']!),\n        ),\n      ],\n    ),\n  ],\n  errorBuilder: (_, __) => const ResepTidakAda(),\n);",
+    "lang": "dart"
+   },
+   {
+    "t": "Daftarkan skema di Android",
+    "d": null,
+    "code": "<activity android:name=\".MainActivity\" android:exported=\"true\">\n  <intent-filter>\n    <action android:name=\"android.intent.action.VIEW\" />\n    <category android:name=\"android.intent.category.DEFAULT\" />\n    <category android:name=\"android.intent.category.BROWSABLE\" />\n    <data android:scheme=\"dapurnusantara\" android:host=\"resep\" />\n  </intent-filter>\n</activity>",
+    "lang": "xml"
+   },
+   {
+    "t": "Coba tautan dari terminal",
+    "d": null,
+    "code": "adb shell am start -W -a android.intent.action.VIEW \\\n  -d \"dapurnusantara://resep/rendang\" com.contoh.dapur\n\n# iOS simulator\nxcrun simctl openurl booted \"dapurnusantara://resep/rendang\"",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Skenario uji deep link",
+    "h": [
+     "Kondisi aplikasi",
+     "Harapan"
+    ],
+    "r": [
+     [
+      "Tertutup",
+      "Langsung membuka detail rendang"
+     ],
+     [
+      "Di latar belakang",
+      "Pindah ke detail, tumpukan lama tetap"
+     ],
+     [
+      "Id tidak ada",
+      "Layar resep tidak ditemukan"
+     ],
+     [
+      "Tekan kembali",
+      "Kembali ke beranda, bukan keluar"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kurs diambil dari API lalu disimpan bersama waktu pengambilannya. Saat offline, aplikasi memakai kurs tersimpan dan menampilkan \"diperbarui 3 jam lalu\" dengan jujur. Konversi dilakukan di perangkat: jumlah dikali kurs. Grafik 7 hari digambar dari daftar angka dengan CustomPaint atau pustaka grafik. Pada proyek lintas platform (Compose Multiplatform/KMP), logika konversi bisa dibagi di modul bersama.",
+   "### Praktik terbaik di industri",
+   "Selalu tampilkan sumber dan waktu kurs. Pakai keyboard angka dan format desimal sesuai lokal (koma di Indonesia). Tombol tukar arah mata uang besar dan jelas. Di mode gelap, garis grafik tetap kontras. Jangan berpura-pura data terbaru saat offline.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hasil konversi berbeda tipis karena pembulatan di tengah perhitungan; bulatkan di akhir. Teks \"baru saja\" tidak berubah karena waktu tidak dihitung ulang. Grafik kosong saat data kurang dari 7 hari; tangani dengan pesan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana aplikasi menangani data yang mungkin sudah usang?\"</b> Jawab: simpan waktu pengambilan bersama data, tampilkan umur data kepada pengguna, perbarui saat online, dan beri peringatan jika data terlalu lama untuk keputusan penting."
+  ],
+  "cara": [
+   {
+    "t": "Konversi dan umur data",
+    "d": null,
+    "code": "class Kurs {\n  final String dari, ke;\n  final double nilai;\n  final DateTime diambil;\n  const Kurs(this.dari, this.ke, this.nilai, this.diambil);\n}\n\ndouble konversi(double jumlah, Kurs k) => jumlah * k.nilai;\n\nString umur(DateTime diambil, DateTime sekarang) {\n  final d = sekarang.difference(diambil);\n  if (d.inMinutes < 1) return 'baru saja';\n  if (d.inHours < 1) return '${d.inMinutes} menit lalu';\n  if (d.inDays < 1) return '${d.inHours} jam lalu';\n  return '${d.inDays} hari lalu';\n}\n\nvoid main() {\n  final k = Kurs('USD', 'IDR', 16250, DateTime(2026, 12, 23, 7));\n  print(konversi(10, k).round()); // 162500\n  print(umur(k.diambil, DateTime(2026, 12, 23, 10))); // 3 jam lalu\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Grafik 7 hari dengan CustomPaint",
+    "d": null,
+    "code": "class GarisKurs extends CustomPainter {\n  GarisKurs(this.data, this.warna);\n  final List<double> data;\n  final Color warna;\n\n  @override\n  void paint(Canvas canvas, Size size) {\n    if (data.length < 2) return;\n    final minV = data.reduce(min), maxV = data.reduce(max);\n    final rentang = (maxV - minV) == 0 ? 1 : maxV - minV;\n    final path = Path();\n    for (var i = 0; i < data.length; i++) {\n      final x = size.width * i / (data.length - 1);\n      final y = size.height * (1 - (data[i] - minV) / rentang);\n      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);\n    }\n    canvas.drawPath(path, Paint()\n      ..color = warna\n      ..strokeWidth = 2\n      ..style = PaintingStyle.stroke);\n  }\n\n  @override\n  bool shouldRepaint(GarisKurs old) => old.data != data;\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Penanda offline yang jujur (Compose)",
+    "d": null,
+    "code": "@Composable\nfun InfoKurs(umur: String, offline: Boolean) {\n    Row(verticalAlignment = Alignment.CenterVertically) {\n        if (offline) {\n            Icon(Icons.Default.CloudOff, contentDescription = null)\n            Spacer(Modifier.width(8.dp))\n        }\n        Text(\n            text = if (offline) \"Offline · kurs $umur\" else \"Kurs diperbarui $umur\",\n            style = MaterialTheme.typography.labelMedium,\n        )\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Data yang disimpan untuk offline",
+    "h": [
+     "Data",
+     "Disimpan di",
+     "Kapan diperbarui"
+    ],
+    "r": [
+     [
+      "Kurs terakhir + waktu",
+      "Penyimpanan lokal",
+      "Saat online, maks. tiap 1 jam"
+     ],
+     [
+      "Riwayat 7 hari",
+      "Database lokal",
+      "Sekali sehari"
+     ],
+     [
+      "Pasangan favorit",
+      "Preferensi",
+      "Saat pengguna mengubah"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pelacakan driver real-time menerima posisi baru lewat WebSocket atau layanan push setiap beberapa detik. Peta tidak digambar ulang seluruhnya; hanya penanda driver yang dipindah, sebaiknya dengan animasi halus antartitik. Alur pesanan adalah mesin status: memilih tujuan, konfirmasi, mencari driver, driver menuju, dalam perjalanan, selesai. Setiap status punya tampilan sendiri.",
+   "### Praktik terbaik di industri",
+   "Tampilkan perkiraan tarif sebelum konfirmasi dan jangan berubah diam-diam. State \"mencari driver\" punya animasi dan tombol batal yang jelas. Info driver (nama, plat, foto) besar dan mudah dibaca sambil berjalan. Gaya neo-brutalism memakai garis tebal dan bayangan keras, tapi tetap jaga kontras dan target sentuh.",
+   "### Kesalahan umum dan cara men-debug",
+   "Penanda driver melompat-lompat karena posisi langsung diganti; interpolasi antartitik. Baterai cepat habis karena GPS terus aktif setelah perjalanan selesai. Layar kembali ke status lama karena event datang tidak berurutan; abaikan status yang lebih tua.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu memodelkan alur pesanan yang punya banyak status?\"</b> Jawab: dengan mesin status: daftar status yang terbatas, transisi yang diizinkan di antaranya, dan satu sumber kebenaran. UI hanya menggambar berdasarkan status saat ini, sehingga kondisi mustahil seperti selesai sebelum dijemput tidak bisa terjadi."
+  ],
+  "cara": [
+   {
+    "t": "Status pesanan sebagai sealed class",
+    "d": null,
+    "code": "sealed class StatusPesanan {}\n\nclass MencariDriver extends StatusPesanan {}\n\nclass DriverMenuju extends StatusPesanan {\n  DriverMenuju(this.nama, this.plat, this.menit);\n  final String nama, plat;\n  final int menit;\n}\n\nclass DalamPerjalanan extends StatusPesanan {}\n\nclass Selesai extends StatusPesanan {\n  Selesai(this.tarif);\n  final int tarif;\n}\n\nString judul(StatusPesanan s) => switch (s) {\n      MencariDriver() => 'Mencari driver terdekat...',\n      DriverMenuju(:final nama, :final menit) => '$nama tiba $menit menit lagi',\n      DalamPerjalanan() => 'Dalam perjalanan',\n      Selesai(:final tarif) => 'Selesai · ${rupiah(tarif)}',\n    };",
+    "lang": "dart"
+   },
+   {
+    "t": "Gaya neo-brutalism di tombol",
+    "d": null,
+    "code": "class TombolBrutal extends StatelessWidget {\n  const TombolBrutal({super.key, required this.label, required this.onTap});\n  final String label;\n  final VoidCallback onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    return Material(\n      color: const Color(0xFFFFD60A),\n      shape: const RoundedRectangleBorder(\n        side: BorderSide(color: Colors.black, width: 3),\n      ),\n      child: InkWell(\n        onTap: onTap,\n        child: Container(\n          height: 56,\n          alignment: Alignment.center,\n          decoration: const BoxDecoration(\n            boxShadow: [BoxShadow(color: Colors.black, offset: Offset(4, 4))],\n          ),\n          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.black)),\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Gerak halus penanda driver",
+    "d": null,
+    "code": "LatLng antara(LatLng a, LatLng b, double t) => LatLng(\n      a.latitude + (b.latitude - a.latitude) * t,\n      a.longitude + (b.longitude - a.longitude) * t,\n    );\n\n// AnimationController 1 detik; setiap tick:\n// penanda.posisi = antara(posisiLama, posisiBaru, controller.value);",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tampilan per status",
+    "h": [
+     "Status",
+     "Elemen utama",
+     "Aksi"
+    ],
+    "r": [
+     [
+      "Pilih tujuan",
+      "Kotak cari + saran lokasi",
+      "Pilih"
+     ],
+     [
+      "Konfirmasi",
+      "Rute, tarif, metode bayar",
+      "Pesan"
+     ],
+     [
+      "Mencari driver",
+      "Animasi radar",
+      "Batal"
+     ],
+     [
+      "Driver menuju",
+      "Peta, foto, plat, ETA",
+      "Chat, telepon"
+     ],
+     [
+      "Selesai",
+      "Ringkasan tarif",
+      "Beri rating"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi Android modular memecah kode menjadi modul fitur (<code>:feature:beranda</code>, <code>:feature:keranjang</code>) dan modul inti (<code>:core:ui</code>, <code>:core:data</code>). Tema dan komponen ada di <code>:core:ui</code> supaya semua layar seragam. Checkout QRIS menampilkan kode QR dinamis dari server, lalu aplikasi menunggu status pembayaran (polling atau push). Virtual account menampilkan nomor yang bisa disalin.",
+   "### Praktik terbaik di industri",
+   "Buat komponen desain sekali di modul inti (kartu produk, tombol harga) dan pakai ulang. Harga, ongkir, dan total selalu tampil sebelum bayar. Beri tombol salin nomor VA dan batas waktu pembayaran yang terlihat. Status pesanan memakai linimasa yang jelas. Uji di HP kelas bawah karena banyak pembeli memakainya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Layar keranjang berbeda gaya karena tiap modul punya warna sendiri; pusatkan di tema. Total salah karena dihitung di beberapa tempat; hitung di satu fungsi. Pengguna membayar dua kali karena tombol tidak dinonaktifkan dan status tidak dicek ulang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memecah aplikasi menjadi modul?\"</b> Jawab: build lebih cepat karena hanya modul yang berubah yang dikompilasi ulang, batas tanggung jawab jelas antar tim, dan dependensi terkontrol. Modul inti UI menjaga konsistensi desain di semua fitur."
+  ],
+  "cara": [
+   {
+    "t": "Kartu produk di :core:ui",
+    "d": null,
+    "code": "@Composable\nfun KartuProduk(nama: String, harga: Long, gambar: String, onClick: () -> Unit) {\n    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {\n        AsyncImage(\n            model = gambar,\n            contentDescription = nama,\n            contentScale = ContentScale.Crop,\n            modifier = Modifier.aspectRatio(1f),\n        )\n        Column(Modifier.padding(12.dp)) {\n            Text(nama, style = MaterialTheme.typography.bodyMedium, maxLines = 2)\n            Text(rupiah(harga), style = MaterialTheme.typography.titleMedium)\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Total dihitung di satu tempat",
+    "d": null,
+    "code": "data class Item(val harga: Long, val jumlah: Int)\n\nfun total(items: List<Item>, ongkir: Long, diskon: Long): Long =\n    (items.sumOf { it.harga * it.jumlah } + ongkir - diskon).coerceAtLeast(0)\n\nfun rupiah(n: Long): String = \"Rp \" + \"%,d\".format(n).replace(',', '.')\n\nfun main() {\n    val k = listOf(Item(125_000, 2), Item(49_900, 1))\n    println(rupiah(total(k, 15_000, 20_000))) // Rp 294.900\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Nomor VA yang bisa disalin",
+    "d": null,
+    "code": "@Composable\nfun NomorVa(nomor: String) {\n    val clipboard = LocalClipboardManager.current\n    Row(verticalAlignment = Alignment.CenterVertically) {\n        Text(nomor, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))\n        TextButton(onClick = { clipboard.setText(AnnotatedString(nomor)) }) {\n            Text(\"Salin\")\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Struktur modul",
+    "h": [
+     "Modul",
+     "Isi",
+     "Bergantung pada"
+    ],
+    "r": [
+     [
+      ":app",
+      "Navigasi, DI",
+      "Semua fitur"
+     ],
+     [
+      ":feature:beranda",
+      "Beranda, detail produk",
+      ":core:ui, :core:data"
+     ],
+     [
+      ":feature:checkout",
+      "Keranjang, bayar, status",
+      ":core:ui, :core:data"
+     ],
+     [
+      ":core:ui",
+      "Tema, komponen",
+      "-"
+     ],
+     [
+      ":core:data",
+      "Repository, API",
+      "-"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-9": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Liquid Glass adalah gaya iOS 26 dengan permukaan kaca yang memantulkan dan memburamkan isi di belakangnya. Di Flutter efek ini didekati dengan <code>BackdropFilter</code> + <code>ImageFilter.blur</code> dan warna semi-transparan. Efek blur mahal untuk GPU, jadi dipakai di area kecil (bilah navigasi, kartu melayang). Jika pengguna menyalakan \"Kurangi transparansi\", aplikasi harus memakai latar solid sebagai fallback.",
+   "### Praktik terbaik di industri",
+   "Pastikan teks di atas kaca tetap kontras dengan menambah lapisan warna gelap/terang di bawahnya. Pilih jadwal memakai chip jam yang besar dan menandai slot penuh dengan teks, bukan hanya abu-abu. Antrean live menampilkan nomor sendiri dan perkiraan waktu. Uji di Android kelas menengah, karena blur bisa membuat gulir patah-patah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Teks tidak terbaca karena latar di belakang kaca terlalu ramai; tambah opasitas lapisan. Gulir lambat karena blur dipakai di seluruh layar. Slot jam bisa dipilih walau sudah penuh karena tombol tidak dinonaktifkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menerapkan tren visual seperti glassmorphism tanpa mengorbankan aksesibilitas?\"</b> Jawab: batasi efek pada elemen sekunder, uji kontras teks di latar terburuk, hormati pengaturan kurangi transparansi dengan fallback solid, dan ukur performa di perangkat kelas menengah."
+  ],
+  "cara": [
+   {
+    "t": "Panel kaca dengan fallback",
+    "d": null,
+    "code": "class PanelKaca extends StatelessWidget {\n  const PanelKaca({super.key, required this.child});\n  final Widget child;\n\n  @override\n  Widget build(BuildContext context) {\n    final t = Theme.of(context);\n    final solid = MediaQuery.highContrastOf(context);\n    final isi = Container(\n      padding: const EdgeInsets.all(16),\n      color: solid ? t.colorScheme.surface : t.colorScheme.surface.withValues(alpha: 0.6),\n      child: child,\n    );\n    if (solid) return isi;\n    return ClipRRect(\n      borderRadius: BorderRadius.circular(24),\n      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: isi),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Pilih slot jam",
+    "d": null,
+    "code": "Wrap(\n  spacing: 8,\n  runSpacing: 8,\n  children: [\n    for (final s in slot)\n      ChoiceChip(\n        label: Text(s.penuh ? '${s.jam} · penuh' : s.jam),\n        selected: dipilih == s.jam,\n        onSelected: s.penuh ? null : (_) => setState(() => dipilih = s.jam),\n      ),\n  ],\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Kartu antrean live",
+    "d": null,
+    "code": "Widget kartuAntrean(BuildContext context, int nomorku, int sekarang, int menitPerPasien) {\n  final t = Theme.of(context);\n  final sisa = (nomorku - sekarang).clamp(0, 999);\n  return PanelKaca(\n    child: Column(children: [\n      Text('Nomor kamu', style: t.textTheme.labelLarge),\n      Text('A$nomorku', style: t.textTheme.displaySmall),\n      Text('Sedang dilayani A$sekarang · sekitar ${sisa * menitPerPasien} menit lagi'),\n    ]),\n  );\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Efek kaca dan fallback",
+    "h": [
+     "Kondisi",
+     "Tampilan panel"
+    ],
+    "r": [
+     [
+      "Bawaan",
+      "Blur 20 + permukaan 60% opasitas"
+     ],
+     [
+      "Kontras tinggi / kurangi transparansi",
+      "Permukaan solid, tanpa blur"
+     ],
+     [
+      "Perangkat lambat",
+      "Blur hanya di bilah navigasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "slm-6-10": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Asisten keuangan AI mengirim pertanyaan dan ringkasan data pengeluaran ke model bahasa di server, bukan langsung dari aplikasi (kunci API tidak boleh ada di aplikasi). Jawaban dikirim bertahap (streaming), jadi teks muncul sedikit demi sedikit. Saran anggaran dikembalikan sebagai data terstruktur (kategori, batas, alasan) agar bisa ditampilkan sebagai kartu dengan tombol terima/tolak.",
+   "### Praktik terbaik di industri",
+   "Selalu tunjukkan sumber data: \"berdasarkan 42 transaksi November\". Saran AI tidak pernah mengubah data tanpa persetujuan pengguna. Beri label jelas bahwa jawaban dibuat AI dan bisa salah. Kirim data seminimal mungkin dan jelaskan di kebijakan privasi. Tampilkan state mengetik dan izinkan pengguna menghentikan jawaban.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kunci API ditanam di aplikasi dan bocor saat APK dibongkar; pindahkan ke server. Daftar chat meloncat ke atas setiap token baru; gulir otomatis ke bawah hanya jika pengguna sudah di bawah. Saran diterapkan otomatis tanpa konfirmasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang kamu perhatikan saat menambahkan fitur AI ke aplikasi keuangan?\"</b> Jawab: privasi data (kirim seminimal mungkin lewat server sendiri), transparansi sumber dan batas kemampuan AI, kontrol pengguna untuk menerima atau menolak, serta penanganan jawaban yang salah atau lambat."
+  ],
+  "cara": [
+   {
+    "t": "Saran anggaran sebagai data terstruktur",
+    "d": null,
+    "code": "class Saran {\n  final String kategori;\n  final int batas;\n  final String alasan;\n  const Saran(this.kategori, this.batas, this.alasan);\n\n  factory Saran.dariJson(Map<String, dynamic> j) =>\n      Saran(j['kategori'] as String, j['batas'] as int, j['alasan'] as String);\n}\n\nvoid main() {\n  final s = Saran.dariJson({\n    'kategori': 'Makan di luar',\n    'batas': 1200000,\n    'alasan': 'Rata-rata 3 bulan terakhir Rp 1.650.000',\n  });\n  print('${s.kategori}: ${s.batas}'); // Makan di luar: 1200000\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Kartu saran dengan terima/tolak",
+    "d": null,
+    "code": "Widget kartuSaran(BuildContext context, Saran s, VoidCallback terima, VoidCallback tolak) {\n  final t = Theme.of(context);\n  return Card(\n    child: Padding(\n      padding: const EdgeInsets.all(16),\n      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [\n        Row(children: [\n          const Icon(Icons.auto_awesome, size: 18),\n          const SizedBox(width: 8),\n          Text('Saran AI', style: t.textTheme.labelMedium),\n        ]),\n        const SizedBox(height: 8),\n        Text('Batasi ${s.kategori} ${rupiah(s.batas)}/bulan', style: t.textTheme.titleMedium),\n        Text(s.alasan, style: t.textTheme.bodySmall),\n        const SizedBox(height: 12),\n        Row(mainAxisAlignment: MainAxisAlignment.end, children: [\n          TextButton(onPressed: tolak, child: const Text('Tolak')),\n          FilledButton(onPressed: terima, child: const Text('Terapkan')),\n        ]),\n      ]),\n    ),\n  );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Menampilkan jawaban streaming",
+    "d": null,
+    "code": "final jawaban = StringBuffer();\n\nFuture<void> tanya(String q) async {\n  final stream = api.tanyaAsisten(q); // Stream<String> dari server sendiri\n  await for (final potongan in stream) {\n    setState(() => jawaban.write(potongan));\n  }\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Batas tanggung jawab fitur AI",
+    "h": [
+     "Hal",
+     "Aplikasi",
+     "Server"
+    ],
+    "r": [
+     [
+      "Kunci API model",
+      "Tidak pernah",
+      "Disimpan aman"
+     ],
+     [
+      "Data transaksi",
+      "Kirim ringkasan",
+      "Tidak disimpan lebih dari perlu"
+     ],
+     [
+      "Menerapkan saran",
+      "Hanya setelah pengguna setuju",
+      "-"
+     ],
+     [
+      "Label AI dan sumber",
+      "Selalu tampil",
+      "Mengirim metadata sumber"
+     ]
+    ]
+   }
+  ]
+ }
+}
