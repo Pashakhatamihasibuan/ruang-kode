@@ -37,12 +37,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { track: tk, slug } = await params;
   const x = get(tk, slug);
   if (!x) return {};
-  const lead = strip((x.l.b ?? []).filter((p) => !p.startsWith("### ")).join(" ") || x.l.brief || x.l.an || x.t.h);
+  const lead = strip((x.l.k === "proj" && x.l.brief) || (x.l.b ?? []).filter((p) => !p.startsWith("### ")).join(" ") || x.l.brief || x.l.an || x.t.h);
   return {
     title: `${x.l.title} · ${x.t.name}`,
     description: clip(lead),
     alternates: { canonical: `/belajar/${tk}/${slug}` },
-    openGraph: { type: "article", title: x.l.title, url: `/belajar/${tk}/${slug}`, description: clip(lead) },
+    openGraph: { type: "article", siteName: "Ruang Kode", locale: "id_ID", title: `${x.l.title} · ${x.t.name}`, url: `/belajar/${tk}/${slug}`, description: clip(lead), images: ["/icons/og.png"] },
   };
 }
 
@@ -139,6 +139,7 @@ export default async function LessonPage({ params }: P) {
   const vizLesson = l.viz ? { fc: l.fc, vq: l.vq, vj: l.vj, xl: l.xl, xlp: l.xlp, xld: l.xld, t: l.title } : {};
   const ld = {
     "@context": "https://schema.org", "@type": "LearningResource", name: l.title, inLanguage: "id", isAccessibleForFree: true,
+    description: clip(strip((l.k === "proj" && l.brief) || (l.b ?? []).filter((p) => !p.startsWith("### ")).join(" ") || l.brief || l.an || t.h)),
     learningResourceType: "Pelajaran", educationalLevel: mod.lvl || undefined, url: `${SITE_URL}/belajar/${tk}/${slug}`,
     isPartOf: { "@type": "Course", name: t.name, url: `${SITE_URL}/belajar/${t.k}` },
     provider: { "@type": "Organization", name: "Ruang Kode", url: SITE_URL },
@@ -218,6 +219,11 @@ export default async function LessonPage({ params }: P) {
                 </Section>
                 {l.feats && <Section id="fitur" ic="★" bg="var(--mint)" title="Fitur yang dibuat"><ul className="prose">{l.feats.map((f, i) => <H key={i} as="li" html={f} />)}</ul></Section>}
                 {l.steps && <Section id="langkah" ic="➜" bg="var(--sky)" title="Langkah kerja"><ol className="prose">{l.steps.map((s, i) => <H key={i} as="li" html={s} />)}</ol></Section>}
+                {l.b && l.b.length > 0 && (
+                  <Section id="materi" ic="✎" bg="var(--butter)" title="Materi">
+                    <div className="prose">{l.b.map((p, i) => p.startsWith("### ") ? <H key={i} as="h3" className="prose-h" html={p.slice(4)} /> : <H key={i} html={p} />)}</div>
+                  </Section>
+                )}
                 {l.files && (
                   <Section id="berkas" ic="▤" bg="var(--lilac)" title="Kode proyek">
                     <Files files={l.files} />

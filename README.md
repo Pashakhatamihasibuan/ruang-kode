@@ -15,8 +15,8 @@ Bisa juga dibuka langsung dari `index.html` di browser. Tidak perlu instalasi at
 | Pemrograman | Java, Python, TypeScript |
 | Web & Frontend | Frontend Pemula, HTML, CSS, Frontend, React |
 | Data | Excel, SQL, Python Analisis Data, Data Analyst, BI Analyst, Data Engineer |
-| Desain | UX Design, Design System |
-| Alat kerja | Git & GitHub |
+| Desain | UX Design, Design System, Figma, Framer |
+| Alat kerja | Git & GitHub, Microsoft Word |
 
 Lima jalur karier menyusun jalur di atas dalam urutan yang disarankan: Frontend Developer, Data Analyst, Data Engineer, UI/UX Designer, dan Backend Java. Pelajaran yang sama di beberapa jalur hanya perlu dikerjakan sekali; progresnya dipakai bersama.
 
@@ -73,6 +73,7 @@ Sumber:
 - `src/js/track-*.js`: kurikulum per jalur. `track-pda.js`, `track-da.js`, dan `track-de.js` dihasilkan skrip yang menjalankan setiap contoh Python untuk mengisi keluarannya.
 - `src/js/track-more.js`: 40 pelajaran tambahan untuk 13 jalur baru, dihasilkan `tools/gen/more.py` (keluaran contoh kode diisi dari hasil eksekusi).
 - `src/js/track-excel.js`: jalur Excel (11 modul, dari dasar sampai kasus per industri dan portofolio), dihasilkan `python3 tools/gen/excel.py` dari `tools/gen/xl_m*.py`. Hasil setiap contoh rumus dihitung dengan mesin rumus yang sama dengan lab, dan setiap misi lab diperiksa tidak menghasilkan error.
+- `src/js/track-alat.js`: jalur Figma, Framer, dan Microsoft Word, dihasilkan `python3 tools/gen/alat_kerja.py` dari `tools/gen/alat_figma.py`, `alat_framer.py`, dan `alat_word.py`. Skrip yang sama menulis istilah dan studi kasus ke `src/js/deep.json` serta materi mentor (penjelasan mendalam, langkah demi langkah, tabel) ke `src/materi/figma.json`, `framer.json`, dan `word.json`.
 - `src/js/bugs.js`, `src/js/traces.js`: latihan perbaikan error dan rekaman eksekusi, dihasilkan `tools/gen/bugs.py` dan `tools/gen/traces.py` (pelacak di `tools/gen/trace/`).
 - `src/js/gl.js`, `practice.js`, `tracer.js`, `setup.js`: glosarium dan istilah di pelajaran, latihan bertahap, pemutar langkah, persiapan laptop.
 - `src/js/tips.js`: perbandingan kode pemula dan kode rapi yang ditempel ke pelajaran.

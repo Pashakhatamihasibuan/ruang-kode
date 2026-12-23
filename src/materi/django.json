@@ -1,0 +1,1156 @@
+{
+ "django-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Django memakai pola <b>MTV</b>: <i>Model</i> (struktur data dan aksesnya ke database), <i>Template</i> (tampilan HTML), dan <i>View</i> (fungsi Python yang menerima request dan mengembalikan response). Polanya sama dengan MVC; yang di MVC disebut controller, di Django peran itu dijalankan oleh view dan URLconf bersama-sama. Setiap request masuk lewat server WSGI atau ASGI, melewati daftar <b>middleware</b> (keamanan, sesi, CSRF, autentikasi), lalu dicocokkan dengan pola di <b>URLconf</b> untuk memilih view.",
+   "View memakai <b>ORM</b> untuk mengambil data lewat model: kamu menulis Python, Django menerjemahkannya menjadi SQL untuk SQLite, PostgreSQL, atau MySQL. Hasilnya diisikan ke template, dan HTML jadi dikirim balik melewati middleware lagi. Django 6.1 adalah versi terbaru dan membutuhkan Python 3.12 atau lebih baru; Django 5.2 adalah versi <b>LTS</b> yang didukung sampai April 2028.",
+   "### Praktik terbaik di industri",
+   "Pilih versi LTS untuk proyek klien yang harus stabil bertahun-tahun, dan versi terbaru untuk proyek baru yang aktif dikembangkan. Selalu pakai <i>virtual environment</i> per proyek agar versi paket satu proyek tidak bertabrakan dengan proyek lain, dan catat paket di <code>requirements.txt</code> atau <code>pyproject.toml</code>.",
+   "Ikuti filosofi Django: <b>batteries included</b>. Sebelum memasang paket tambahan, cek dulu fitur bawaannya: autentikasi, panel admin, form, cache, pengiriman email, sitemap, dan keamanan sudah tersedia dan teruji di jutaan situs.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"ModuleNotFoundError: No module named 'django'\"</i> hampir selalu berarti virtual environment belum diaktifkan. Pastikan prompt terminal menampilkan <code>(.venv)</code> dan cek versi dengan <code>python -m django --version</code>.",
+   "Salah paham yang sering: menganggap view di Django sama dengan view di MVC (tampilan). Di Django tampilan adalah <b>template</b>; view adalah logikanya. Mengingat ini membuat dokumentasi Django jauh lebih mudah dipahami.",
+   "### Catatan mentor",
+   "Django dipakai Instagram, Pinterest, Mozilla, dan banyak startup serta instansi di Indonesia, terutama yang timnya sudah kuat di Python dan data. Pertanyaan wawancara pembuka: <b>\"Jelaskan pola MTV di Django dan bedanya dengan MVC.\"</b> Jawab: Model mengelola data, Template mengatur tampilan, View berisi logika yang menghubungkan keduanya; secara konsep sama dengan MVC, hanya saja peran controller di Django dijalankan oleh view dan URLconf."
+  ],
+  "cara": [
+   {
+    "t": "Perjalanan satu request",
+    "d": "Inilah yang terjadi saat pengguna membuka halaman produk.",
+    "code": "Browser  ->  GET /produk/kopi-gayo/\n   |\n   v\nMiddleware   keamanan, sesi, CSRF, autentikasi\n   |\n   v\nURLconf      cocokkan pola produk/<slug>/  ->  pilih view detail\n   |\n   v\nView         detail(request, slug=\"kopi-gayo\")\n   |-- Model     Produk: ambil produk  (ORM -> SQL -> database)\n   |-- Template  katalog/detail.html diisi data produk\n   v\nResponse     HTML dikirim kembali ke browser lewat middleware",
+    "lang": "text"
+   },
+   {
+    "t": "Memeriksa versi Python dan Django",
+    "d": "Jalankan setelah virtual environment aktif.",
+    "code": "python --version\n# Python 3.13.18\npython -m django --version\n# 6.1.4",
+    "lang": "bash"
+   },
+   {
+    "t": "Peran setiap bagian",
+    "d": null,
+    "code": "Bagian      Berkas di proyek           Tugas\n---------   ------------------------   -------------------------------------------\nModel       katalog/models.py          Struktur tabel dan akses data lewat ORM\nView        katalog/views.py           Terima request, ambil data, kirim response\nTemplate    templates/*.html           HTML dengan data yang diisikan\nURLconf     tokoku/urls.py             Peta alamat ke view\nSettings    tokoku/settings.py         Konfigurasi proyek\nAdmin       katalog/admin.py           Panel admin otomatis untuk model",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "MVC dan MTV",
+    "h": [
+     "MVC (Laravel, Rails)",
+     "MTV (Django)",
+     "Isinya"
+    ],
+    "r": [
+     [
+      "Model",
+      "Model",
+      "Data dan aturan bisnis"
+     ],
+     [
+      "View",
+      "Template",
+      "Tampilan HTML"
+     ],
+     [
+      "Controller",
+      "View + URLconf",
+      "Logika request dan routing"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>django-admin startproject tokoku .</code> membuat <b>proyek</b>: paket konfigurasi <code>tokoku/</code> berisi <code>settings.py</code>, <code>urls.py</code>, <code>wsgi.py</code>, dan <code>asgi.py</code>, plus <code>manage.py</code> di folder utama. <code>manage.py</code> adalah pembungkus <code>django-admin</code> yang sudah tahu letak settings proyekmu. <code>python manage.py startapp katalog</code> membuat <b>aplikasi</b>: paket berisi <code>models.py</code>, <code>views.py</code>, <code>admin.py</code>, <code>tests.py</code>, dan folder <code>migrations/</code>.",
+   "Satu proyek terdiri dari banyak aplikasi, masing-masing mengurus satu bidang (katalog, pesanan, akun). Aplikasi baru aktif setelah didaftarkan di <code>INSTALLED_APPS</code>; Django memakai daftar itu untuk mencari model, migrasi, template, dan berkas admin. <code>python manage.py migrate</code> pertama kali membuat tabel bawaan untuk pengguna, grup, izin, sesi, dan admin.",
+   "### Praktik terbaik di industri",
+   "Beri titik di akhir <code>startproject tokoku .</code> agar <code>manage.py</code> berada di folder utama dan tidak bersarang dua tingkat. Pecah fitur menjadi aplikasi kecil yang fokus, tetapi jangan berlebihan; aplikasi yang saling bergantung erat lebih baik digabung. Simpan daftar paket dengan <code>pip freeze &gt; requirements.txt</code> dan commit ke Git, sedangkan folder <code>.venv/</code> dan <code>db.sqlite3</code> masuk <code>.gitignore</code>.",
+   "Biasakan menjalankan <code>python manage.py check</code> setelah mengubah konfigurasi; perintah ini menangkap kesalahan seperti aplikasi yang tidak terdaftar atau model yang salah sebelum server dijalankan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"No module named 'katalog'\"</i> saat server dijalankan berarti nama di <code>INSTALLED_APPS</code> salah ketik atau perintah dijalankan dari folder yang salah. <i>\"You have 18 unapplied migration(s)\"</i> saat <code>runserver</code> berarti kamu belum menjalankan <code>python manage.py migrate</code>.",
+   "<i>\"Error: That port is already in use\"</i> berarti server lain masih berjalan; hentikan dengan Ctrl+C di terminalnya atau pakai port lain: <code>python manage.py runserver 8001</code>.",
+   "### Catatan mentor",
+   "Struktur proyek yang rapi adalah hal pertama yang dilihat reviewer saat membuka repositori portofoliomu. Pertanyaan wawancara: <b>\"Apa beda project dan app di Django?\"</b> Jawab: project adalah keseluruhan situs dengan settings dan URL utamanya; app adalah modul yang mengerjakan satu bidang fitur dan bisa dipakai ulang di project lain, misalnya app katalog atau app pembayaran."
+  ],
+  "cara": [
+   {
+    "t": "Membuat lingkungan, proyek, dan aplikasi",
+    "d": "Windows: aktifkan dengan .venv\\Scripts\\activate",
+    "code": "python -m venv .venv\nsource .venv/bin/activate\npip install \"django>=6.1,<6.2\"\n\ndjango-admin startproject tokoku .\npython manage.py startapp katalog\npython manage.py runserver          # buka http://127.0.0.1:8000",
+    "lang": "bash"
+   },
+   {
+    "t": "Mendaftarkan aplikasi",
+    "d": "Tambahkan nama aplikasi di bagian bawah INSTALLED_APPS.",
+    "code": "# tokoku/settings.py (potongan)\nINSTALLED_APPS = [\n    \"django.contrib.admin\",\n    \"django.contrib.auth\",\n    \"django.contrib.contenttypes\",\n    \"django.contrib.sessions\",\n    \"django.contrib.messages\",\n    \"django.contrib.staticfiles\",\n    \"katalog\",\n]",
+    "lang": "python"
+   },
+   {
+    "t": "Memeriksa proyek dan membuat tabel bawaan",
+    "d": null,
+    "code": "ls\n# katalog\n# manage.py\n# tokoku\nls katalog\n# __init__.py\n# admin.py\n# apps.py\n# migrations\n# models.py\n# tests.py\n# views.py\npython manage.py check\n# System check identified no issues (0 silenced).\npython manage.py migrate\n# Operations to perform:\n#   Apply all migrations: admin, auth, contenttypes, sessions\n# Running migrations:\n#   Applying contenttypes.0001_initial... OK\n#   Applying auth.0001_initial... OK\n#   Applying admin.0001_initial... OK\n#   Applying admin.0002_logentry_remove_auto_add... OK\n#   Applying admin.0003_logentry_add_action_flag_choices... OK\n# ...",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah manage.py yang sering dipakai",
+    "h": [
+     "Perintah",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>startapp nama</code>",
+      "Membuat aplikasi baru"
+     ],
+     [
+      "<code>runserver</code>",
+      "Server pengembangan di port 8000"
+     ],
+     [
+      "<code>check</code>",
+      "Memeriksa konfigurasi"
+     ],
+     [
+      "<code>migrate</code>",
+      "Menerapkan migrasi ke database"
+     ],
+     [
+      "<code>createsuperuser</code>",
+      "Membuat akun admin"
+     ],
+     [
+      "<code>shell</code>",
+      "Konsol Python dengan Django siap pakai"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>settings.py</code> hanyalah modul Python biasa. Saat Django mulai, ia membaca variabel lingkungan <code>DJANGO_SETTINGS_MODULE</code> (diatur oleh <code>manage.py</code> menjadi <code>tokoku.settings</code>), mengimpor modul itu, dan menyimpan semua variabel berhuruf besar ke objek <code>django.conf.settings</code>. Karena berupa Python, nilai bisa diambil dari mana saja, termasuk dari <b>variabel lingkungan</b> sistem operasi.",
+   "Paket <b>django-environ</b> membaca berkas <code>.env</code> dan menyediakan fungsi pembantu: <code>env.bool()</code> mengubah teks <code>True</code> menjadi boolean, <code>env.list()</code> memecah teks berkoma menjadi list, dan <code>env.db()</code> mengubah satu alamat seperti <code>postgres://user:sandi@host/db</code> menjadi kamus <code>DATABASES</code> lengkap. <code>SECRET_KEY</code> dipakai untuk menandatangani sesi, cookie, dan token reset kata sandi; siapa pun yang mengetahuinya bisa memalsukan data itu.",
+   "### Praktik terbaik di industri",
+   "Ikuti prinsip <b>twelve-factor app</b>: konfigurasi yang berbeda per lingkungan (kunci rahasia, database, mode debug) disimpan di variabel lingkungan, bukan di kode. Commit berkas <code>.env.example</code> tanpa nilai rahasia, dan masukkan <code>.env</code> ke <code>.gitignore</code>. Atur <code>DEBUG</code> bawaan ke <code>False</code>, sehingga lupa mengisinya di server justru aman.",
+   "Untuk aplikasi Indonesia, atur <code>LANGUAGE_CODE = \"id\"</code> agar pesan bawaan (validasi form, panel admin) berbahasa Indonesia dan <code>TIME_ZONE = \"Asia/Jakarta\"</code>. Biarkan <code>USE_TZ = True</code>: Django menyimpan waktu dalam UTC di database dan mengubahnya ke zona waktu lokal saat ditampilkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"ImproperlyConfigured: Set the SECRET_KEY environment variable\"</i> berarti berkas <code>.env</code> tidak ditemukan atau nama variabelnya salah. Ingat bahwa <code>read_env</code> mencari <code>.env</code> di lokasi yang kamu berikan, di contoh ini folder yang sama dengan <code>manage.py</code>.",
+   "<i>\"CommandError: You must set settings.ALLOWED_HOSTS if DEBUG is False\"</i> muncul saat menjalankan server dengan <code>DEBUG=False</code>. Untuk melihat nilai akhir semua settings, jalankan <code>python manage.py diffsettings</code>, yang menampilkan pengaturan yang berbeda dari bawaan Django.",
+   "### Catatan mentor",
+   "Kebocoran <code>SECRET_KEY</code> dan kata sandi database di GitHub adalah insiden keamanan yang sungguh sering terjadi, dan bot memindai GitHub setiap menit. Pertanyaan wawancara: <b>\"Kenapa DEBUG harus False di produksi?\"</b> Jawab: dengan DEBUG menyala, halaman error menampilkan potongan kode, query SQL, dan isi settings kepada siapa pun yang memicu error; selain itu Django menyimpan semua query di memori sehingga boros."
+  ],
+  "cara": [
+   {
+    "t": "Membaca settings dari lingkungan",
+    "d": "Pasang dulu: pip install django-environ. Ini bagian yang diubah dari settings.py.",
+    "code": "# tokoku/settings.py (bagian yang diubah)\nfrom pathlib import Path\n\nimport environ\n\nBASE_DIR = Path(__file__).resolve().parent.parent\n\nenv = environ.Env()\nenviron.Env.read_env(BASE_DIR / \".env\")\n\nSECRET_KEY = env(\"SECRET_KEY\")\nDEBUG = env.bool(\"DEBUG\", default=False)\nALLOWED_HOSTS = env.list(\"ALLOWED_HOSTS\", default=[\"localhost\", \"127.0.0.1\"])\n\nDATABASES = {\"default\": env.db(\"DATABASE_URL\", default=f\"sqlite:///{BASE_DIR / 'db.sqlite3'}\")}\n\nLANGUAGE_CODE = \"id\"\nTIME_ZONE = \"Asia/Jakarta\"\nUSE_TZ = True",
+    "lang": "python"
+   },
+   {
+    "t": "Berkas .env",
+    "d": "Simpan di folder yang sama dengan manage.py. Jangan di-commit; buat salinannya tanpa nilai rahasia sebagai .env.example.",
+    "code": "SECRET_KEY=ganti-dengan-kunci-acak-yang-panjang\nDEBUG=True\nALLOWED_HOSTS=localhost,127.0.0.1\nDATABASE_URL=sqlite:///db.sqlite3",
+    "lang": "bash"
+   },
+   {
+    "t": "Memeriksa nilai settings",
+    "d": "Buat kunci acak sungguhan dengan perintah pertama, lalu tempel ke .env.",
+    "code": "python -c \"from django.core.management.utils import get_random_secret_key as k; print(len(k()), 'karakter')\"\n# 50 karakter\npython manage.py diffsettings | grep -E \"^(DEBUG|LANGUAGE_CODE|TIME_ZONE|ALLOWED_HOSTS) \"\n# ALLOWED_HOSTS = ['localhost', '127.0.0.1']\n# DEBUG = True\n# LANGUAGE_CODE = 'id'\n# TIME_ZONE = 'Asia/Jakarta'\npython manage.py shell -c \"from django.conf import settings; print(settings.DATABASES['default']['ENGINE'])\"\n# 12 objects imported automatically (use -v 2 for details).\n#\n# django.db.backends.sqlite3",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Settings yang wajib dipahami",
+    "h": [
+     "Setting",
+     "Pengembangan",
+     "Produksi"
+    ],
+    "r": [
+     [
+      "<code>DEBUG</code>",
+      "<code>True</code>",
+      "<code>False</code>"
+     ],
+     [
+      "<code>SECRET_KEY</code>",
+      "Boleh acak lokal",
+      "Rahasia, dari lingkungan"
+     ],
+     [
+      "<code>ALLOWED_HOSTS</code>",
+      "<code>localhost</code>",
+      "Domain asli, misalnya <code>toko.co.id</code>"
+     ],
+     [
+      "<code>DATABASES</code>",
+      "SQLite",
+      "PostgreSQL"
+     ],
+     [
+      "<code>LANGUAGE_CODE</code>",
+      "<code>id</code>",
+      "<code>id</code>"
+     ],
+     [
+      "<code>TIME_ZONE</code>",
+      "<code>Asia/Jakarta</code>",
+      "<code>Asia/Jakarta</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap class yang mewarisi <code>models.Model</code> menjadi satu <b>tabel</b>, dan setiap atribut <code>models.XxxField</code> menjadi satu <b>kolom</b>. Nama tabel dibentuk otomatis dari nama aplikasi dan model: <code>katalog_produk</code>. Django menambahkan kolom <code>id</code> sebagai <i>primary key</i> (bertipe <code>BigAutoField</code>) jika kamu tidak membuatnya sendiri. Tipe field menentukan tipe kolom SQL sekaligus validasi di Python: <code>CharField(max_length=100)</code> menjadi <code>varchar(100)</code>, <code>PositiveIntegerField</code> menambahkan pemeriksaan <code>&gt;= 0</code>.",
+   "<code>ForeignKey</code> membuat kolom <code>kategori_id</code> dan constraint ke tabel kategori. <code>on_delete=models.PROTECT</code> menolak penghapusan kategori yang masih punya produk, sedangkan <code>CASCADE</code> ikut menghapus ulasan saat produknya dihapus. <code>related_name=\"produk\"</code> menentukan nama untuk arah sebaliknya, sehingga dari sebuah kategori kamu bisa menulis <code>kategori.produk</code>. <code>class Meta</code> berisi pengaturan model seperti urutan bawaan, dan <code>__str__</code> menentukan teks yang tampil di admin dan shell.",
+   "### Praktik terbaik di industri",
+   "Pilih <code>on_delete</code> dengan sadar untuk setiap relasi: data transaksi seperti produk dalam pesanan sebaiknya <code>PROTECT</code>, data turunan seperti ulasan boleh <code>CASCADE</code>. Simpan uang rupiah sebagai bilangan bulat (<code>PositiveIntegerField</code>) atau <code>DecimalField</code> jika butuh desimal, <b>jangan</b> <code>FloatField</code> yang tidak presisi.",
+   "Selalu tulis <code>__str__</code> agar data mudah dikenali di admin dan log. Gunakan <code>IntegerChoices</code> atau <code>TextChoices</code> untuk nilai yang terbatas, dan beri <code>unique=True</code> pada kolom yang memang harus unik seperti slug. Jika memakai model pengguna sendiri, buat <code>AUTH_USER_MODEL</code> di <b>awal proyek</b>, karena menggantinya belakangan sangat sulit.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"fields.E120: CharFields must define a 'max_length' attribute\"</i> berarti <code>max_length</code> lupa ditulis. <i>\"fields.E304: Reverse accessor clashes\"</i> berarti dua ForeignKey ke model yang sama tanpa <code>related_name</code> yang berbeda. Jalankan <code>python manage.py check</code> untuk melihat semua masalah model sekaligus.",
+   "Menambah field wajib baru ke tabel yang sudah berisi data akan membuat Django bertanya nilai bawaan untuk baris lama; siapkan <code>default=</code> atau <code>null=True</code>. Ingat: <code>null=True</code> mengatur database boleh kosong, sedangkan <code>blank=True</code> mengatur form boleh dikosongkan.",
+   "### Catatan mentor",
+   "Desain model adalah keputusan paling mahal untuk diubah di kemudian hari, jadi pikirkan baik-baik sebelum menulis kode. Pertanyaan wawancara: <b>\"Apa beda null=True dan blank=True?\"</b> Jawab: <code>null=True</code> mengizinkan nilai NULL di database, sedangkan <code>blank=True</code> mengizinkan field dikosongkan saat validasi form; untuk teks biasanya cukup <code>blank=True</code> dengan string kosong, bukan NULL."
+  ],
+  "cara": [
+   {
+    "t": "Model pertama dengan relasi",
+    "d": "Satu kategori punya banyak produk.",
+    "code": "# katalog/models.py\nfrom django.db import models\n\n\nclass Kategori(models.Model):\n    nama = models.CharField(max_length=60, unique=True)\n\n    def __str__(self):\n        return self.nama\n\n\nclass Produk(models.Model):\n    kategori = models.ForeignKey(Kategori, on_delete=models.PROTECT, related_name=\"produk\")\n    nama = models.CharField(max_length=100)\n    slug = models.SlugField(unique=True)\n    harga = models.PositiveIntegerField()\n    stok = models.PositiveIntegerField(default=0)\n    aktif = models.BooleanField(default=True)\n    dibuat = models.DateTimeField(auto_now_add=True)\n\n    def __str__(self):\n        return self.nama",
+    "lang": "python"
+   },
+   {
+    "t": "Meta, choices, validator, dan property",
+    "d": "Versi lengkap models.py yang dipakai di pelajaran berikutnya.",
+    "code": "# katalog/models.py\nfrom django.core.validators import MaxValueValidator, MinValueValidator\nfrom django.db import models\n\n\nclass Kategori(models.Model):\n    nama = models.CharField(max_length=60, unique=True)\n\n    class Meta:\n        ordering = [\"nama\"]\n        verbose_name_plural = \"kategori\"\n\n    def __str__(self):\n        return self.nama\n\n\nclass Produk(models.Model):\n    kategori = models.ForeignKey(Kategori, on_delete=models.PROTECT, related_name=\"produk\")\n    nama = models.CharField(max_length=100)\n    slug = models.SlugField(unique=True)\n    harga = models.PositiveIntegerField(help_text=\"Dalam rupiah\")\n    stok = models.PositiveIntegerField(default=0)\n    aktif = models.BooleanField(default=True)\n    dibuat = models.DateTimeField(auto_now_add=True)\n\n    class Meta:\n        ordering = [\"nama\"]\n        verbose_name_plural = \"produk\"\n\n    def __str__(self):\n        return self.nama\n\n    @property\n    def tersedia(self):\n        return self.aktif and self.stok > 0\n\n\nclass Ulasan(models.Model):\n    class Rating(models.IntegerChoices):\n        BURUK = 1, \"Buruk\"\n        CUKUP = 3, \"Cukup\"\n        BAGUS = 5, \"Bagus\"\n\n    produk = models.ForeignKey(Produk, on_delete=models.CASCADE, related_name=\"ulasan\")\n    pengulas = models.CharField(max_length=60)\n    rating = models.PositiveSmallIntegerField(\n        choices=Rating, validators=[MinValueValidator(1), MaxValueValidator(5)]\n    )\n    komentar = models.TextField(blank=True)\n    dibuat = models.DateTimeField(auto_now_add=True)\n\n    def __str__(self):\n        return f\"{self.pengulas} untuk {self.produk}: {self.rating}\"",
+    "lang": "python"
+   },
+   {
+    "t": "Tabel yang akan dibuat Django",
+    "d": "Begini SQL untuk SQLite yang dihasilkan dari model di atas (dipotong agar ringkas).",
+    "code": "CREATE TABLE \"katalog_kategori\" (\n    \"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT,\n    \"nama\" varchar(60) NOT NULL UNIQUE\n);\nCREATE TABLE \"katalog_produk\" (\n    \"id\" integer NOT NULL PRIMARY KEY AUTOINCREMENT,\n    \"nama\" varchar(100) NOT NULL,\n    \"slug\" varchar(50) NOT NULL UNIQUE,\n    \"harga\" integer unsigned NOT NULL CHECK (\"harga\" >= 0),\n    \"stok\" integer unsigned NOT NULL CHECK (\"stok\" >= 0),\n    \"aktif\" bool NOT NULL,\n    \"dibuat\" datetime NOT NULL,\n    \"kategori_id\" bigint NOT NULL REFERENCES \"katalog_kategori\" (\"id\") DEFERRABLE INITIALLY DEFERRED\n);\nCREATE INDEX \"katalog_produk_kategori_id_f66d59c5\" ON \"katalog_produk\" (\"kategori_id\");",
+    "lang": "sql"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Field yang paling sering dipakai",
+    "h": [
+     "Field",
+     "Kolom SQL",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>CharField(max_length=..)</code>",
+      "<code>varchar</code>",
+      "Nama, kode"
+     ],
+     [
+      "<code>TextField</code>",
+      "<code>text</code>",
+      "Deskripsi, komentar"
+     ],
+     [
+      "<code>PositiveIntegerField</code>",
+      "<code>integer</code> + cek >= 0",
+      "Harga rupiah, stok"
+     ],
+     [
+      "<code>DecimalField(max_digits, decimal_places)</code>",
+      "<code>decimal</code>",
+      "Berat, kurs"
+     ],
+     [
+      "<code>BooleanField</code>",
+      "<code>bool</code>",
+      "Aktif atau tidak"
+     ],
+     [
+      "<code>DateTimeField(auto_now_add=True)</code>",
+      "<code>datetime</code>",
+      "Waktu dibuat"
+     ],
+     [
+      "<code>SlugField</code>",
+      "<code>varchar</code> + indeks",
+      "Alamat ramah SEO"
+     ],
+     [
+      "<code>ForeignKey</code>",
+      "<code>..._id</code> + constraint",
+      "Produk milik Kategori"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>makemigrations</code> membandingkan model di <code>models.py</code> dengan kondisi terakhir yang tercatat di folder <code>migrations/</code>, lalu menulis berkas migrasi baru berisi <b>operasi</b> seperti <code>CreateModel</code> atau <code>AddField</code>. <code>migrate</code> menjalankan operasi yang belum pernah dijalankan dan mencatatnya di tabel <code>django_migrations</code>. Jadi <code>makemigrations</code> tidak menyentuh database sama sekali; hanya <code>migrate</code> yang mengubahnya.",
+   "<code>Produk.objects</code> adalah <b>manager</b>, dan hampir semua method-nya mengembalikan <b>QuerySet</b>: kueri yang belum dijalankan (<i>lazy</i>). <code>filter()</code>, <code>exclude()</code>, dan <code>order_by()</code> hanya menambah syarat; SQL baru dikirim saat hasilnya dibutuhkan, misalnya ketika di-loop, dicetak, atau dipanggil <code>count()</code>. Dua garis bawah (<code>harga__lt</code>, <code>kategori__nama</code>) adalah <i>lookup</i>: operator perbandingan atau lompatan melalui relasi yang diubah menjadi <code>WHERE</code> dan <code>JOIN</code>.",
+   "### Praktik terbaik di industri",
+   "Commit berkas migrasi ke Git bersama perubahan model, dan jangan mengedit migrasi yang sudah diterapkan di server. Periksa SQL migrasi yang berisiko dengan <code>sqlmigrate</code> sebelum dijalankan di produksi, terutama pada tabel besar.",
+   "Biarkan database yang bekerja: gunakan <code>aggregate()</code> dan <code>annotate()</code> untuk menghitung, bukan mengambil semua baris lalu menjumlahkan di Python. Gunakan <code>F()</code> untuk mengubah nilai berdasarkan nilai lama (<code>stok = stok - 3</code>) agar aman dari <i>race condition</i> saat dua pembeli checkout bersamaan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>DoesNotExist</code> muncul saat <code>get()</code> tidak menemukan data, dan <code>MultipleObjectsReturned</code> saat menemukan lebih dari satu; pakai <code>filter().first()</code> jika data mungkin tidak ada. <i>\"no such table: katalog_produk\"</i> berarti migrasi belum dijalankan.",
+   "<i>\"Cannot delete some instances of model 'Kategori' because they are referenced through protected foreign keys\"</i> adalah <code>on_delete=PROTECT</code> sedang bekerja melindungi data. Untuk melihat SQL dari sebuah QuerySet, cetak <code>print(qs.query)</code>.",
+   "### Catatan mentor",
+   "QuerySet adalah inti pekerjaan sehari-hari developer Django, dan pemahaman lazy evaluation sering ditanyakan. Pertanyaan wawancara: <b>\"Kapan sebuah QuerySet benar-benar dijalankan ke database?\"</b> Jawab: saat dievaluasi, yaitu ketika di-iterasi, di-slice dengan langkah, dipanggil <code>len()</code>, <code>list()</code>, <code>bool()</code>, dicetak di shell, atau method yang langsung mengembalikan nilai seperti <code>count()</code>, <code>get()</code>, dan <code>first()</code>."
+  ],
+  "cara": [
+   {
+    "t": "Membuat dan menerapkan migrasi",
+    "d": "makemigrations menulis berkas, migrate mengubah database.",
+    "code": "python manage.py makemigrations katalog\n# Migrations for 'katalog':\n#   katalog/migrations/0001_initial.py\n#     + Create model Kategori\n#     + Create model Produk\n#     + Create model Ulasan\npython manage.py migrate katalog\n# Operations to perform:\n#   Apply all migrations: katalog\n# Running migrations:\n#   Applying katalog.0001_initial... OK\npython manage.py showmigrations katalog\n# katalog\n#  [X] 0001_initial",
+    "lang": "bash"
+   },
+   {
+    "t": "Membuat dan membaca data",
+    "d": "Jalankan python manage.py shell lalu ketik baris yang diawali >>>. Model diimpor otomatis sejak Django 5.2, tetapi impor eksplisit tetap jelas.",
+    "code": ">>> from katalog.models import Kategori, Produk\n>>> kopi = Kategori.objects.create(nama=\"Kopi\")\n>>> teh = Kategori.objects.create(nama=\"Teh\")\n>>> Produk.objects.create(kategori=kopi, nama=\"Kopi Gayo\", slug=\"kopi-gayo\", harga=85000, stok=20)\n<Produk: Kopi Gayo>\n>>> Produk.objects.create(kategori=kopi, nama=\"Kopi Toraja\", slug=\"kopi-toraja\", harga=95000, stok=0)\n<Produk: Kopi Toraja>\n>>> Produk.objects.create(kategori=teh, nama=\"Teh Melati\", slug=\"teh-melati\", harga=30000, stok=50)\n<Produk: Teh Melati>\n>>> Produk.objects.count()\n3\n>>> Produk.objects.filter(harga__lt=90000).values_list(\"nama\", \"harga\")\n<QuerySet [('Kopi Gayo', 85000), ('Teh Melati', 30000)]>\n>>> Produk.objects.filter(stok__gt=0, kategori__nama=\"Kopi\")\n<QuerySet [<Produk: Kopi Gayo>]>\n>>> Produk.objects.exclude(stok=0).order_by(\"-harga\").first()\n<Produk: Kopi Gayo>\n>>> Produk.objects.get(slug=\"kopi-gayo\").kategori\n<Kategori: Kopi>\n>>> from django.db.models import Avg, Count, Sum\n>>> Produk.objects.aggregate(rata=Avg(\"harga\"), total_stok=Sum(\"stok\"))\n{'rata': 70000.0, 'total_stok': 70}\n>>> for k in Kategori.objects.annotate(jumlah=Count(\"produk\")):\n...     print(k.nama, k.jumlah)\n...\nKopi 2\nTeh 1",
+    "lang": "python"
+   },
+   {
+    "t": "Mengubah, F, Q, dan error yang sering muncul",
+    "d": null,
+    "code": ">>> from katalog.models import Kategori, Produk\n>>> p = Produk.objects.get(slug=\"kopi-gayo\")\n>>> p.harga = 90000\n>>> p.save()\n>>> from django.db.models import F, Q\n>>> Produk.objects.filter(pk=p.pk).update(stok=F(\"stok\") - 3)\n1\n>>> p.refresh_from_db()\n>>> p.stok\n17\n>>> Produk.objects.filter(Q(harga__lt=50000) | Q(stok__gte=15)).count()\n2\n>>> print(Produk.objects.filter(harga__lt=50000).query)\nSELECT \"katalog_produk\".\"id\", \"katalog_produk\".\"kategori_id\", \"katalog_produk\".\"nama\", \"katalog_produk\".\"slug\", \"katalog_produk\".\"harga\", \"katalog_produk\".\"stok\", \"katalog_produk\".\"aktif\", \"katalog_produk\".\"dibuat\" FROM \"katalog_produk\" WHERE \"katalog_produk\".\"harga\" < 50000 ORDER BY \"katalog_produk\".\"nama\" ASC\n>>> Produk.objects.get(slug=\"tidak-ada\")\nTraceback (most recent call last):\n  File \"<console>\", line 1, in <module>\n    ...\nkatalog.models.Produk.DoesNotExist: Produk matching query does not exist.\n>>> Kategori.objects.get(nama=\"Kopi\").delete()\nTraceback (most recent call last):\n  File \"<console>\", line 1, in <module>\n    ...\ndjango.db.models.deletion.ProtectedError: (\"Cannot delete some instances of model 'Kategori' because they are referenced through protected foreign keys: 'Produk.kategori'.\", {<Produk: Kopi Gayo>, <Produk: Kopi Toraja>})",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lookup QuerySet yang sering dipakai",
+    "h": [
+     "Lookup",
+     "SQL",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "<code>harga__lt=50000</code>",
+      "<code>harga &lt; 50000</code>",
+      "Lebih kecil"
+     ],
+     [
+      "<code>stok__gte=10</code>",
+      "<code>stok &gt;= 10</code>",
+      "Lebih besar atau sama"
+     ],
+     [
+      "<code>nama__icontains=\"kopi\"</code>",
+      "<code>LIKE '%kopi%'</code>",
+      "Mengandung teks"
+     ],
+     [
+      "<code>kategori__nama=\"Teh\"</code>",
+      "<code>JOIN</code> + <code>WHERE</code>",
+      "Melalui relasi"
+     ],
+     [
+      "<code>pk__in=[1, 2]</code>",
+      "<code>id IN (1, 2)</code>",
+      "Salah satu dari"
+     ],
+     [
+      "<code>dibuat__year=2026</code>",
+      "ekstrak tahun",
+      "Tanggal"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi <code>django.contrib.admin</code> membaca definisi model dan <code>ModelAdmin</code>-mu, lalu membuat halaman daftar, pencarian, filter, form tambah dan ubah lengkap dengan validasi, tanpa kamu menulis HTML. Dekorator <code>@admin.register(Produk)</code> mendaftarkan model ke situs admin. Hak akses admin memakai sistem izin bawaan Django: setiap model otomatis punya izin <i>add</i>, <i>change</i>, <i>delete</i>, dan <i>view</i>.",
+   "Mengakses <code>p.kategori</code> pada objek yang diambil tanpa persiapan memicu satu query tambahan untuk <b>setiap</b> produk; dengan 100 produk berarti 101 query. Inilah masalah <b>N+1</b>. <code>select_related(\"kategori\")</code> menggabungkan tabel dengan <code>JOIN</code> dalam satu query dan cocok untuk ForeignKey (arah \"satu\"). <code>prefetch_related(\"ulasan\")</code> menjalankan satu query tambahan <code>WHERE produk_id IN (...)</code> lalu memasangkan hasilnya di Python, cocok untuk relasi arah \"banyak\".",
+   "### Praktik terbaik di industri",
+   "Panel admin adalah alat <b>internal</b> untuk staf, bukan pengganti aplikasi untuk pelanggan. Beri staf akun dengan izin seminimal mungkin lewat grup, ganti alamat <code>admin/</code> dengan yang tidak mudah ditebak, dan aktifkan autentikasi dua faktor dengan paket seperti <code>django-otp</code> untuk admin di produksi.",
+   "Set <code>list_select_related</code> di setiap <code>ModelAdmin</code> yang menampilkan kolom relasi agar daftar admin tidak menjadi lambat saat data bertambah. Di kode sendiri, biasakan memeriksa jumlah query dengan <b>django-debug-toolbar</b> saat pengembangan.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"AlreadyRegistered: The model Produk is already registered\"</i> berarti model didaftarkan dua kali, misalnya memakai dekorator sekaligus <code>admin.site.register</code>. Model tidak muncul di admin? Pastikan aplikasinya ada di <code>INSTALLED_APPS</code> dan pengguna punya izin melihatnya.",
+   "N+1 tidak memunculkan error; gejalanya hanya halaman yang makin lambat. Ukur dengan <code>connection.queries</code> seperti contoh (hanya terisi saat <code>DEBUG=True</code>) atau django-debug-toolbar, lalu tambahkan <code>select_related</code> atau <code>prefetch_related</code> di tempat yang tepat.",
+   "### Catatan mentor",
+   "Panel admin adalah alasan banyak perusahaan memilih Django: tim operasional langsung bisa mengelola data di hari pertama. Pertanyaan wawancara: <b>\"Apa beda select_related dan prefetch_related?\"</b> Jawab: <code>select_related</code> memakai JOIN SQL dalam satu query dan dipakai untuk ForeignKey atau OneToOne; <code>prefetch_related</code> menjalankan query terpisah per relasi lalu menggabungkannya di Python, dan dipakai untuk relasi banyak seperti reverse ForeignKey atau ManyToMany."
+  ],
+  "cara": [
+   {
+    "t": "ModelAdmin yang siap dipakai staf",
+    "d": null,
+    "code": "# katalog/admin.py\nfrom django.contrib import admin\n\nfrom .models import Kategori, Produk, Ulasan\n\n\nclass UlasanInline(admin.TabularInline):\n    model = Ulasan\n    extra = 0\n\n\n@admin.register(Produk)\nclass ProdukAdmin(admin.ModelAdmin):\n    list_display = [\"nama\", \"kategori\", \"harga\", \"stok\", \"aktif\"]\n    list_filter = [\"aktif\", \"kategori\"]\n    search_fields = [\"nama\"]\n    list_editable = [\"stok\", \"aktif\"]\n    list_select_related = [\"kategori\"]        # cegah N+1 di daftar\n    prepopulated_fields = {\"slug\": [\"nama\"]}\n    inlines = [UlasanInline]\n\n\n@admin.register(Kategori)\nclass KategoriAdmin(admin.ModelAdmin):\n    search_fields = [\"nama\"]\n\n\nadmin.site.register(Ulasan)",
+    "lang": "python"
+   },
+   {
+    "t": "Membuktikan N+1 dan memperbaikinya",
+    "d": "Jalankan di python manage.py shell.",
+    "code": ">>> from django.db import connection, reset_queries\n>>> from django.conf import settings\n>>> settings.DEBUG = True                     # agar query dicatat\n>>> from katalog.models import Kategori, Produk, Ulasan\n>>> for i in range(1, 6):\n...     k = Kategori.objects.create(nama=f\"Kategori {i}\")\n...     p = Produk.objects.create(kategori=k, nama=f\"Produk {i}\", slug=f\"produk-{i}\", harga=10000 * i)\n...     _ = Ulasan.objects.create(produk=p, pengulas=\"Sari\", rating=5)\n...\n>>> reset_queries()\n>>> for p in Produk.objects.all():\n...     _ = p.kategori.nama                  # satu query per produk\n...\n>>> len(connection.queries)\n6\n>>> reset_queries()\n>>> for p in Produk.objects.select_related(\"kategori\"):\n...     _ = p.kategori.nama\n...\n>>> len(connection.queries)\n1\n>>> reset_queries()\n>>> for p in Produk.objects.prefetch_related(\"ulasan\"):\n...     _ = [u.rating for u in p.ulasan.all()]\n...\n>>> len(connection.queries)\n2\n>>> print(connection.queries[-1][\"sql\"])\nSELECT \"katalog_ulasan\".\"id\", \"katalog_ulasan\".\"produk_id\", \"katalog_ulasan\".\"pengulas\", \"katalog_ulasan\".\"rating\", \"katalog_ulasan\".\"komentar\", \"katalog_ulasan\".\"dibuat\" FROM \"katalog_ulasan\" WHERE \"katalog_ulasan\".\"produk_id\" IN (1, 2, 3, 4, 5)",
+    "lang": "python"
+   },
+   {
+    "t": "Membuat akun admin dan membuka panel",
+    "d": "Tanpa --noinput, createsuperuser akan menanyakan nama dan kata sandi secara interaktif.",
+    "code": "DJANGO_SUPERUSER_PASSWORD=RahasiaToko123 python manage.py createsuperuser --noinput --username admin --email admin@toko.id\n# Superuser created successfully.\ncurl -s -o /dev/null -w \"%{http_code} %{redirect_url}\" localhost:8000/admin/katalog/produk/\n# 302 http://localhost:8000/admin/login/?next=/admin/katalog/produk/",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Opsi ModelAdmin yang sering dipakai",
+    "h": [
+     "Opsi",
+     "Efek"
+    ],
+    "r": [
+     [
+      "<code>list_display</code>",
+      "Kolom di halaman daftar"
+     ],
+     [
+      "<code>list_filter</code>",
+      "Filter di sisi kanan"
+     ],
+     [
+      "<code>search_fields</code>",
+      "Kotak pencarian"
+     ],
+     [
+      "<code>list_editable</code>",
+      "Ubah langsung dari daftar"
+     ],
+     [
+      "<code>list_select_related</code>",
+      "JOIN relasi, cegah N+1"
+     ],
+     [
+      "<code>prepopulated_fields</code>",
+      "Isi slug otomatis dari nama"
+     ],
+     [
+      "<code>inlines</code>",
+      "Edit data anak di halaman induk"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat request masuk, Django membuka <code>ROOT_URLCONF</code> (<code>tokoku/urls.py</code>) dan mencoba setiap <code>path()</code> dari atas ke bawah. <code>include(\"katalog.urls\")</code> memotong bagian alamat yang sudah cocok (<code>produk/</code>) lalu meneruskan sisanya ke URLconf aplikasi. <i>Path converter</i> seperti <code>&lt;slug:slug&gt;</code> mencocokkan teks dan mengoper nilainya sebagai argumen bernama ke view. Jika tidak ada pola yang cocok, Django mengembalikan 404.",
+   "View adalah fungsi yang menerima objek <code>HttpRequest</code> (berisi <code>request.GET</code>, <code>request.POST</code>, <code>request.user</code>, header) dan wajib mengembalikan <code>HttpResponse</code>. <code>JsonResponse</code> adalah HttpResponse yang mengubah dict menjadi JSON. <code>get_object_or_404</code> menjalankan <code>get()</code> dan mengubah <code>DoesNotExist</code> menjadi respons 404. <code>app_name</code> membuat <i>namespace</i>, sehingga nama rute ditulis <code>katalog:detail</code> dan tidak bertabrakan dengan aplikasi lain.",
+   "### Praktik terbaik di industri",
+   "Beri nama setiap pola URL dan bentuk alamat dengan <code>reverse(\"katalog:detail\", args=[slug])</code> di Python atau tag <code>url</code> di template; jangan menulis alamat manual. Gunakan slug untuk alamat publik karena lebih mudah dibaca manusia dan lebih baik untuk SEO daripada angka id.",
+   "Batasi metode HTTP dengan dekorator seperti <code>@require_GET</code> atau <code>@require_POST</code>, dan jaga view tetap ringkas: ambil data, panggil logika, kembalikan respons. Untuk pola CRUD yang berulang, Django menyediakan <i>class-based view</i> generik seperti <code>ListView</code> dan <code>DetailView</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Alamat tanpa garis miring akhir seperti <code>/produk/kopi-gayo</code> dialihkan otomatis ke versi bergaris miring (301) oleh <code>APPEND_SLASH</code>; tetapi untuk request POST pengalihan ini tidak bisa dilakukan dan memunculkan error. Selalu tulis pola diakhiri <code>/</code>. <i>\"NoReverseMatch\"</i> berarti nama rute, namespace, atau argumennya salah.",
+   "Halaman 404 saat <code>DEBUG=True</code> menampilkan daftar semua pola yang dicoba Django; baca daftar itu untuk melihat kenapa alamatmu tidak cocok. <i>\"The view didn't return an HttpResponse object\"</i> berarti view lupa <code>return</code>.",
+   "### Catatan mentor",
+   "Routing dan view adalah tempat semua fitur bermula, sehingga sering muncul di tugas <i>take-home test</i>. Pertanyaan wawancara: <b>\"Apa fungsi app_name dan include di URLconf?\"</b> Jawab: <code>include</code> menyerahkan sebagian alamat ke URLconf aplikasi sehingga setiap aplikasi mengatur rutenya sendiri; <code>app_name</code> memberi namespace agar nama rute seperti <code>detail</code> bisa dipakai di banyak aplikasi tanpa bentrok, dirujuk sebagai <code>katalog:detail</code>."
+  ],
+  "cara": [
+   {
+    "t": "View fungsi",
+    "d": "HttpResponse untuk teks, JsonResponse untuk JSON.",
+    "code": "# katalog/views.py\nfrom django.http import HttpResponse, JsonResponse\nfrom django.shortcuts import get_object_or_404\nfrom django.views.decorators.http import require_GET\n\nfrom .models import Produk\n\n\ndef daftar(request):\n    q = request.GET.get(\"q\", \"\")\n    produk = Produk.objects.filter(aktif=True, nama__icontains=q).select_related(\"kategori\")\n    baris = [f\"{p.nama} ({p.kategori}) Rp{p.harga}\" for p in produk]\n    return HttpResponse(\"\\n\".join(baris) or \"Tidak ada produk\", content_type=\"text/plain; charset=utf-8\")\n\n\ndef detail(request, slug):\n    p = get_object_or_404(Produk, slug=slug, aktif=True)\n    return HttpResponse(f\"{p.nama}: Rp{p.harga}, stok {p.stok}\", content_type=\"text/plain; charset=utf-8\")\n\n\n@require_GET\ndef ringkas(request):\n    data = [{\"nama\": p.nama, \"harga\": p.harga, \"tersedia\": p.tersedia} for p in Produk.objects.all()]\n    return JsonResponse({\"jumlah\": len(data), \"produk\": data})",
+    "lang": "python"
+   },
+   {
+    "t": "URLconf aplikasi",
+    "d": "Buat berkas baru katalog/urls.py.",
+    "code": "# katalog/urls.py\nfrom django.urls import path\n\nfrom . import views\n\napp_name = \"katalog\"\n\nurlpatterns = [\n    path(\"\", views.daftar, name=\"daftar\"),\n    path(\"ringkas.json\", views.ringkas, name=\"ringkas\"),\n    path(\"<slug:slug>/\", views.detail, name=\"detail\"),\n]",
+    "lang": "python"
+   },
+   {
+    "t": "Menyambungkan ke proyek dan mencoba",
+    "d": "Jalankan python manage.py runserver, lalu coba dari terminal lain. POST ke ringkas.json menghasilkan 403, bukan 405, karena middleware CSRF menolaknya sebelum view dan @require_GET sempat berjalan.",
+    "code": "# tokoku/urls.py\nfrom django.contrib import admin\nfrom django.urls import include, path\n\nurlpatterns = [\n    path(\"admin/\", admin.site.urls),\n    path(\"produk/\", include(\"katalog.urls\")),\n]\n\n# $ curl -s localhost:8000/produk/\n# Kopi Gayo (Kopi) Rp85000\n# Kopi Toraja (Kopi) Rp95000\n# Teh Melati (Teh) Rp30000\n# $ curl -s \"localhost:8000/produk/?q=kopi\"\n# Kopi Gayo (Kopi) Rp85000\n# Kopi Toraja (Kopi) Rp95000\n# $ curl -s localhost:8000/produk/kopi-gayo/\n# Kopi Gayo: Rp85000, stok 20\n# $ curl -s -o /dev/null -w \"%{http_code}\\n\" localhost:8000/produk/tidak-ada/\n# 404\n# $ curl -s -o /dev/null -w \"%{http_code} %{redirect_url}\\n\" localhost:8000/produk/kopi-gayo\n# 301 http://localhost:8000/produk/kopi-gayo/\n# $ curl -s localhost:8000/produk/ringkas.json\n# {\"jumlah\": 3, \"produk\": [{\"nama\": \"Kopi Gayo\", \"harga\": 85000, \"tersedia\": true}, {\"nama\": \"Kopi Toraja\", \"harga\": 95000, \"tersedia\": false}, {\"nama\": \"Teh Melati\", \"harga\": 30000, \"tersedia\": true}]}\n# $ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST localhost:8000/produk/ringkas.json\n# 403\n# $ python manage.py shell -v 0 -c \"from django.urls import reverse; print(reverse('katalog:detail', args=['teh-melati']))\"\n# /produk/teh-melati/",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Path converter",
+    "h": [
+     "Pola",
+     "Cocok dengan",
+     "Tipe di view"
+    ],
+    "r": [
+     [
+      "<code>&lt;int:pk&gt;</code>",
+      "<code>12</code>",
+      "<code>int</code>"
+     ],
+     [
+      "<code>&lt;slug:slug&gt;</code>",
+      "<code>kopi-gayo</code>",
+      "<code>str</code>"
+     ],
+     [
+      "<code>&lt;str:nama&gt;</code>",
+      "teks tanpa <code>/</code>",
+      "<code>str</code>"
+     ],
+     [
+      "<code>&lt;uuid:id&gt;</code>",
+      "UUID",
+      "<code>uuid.UUID</code>"
+     ],
+     [
+      "<code>&lt;path:sisa&gt;</code>",
+      "teks termasuk <code>/</code>",
+      "<code>str</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>render()</code> meminta <i>template engine</i> mencari berkas: pertama di folder yang ada di <code>DIRS</code> (misalnya <code>templates/</code> di akar proyek), lalu di folder <code>templates/</code> setiap aplikasi karena <code>APP_DIRS</code> bernilai <code>True</code>. Itulah sebabnya template aplikasi disimpan di <code>katalog/templates/katalog/daftar.html</code>: folder <code>katalog</code> kedua menjadi namespace agar tidak tertukar dengan <code>daftar.html</code> milik aplikasi lain.",
+   "<code>{% extends \"base.html\" %}</code> membuat template anak memakai kerangka induk, lalu setiap <code>{% block %}</code> di anak menggantikan blok bernama sama di induk. <code>{{ variabel }}</code> dicetak dengan <b>escape HTML otomatis</b>, sehingga teks pengguna seperti <code>&lt;script&gt;</code> tampil sebagai teks. <i>Filter</i> seperti <code>|intcomma</code> (dari <code>django.contrib.humanize</code>) dan <code>|length</code> mengubah tampilan nilai; <code>intcomma</code> mengikuti bahasa aktif, jadi dengan <code>LANGUAGE_CODE = \"id\"</code> pemisah ribuannya titik.",
+   "### Praktik terbaik di industri",
+   "Buat satu <code>base.html</code> berisi kerangka, meta tag, CSS, dan navigasi, lalu semua halaman mewarisinya. Jangan menaruh logika rumit di template; siapkan data di view atau sebagai property model (seperti <code>p.tersedia</code>). Untuk potongan yang dipakai ulang, gunakan <code>{% include %}</code> atau fitur <i>template partials</i> yang hadir sejak Django 6.0.",
+   "Isi <code>&lt;title&gt;</code> dan <code>lang=\"id\"</code> dengan benar di setiap halaman karena keduanya penting untuk SEO dan aksesibilitas. Simpan CSS dan gambar di folder <code>static/</code> dan panggil dengan tag <code>{% static %}</code> agar alamatnya benar di pengembangan maupun produksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"TemplateDoesNotExist at /produk/\"</i> berarti path template salah atau folder <code>templates/</code> belum didaftarkan di <code>DIRS</code>; halaman error saat <code>DEBUG=True</code> menampilkan semua lokasi yang sudah dicoba. <i>\"Invalid filter: 'intcomma'\"</i> berarti lupa <code>{% load humanize %}</code> atau aplikasi humanize belum ada di <code>INSTALLED_APPS</code>.",
+   "Variabel yang salah ketik di template tidak menimbulkan error; Django mencetak string kosong. Jika ada bagian yang tiba-tiba kosong, periksa nama variabel di konteks view.",
+   "### Catatan mentor",
+   "Template inheritance membuat situs ratusan halaman tetap konsisten, dan prinsip yang sama dipakai di Jinja, Blade, dan Twig. Pertanyaan wawancara: <b>\"Bagaimana Django mencegah XSS di template?\"</b> Jawab: setiap variabel yang dicetak dengan kurung kurawal ganda di-escape otomatis, sehingga karakter seperti <code>&lt;</code> dan <code>&gt;</code> diubah menjadi entitas HTML; escape hanya dimatikan secara sadar dengan filter <code>safe</code> atau <code>mark_safe</code> untuk HTML tepercaya."
+  ],
+  "cara": [
+   {
+    "t": "Template induk",
+    "d": "Daftarkan folder ini di settings: \"DIRS\": [BASE_DIR / \"templates\"], dan tambahkan \"django.contrib.humanize\" ke INSTALLED_APPS.",
+    "code": "{# templates/base.html #}\n<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>{% block judul %}Tokoku{% endblock %} | Tokoku</title>\n</head>\n<body>\n  <nav><a href=\"{% url 'katalog:daftar' %}\">Semua produk</a></nav>\n  <main>\n    {% for pesan in messages %}<p class=\"pesan\">{{ pesan }}</p>{% endfor %}\n    {% block isi %}{% endblock %}\n  </main>\n  <footer>&copy; {% now \"Y\" %} Tokoku</footer>\n</body>\n</html>",
+    "lang": "html"
+   },
+   {
+    "t": "Template anak dengan perulangan dan filter",
+    "d": null,
+    "code": "{# katalog/templates/katalog/daftar.html #}\n{% extends \"base.html\" %}\n{% load humanize %}\n\n{% block judul %}Katalog{% endblock %}\n\n{% block isi %}\n  <h1>Katalog ({{ produk|length }} produk)</h1>\n  {% if q %}<p>Hasil pencarian: <strong>{{ q }}</strong></p>{% endif %}\n\n  {% for p in produk %}\n    <article>\n      <h2><a href=\"{% url 'katalog:detail' p.slug %}\">{{ p.nama }}</a></h2>\n      <p>{{ p.kategori }} - Rp{{ p.harga|intcomma }}</p>\n      {% if not p.tersedia %}<span class=\"badge\">Habis</span>{% endif %}\n    </article>\n  {% empty %}\n    <p>Belum ada produk.</p>\n  {% endfor %}\n{% endblock %}",
+    "lang": "html"
+   },
+   {
+    "t": "View memakai render",
+    "d": "Buat juga katalog/detail.html dengan pola yang sama.",
+    "code": "# katalog/views.py\nfrom django.shortcuts import get_object_or_404, render\n\nfrom .models import Produk\n\n\ndef daftar(request):\n    q = request.GET.get(\"q\", \"\")\n    produk = Produk.objects.filter(aktif=True, nama__icontains=q).select_related(\"kategori\")\n    return render(request, \"katalog/daftar.html\", {\"produk\": produk, \"q\": q})\n\n\ndef detail(request, slug):\n    produk = get_object_or_404(Produk, slug=slug, aktif=True)\n    return render(request, \"katalog/detail.html\", {\"produk\": produk})\n\n# $ curl -s \"localhost:8000/produk/?q=kopi\"   (baris kosong dibuang)\n#   <main>\n#   <h1>Katalog (2 produk)</h1>\n#   <p>Hasil pencarian: <strong>kopi</strong></p>\n#     <article>\n#       <h2><a href=\"/produk/kopi-gayo/\">Kopi Gayo</a></h2>\n#       <p>Kopi - Rp85.000</p>\n#     </article>\n#     <article>\n#       <h2><a href=\"/produk/kopi-toraja/\">Kopi Toraja</a></h2>\n#       <p>Kopi - Rp95.000</p>\n#       <span class=\"badge\">Habis</span>\n#     </article>\n#   </main>",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tag dan filter yang sering dipakai",
+    "h": [
+     "Sintaks",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>{% extends \"base.html\" %}</code>",
+      "Mewarisi template induk"
+     ],
+     [
+      "<code>{% block isi %}...{% endblock %}</code>",
+      "Bagian yang bisa diganti"
+     ],
+     [
+      "<code>{% for %}...{% empty %}</code>",
+      "Perulangan dengan cabang kosong"
+     ],
+     [
+      "<code>{% url 'katalog:detail' p.slug %}</code>",
+      "Alamat dari nama rute"
+     ],
+     [
+      "<code>{{ nilai|intcomma }}</code>",
+      "Pemisah ribuan (humanize)"
+     ],
+     [
+      "<code>{{ teks|truncatewords:20 }}</code>",
+      "Potong teks"
+     ],
+     [
+      "<code>{{ tanggal|date:\"j F Y\" }}</code>",
+      "Format tanggal"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>ModelForm</code> membaca field model dan membuat field form yang sesuai lengkap dengan validasinya: <code>max_length</code>, pilihan <code>choices</code>, dan validator <code>MinValueValidator</code> ikut terbawa. <code>form.is_valid()</code> menjalankan validasi bertahap: konversi tipe tiap field, method <code>clean_&lt;nama&gt;()</code> untuk aturan per field, lalu <code>clean()</code> untuk aturan antarfield. Data yang lolos tersedia di <code>form.cleaned_data</code>, dan pesan error di <code>form.errors</code>.",
+   "<code>form.save(commit=False)</code> membuat objek model tanpa menyimpannya, sehingga kamu bisa mengisi field yang tidak ada di form (di sini <code>produk</code>) sebelum <code>save()</code>. Tag <code>{% csrf_token %}</code> menulis token tersembunyi; <code>CsrfViewMiddleware</code> menolak POST tanpa token yang cocok dengan respons <b>403 Forbidden</b>. Framework <i>messages</i> menyimpan pesan sekali tampil di sesi untuk ditampilkan setelah redirect.",
+   "### Praktik terbaik di industri",
+   "Ikuti pola <b>Post/Redirect/Get</b>: setelah POST berhasil, selalu <code>redirect</code>, agar menekan refresh tidak mengirim form dua kali. Batasi <code>fields</code> secara eksplisit di <code>Meta</code>; jangan memakai <code>fields = \"__all__\"</code> di form publik, karena field sensitif bisa ikut terisi.",
+   "Validasi aturan bisnis di form atau model, bukan di template atau JavaScript saja. Tampilkan error di dekat field-nya dan pertahankan input yang sudah diisi; ModelForm yang dirender ulang melakukannya otomatis. Untuk tampilan form yang rapi, paket seperti <b>django-crispy-forms</b> banyak dipakai di industri.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>403 CSRF verification failed</b> berarti <code>{% csrf_token %}</code> lupa ditulis di dalam <code>&lt;form&gt;</code> atau cookie CSRF diblokir. <i>\"IntegrityError: NOT NULL constraint failed: katalog_ulasan.produk_id\"</i> berarti kamu memanggil <code>form.save()</code> tanpa mengisi relasi; gunakan <code>commit=False</code> seperti contoh.",
+   "Form selalu tidak valid tanpa pesan terlihat? Cetak <code>form.errors</code> di view atau tampilkan <code>{{ form.non_field_errors }}</code> di template. Lupa <code>return</code> setelah <code>redirect</code> membuat view terus berjalan dan merender form lagi.",
+   "### Catatan mentor",
+   "Form ada di hampir semua aplikasi bisnis, dan ModelForm menghemat banyak kode validasi. Pertanyaan wawancara: <b>\"Apa gunanya commit=False pada ModelForm.save()?\"</b> Jawab: membuat objek model dari data form tanpa langsung menyimpannya ke database, sehingga kita bisa menambahkan nilai lain seperti relasi atau pengguna yang login sebelum memanggil <code>save()</code>."
+  ],
+  "cara": [
+   {
+    "t": "ModelForm dengan validasi tambahan",
+    "d": "Buat berkas baru katalog/forms.py.",
+    "code": "# katalog/forms.py\nfrom django import forms\n\nfrom .models import Ulasan\n\n\nclass UlasanForm(forms.ModelForm):\n    class Meta:\n        model = Ulasan\n        fields = [\"pengulas\", \"rating\", \"komentar\"]\n        widgets = {\"komentar\": forms.Textarea(attrs={\"rows\": 3})}\n        labels = {\"pengulas\": \"Nama kamu\"}\n\n    def clean_komentar(self):\n        komentar = self.cleaned_data[\"komentar\"]\n        if \"http\" in komentar.lower():\n            raise forms.ValidationError(\"Komentar tidak boleh berisi tautan.\")\n        return komentar",
+    "lang": "python"
+   },
+   {
+    "t": "View yang menangani GET dan POST",
+    "d": "Tambahkan rute: path(\"<slug:slug>/ulasan/\", views.tambah_ulasan, name=\"ulasan\").",
+    "code": "# katalog/views.py\nfrom django.contrib import messages\nfrom django.shortcuts import get_object_or_404, redirect, render\n\nfrom .forms import UlasanForm\nfrom .models import Produk\n\n\ndef daftar(request):\n    q = request.GET.get(\"q\", \"\")\n    produk = Produk.objects.filter(aktif=True, nama__icontains=q).select_related(\"kategori\")\n    return render(request, \"katalog/daftar.html\", {\"produk\": produk, \"q\": q})\n\n\ndef detail(request, slug):\n    produk = get_object_or_404(Produk, slug=slug, aktif=True)\n    return render(request, \"katalog/detail.html\", {\"produk\": produk})\n\n\ndef tambah_ulasan(request, slug):\n    produk = get_object_or_404(Produk, slug=slug, aktif=True)\n    if request.method == \"POST\":\n        form = UlasanForm(request.POST)\n        if form.is_valid():\n            ulasan = form.save(commit=False)\n            ulasan.produk = produk\n            ulasan.save()\n            messages.success(request, \"Terima kasih, ulasanmu tersimpan.\")\n            return redirect(\"katalog:detail\", slug=produk.slug)\n    else:\n        form = UlasanForm()\n    return render(request, \"katalog/ulasan_form.html\", {\"form\": form, \"produk\": produk})\n\n# $ curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -d \"pengulas=Sari&rating=5\" localhost:8000/produk/kopi-gayo/ulasan/   (tanpa token CSRF)\n# 403",
+    "lang": "python"
+   },
+   {
+    "t": "Template form dengan csrf_token",
+    "d": null,
+    "code": "{# katalog/templates/katalog/ulasan_form.html #}\n{% extends \"base.html\" %}\n\n{% block judul %}Ulas {{ produk.nama }}{% endblock %}\n\n{% block isi %}\n  <h1>Ulas {{ produk.nama }}</h1>\n  <form method=\"post\" novalidate>\n    {% csrf_token %}\n    {{ form.non_field_errors }}\n    {% for field in form %}\n      <p>\n        {{ field.label_tag }} {{ field }}\n        {% if field.errors %}<span class=\"galat\">{{ field.errors|join:\", \" }}</span>{% endif %}\n      </p>\n    {% endfor %}\n    <button type=\"submit\">Kirim ulasan</button>\n  </form>\n{% endblock %}",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alur form di view",
+    "h": [
+     "Langkah",
+     "Kode"
+    ],
+    "r": [
+     [
+      "Tampilkan form kosong (GET)",
+      "<code>form = UlasanForm()</code>"
+     ],
+     [
+      "Isi dengan data kiriman (POST)",
+      "<code>form = UlasanForm(request.POST)</code>"
+     ],
+     [
+      "Validasi",
+      "<code>form.is_valid()</code>"
+     ],
+     [
+      "Ambil data bersih",
+      "<code>form.cleaned_data[\"rating\"]</code>"
+     ],
+     [
+      "Simpan",
+      "<code>form.save()</code> atau <code>save(commit=False)</code>"
+     ],
+     [
+      "Redirect setelah sukses",
+      "<code>redirect(\"katalog:detail\", slug=...)</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi <code>django.contrib.auth</code> menyediakan model <code>User</code>, grup, izin, dan view siap pakai untuk login, logout, serta reset kata sandi. Kata sandi disimpan sebagai hash <b>PBKDF2</b> dengan garam acak (bisa diganti Argon2), tidak pernah dalam bentuk asli. Setelah login berhasil, id pengguna disimpan di sesi; di setiap request <code>AuthenticationMiddleware</code> memuatnya kembali ke <code>request.user</code>, yang berupa <code>AnonymousUser</code> jika belum login.",
+   "Setiap model otomatis mendapat empat izin: <code>add_</code>, <code>change_</code>, <code>delete_</code>, dan <code>view_</code>, misalnya <code>katalog.change_produk</code>. <code>@login_required</code> mengalihkan tamu ke <code>LOGIN_URL</code> dengan parameter <code>?next=</code> agar setelah login pengguna kembali ke halaman semula. <code>@permission_required(..., raise_exception=True)</code> mengembalikan <b>403</b> untuk pengguna yang sudah login tetapi tidak punya izin. Superuser selalu lolos semua pemeriksaan izin.",
+   "### Praktik terbaik di industri",
+   "Atur hak akses lewat <b>grup</b> (misalnya Kasir, Gudang, Admin) dan beri izin ke grup, bukan satu per satu ke pengguna. Untuk proyek baru, buat model pengguna sendiri (<code>AbstractUser</code>) dan set <code>AUTH_USER_MODEL</code> <b>sebelum migrasi pertama</b>, agar kelak mudah menambah kolom seperti nomor HP.",
+   "Jika hampir semua halaman wajib login, aktifkan <code>LoginRequiredMiddleware</code> (tersedia sejak Django 5.1) lalu tandai halaman publik dengan <code>@login_not_required</code>. Untuk fitur registrasi, login sosial, dan verifikasi email, paket <b>django-allauth</b> adalah pilihan standar industri.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"TemplateDoesNotExist: registration/login.html\"</i> berarti view login bawaan mencari template di lokasi itu dan kamu belum membuatnya. Pengguna terus diarahkan ke login padahal sudah masuk? Periksa cookie sesi diblokir atau <code>SESSION_COOKIE_SECURE=True</code> dipakai tanpa HTTPS.",
+   "Izin tidak terbaca padahal sudah diberikan? Django menyimpan izin di cache objek pengguna; ambil ulang pengguna dari database setelah mengubah izinnya. Ingat urutan dekorator: <code>@require_POST</code> dicek lebih dulu karena ditulis paling atas.",
+   "### Catatan mentor",
+   "Hampir setiap aplikasi bisnis butuh peran berbeda untuk kasir, gudang, dan pemilik, jadi sistem izin Django sangat bernilai. Pertanyaan wawancara: <b>\"Apa beda autentikasi dan otorisasi, dan bagaimana keduanya di Django?\"</b> Jawab: autentikasi memastikan siapa pengguna (login, <code>request.user</code>), otorisasi menentukan apa yang boleh ia lakukan; di Django otorisasi memakai izin per model dan grup, diperiksa dengan <code>@permission_required</code>, <code>PermissionRequiredMixin</code>, atau <code>user.has_perm()</code>."
+  ],
+  "cara": [
+   {
+    "t": "URL autentikasi bawaan",
+    "d": "Tambahkan juga di settings: LOGIN_URL = \"login\" dan LOGIN_REDIRECT_URL = \"katalog:daftar\".",
+    "code": "# tokoku/urls.py\nfrom django.contrib import admin\nfrom django.urls import include, path\n\nurlpatterns = [\n    path(\"admin/\", admin.site.urls),\n    path(\"akun/\", include(\"django.contrib.auth.urls\")),   # login, logout, ganti dan reset sandi\n    path(\"produk/\", include(\"katalog.urls\")),\n]",
+    "lang": "python"
+   },
+   {
+    "t": "View untuk staf dengan login dan izin",
+    "d": "Daftarkan di katalog/urls.py: path(\"staf/stok-rendah/\", views_staf.stok_rendah, name=\"stok_rendah\") dan rute tambah_stok.",
+    "code": "# katalog/views_staf.py\nfrom django.contrib.auth.decorators import login_required, permission_required\nfrom django.http import HttpResponse\nfrom django.shortcuts import get_object_or_404, redirect\nfrom django.views.decorators.http import require_POST\n\nfrom .models import Produk\n\n\n@login_required\ndef stok_rendah(request):\n    produk = Produk.objects.filter(stok__lt=10).values_list(\"nama\", \"stok\")\n    baris = [f\"{nama}: {stok}\" for nama, stok in produk]\n    return HttpResponse(f\"Halo {request.user.username}\\n\" + \"\\n\".join(baris),\n                        content_type=\"text/plain; charset=utf-8\")\n\n\n@require_POST\n@permission_required(\"katalog.change_produk\", raise_exception=True)\ndef tambah_stok(request, slug):\n    produk = get_object_or_404(Produk, slug=slug)\n    produk.stok += int(request.POST.get(\"jumlah\", 0))\n    produk.save(update_fields=[\"stok\"])\n    return redirect(\"katalog:detail\", slug=slug)\n\n# $ curl -s -o /dev/null -w \"%{http_code} %{redirect_url}\\n\" localhost:8000/produk/staf/stok-rendah/\n# 302 http://localhost:8000/akun/login/?next=/produk/staf/stok-rendah/",
+    "lang": "python"
+   },
+   {
+    "t": "Halaman login",
+    "d": "View login bawaan mencari template di registration/login.html.",
+    "code": "{# templates/registration/login.html #}\n{% extends \"base.html\" %}\n\n{% block judul %}Masuk{% endblock %}\n\n{% block isi %}\n  <h1>Masuk</h1>\n  {% if form.errors %}<p class=\"galat\">Nama pengguna atau kata sandi salah.</p>{% endif %}\n  <form method=\"post\" action=\"{% url 'login' %}\">\n    {% csrf_token %}\n    {{ form.as_p }}\n    <input type=\"hidden\" name=\"next\" value=\"{{ next }}\">\n    <button type=\"submit\">Masuk</button>\n  </form>\n  <p><a href=\"{% url 'password_reset' %}\">Lupa kata sandi?</a></p>\n{% endblock %}",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat autentikasi dan izin Django",
+    "h": [
+     "Alat",
+     "Untuk",
+     "Hasil jika gagal"
+    ],
+    "r": [
+     [
+      "<code>@login_required</code>",
+      "View fungsi",
+      "Redirect ke login"
+     ],
+     [
+      "<code>LoginRequiredMixin</code>",
+      "Class-based view",
+      "Redirect ke login"
+     ],
+     [
+      "<code>@permission_required(\"app.izin\")</code>",
+      "View fungsi",
+      "Redirect atau 403"
+     ],
+     [
+      "<code>PermissionRequiredMixin</code>",
+      "Class-based view",
+      "403"
+     ],
+     [
+      "<code>request.user.has_perm(\"app.izin\")</code>",
+      "Di mana saja",
+      "<code>False</code>"
+     ],
+     [
+      "<code>{% if perms.katalog.change_produk %}</code>",
+      "Template",
+      "Bagian disembunyikan"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Django REST Framework</b> (DRF) menambahkan lapisan API di atas Django. <i>Serializer</i> bekerja dua arah: mengubah objek model menjadi dict yang lalu dirender menjadi JSON, dan memvalidasi data JSON yang masuk sebelum disimpan, mirip ModelForm. <code>ModelViewSet</code> menyediakan enam aksi sekaligus: <code>list</code>, <code>retrieve</code>, <code>create</code>, <code>update</code>, <code>partial_update</code>, dan <code>destroy</code>; <i>router</i> membuat pola URL untuk semuanya.",
+   "Setiap request API melewati urutan: autentikasi (sesi, Basic, atau token), pemeriksaan izin (<code>IsAuthenticatedOrReadOnly</code> membolehkan GET untuk semua orang tetapi POST hanya untuk yang login), lalu <i>throttling</i> jika diatur. Paginasi <code>PageNumberPagination</code> membungkus hasil menjadi <code>count</code>, <code>next</code>, <code>previous</code>, dan <code>results</code>. Error validasi dikembalikan sebagai JSON dengan status 400.",
+   "### Praktik terbaik di industri",
+   "Tentukan <code>fields</code> secara eksplisit di serializer agar kolom internal tidak bocor, aktifkan paginasi untuk semua daftar, dan pakai <code>select_related</code> di <code>get_queryset</code> agar API tidak terkena N+1. Untuk aplikasi mobile dan integrasi, gunakan token (DRF <code>TokenAuthentication</code> atau JWT dengan <b>djangorestframework-simplejwt</b>) daripada Basic auth.",
+   "Dokumentasikan API dengan skema OpenAPI memakai <b>drf-spectacular</b>, beri versi pada alamat (<code>/api/v1/</code>), dan batasi laju request dengan <i>throttling</i>. Alternatif modern yang ringan dan berbasis type hint adalah <b>Django Ninja</b>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<b>403 \"Authentication credentials were not provided\"</b> berarti request POST tanpa login atau token. <i>\"Could not resolve URL for hyperlinked relationship\"</i> biasanya karena memakai <code>HyperlinkedModelSerializer</code> tanpa nama rute yang sesuai; <code>ModelSerializer</code> biasa lebih mudah untuk mulai.",
+   "Buka alamat API langsung di browser: DRF menyediakan <b>Browsable API</b> berupa halaman HTML untuk mencoba GET dan POST. Error 400 selalu menyebutkan field mana yang salah di respons JSON; baca bagian itu sebelum menebak-nebak.",
+   "### Catatan mentor",
+   "Backend Django di industri hampir selalu melayani frontend React atau aplikasi mobile Flutter lewat API, sehingga DRF adalah syarat utama lowongan Django. Pertanyaan wawancara: <b>\"Apa fungsi serializer di DRF?\"</b> Jawab: mengubah data kompleks seperti objek model menjadi tipe Python sederhana untuk dirender ke JSON, dan sebaliknya memvalidasi serta mengubah data masukan menjadi objek yang bisa disimpan."
+  ],
+  "cara": [
+   {
+    "t": "Serializer dengan validasi",
+    "d": "Pasang dulu: pip install djangorestframework, lalu tambahkan \"rest_framework\" ke INSTALLED_APPS dan atur REST_FRAMEWORK untuk paginasi dan izin bawaan.",
+    "code": "# katalog/serializers.py\nfrom rest_framework import serializers\n\nfrom .models import Kategori, Produk\n\n\nclass ProdukSerializer(serializers.ModelSerializer):\n    kategori = serializers.SlugRelatedField(slug_field=\"nama\", queryset=Kategori.objects.all())\n\n    class Meta:\n        model = Produk\n        fields = [\"id\", \"nama\", \"slug\", \"kategori\", \"harga\", \"stok\", \"tersedia\"]\n        read_only_fields = [\"tersedia\"]\n\n    def validate_harga(self, nilai):\n        if nilai < 1000:\n            raise serializers.ValidationError(\"Harga minimal Rp1.000.\")\n        return nilai",
+    "lang": "python"
+   },
+   {
+    "t": "ViewSet untuk CRUD lengkap",
+    "d": "Satu class menangani daftar, detail, tambah, ubah, dan hapus.",
+    "code": "# katalog/api.py\nfrom rest_framework import viewsets\n\nfrom .models import Produk\nfrom .serializers import ProdukSerializer\n\n\nclass ProdukViewSet(viewsets.ModelViewSet):\n    serializer_class = ProdukSerializer\n    lookup_field = \"slug\"\n\n    def get_queryset(self):\n        qs = Produk.objects.filter(aktif=True).select_related(\"kategori\").order_by(\"id\")\n        q = self.request.query_params.get(\"q\")\n        return qs.filter(nama__icontains=q) if q else qs",
+    "lang": "python"
+   },
+   {
+    "t": "Router dan mencoba API",
+    "d": "Login dengan curl -u memakai Basic auth bawaan DRF, cocok untuk mencoba di pengembangan.",
+    "code": "# tokoku/urls.py\nfrom django.contrib import admin\nfrom django.urls import include, path\nfrom rest_framework.routers import DefaultRouter\n\nfrom katalog.api import ProdukViewSet\n\nrouter = DefaultRouter()\nrouter.register(\"produk\", ProdukViewSet, basename=\"produk\")\n\nurlpatterns = [\n    path(\"admin/\", admin.site.urls),\n    path(\"akun/\", include(\"django.contrib.auth.urls\")),\n    path(\"api/\", include(router.urls)),\n    path(\"produk/\", include(\"katalog.urls\")),\n]\n\n# $ curl -s \"localhost:8000/api/produk/?q=kopi\" | python -m json.tool --indent 2\n# {\n#   \"count\": 2,\n#   \"next\": null,\n#   \"previous\": null,\n#   \"results\": [\n#     {\n#       \"id\": 1,\n#       \"nama\": \"Kopi Gayo\",\n#       \"slug\": \"kopi-gayo\",\n#       \"kategori\": \"Kopi\",\n#       \"harga\": 85000,\n#       \"stok\": 20,\n#       \"tersedia\": true\n#     },\n#     {\n#       \"id\": 2,\n#       \"nama\": \"Kopi Toraja\",\n#       \"slug\": \"kopi-toraja\",\n#       \"kategori\": \"Kopi\",\n#       \"harga\": 95000,\n#       \"stok\": 0,\n#       \"tersedia\": false\n#     }\n#   ]\n# }\n# $ curl -s -X POST localhost:8000/api/produk/ -d \"nama=Madu&slug=madu&kategori=Teh&harga=75000\"\n# {\"detail\":\"Data autentikasi tidak diberikan.\"}\n# $ curl -s -u admin:RahasiaToko123 -X POST localhost:8000/api/produk/ -d \"nama=Madu&slug=madu&kategori=Teh&harga=500\"\n# {\"harga\":[\"Harga minimal Rp1.000.\"]}\n# $ curl -s -u admin:RahasiaToko123 -X POST localhost:8000/api/produk/ -d \"nama=Madu&slug=madu&kategori=Teh&harga=75000&stok=4\"\n# {\"id\":4,\"nama\":\"Madu\",\"slug\":\"madu\",\"kategori\":\"Teh\",\"harga\":75000,\"stok\":4,\"tersedia\":true}",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rute yang dibuat router",
+    "h": [
+     "Metode dan alamat",
+     "Aksi",
+     "Izin di contoh ini"
+    ],
+    "r": [
+     [
+      "<code>GET /api/produk/</code>",
+      "list",
+      "Semua orang"
+     ],
+     [
+      "<code>POST /api/produk/</code>",
+      "create",
+      "Harus login"
+     ],
+     [
+      "<code>GET /api/produk/{slug}/</code>",
+      "retrieve",
+      "Semua orang"
+     ],
+     [
+      "<code>PUT</code> / <code>PATCH /api/produk/{slug}/</code>",
+      "update",
+      "Harus login"
+     ],
+     [
+      "<code>DELETE /api/produk/{slug}/</code>",
+      "destroy",
+      "Harus login"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "ORM Django selalu mengirim nilai sebagai <b>parameter</b> terpisah dari teks SQL, sehingga database tidak pernah menafsirkan masukan pengguna sebagai perintah; inilah perlindungan dari <b>SQL injection</b>. Bahaya muncul hanya saat kamu sendiri menempelkan teks ke SQL mentah dengan f-string di <code>raw()</code> atau <code>cursor.execute()</code>. Template meng-escape setiap variabel, sehingga skrip yang disisipkan penyerang tampil sebagai teks dan tidak dijalankan; ini perlindungan dari <b>XSS</b>.",
+   "Middleware keamanan menambahkan lapisan lain: <code>CsrfViewMiddleware</code> menolak form palsu dari situs lain, <code>XFrameOptionsMiddleware</code> mencegah situsmu dimuat di iframe (<i>clickjacking</i>), dan <code>SecurityMiddleware</code> bisa memaksa HTTPS dan mengirim header HSTS. Sejak Django 6.0 tersedia juga dukungan bawaan <b>Content Security Policy</b>. <code>python manage.py check --deploy</code> memeriksa pengaturan produksi dan memberi peringatan untuk setiap celah.",
+   "### Praktik terbaik di industri",
+   "Jalankan <code>check --deploy</code> di pipeline CI sebelum rilis dan bereskan semua peringatannya. Di produksi atur <code>DEBUG = False</code>, <code>SECURE_SSL_REDIRECT = True</code>, <code>SESSION_COOKIE_SECURE = True</code>, <code>CSRF_COOKIE_SECURE = True</code>, <code>SECURE_HSTS_SECONDS</code>, dan <code>SECRET_KEY</code> yang panjang dan acak dari variabel lingkungan.",
+   "Hindari <code>raw()</code>, <code>extra()</code>, <code>|safe</code>, <code>mark_safe</code>, dan <code>@csrf_exempt</code> kecuali benar-benar perlu, dan tandai setiap pemakaiannya untuk ditinjau. Perbarui Django secara rutin karena rilis keamanan keluar beberapa kali setahun, batasi percobaan login dengan paket seperti <b>django-axes</b>, dan jangan pernah menampilkan detail error ke pengguna.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kesalahan paling berbahaya justru tidak memunculkan error: f-string di SQL mentah tetap berjalan normal sampai penyerang datang. Biasakan mencari pola <code>raw(f\"</code> dan <code>execute(f\"</code> saat <i>code review</i>, atau pakai alat seperti <b>Bandit</b> yang mendeteksinya otomatis.",
+   "Setelah <code>SECURE_SSL_REDIRECT = True</code>, situs di belakang proxy (Nginx, load balancer) bisa terjebak redirect tanpa akhir; atur <code>SECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")</code> dan pastikan proxy mengirim header tersebut.",
+   "### Catatan mentor",
+   "Keamanan adalah topik yang membuat kandidat menonjol, karena banyak developer pemula hanya fokus pada fitur. Pertanyaan wawancara: <b>\"Serangan apa saja yang ditangani Django secara bawaan?\"</b> Jawab: SQL injection lewat query berparameter di ORM, XSS lewat escape otomatis di template, CSRF lewat token di form, clickjacking lewat header X-Frame-Options, serta penyimpanan kata sandi dengan hash yang kuat."
+  ],
+  "cara": [
+   {
+    "t": "SQL injection: berbahaya dan aman",
+    "d": "Jalankan di python manage.py shell setelah data contoh ada.",
+    "code": ">>> from katalog.models import Produk\n>>> q = \"x' OR '1'='1\"                       # masukan penyerang di kotak pencarian\n>>> # BERBAHAYA: teks pengguna ditempel langsung ke SQL\n>>> list(Produk.objects.raw(f\"SELECT * FROM katalog_produk WHERE nama = '{q}'\"))\n[<Produk: Kopi Gayo>, <Produk: Kopi Toraja>, <Produk: Teh Melati>]\n>>> # AMAN: parameter dikirim terpisah dari SQL\n>>> list(Produk.objects.raw(\"SELECT * FROM katalog_produk WHERE nama = %s\", [q]))\n[]\n>>> # PALING UMUM: ORM selalu memakai parameter\n>>> Produk.objects.filter(nama=q).count()\n0",
+    "lang": "python"
+   },
+   {
+    "t": "XSS dan escape otomatis di template",
+    "d": null,
+    "code": ">>> from django.template import Context, Template\n>>> from django.utils.safestring import mark_safe\n>>> komentar = '<script>alert(\"dicuri\")</script>Enak!'\n>>> Template(\"<p>{{ k }}</p>\").render(Context({\"k\": komentar}))\n'<p>&lt;script&gt;alert(&quot;dicuri&quot;)&lt;/script&gt;Enak!</p>'\n>>> # |safe dan mark_safe mematikan escape: hanya untuk HTML tepercaya\n>>> Template(\"<p>{{ k|safe }}</p>\").render(Context({\"k\": komentar}))\n'<p><script>alert(\"dicuri\")</script>Enak!</p>'\n>>> Template(\"<p>{{ k }}</p>\").render(Context({\"k\": mark_safe(\"<b>Promo</b>\")}))\n'<p><b>Promo</b></p>'",
+    "lang": "python"
+   },
+   {
+    "t": "Memeriksa kesiapan produksi",
+    "d": "Dijalankan dengan .env pengembangan (DEBUG=True), jadi wajar banyak peringatan.",
+    "code": "python manage.py check --deploy\n# SystemCheckError: System check identified some issues:\n#\n# ERRORS:\n# ?: (mail.E001) Your MAILERS setting uses a development-only email backend in the 'default' entry (django.core.mail.backends.console.EmailBackend).\n# \tHINT: Use a production-ready email backend, such as the SMTP backend, otherwise email will not be sent.\n#\n# WARNINGS:\n# ?: (security.W004) You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS carelessly can cause serious, irreversible problems.\n# ?: (security.W008) Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all connections to HTTPS.\n# ?: (security.W009) Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.\n# ?: (security.W012) SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network traffic sniffers to hijack user sessions.\n# ?: (security.W016) You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.\n# ?: (security.W018) You should not have DEBUG set to True in deployment.\n#\n# System check identified 7 issues (0 silenced).",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pengaturan keamanan untuk produksi",
+    "h": [
+     "Setting",
+     "Nilai",
+     "Melindungi dari"
+    ],
+    "r": [
+     [
+      "<code>DEBUG</code>",
+      "<code>False</code>",
+      "Bocornya kode dan settings"
+     ],
+     [
+      "<code>SECURE_SSL_REDIRECT</code>",
+      "<code>True</code>",
+      "Lalu lintas tanpa enkripsi"
+     ],
+     [
+      "<code>SESSION_COOKIE_SECURE</code>",
+      "<code>True</code>",
+      "Cookie sesi dicuri di HTTP"
+     ],
+     [
+      "<code>CSRF_COOKIE_SECURE</code>",
+      "<code>True</code>",
+      "Token CSRF dicuri di HTTP"
+     ],
+     [
+      "<code>SECURE_HSTS_SECONDS</code>",
+      "<code>31536000</code>",
+      "Penurunan paksa ke HTTP"
+     ],
+     [
+      "<code>SECRET_KEY</code>",
+      "Acak, 50+ karakter, dari lingkungan",
+      "Pemalsuan sesi dan token"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat kamu menjalankan <code>python manage.py test</code>, Django mencari kelas turunan <code>TestCase</code> di setiap aplikasi, lalu membuat <b>database uji</b> terpisah (namanya diawali <code>test_</code>; untuk SQLite cukup di memori) dan menjalankan semua migrasi di sana. Data aslimu tidak pernah tersentuh. Setiap metode tes dibungkus dalam transaksi yang di-<i>rollback</i> di akhir, sehingga tes satu tidak mewarisi sisa data tes lain dan urutan tes tidak berpengaruh.",
+   "<code>setUpTestData</code> dijalankan <b>sekali per kelas</b> dan hasilnya dipakai ulang oleh semua tesnya, jauh lebih cepat daripada <code>setUp</code> yang berjalan sebelum setiap tes. <code>self.client</code> adalah browser tiruan: ia memanggil URLconf, middleware, view, dan template persis seperti request sungguhan, tetapi tanpa server dan tanpa jaringan. Karena itu tes bisa memeriksa status code, isi HTML, redirect, bahkan jumlah query database.",
+   "### Praktik terbaik di industri",
+   "Tulis tes untuk perilaku yang penting bagi bisnis dan mudah rusak: aturan di model (<code>tersedia</code>), validasi form, <b>izin akses</b> (tamu, pengguna, staf), dan kontrak API. Tidak perlu menguji hal yang sudah dijamin Django, misalnya bahwa <code>CharField</code> menyimpan teks. Beri nama tes yang terbaca seperti kalimat, karena nama itulah yang muncul saat tes gagal di CI.",
+   "Jalankan tes di setiap <i>pull request</i> lewat CI (GitHub Actions, GitLab CI) dan blokir merge jika gagal. Ukur cakupan dengan <b>coverage.py</b>; angka 80 sampai 90 persen untuk kode aplikasi sudah sehat, tetapi baris yang belum tertutup lebih berguna untuk dibaca daripada persentasenya. Banyak tim memakai <b>pytest-django</b> karena fixture dan <code>parametrize</code>-nya ringkas, serta <b>factory_boy</b> untuk membuat data uji.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"AssertionError: 2 != 1 : 2 queries executed\"</i> dari <code>assertNumQueries</code> berarti ada query tambahan, sering kali masalah N+1 yang kembali karena seseorang menghapus <code>select_related</code>. Pesan errornya mencantumkan setiap SQL yang dijalankan, jadi baca daftarnya untuk menemukan query yang tidak terduga.",
+   "Tes yang lulus sendirian tetapi gagal saat dijalankan bersama biasanya bergantung pada urutan, misalnya mengubah objek dari <code>setUpTestData</code> lalu berharap tes lain melihat perubahannya. Jalankan satu tes saja dengan <code>python manage.py test katalog.tests.KatalogViewTest.test_produk_nonaktif_404</code>, dan pakai <code>--parallel</code> untuk mempercepat suite besar setelah semua tes benar-benar terisolasi.",
+   "### Catatan mentor",
+   "Di wawancara backend, kandidat yang bisa menunjukkan tes di proyek portofolionya langsung terlihat lebih siap kerja. Pertanyaan wawancara: **\"Apa bedanya <code>setUp</code> dan <code>setUpTestData</code>?\"** Jawab: <code>setUp</code> berjalan sebelum setiap tes, sedangkan <code>setUpTestData</code> berjalan sekali per kelas di dalam transaksi kelas, jadi lebih cepat; datanya tetap terisolasi karena setiap tes di-rollback ke kondisi setelah <code>setUpTestData</code>."
+  ],
+  "cara": [
+   {
+    "t": "Tes untuk model, view, form, dan izin akses",
+    "d": "Ganti isi katalog/tests.py bawaan startapp.",
+    "code": "# katalog/tests.py\nfrom django.contrib.auth.models import User\nfrom django.test import TestCase\nfrom django.urls import reverse\n\nfrom .models import Kategori, Produk, Ulasan\n\n\nclass ProdukModelTest(TestCase):\n    def test_tersedia_butuh_aktif_dan_stok(self):\n        kopi = Kategori(nama=\"Kopi\")\n        self.assertTrue(Produk(kategori=kopi, harga=1000, stok=5).tersedia)\n        self.assertFalse(Produk(kategori=kopi, harga=1000, stok=0).tersedia)\n        self.assertFalse(Produk(kategori=kopi, harga=1000, stok=5, aktif=False).tersedia)\n\n\nclass KatalogViewTest(TestCase):\n    @classmethod\n    def setUpTestData(cls):\n        kopi = Kategori.objects.create(nama=\"Kopi\")\n        cls.gayo = Produk.objects.create(kategori=kopi, nama=\"Kopi Gayo\", slug=\"kopi-gayo\",\n                                         harga=85000, stok=20)\n\n    def test_daftar_menampilkan_nama_dan_harga(self):\n        r = self.client.get(reverse(\"katalog:daftar\"))\n        self.assertEqual(r.status_code, 200)\n        self.assertContains(r, \"Kopi Gayo\")\n        self.assertContains(r, \"Rp85.000\")\n\n    def test_daftar_cukup_satu_query(self):\n        with self.assertNumQueries(1):\n            self.client.get(reverse(\"katalog:daftar\"))\n\n    def test_produk_nonaktif_404(self):\n        self.gayo.aktif = False\n        self.gayo.save()\n        r = self.client.get(reverse(\"katalog:detail\", args=[\"kopi-gayo\"]))\n        self.assertEqual(r.status_code, 404)\n\n    def test_ulasan_valid_tersimpan(self):\n        url = reverse(\"katalog:ulasan\", args=[\"kopi-gayo\"])\n        data = {\"pengulas\": \"Sari\", \"rating\": 5, \"komentar\": \"Wangi sekali\"}\n        r = self.client.post(url, data, follow=True)\n        self.assertRedirects(r, reverse(\"katalog:detail\", args=[\"kopi-gayo\"]))\n        self.assertContains(r, \"Terima kasih\")\n        self.assertEqual(Ulasan.objects.count(), 1)\n\n    def test_ulasan_bertautan_ditolak(self):\n        url = reverse(\"katalog:ulasan\", args=[\"kopi-gayo\"])\n        data = {\"pengulas\": \"Bot\", \"rating\": 5, \"komentar\": \"Murah di http://spam.id\"}\n        r = self.client.post(url, data)\n        self.assertEqual(r.status_code, 200)\n        self.assertContains(r, \"tidak boleh berisi tautan\")\n        self.assertEqual(Ulasan.objects.count(), 0)\n\n\nclass IzinAksesTest(TestCase):\n    def test_tamu_diarahkan_ke_login(self):\n        url = reverse(\"katalog:stok_rendah\")\n        r = self.client.get(url)\n        self.assertRedirects(r, f\"/akun/login/?next={url}\")\n\n    def test_pengguna_login_boleh_melihat(self):\n        budi = User.objects.create_user(\"budi\", password=\"RahasiaBudi123\")\n        self.client.force_login(budi)\n        r = self.client.get(reverse(\"katalog:stok_rendah\"))\n        self.assertContains(r, \"Halo budi\")\n\n    def test_api_tamu_hanya_boleh_membaca(self):\n        self.assertEqual(self.client.get(\"/api/produk/\").status_code, 200)\n        self.assertEqual(self.client.post(\"/api/produk/\", {\"nama\": \"Teh\"}).status_code, 403)",
+    "lang": "python"
+   },
+   {
+    "t": "Menjalankan tes",
+    "d": "Titik berarti lulus; F berarti gagal (assert salah), E berarti error (exception).",
+    "code": "python manage.py test katalog\n# Found 9 test(s).\n# System check identified no issues (0 silenced).\n# Creating test database for alias 'default'...\n# .........\n# ----------------------------------------------------------------------\n# Ran 9 tests in 0.21s\n#\n# OK\n# Destroying test database for alias 'default'...",
+    "lang": "bash"
+   },
+   {
+    "t": "Mengukur cakupan tes",
+    "d": "Pasang dulu dengan pip install coverage.",
+    "code": "coverage run --source=katalog --omit=\"*/migrations/*,*/test*.py\" manage.py test katalog -v 0\n# System check identified no issues (0 silenced).\n# ----------------------------------------------------------------------\n# Ran 9 tests in 0.21s\n#\n# OK\ncoverage report\n# Name                     Stmts   Miss  Cover\n# --------------------------------------------\n# katalog/__init__.py          0      0   100%\n# katalog/admin.py            18      0   100%\n# katalog/api.py              10      0   100%\n# katalog/apps.py              3      0   100%\n# katalog/forms.py            13      0   100%\n# katalog/models.py           37      2    95%\n# katalog/serializers.py      12      3    75%\n# katalog/urls.py              4      0   100%\n# katalog/views.py            23      1    96%\n# katalog/views_staf.py       17      4    76%\n# --------------------------------------------\n# TOTAL                      137     10    93%",
+    "lang": "bash"
+   },
+   {
+    "t": "Alternatif: pytest-django",
+    "d": "Pasang dengan pip install pytest-django, lalu buat pytest.ini di sebelah manage.py.",
+    "code": "# pytest.ini\n[pytest]\nDJANGO_SETTINGS_MODULE = tokoku.settings\npython_files = tests.py test_*.py",
+    "lang": "ini"
+   },
+   {
+    "t": "Tes gaya pytest",
+    "d": "Fungsi biasa dan assert polos; fixture client disediakan pytest-django.",
+    "code": "# katalog/test_api.py\nimport pytest\n\nfrom .models import Kategori, Produk\n\n\n@pytest.fixture\ndef produk():\n    kopi = Kategori.objects.create(nama=\"Kopi\")\n    return Produk.objects.create(kategori=kopi, nama=\"Kopi Gayo\", slug=\"kopi-gayo\", harga=85000)\n\n\n@pytest.mark.django_db\ndef test_detail_api(client, produk):\n    r = client.get(\"/api/produk/kopi-gayo/\")\n    assert r.status_code == 200\n    assert r.json()[\"harga\"] == 85000\n\n\n@pytest.mark.django_db\n@pytest.mark.parametrize(\"slug, status\", [(\"kopi-gayo\", 200), (\"tidak-ada\", 404)])\ndef test_status_detail(client, produk, slug, status):\n    assert client.get(f\"/api/produk/{slug}/\").status_code == status",
+    "lang": "python"
+   },
+   {
+    "t": "Menjalankan pytest",
+    "d": "pytest ikut menjalankan tes TestCase di tests.py, jadi kedua gaya bisa dipakai bersama.",
+    "code": "pytest -q\n# ............                                                                                 [100%]\n# 12 passed in 0.42s",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat uji yang paling sering dipakai",
+    "h": [
+     "Alat",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "<code>setUpTestData</code>",
+      "Data awal sekali per kelas, cepat"
+     ],
+     [
+      "<code>self.client.get/post</code>",
+      "Request tiruan tanpa server"
+     ],
+     [
+      "<code>force_login(user)</code>",
+      "Masuk sebagai pengguna tanpa form login"
+     ],
+     [
+      "<code>assertContains</code>",
+      "Status 200 dan teks ada di respons"
+     ],
+     [
+      "<code>assertRedirects</code>",
+      "Redirect ke alamat yang benar"
+     ],
+     [
+      "<code>assertNumQueries</code>",
+      "Menjaga jumlah query, mencegah N+1"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Cache</b> menyimpan hasil yang mahal dihitung di tempat yang cepat dibaca, biasanya <b>Redis</b> yang menyimpan data di memori. Django menyediakan tiga tingkat: <code>@cache_page</code> menyimpan seluruh HTML respons dengan kunci dari alamat URL, tag <code>{% cache %}</code> menyimpan potongan template, dan API tingkat rendah <code>cache.get</code>, <code>cache.set</code>, <code>cache.get_or_set</code>, serta <code>cache.delete</code> untuk data apa pun. Setiap entri punya <code>timeout</code>; setelah habis, entri hilang dan dihitung ulang pada permintaan berikutnya.",
+   "<b>Celery</b> memindahkan pekerjaan lambat keluar dari request. Saat view memanggil <code>tugas.delay(...)</code>, Celery hanya menaruh pesan berisi nama tugas dan argumennya di <b>broker</b> (Redis atau RabbitMQ), lalu langsung kembali dalam hitungan milidetik. Proses terpisah bernama <b>worker</b> mengambil pesan itu, menjalankan fungsinya, dan menyimpan hasilnya di <i>result backend</i>. Celery Beat bisa menjadwalkan tugas berkala, misalnya laporan setiap pagi. Sejak Django 6.0 tersedia juga <b>Tasks framework</b> bawaan (<code>django.tasks</code>) dengan dekorator <code>@task</code>; ia menyeragamkan cara mendefinisikan tugas, tetapi untuk menjalankannya di latar tetap butuh backend dari paket lain, sehingga Celery masih menjadi pilihan utama di produksi.",
+   "### Praktik terbaik di industri",
+   "Rencanakan <b>invalidasi</b> sejak awal: setiap kali data berubah, hapus atau perbarui kunci cache yang bergantung padanya. Beri awalan kunci (<code>KEY_PREFIX</code>) agar beberapa aplikasi bisa berbagi satu Redis, dan jangan cache halaman yang isinya berbeda per pengguna dengan <code>@cache_page</code> tanpa memeriksa header <code>Vary</code>.",
+   "Kirim <b>id</b> ke tugas Celery, bukan objek model, lalu ambil ulang datanya di dalam tugas; saat worker menjalankannya, data bisa sudah berubah. Buat tugas <i>idempoten</i> (aman dijalankan dua kali), pakai <code>autoretry_for</code> dan <code>retry_backoff</code> untuk kegagalan sementara seperti server email yang sibuk, dan pantau antrean dengan <b>Flower</b>. Jangan pernah memanggil <code>.get()</code> di dalam view, karena itu kembali membuat request menunggu.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"kombu.exceptions.OperationalError: Error 111 connecting to 127.0.0.1:6379. Connection refused\"</i> berarti Redis belum berjalan. Cek dengan <code>redis-cli ping</code>, yang harus menjawab <code>PONG</code>.",
+   "Tugas berstatus <code>PENDING</code> selamanya biasanya karena worker tidak berjalan atau tidak mengenal tugasnya. Lihat daftar <code>[tasks]</code> di log worker saat mulai; jika <code>katalog.tasks...</code> tidak ada, pastikan <code>tokoku/__init__.py</code> mengimpor <code>celery_app</code> dan nama aplikasinya terdaftar di <code>INSTALLED_APPS</code>. Ingat juga bahwa worker tidak memuat ulang kode otomatis: setelah mengubah <code>tasks.py</code>, hentikan dan jalankan lagi worker-nya.",
+   "### Catatan mentor",
+   "Cache dan antrean tugas adalah dua alat pertama yang dipakai tim saat aplikasi mulai lambat, jadi keduanya sering muncul di wawancara <i>mid-level</i>. Pertanyaan wawancara: <b>\"Kenapa mengirim email konfirmasi pesanan sebaiknya lewat Celery?\"</b> Jawab: server email bisa lambat atau gagal; jika dikerjakan di dalam request, pembeli menunggu dan checkout bisa gagal karena email. Dengan Celery, checkout selesai cepat, email dikirim worker di latar, dan bisa dicoba ulang otomatis jika gagal."
+  ],
+  "cara": [
+   {
+    "t": "Setting cache dan Celery",
+    "d": "Tambahkan di bagian bawah tokoku/settings.py. Pasang paketnya dengan pip install redis celery.",
+    "code": "# tokoku/settings.py: tambahkan di bagian bawah\nCACHES = {\n    \"default\": {\n        \"BACKEND\": \"django.core.cache.backends.redis.RedisCache\",\n        \"LOCATION\": env(\"REDIS_URL\", default=\"redis://127.0.0.1:6379/1\"),\n        \"KEY_PREFIX\": \"tokoku\",\n    }\n}\n\nCELERY_BROKER_URL = env(\"CELERY_BROKER_URL\", default=\"redis://127.0.0.1:6379/0\")\nCELERY_RESULT_BACKEND = CELERY_BROKER_URL\nCELERY_TIMEZONE = TIME_ZONE\nCELERY_TASK_TIME_LIMIT = 5 * 60   # tugas yang macet dihentikan setelah 5 menit",
+    "lang": "python"
+   },
+   {
+    "t": "API cache tingkat rendah",
+    "d": "Jalankan Redis dulu (perintah pertama di langkah 4), lalu buka python manage.py shell.",
+    "code": ">>> from django.core.cache import cache\n>>> from katalog.models import Produk\n>>> cache.set(\"sapaan\", \"Halo pembeli\", timeout=60)\n>>> cache.get(\"sapaan\")\n'Halo pembeli'\n>>> cache.get(\"tidak-ada\", \"nilai bawaan\")\n'nilai bawaan'\n>>> def hitung_tersedia():\n...     print(\"menghitung di database...\")\n...     return Produk.objects.filter(aktif=True, stok__gt=0).count()\n...\n>>> cache.get_or_set(\"jumlah_tersedia\", hitung_tersedia, timeout=300)\nmenghitung di database...\n2\n>>> cache.get_or_set(\"jumlah_tersedia\", hitung_tersedia, timeout=300)\n2\n>>> # stok berubah: hapus cache agar angka berikutnya dihitung ulang\n>>> Produk.objects.filter(slug=\"kopi-toraja\").update(stok=12)\n1\n>>> cache.delete(\"jumlah_tersedia\")\nTrue\n>>> cache.get_or_set(\"jumlah_tersedia\", hitung_tersedia, timeout=300)\nmenghitung di database...\n3",
+    "lang": "python"
+   },
+   {
+    "t": "Cache satu halaman penuh",
+    "d": "Ubah katalog/views.py. Header Cache-Control juga memberi tahu browser boleh menyimpan halaman 5 menit.",
+    "code": "# katalog/views.py\nfrom django.contrib import messages\nfrom django.shortcuts import get_object_or_404, redirect, render\nfrom django.views.decorators.cache import cache_page\n\nfrom .forms import UlasanForm\nfrom .models import Produk\n\n\n@cache_page(60 * 5)   # simpan HTML halaman ini selama 5 menit\ndef daftar(request):\n    q = request.GET.get(\"q\", \"\")\n    produk = Produk.objects.filter(aktif=True, nama__icontains=q).select_related(\"kategori\")\n    return render(request, \"katalog/daftar.html\", {\"produk\": produk, \"q\": q})\n\n\ndef detail(request, slug):\n    produk = get_object_or_404(Produk, slug=slug, aktif=True)\n    return render(request, \"katalog/detail.html\", {\"produk\": produk})\n\n\ndef tambah_ulasan(request, slug):\n    produk = get_object_or_404(Produk, slug=slug, aktif=True)\n    if request.method == \"POST\":\n        form = UlasanForm(request.POST)\n        if form.is_valid():\n            ulasan = form.save(commit=False)\n            ulasan.produk = produk\n            ulasan.save()\n            messages.success(request, \"Terima kasih, ulasanmu tersimpan.\")\n            return redirect(\"katalog:detail\", slug=produk.slug)\n    else:\n        form = UlasanForm()\n    return render(request, \"katalog/ulasan_form.html\", {\"form\": form, \"produk\": produk})\n\n# $ curl -sI http://127.0.0.1:8000/produk/\n# HTTP/1.1 200 OK\n# Expires: Fri, 18 Dec 2026 13:30:48 GMT\n# Cache-Control: max-age=300",
+    "lang": "python"
+   },
+   {
+    "t": "Aplikasi Celery dan tugas pertama",
+    "d": "Tiga berkas: konfigurasi Celery, impor di paket proyek, dan tugas di aplikasi katalog.",
+    "code": "# tokoku/celery.py\nimport os\n\nfrom celery import Celery\n\nos.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"tokoku.settings\")\n\napp = Celery(\"tokoku\")\napp.config_from_object(\"django.conf:settings\", namespace=\"CELERY\")   # baca setting CELERY_*\napp.autodiscover_tasks()   # cari tasks.py di setiap aplikasi\n\n# tokoku/__init__.py\nfrom .celery import app as celery_app\n\n__all__ = (\"celery_app\",)\n\n# katalog/tasks.py\nimport time\n\nfrom celery import shared_task\nfrom django.core.mail import send_mail\n\nfrom .models import Produk\n\n\n@shared_task\ndef laporan_stok_rendah(batas=10):\n    time.sleep(2)   # anggap saja menyusun laporan butuh waktu\n    nama = list(Produk.objects.filter(stok__lt=batas).values_list(\"nama\", flat=True))\n    send_mail(\"Laporan stok rendah\", \"\\n\".join(nama) or \"Semua aman\", None, [\"gudang@toko.id\"])\n    return nama",
+    "lang": "python"
+   },
+   {
+    "t": "Menjalankan Redis dan worker",
+    "d": "Di pengembangan, worker biasanya dijalankan di terminal terpisah tanpa --detach agar lognya terlihat.",
+    "code": "redis-server --daemonize yes\ncelery -A tokoku worker -l info --detach --logfile=celery.log --pidfile=celery.pid",
+    "lang": "bash"
+   },
+   {
+    "t": "Mengirim tugas ke antrean",
+    "d": "Di python manage.py shell, saat worker berjalan.",
+    "code": ">>> from katalog.tasks import laporan_stok_rendah\n>>> hasil = laporan_stok_rendah.delay(batas=25)   # langsung kembali, tidak menunggu\n>>> hasil.id\n'3b9f0c2e-7a41-4d8e-9c55-1f2a6b8d0e47'\n>>> hasil.status\n'PENDING'\n>>> hasil.get(timeout=10)   # tunggu hasilnya (hanya untuk demo)\n['Kopi Gayo', 'Kopi Toraja']\n>>> hasil.status\n'SUCCESS'\n\n# $ grep -E \"received|succeeded\" celery.log\n# [2026-12-18 20:25:46,298: INFO/MainProcess] Task katalog.tasks.laporan_stok_rendah[3b9f0c2e-7a41-4d8e-9c55-1f2a6b8d0e47] received\n# [2026-12-18 20:25:48,321: INFO/ForkPoolWorker-2] Task katalog.tasks.laporan_stok_rendah[3b9f0c2e-7a41-4d8e-9c55-1f2a6b8d0e47] succeeded in 2.01s: ['Kopi Gayo', 'Kopi Toraja']",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih tingkat cache",
+    "h": [
+     "Alat",
+     "Yang disimpan",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "<code>@cache_page(detik)</code>",
+      "Seluruh respons HTML",
+      "Halaman publik yang sama untuk semua orang"
+     ],
+     [
+      "<code>{% cache detik nama %}</code>",
+      "Potongan template",
+      "Sidebar, menu kategori"
+     ],
+     [
+      "<code>cache.get_or_set()</code>",
+      "Nilai Python apa pun",
+      "Hasil hitungan atau query berat"
+     ],
+     [
+      "<code>cache.delete()</code>",
+      "Menghapus satu kunci",
+      "Invalidasi setelah data berubah"
+     ]
+    ]
+   }
+  ]
+ },
+ "django-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>runserver</code> hanya untuk pengembangan: satu proses, tidak dioptimalkan, dan tidak diaudit keamanannya. Di produksi, Django dijalankan oleh <b>Gunicorn</b>, server WSGI yang membuka beberapa proses <i>worker</i> sehingga beberapa request bisa dilayani bersamaan; aturan awalnya <code>(2 x jumlah inti CPU) + 1</code> worker. Di depan Gunicorn berdiri <b>Nginx</b> sebagai <i>reverse proxy</i>: ia menangani HTTPS, membatasi ukuran unggahan, menahan koneksi lambat, lalu meneruskan request ke Gunicorn sambil mengirim header <code>X-Forwarded-Proto</code> agar Django tahu request aslinya HTTPS.",
+   "File statis (CSS, JS, gambar bawaan admin) tersebar di banyak aplikasi. <code>collectstatic</code> menyalin semuanya ke satu folder <code>STATIC_ROOT</code>. Dengan <code>CompressedManifestStaticFilesStorage</code>, setiap file juga diberi salinan bernama <i>hash</i> isinya (misalnya <code>base.4f1a2c.css</code>) dan versi terkompresi <code>.gz</code>, sehingga <b>WhiteNoise</b> bisa menyuruh browser menyimpannya setahun penuh; saat isinya berubah, namanya ikut berubah. <b>Docker</b> membungkus Python, dependensi, dan kode menjadi satu <i>image</i> yang berjalan sama di laptop, CI, dan server, sedangkan <b>Docker Compose</b> menjalankan beberapa container (web, worker, PostgreSQL, Redis) bersama-sama.",
+   "### Praktik terbaik di industri",
+   "Kunci versi setiap paket di <code>requirements.txt</code> agar build hari ini dan bulan depan menghasilkan image yang sama. Jalankan <code>python manage.py migrate</code> sebagai langkah rilis terpisah <b>sebelum</b> versi baru menerima trafik, dan buat migrasi yang tetap cocok dengan kode versi lama (misalnya tambah kolom dulu, hapus kolom di rilis berikutnya) agar rilis tanpa <i>downtime</i>.",
+   "Jalankan container sebagai pengguna non-root, simpan rahasia di variabel lingkungan atau <i>secret manager</i> (jangan di image), simpan file unggahan pengguna di object storage seperti S3 atau Cloudflare R2, pasang HTTPS gratis dengan <b>Let's Encrypt</b>, dan kirim error ke <b>Sentry</b>. Platform seperti Railway, Render, dan Fly.io bisa langsung menjalankan Dockerfile ini; untuk VPS, Compose plus Nginx sudah cukup untuk banyak aplikasi.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>\"Bad Request (400)\"</i> setelah <code>DEBUG=False</code> hampir selalu karena domain belum ada di <code>ALLOWED_HOSTS</code>. <i>\"CSRF verification failed. Origin checking failed\"</i> saat mengirim form lewat HTTPS berarti <code>CSRF_TRUSTED_ORIGINS</code> belum berisi <code>https://domainmu</code>. Halaman tampil tanpa CSS di produksi berarti <code>collectstatic</code> belum dijalankan atau WhiteNoise belum dipasang di <code>MIDDLEWARE</code>.",
+   "<i>\"ValueError: Missing staticfiles manifest entry\"</i> muncul jika template memanggil <code>{% static %}</code> untuk file yang tidak ikut terkumpul; jalankan ulang <code>collectstatic</code> dan periksa ejaan path-nya. <i>\"[CRITICAL] WORKER TIMEOUT\"</i> di log Gunicorn berarti ada request yang berjalan lebih dari 30 detik; pindahkan pekerjaan lambat itu ke Celery daripada sekadar menaikkan <code>--timeout</code>. Untuk melihat apa yang terjadi di container, pakai <code>docker compose logs -f web</code>.",
+   "### Catatan mentor",
+   "Banyak lulusan bootcamp bisa membuat aplikasi, tetapi sedikit yang pernah benar-benar merilisnya. Aplikasi portofolio yang hidup di domain sungguhan dengan HTTPS adalah bukti kuat di mata perekrut. Pertanyaan wawancara: <b>\"Kenapa Django di produksi butuh Gunicorn dan Nginx, tidak cukup runserver?\"</b> Jawab: runserver hanya satu proses untuk pengembangan dan tidak dirancang aman; Gunicorn menjalankan beberapa worker agar request diproses bersamaan, sedangkan Nginx menangani HTTPS, file statis, koneksi lambat, dan batas ukuran unggahan sebelum request sampai ke Django."
+  ],
+  "cara": [
+   {
+    "t": "Setting untuk produksi",
+    "d": "Tambahkan di bagian bawah tokoku/settings.py, lalu pip install whitenoise gunicorn.",
+    "code": "# tokoku/settings.py: tambahkan di bagian bawah\nSTATIC_ROOT = BASE_DIR / \"staticfiles\"   # tujuan collectstatic\nSTORAGES = {\n    \"default\": {\"BACKEND\": \"django.core.files.storage.FileSystemStorage\"},\n    \"staticfiles\": {\"BACKEND\": \"whitenoise.storage.CompressedManifestStaticFilesStorage\"},\n}\n# WhiteNoise tepat setelah SecurityMiddleware\nMIDDLEWARE.insert(1, \"whitenoise.middleware.WhiteNoiseMiddleware\")\nCSRF_TRUSTED_ORIGINS = env.list(\"CSRF_TRUSTED_ORIGINS\", default=[])\n\nif not DEBUG:\n    SECURE_PROXY_SSL_HEADER = (\"HTTP_X_FORWARDED_PROTO\", \"https\")   # HTTPS ditangani Nginx\n    SECURE_SSL_REDIRECT = env.bool(\"SECURE_SSL_REDIRECT\", default=True)\n    SESSION_COOKIE_SECURE = True\n    CSRF_COOKIE_SECURE = True\n    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365",
+    "lang": "python"
+   },
+   {
+    "t": "Mengunci versi paket",
+    "d": "Buat dari virtual environment yang sudah teruji dengan pip freeze, lalu rapikan.",
+    "code": "# requirements.txt\nDjango==6.1.4\ndjango-environ==0.14.0\ndjangorestframework==3.18.3\ncelery==5.7.0\nredis==8.2.1\ngunicorn==27.0.1\nwhitenoise==6.12.0\npsycopg[binary]==3.3.10",
+    "lang": "text"
+   },
+   {
+    "t": "Dockerfile",
+    "d": "Diletakkan di sebelah manage.py. Buat juga .dockerignore berisi .venv, .env, db.sqlite3, dan staticfiles.",
+    "code": "# Dockerfile\nFROM python:3.13-slim\n\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1\n\nWORKDIR /app\n\n# dependensi dulu: layer ini di-cache selama requirements.txt tidak berubah\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\nRUN SECRET_KEY=hanya-untuk-build python manage.py collectstatic --noinput\n\nRUN useradd --create-home tokoku\nUSER tokoku\n\nEXPOSE 8000\nCMD [\"gunicorn\", \"tokoku.wsgi:application\", \"--bind\", \"0.0.0.0:8000\", \"--workers\", \"3\"]",
+    "lang": "dockerfile"
+   },
+   {
+    "t": "Docker Compose: web, worker, PostgreSQL, Redis",
+    "d": "Jalankan dengan docker compose up -d --build, lalu docker compose run --rm web python manage.py migrate.",
+    "code": "# compose.yaml\nservices:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_DB: tokoku\n      POSTGRES_USER: tokoku\n      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD}\n    volumes:\n      - pgdata:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U tokoku\"]\n      interval: 5s\n\n  redis:\n    image: redis:8\n\n  web:\n    build: .\n    env_file: .env.prod\n    depends_on:\n      db:\n        condition: service_healthy\n      redis:\n        condition: service_started\n    ports:\n      - \"127.0.0.1:8000:8000\"   # hanya Nginx di server yang boleh mengakses\n\n  worker:\n    build: .\n    command: celery -A tokoku worker -l info\n    env_file: .env.prod\n    depends_on: [db, redis]\n\nvolumes:\n  pgdata:",
+    "lang": "yaml"
+   },
+   {
+    "t": "Nginx di depan Gunicorn",
+    "d": "Konfigurasi di server; sertifikat dibuat dengan certbot dari Let's Encrypt.",
+    "code": "# /etc/nginx/sites-available/tokoku\nserver {\n    listen 443 ssl;\n    server_name tokoku.id;\n    ssl_certificate     /etc/letsencrypt/live/tokoku.id/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/tokoku.id/privkey.pem;\n    client_max_body_size 10M;\n\n    location / {\n        proxy_pass http://127.0.0.1:8000;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}\n\nserver {\n    listen 80;\n    server_name tokoku.id;\n    return 301 https://$host$request_uri;\n}",
+    "lang": "text"
+   },
+   {
+    "t": "Uji coba produksi di laptop",
+    "d": "Menjalankan Gunicorn dengan DEBUG=False, tanpa Docker. SECURE_SSL_REDIRECT dimatikan karena di laptop tidak ada Nginx dan HTTPS.",
+    "code": "python manage.py collectstatic --noinput\n# 157 static files copied to '/home/kamu/tokoku/staticfiles', 453 post-processed.\nls staticfiles/admin/css/ | grep \"^base\"\n# base.6398cd16ee3d.css\n# base.6398cd16ee3d.css.gz\n# base.css\n# base.css.gz\nDEBUG=False SECURE_SSL_REDIRECT=False gunicorn tokoku.wsgi:application --bind 127.0.0.1:8000 --workers 3 --daemon --pid gunicorn.pid --error-logfile gunicorn.log\nsleep 2; cat gunicorn.log\n# [2026-12-18 13:27:04 +0000] [17732] [INFO] Starting gunicorn 27.0.1\n# [2026-12-18 13:27:04 +0000] [17732] [INFO] Listening at: http://127.0.0.1:8000 (17732)\n# [2026-12-18 13:27:04 +0000] [17732] [INFO] Using worker: sync\n# [2026-12-18 13:27:04 +0000] [17735] [INFO] Booting worker with pid: 17735\n# [2026-12-18 13:27:04 +0000] [17736] [INFO] Booting worker with pid: 17736\n# [2026-12-18 13:27:04 +0000] [17737] [INFO] Booting worker with pid: 17737\n# [2026-12-18 13:27:04 +0000] [17732] [INFO] Control socket listening at /home/kamu/.gunicorn/gunicorn.ctl\ncurl -sI http://127.0.0.1:8000/static/admin/css/base.css | grep -i -E \"^(HTTP|content-type|cache-control)\"\n# HTTP/1.1 200 OK\n# Content-Type: text/css; charset=\"utf-8\"\n# Cache-Control: max-age=60, public\ncurl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8000/produk/\n# 200\nkill $(cat gunicorn.pid)",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Checklist rilis Django",
+    "h": [
+     "Langkah",
+     "Perintah atau setelan"
+    ],
+    "r": [
+     [
+      "Keamanan",
+      "<code>DEBUG=False</code>, <code>ALLOWED_HOSTS</code>, <code>check --deploy</code> tanpa peringatan"
+     ],
+     [
+      "Database",
+      "PostgreSQL, <code>migrate</code> sebelum versi baru menerima trafik"
+     ],
+     [
+      "File statis",
+      "<code>collectstatic</code> + WhiteNoise atau Nginx"
+     ],
+     [
+      "File unggahan",
+      "Object storage (S3, R2)"
+     ],
+     [
+      "Server",
+      "Gunicorn di belakang Nginx, HTTPS dari Let's Encrypt"
+     ],
+     [
+      "Tugas latar",
+      "Celery worker + Redis"
+     ],
+     [
+      "Pemantauan",
+      "Sentry untuk error, log terpusat"
+     ]
+    ]
+   }
+  ]
+ }
+}

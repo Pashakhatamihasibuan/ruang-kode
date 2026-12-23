@@ -1,0 +1,2487 @@
+{
+ "slw-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Slicing adalah menerjemahkan gambar desain menjadi kode yang bisa dibuka di browser. Desainer bekerja dengan frame dan layer; browser bekerja dengan elemen HTML yang ditata CSS. Tugas kita memetakan setiap blok visual ke elemen yang tepat, lalu menyalin ukuran, warna, dan jarak dari desain. Browser membaca HTML dari atas ke bawah membentuk DOM, lalu CSS menentukan tampilan setiap elemen.",
+   "### Praktik terbaik di industri",
+   "Di tim industri, alurnya: terima desain dan brief, audit desain (cari komponen yang berulang dan state yang belum ada), tanya desainer hal yang kurang jelas, tulis kerangka HTML, tambahkan CSS dari komponen terkecil, cek responsif dan aksesibilitas, lalu serah terima. Catat setiap pertanyaan dan keputusan agar tidak perlu diulang.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung menulis CSS tanpa membaca seluruh desain, sehingga komponen yang sama ditulis tiga kali dengan ukuran berbeda. Menebak angka dari mata alih-alih membaca Dev Mode. Lupa state seperti hover, error, dan kosong karena tidak ada di desain; tanyakan sejak awal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang kamu lakukan pertama kali saat menerima desain untuk di-slicing?\"</b> Jawab: membaca seluruh desain dan brief, membuat inventaris komponen dan token yang berulang, mencatat state atau ukuran layar yang belum ada, lalu mengonfirmasi ke desainer sebelum menulis kode."
+  ],
+  "cara": [
+   {
+    "t": "Daftar periksa sebelum menulis kode",
+    "d": null,
+    "code": "[ ] Sudah membaca brief dan tujuan halaman\n[ ] Sudah melihat semua frame: HP, tablet, desktop\n[ ] Inventaris komponen: tombol, kartu, input, navbar\n[ ] Token: warna, font, ukuran huruf, jarak, radius\n[ ] State yang ada dan yang belum: hover, fokus, error, kosong\n[ ] Aset: ikon SVG, foto, logo sudah bisa diekspor\n[ ] Pertanyaan untuk desainer sudah dikirim",
+    "lang": "text"
+   },
+   {
+    "t": "Dari blok desain ke HTML",
+    "d": null,
+    "code": "<!-- Blok di frame: navbar, hero, fitur, footer -->\n<header>...</header>\n<main>\n  <section class=\"hero\">...</section>\n  <section class=\"fitur\">...</section>\n</main>\n<footer>...</footer>",
+    "lang": "html"
+   },
+   {
+    "t": "Catatan pertanyaan untuk desainer",
+    "d": null,
+    "code": "1. Tombol \"Daftar\" saat ditekan: warna apa? (state tekan tidak ada)\n2. Hero di layar 768 px: gambar di bawah atau di samping teks?\n3. Judul panjang 2 baris: boleh mengecil atau tetap 40 px?\n4. Form gagal dikirim: pesan error tampil di mana?",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tahap alur slicing",
+    "h": [
+     "Tahap",
+     "Hasil",
+     "Waktu kira-kira"
+    ],
+    "r": [
+     [
+      "Audit desain",
+      "Inventaris komponen dan token",
+      "10%"
+     ],
+     [
+      "Kerangka HTML",
+      "Struktur semantik halaman",
+      "15%"
+     ],
+     [
+      "CSS komponen",
+      "Tombol, kartu, navbar jadi",
+      "40%"
+     ],
+     [
+      "Responsif dan state",
+      "Semua lebar dan kondisi",
+      "20%"
+     ],
+     [
+      "QA dan serah terima",
+      "Laporan dan tautan pratinjau",
+      "15%"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Figma Dev Mode menampilkan properti setiap layer dalam bentuk yang dekat dengan CSS: lebar, tinggi, padding dari Auto Layout, warna, font, dan radius. Auto Layout di Figma bekerja mirip flexbox: arah, jarak antar item (gap), dan padding. Dengan menahan Alt (Option di Mac) sambil mengarahkan kursor, Figma menampilkan jarak (redline) antara dua layer.",
+   "### Praktik terbaik di industri",
+   "Baca jarak dari redline atau dari nilai Auto Layout, bukan dari posisi x/y absolut. Ekspor ikon sebagai SVG dan foto sebagai WebP/AVIF. Jangan menyalin CSS dari Dev Mode mentah-mentah; kode itu sering memakai posisi absolut dan ukuran tetap. Ambil nilainya, lalu tulis ulang dengan flexbox dan ukuran yang lentur.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyalin <code>position: absolute; left: 132px</code> dari Dev Mode sehingga layout rusak di lebar lain. Salah membaca ukuran karena frame di-zoom; Dev Mode selalu menampilkan nilai asli. Lupa bahwa line-height di Figma bisa dalam persen atau piksel.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu memakai Dev Mode tanpa menghasilkan kode yang kaku?\"</b> Jawab: memakai Dev Mode untuk membaca nilai (warna, jarak, ukuran huruf, radius), lalu menulis layout sendiri dengan flexbox atau grid dan unit yang lentur, bukan menyalin posisi absolut."
+  ],
+  "cara": [
+   {
+    "t": "Nilai dari Dev Mode ditulis ulang",
+    "d": null,
+    "code": "/* Dev Mode: Auto Layout horizontal, gap 8, padding 12 24, radius 12 */\n.tombol {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 12px 24px;\n  border-radius: 12px;\n  background: #0F766E;\n  color: #FFFFFF;\n  font: 600 16px/24px system-ui, sans-serif;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Yang jangan disalin mentah",
+    "d": null,
+    "code": "/* Hasil salin Dev Mode (kaku) */\n.kartu { position: absolute; left: 132px; top: 480px; width: 343px; height: 212px; }\n\n/* Ditulis ulang (lentur) */\n.kartu { max-width: 343px; padding: 16px; border-radius: 12px; }",
+    "lang": "css"
+   },
+   {
+    "t": "Catatan ukuran dari redline",
+    "d": null,
+    "code": "Hero\n- padding atas/bawah: 32\n- jarak judul ke paragraf: 12\n- jarak paragraf ke tombol: 24\nJudul: Inter 600, 28/36\nParagraf: Inter 400, 16/24, #52606D",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Istilah Figma ke CSS",
+    "h": [
+     "Figma",
+     "CSS"
+    ],
+    "r": [
+     [
+      "Auto Layout horizontal",
+      "display: flex"
+     ],
+     [
+      "Auto Layout vertikal",
+      "flex-direction: column"
+     ],
+     [
+      "Item spacing",
+      "gap"
+     ],
+     [
+      "Padding",
+      "padding"
+     ],
+     [
+      "Fill container",
+      "flex: 1 atau width: 100%"
+     ],
+     [
+      "Hug contents",
+      "width: auto"
+     ],
+     [
+      "Corner radius",
+      "border-radius"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "CSS variables (custom properties) adalah nilai bernama yang disimpan di elemen dan diwariskan ke anak-anaknya. Ditulis di <code>:root</code> agar berlaku untuk seluruh halaman. Saat browser menghitung gaya, <code>var(--nama)</code> diganti dengan nilai yang berlaku di elemen itu. Karena diwariskan, satu blok seperti <code>[data-tema=\"gelap\"]</code> bisa menimpa token untuk sebagian halaman.",
+   "### Praktik terbaik di industri",
+   "Pakai dua lapis token: token dasar (<code>--teal-600</code>) dan token peran (<code>--color-brand</code>, <code>--color-teks</code>). Komponen hanya memakai token peran, sehingga mengganti tema cukup mengubah pemetaan. Samakan nama dengan Figma Variables. Sediakan nilai cadangan untuk token yang mungkin belum ada: <code>var(--shadow-md, none)</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Variabel tidak berlaku karena salah ketik nama (browser diam saja, tidak ada error). Periksa di DevTools tab Computed. Menulis token di dalam selector kecil sehingga tidak terlihat di tempat lain. Memakai variabel di media query (<code>@media (min-width: var(--x))</code>) yang tidak didukung.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa keuntungan CSS variables dibanding variabel Sass?\"</b> Jawab: CSS variables hidup di browser saat berjalan, jadi bisa diubah dengan JavaScript, diwariskan ke elemen anak, dan ditimpa per bagian untuk tema gelap. Variabel Sass hilang setelah dikompilasi dan nilainya tetap."
+  ],
+  "cara": [
+   {
+    "t": "Token dasar dan token peran",
+    "d": null,
+    "code": ":root {\n  /* token dasar dari Figma */\n  --teal-600: #0F766E;\n  --teal-100: #CCFBF1;\n  --gray-900: #1F2933;\n\n  /* token peran yang dipakai komponen */\n  --color-brand: var(--teal-600);\n  --color-permukaan: var(--teal-100);\n  --color-teks: var(--gray-900);\n  --radius-md: 12px;\n  --ruang-4: 16px;\n}\n\n.tombol {\n  background: var(--color-brand);\n  border-radius: var(--radius-md);\n  padding: 12px calc(var(--ruang-4) * 1.5);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Tema gelap dengan menimpa token",
+    "d": null,
+    "code": "[data-tema=\"gelap\"] {\n  --color-permukaan: #134E4A;\n  --color-teks: #F0FDFA;\n}\n\n.promo {\n  background: var(--color-permukaan);\n  color: var(--color-teks);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Membaca token dari JavaScript",
+    "d": null,
+    "code": "const gaya = getComputedStyle(document.documentElement);\nconsole.log(gaya.getPropertyValue('--color-brand').trim()); // #0F766E\n\ndocument.documentElement.dataset.tema = 'gelap'; // ganti tema",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Nama Figma ke CSS variable",
+    "h": [
+     "Figma Variables",
+     "CSS"
+    ],
+    "r": [
+     [
+      "color/brand/600",
+      "--color-brand-600"
+     ],
+     [
+      "spacing/4",
+      "--spacing-4"
+     ],
+     [
+      "radius/md",
+      "--radius-md"
+     ],
+     [
+      "font/size/lg",
+      "--font-size-lg"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-1-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "HTML semantik memberi arti pada setiap bagian halaman: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>. Browser membangun pohon aksesibilitas dari elemen ini, dan pembaca layar memakainya untuk melompat antar bagian. Mesin pencari juga membaca struktur judul <code>h1</code> sampai <code>h3</code> untuk memahami isi.",
+   "### Praktik terbaik di industri",
+   "Satu <code>h1</code> per halaman, judul tidak melompat level. Tombol yang menjalankan aksi memakai <code>&lt;button&gt;</code>, tautan ke halaman lain memakai <code>&lt;a href&gt;</code>. Setiap <code>&lt;section&gt;</code> punya judul. Gambar dekoratif diberi <code>alt=\"\"</code>, gambar bermakna diberi alt yang menjelaskan. Pilih elemen berdasarkan arti, baru tata tampilannya dengan CSS.",
+   "### Kesalahan umum dan cara men-debug",
+   "Semua dibuat <code>&lt;div&gt;</code> sehingga pembaca layar tidak tahu mana menu dan mana isi. Memilih <code>h3</code> karena ukurannya pas, padahal levelnya salah; atur ukuran dengan CSS. Memakai <code>&lt;div onclick&gt;</code> sebagai tombol sehingga tidak bisa dipakai dengan keyboard.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa HTML semantik penting kalau tampilannya sama saja?\"</b> Jawab: karena pembaca layar, keyboard, mesin pencari, dan mode baca browser bergantung pada arti elemen. Tombol asli bisa difokus dan ditekan dengan Enter tanpa kode tambahan, dan struktur judul membantu SEO."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka halaman landing",
+    "d": null,
+    "code": "<header class=\"nav\">\n  <a class=\"logo\" href=\"/\">Kopi Kita</a>\n  <nav aria-label=\"Utama\">\n    <a href=\"#menu\">Menu</a>\n    <a href=\"#lokasi\">Lokasi</a>\n  </nav>\n</header>\n<main>\n  <section class=\"hero\">\n    <h1>Kopi Nusantara, dipanggang setiap minggu</h1>\n    <p>Biji pilihan dari Gayo, Toraja, dan Kintamani.</p>\n    <a class=\"tombol\" href=\"#menu\">Lihat menu</a>\n  </section>\n  <section id=\"menu\">\n    <h2>Paling dicari</h2>\n    <article class=\"kartu\">\n      <h3>Kopi Gayo</h3>\n      <p>Rp85.000</p>\n    </article>\n  </section>\n</main>\n<footer>© 2026 Kopi Kita</footer>",
+    "lang": "html"
+   },
+   {
+    "t": "Tombol vs tautan",
+    "d": null,
+    "code": "<!-- Pindah halaman: tautan -->\n<a href=\"/menu\">Lihat menu</a>\n\n<!-- Menjalankan aksi di halaman: tombol -->\n<button type=\"button\" class=\"tombol\">Tambah ke keranjang</button>",
+    "lang": "html"
+   },
+   {
+    "t": "Gambar bermakna dan dekoratif",
+    "d": null,
+    "code": "<img src=\"gayo.webp\" alt=\"Kemasan Kopi Gayo 250 gram\" width=\"320\" height=\"320\">\n<img src=\"garis-hiasan.svg\" alt=\"\" width=\"120\" height=\"8\">",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Blok desain ke elemen semantik",
+    "h": [
+     "Blok",
+     "Elemen"
+    ],
+    "r": [
+     [
+      "Bilah atas",
+      "<code>&lt;header&gt;</code> + <code>&lt;nav&gt;</code>"
+     ],
+     [
+      "Isi utama",
+      "<code>&lt;main&gt;</code>"
+     ],
+     [
+      "Bagian berjudul",
+      "<code>&lt;section&gt;</code> + <code>&lt;h2&gt;</code>"
+     ],
+     [
+      "Kartu mandiri",
+      "<code>&lt;article&gt;</code>"
+     ],
+     [
+      "Bilah bawah",
+      "<code>&lt;footer&gt;</code>"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Navbar responsif biasanya memakai flexbox: logo di kiri, menu di tengah atau kanan. Di layar kecil, menu disembunyikan dan diganti tombol ☰. Media query <code>@media (min-width: 768px)</code> membuat aturan yang hanya berlaku saat lebar layar minimal 768 px. Tombol ☰ mengubah atribut <code>aria-expanded</code> dan kelas pada menu lewat JavaScript.",
+   "### Praktik terbaik di industri",
+   "Tulis gaya HP lebih dulu, lalu tambahkan media query untuk layar lebar (mobile-first). Tombol menu memakai <code>&lt;button&gt;</code> dengan <code>aria-expanded</code> dan <code>aria-controls</code>. Target sentuh minimal 48 px. Navbar yang menempel di atas memakai <code>position: sticky</code> dan latar solid agar teks di bawahnya tidak menembus.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menu tetap tersembunyi di desktop karena lupa menampilkannya lagi di media query. Tombol ☰ tidak bisa dipakai pembaca layar karena berupa <code>&lt;div&gt;</code>. Navbar sticky menutupi judul saat melompat ke anchor; tambahkan <code>scroll-margin-top</code> pada section.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu mobile-first dan kenapa dipakai?\"</b> Jawab: menulis gaya untuk layar kecil sebagai dasar, lalu menambah aturan untuk layar lebar dengan min-width. CSS jadi lebih sederhana karena layar kecil biasanya satu kolom, dan HP tidak perlu memuat aturan desktop yang ditimpa."
+  ],
+  "cara": [
+   {
+    "t": "Navbar mobile-first",
+    "d": null,
+    "code": ".nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px var(--ruang-4);\n  position: sticky;\n  top: 0;\n  background: #fff;\n}\n.menu { display: none; }\n.menu.terbuka { display: flex; flex-direction: column; gap: 8px; }\n\n@media (min-width: 768px) {\n  .tombol-menu { display: none; }\n  .menu { display: flex; flex-direction: row; gap: 24px; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Tombol menu yang aksesibel",
+    "d": null,
+    "code": "<button class=\"tombol-menu\" aria-expanded=\"false\" aria-controls=\"menu-utama\">\n  <span aria-hidden=\"true\">☰</span> Menu\n</button>\n<nav id=\"menu-utama\" class=\"menu\" aria-label=\"Utama\">...</nav>",
+    "lang": "html"
+   },
+   {
+    "t": "Membuka dan menutup menu",
+    "d": null,
+    "code": "const tombol = document.querySelector('.tombol-menu');\nconst menu = document.getElementById('menu-utama');\n\ntombol.addEventListener('click', () => {\n  const buka = tombol.getAttribute('aria-expanded') === 'true';\n  tombol.setAttribute('aria-expanded', String(!buka));\n  menu.classList.toggle('terbuka', !buka);\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Navbar di setiap lebar",
+    "h": [
+     "Lebar",
+     "Logo",
+     "Menu",
+     "CTA"
+    ],
+    "r": [
+     [
+      "< 768",
+      "Kiri",
+      "Di balik ☰",
+      "Kecil di kanan"
+     ],
+     [
+      "≥ 768",
+      "Kiri",
+      "Baris, gap 24",
+      "Kanan"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hero adalah bagian pertama yang dilihat pengunjung: judul, kalimat pendukung, tombol aksi, dan gambar. Di HP biasanya satu kolom. Di desktop, CSS grid membagi hero menjadi dua kolom dengan <code>grid-template-columns: 1fr 1fr</code>; <code>fr</code> adalah bagian dari ruang tersisa. Ukuran judul bisa lentur dengan <code>clamp(min, ideal, max)</code>.",
+   "### Praktik terbaik di industri",
+   "Judul hero adalah <code>h1</code>. Tombol utama dan sekunder dibedakan jelas. Gambar hero diberi <code>width</code> dan <code>height</code> agar tidak menggeser layout saat dimuat (CLS), dan tidak diberi <code>loading=\"lazy\"</code> karena tampil di layar pertama. Batasi lebar teks sekitar 60 karakter agar nyaman dibaca.",
+   "### Kesalahan umum dan cara men-debug",
+   "Gambar hero membuat halaman melompat saat dimuat karena tidak ada ukuran. Judul terlalu besar di HP kecil karena ukuran tetap 48 px; pakai <code>clamp</code>. Teks di atas foto tidak terbaca; tambahkan lapisan gelap atau pindahkan teks.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu CLS dan bagaimana mencegahnya di hero?\"</b> Jawab: Cumulative Layout Shift adalah ukuran seberapa banyak isi halaman bergeser saat dimuat. Cegah dengan memberi width dan height pada gambar, menyiapkan ruang untuk elemen yang dimuat belakangan, dan memuat font dengan font-display yang tepat."
+  ],
+  "cara": [
+   {
+    "t": "Hero satu kolom lalu dua kolom",
+    "d": null,
+    "code": ".hero {\n  display: grid;\n  gap: 24px;\n  padding: 32px var(--ruang-4);\n}\n.hero h1 {\n  font-size: clamp(28px, 5vw, 48px);\n  line-height: 1.2;\n  max-width: 20ch;\n}\n.hero p { max-width: 60ch; }\n\n@media (min-width: 1024px) {\n  .hero {\n    grid-template-columns: 1fr 1fr;\n    align-items: center;\n    gap: 48px;\n    padding-block: 80px;\n  }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Gambar hero tanpa pergeseran",
+    "d": null,
+    "code": "<img class=\"hero-gambar\"\n     src=\"hero.webp\"\n     alt=\"Biji kopi di atas karung goni\"\n     width=\"640\" height=\"480\"\n     fetchpriority=\"high\">",
+    "lang": "html"
+   },
+   {
+    "t": "Teks di atas foto tetap terbaca",
+    "d": null,
+    "code": ".hero-foto {\n  background:\n    linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.55)),\n    url(\"hero.webp\") center / cover;\n  color: #fff;\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Ukuran hero dari desain",
+    "h": [
+     "Bagian",
+     "HP (360)",
+     "Desktop (1440)"
+    ],
+    "r": [
+     [
+      "Judul",
+      "28/36",
+      "48/56"
+     ],
+     [
+      "Padding atas-bawah",
+      "32",
+      "80"
+     ],
+     [
+      "Kolom",
+      "1",
+      "2 (1fr 1fr)"
+     ],
+     [
+      "Jarak kolom",
+      "24",
+      "48"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Komponen di Figma (tombol, kartu) punya varian: ukuran, gaya, dan state. Di CSS, ini diterjemahkan menjadi satu kelas dasar dan kelas pengubah: <code>.btn</code> untuk gaya bersama, <code>.btn-primer</code> dan <code>.btn-garis</code> untuk variasi. State hover, fokus, dan nonaktif ditulis dengan pseudo-class <code>:hover</code>, <code>:focus-visible</code>, dan <code>:disabled</code>.",
+   "### Praktik terbaik di industri",
+   "Satu komponen Figma = satu kelas dasar CSS. Gunakan token untuk semua warna dan jarak. Selalu tulis <code>:focus-visible</code> dengan outline yang jelas, jangan dihapus. Kartu yang seluruhnya bisa diklik memakai satu tautan dengan pseudo-element yang menutupi kartu, bukan membungkus semua isi dengan <code>&lt;a&gt;</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menghapus outline fokus (<code>outline: none</code>) sehingga pengguna keyboard tersesat. Menulis ulang gaya tombol di setiap section. Hover dipakai sebagai satu-satunya petunjuk, padahal di HP tidak ada hover.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menerjemahkan varian komponen Figma ke CSS?\"</b> Jawab: membuat kelas dasar untuk gaya bersama, kelas pengubah untuk setiap varian, dan pseudo-class untuk state. Semua nilai memakai token agar sama dengan library desain."
+  ],
+  "cara": [
+   {
+    "t": "Tombol dengan varian dan state",
+    "d": null,
+    "code": ".btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 48px;\n  padding: 0 24px;\n  border-radius: var(--radius-md);\n  font-weight: 600;\n  border: 2px solid transparent;\n  cursor: pointer;\n}\n.btn-primer { background: var(--color-brand); color: #fff; }\n.btn-garis { border-color: var(--color-brand); color: var(--color-brand); background: transparent; }\n.btn:hover { filter: brightness(0.92); }\n.btn:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }\n.btn:disabled { opacity: 0.5; cursor: not-allowed; }",
+    "lang": "css"
+   },
+   {
+    "t": "Kartu yang seluruhnya bisa diklik",
+    "d": null,
+    "code": ".kartu { position: relative; padding: 16px; border-radius: var(--radius-md); }\n.kartu a::after {\n  content: \"\";\n  position: absolute;\n  inset: 0; /* menutupi seluruh kartu */\n}\n.kartu:focus-within { outline: 3px solid #F59E0B; }",
+    "lang": "css"
+   },
+   {
+    "t": "HTML kartu",
+    "d": null,
+    "code": "<article class=\"kartu\">\n  <img src=\"gayo.webp\" alt=\"\" width=\"320\" height=\"320\">\n  <h3><a href=\"/produk/gayo\">Kopi Gayo</a></h3>\n  <p>Rp85.000</p>\n</article>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Varian Figma ke kelas CSS",
+    "h": [
+     "Varian Figma",
+     "Kelas CSS"
+    ],
+    "r": [
+     [
+      "Button / Primary",
+      ".btn .btn-primer"
+     ],
+     [
+      "Button / Outline",
+      ".btn .btn-garis"
+     ],
+     [
+      "State = Hover",
+      ".btn:hover"
+     ],
+     [
+      "State = Focus",
+      ".btn:focus-visible"
+     ],
+     [
+      "State = Disabled",
+      ".btn:disabled"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-2-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Ikon SVG adalah gambar vektor berbasis teks, tajam di semua ukuran dan bisa diwarnai dengan CSS lewat <code>fill: currentColor</code>. Foto disimpan sebagai WebP atau AVIF yang jauh lebih kecil dari JPEG. Browser memuat gambar dengan <code>loading=\"lazy\"</code> hanya saat mendekati layar, sehingga halaman awal lebih cepat.",
+   "### Praktik terbaik di industri",
+   "Ekspor ikon SVG dari Figma, lalu kecilkan dengan SVGO. Ikon dekoratif diberi <code>aria-hidden=\"true\"</code>. Foto dikompres ke target ukuran (misalnya < 150 KB untuk hero). Semua gambar diberi <code>width</code>, <code>height</code>, dan alt yang sesuai. Lazy load untuk gambar di bawah layar pertama saja.",
+   "### Kesalahan umum dan cara men-debug",
+   "Ikon PNG buram di layar retina. Ikon SVG tidak berubah warna karena <code>fill</code> tertulis tetap di file; ganti dengan <code>currentColor</code>. Hero memakai lazy load sehingga tampil terlambat. Foto 4 MB langsung dari kamera.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai SVG dan kapan WebP?\"</b> Jawab: SVG untuk ikon, logo, dan ilustrasi garis yang perlu tajam dan bisa diwarnai. WebP atau AVIF untuk foto dan gambar dengan banyak warna, karena SVG untuk foto justru besar."
+  ],
+  "cara": [
+   {
+    "t": "Ikon SVG mengikuti warna teks",
+    "d": null,
+    "code": "<button class=\"btn btn-garis\">\n  <svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\">\n    <path fill=\"currentColor\" d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z\"/>\n  </svg>\n  Lokasi\n</button>",
+    "lang": "html"
+   },
+   {
+    "t": "Gambar di bawah layar dimuat belakangan",
+    "d": null,
+    "code": "<img src=\"toraja.webp\" alt=\"Kemasan Kopi Toraja\"\n     width=\"320\" height=\"320\" loading=\"lazy\" decoding=\"async\">",
+    "lang": "html"
+   },
+   {
+    "t": "Mengubah dan mengecilkan aset",
+    "d": null,
+    "code": "npx svgo ikon/*.svg -o ikon-kecil/\nnpx @squoosh/cli --webp '{\"quality\":75}' foto/*.jpg -d foto-webp/\ndu -h foto-webp/*",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Format aset",
+    "h": [
+     "Jenis",
+     "Format",
+     "Target ukuran"
+    ],
+    "r": [
+     [
+      "Ikon",
+      "SVG",
+      "< 2 KB per ikon"
+     ],
+     [
+      "Logo",
+      "SVG",
+      "< 10 KB"
+     ],
+     [
+      "Foto hero",
+      "WebP/AVIF",
+      "< 150 KB"
+     ],
+     [
+      "Foto kartu",
+      "WebP",
+      "< 60 KB"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Section fitur biasanya berisi 3 sampai 6 kartu sama besar. CSS grid dengan <code>repeat(auto-fit, minmax(240px, 1fr))</code> membuat browser menghitung sendiri jumlah kolom yang muat: setiap kartu minimal 240 px dan sisa ruang dibagi rata. Dengan cara ini tidak perlu media query untuk jumlah kolom.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>&lt;ul&gt;</code> untuk daftar fitur agar pembaca layar menyebut jumlah item. Samakan tinggi kartu dengan grid (otomatis), dan dorong tombol ke bawah dengan flex. Batasi lebar kontainer (misalnya 1200 px) dan beri padding sisi. Ikon fitur dekoratif disembunyikan dari pembaca layar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kartu terakhir melebar sendirian karena memakai <code>auto-fit</code> dengan sedikit item; pakai <code>auto-fill</code> jika ingin kolom tetap. Teks panjang membuat kartu tidak sejajar; atur dengan flex di dalam kartu. Lupa <code>gap</code> lalu memakai margin yang menumpuk.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda auto-fit dan auto-fill di grid?\"</b> Jawab: keduanya membuat kolom sebanyak yang muat. auto-fill mempertahankan kolom kosong jika item sedikit, sedangkan auto-fit menghapus kolom kosong sehingga item melebar mengisi ruang."
+  ],
+  "cara": [
+   {
+    "t": "Grid fitur tanpa media query",
+    "d": null,
+    "code": ".fitur ul {\n  list-style: none;\n  padding: 0;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 24px;\n}\n.fitur li {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 24px;\n  border-radius: var(--radius-md);\n  background: var(--color-permukaan);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Kontainer dengan lebar maksimal",
+    "d": null,
+    "code": ".kontainer {\n  width: min(100% - 32px, 1200px);\n  margin-inline: auto;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "HTML fitur",
+    "d": null,
+    "code": "<section class=\"fitur kontainer\">\n  <h2>Kenapa Kopi Kita</h2>\n  <ul>\n    <li><span aria-hidden=\"true\">🔥</span><h3>Dipanggang mingguan</h3><p>Selalu segar.</p></li>\n    <li><span aria-hidden=\"true\">🚚</span><h3>Kirim 2 hari</h3><p>Ke seluruh Sumatera.</p></li>\n    <li><span aria-hidden=\"true\">🌱</span><h3>Petani lokal</h3><p>Harga adil.</p></li>\n  </ul>\n</section>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jumlah kolom otomatis (minmax 240)",
+    "h": [
+     "Lebar kontainer",
+     "Kolom"
+    ],
+    "r": [
+     [
+      "360",
+      "1"
+     ],
+     [
+      "600",
+      "2"
+     ],
+     [
+      "900",
+      "3"
+     ],
+     [
+      "1200",
+      "4"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "scroll-snap membuat gulir berhenti tepat di awal setiap item. Kontainer diberi <code>scroll-snap-type: x mandatory</code> dan <code>overflow-x: auto</code>; setiap item diberi <code>scroll-snap-align: start</code>. Browser yang mengatur posisi berhenti, tanpa JavaScript. Ini cocok untuk testimoni atau galeri di HP.",
+   "### Praktik terbaik di industri",
+   "Tampilkan sedikit item berikutnya (misalnya lebar item 85%) agar pengguna tahu bisa digeser. Pastikan bisa dipakai dengan keyboard: kontainer diberi <code>tabindex=\"0\"</code> dan label. Di desktop, ubah menjadi grid biasa. Pakai <code>&lt;blockquote&gt;</code> dan <code>&lt;cite&gt;</code> untuk kutipan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Gulir horizontal membuat seluruh halaman ikut bergeser karena item melebihi lebar; batasi <code>overflow-x</code> di kontainer saja. Snap terasa memaksa di desktop dengan mouse; nonaktifkan di layar lebar. Kutipan tidak punya nama sumber.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat carousel tanpa JavaScript?\"</b> Jawab: dengan overflow-x: auto dan scroll-snap pada kontainer, scroll-snap-align pada item, serta lebar item kurang dari 100% agar item berikutnya terlihat. Tambahkan tabindex dan label agar bisa digulir dengan keyboard."
+  ],
+  "cara": [
+   {
+    "t": "Testimoni bisa digeser di HP",
+    "d": null,
+    "code": ".testimoni {\n  display: flex;\n  gap: 16px;\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n  padding-bottom: 8px;\n}\n.testimoni blockquote {\n  flex: 0 0 85%;\n  scroll-snap-align: start;\n  margin: 0;\n  padding: 24px;\n  border-radius: var(--radius-md);\n  background: var(--color-permukaan);\n}\n\n@media (min-width: 1024px) {\n  .testimoni { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "HTML yang bisa digulir keyboard",
+    "d": null,
+    "code": "<div class=\"testimoni\" tabindex=\"0\" aria-label=\"Testimoni pelanggan, geser untuk melihat lainnya\">\n  <blockquote>\n    <p>Kopinya wangi, sampai 2 hari setelah pesan.</p>\n    <cite>Rina, Medan</cite>\n  </blockquote>\n  <blockquote>\n    <p>Langganan bulanan paling hemat.</p>\n    <cite>Budi, Binjai</cite>\n  </blockquote>\n</div>",
+    "lang": "html"
+   },
+   {
+    "t": "Hormati pengguna yang mengurangi gerak",
+    "d": null,
+    "code": "@media (prefers-reduced-motion: no-preference) {\n  .testimoni { scroll-behavior: smooth; }\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Properti scroll-snap",
+    "h": [
+     "Properti",
+     "Dipasang di",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "scroll-snap-type",
+      "Kontainer",
+      "x mandatory"
+     ],
+     [
+      "scroll-snap-align",
+      "Item",
+      "start"
+     ],
+     [
+      "scroll-padding",
+      "Kontainer",
+      "16px"
+     ],
+     [
+      "scroll-snap-stop",
+      "Item",
+      "always"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tabel harga biasanya berupa beberapa kartu paket berdampingan, satu ditonjolkan sebagai paket unggulan. Grid menyusun kartu, dan paket unggulan diberi border tebal, label \"Paling populer\", atau sedikit diperbesar dengan <code>transform: scale</code>. Di HP, kartu bertumpuk dan paket unggulan sebaiknya muncul pertama dengan <code>order</code>.",
+   "### Praktik terbaik di industri",
+   "Harga ditulis besar dan jelas, dengan periode (per bulan). Fitur memakai <code>&lt;ul&gt;</code> dengan tanda centang yang juga punya teks. Label \"Paling populer\" tidak hanya warna. Tombol setiap paket menjelaskan pilihannya (\"Pilih Pro\"), bukan hanya \"Pilih\". Jika ada perbandingan detail, sediakan <code>&lt;table&gt;</code> asli.",
+   "### Kesalahan umum dan cara men-debug",
+   "Paket unggulan diperbesar dengan <code>scale</code> lalu menumpuk kartu sebelahnya; beri gap cukup. Urutan visual diubah dengan <code>order</code> tapi urutan fokus keyboard tetap; jangan mengubah urutan yang membingungkan. Tanda ✓ dan ✗ tanpa teks tidak terbaca pembaca layar.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menonjolkan satu paket tanpa merusak aksesibilitas?\"</b> Jawab: gunakan border, label teks, dan ukuran sebagai petunjuk ganda, jangan warna saja. Jaga urutan HTML sama dengan urutan visual, dan pastikan label seperti Paling populer terbaca oleh pembaca layar."
+  ],
+  "cara": [
+   {
+    "t": "Kartu paket dengan unggulan",
+    "d": null,
+    "code": ".harga {\n  display: grid;\n  gap: 24px;\n  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n  align-items: start;\n}\n.paket {\n  padding: 24px;\n  border: 1px solid #E4E7EB;\n  border-radius: var(--radius-md);\n}\n.paket.unggulan {\n  border: 3px solid var(--color-brand);\n  position: relative;\n}\n.paket.unggulan .label {\n  position: absolute;\n  top: -14px;\n  left: 24px;\n  padding: 2px 12px;\n  border-radius: 999px;\n  background: var(--color-brand);\n  color: #fff;\n  font-size: 14px;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "HTML paket",
+    "d": null,
+    "code": "<article class=\"paket unggulan\">\n  <span class=\"label\">Paling populer</span>\n  <h3>Langganan Pro</h3>\n  <p class=\"nominal\"><strong>Rp249.000</strong> / bulan</p>\n  <ul>\n    <li>✓ 4 kantong 250 gram</li>\n    <li>✓ Gratis ongkir</li>\n  </ul>\n  <a class=\"btn btn-primer\" href=\"/daftar?paket=pro\">Pilih Pro</a>\n</article>",
+    "lang": "html"
+   },
+   {
+    "t": "Perbandingan detail dengan tabel asli",
+    "d": null,
+    "code": "<table>\n  <caption>Perbandingan paket</caption>\n  <thead><tr><th scope=\"col\">Fitur</th><th scope=\"col\">Dasar</th><th scope=\"col\">Pro</th></tr></thead>\n  <tbody>\n    <tr><th scope=\"row\">Gratis ongkir</th><td>Tidak</td><td>Ya</td></tr>\n  </tbody>\n</table>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi setiap kartu paket",
+    "h": [
+     "Bagian",
+     "Elemen",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Nama paket",
+      "h3",
+      "Singkat"
+     ],
+     [
+      "Harga",
+      "p + strong",
+      "Sertakan periode"
+     ],
+     [
+      "Fitur",
+      "ul > li",
+      "Ikon + teks"
+     ],
+     [
+      "Tombol",
+      "a.btn",
+      "Sebut nama paket"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-3-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Footer berisi navigasi tambahan, kontak, sosial media, dan hak cipta. Form newsletter adalah <code>&lt;form&gt;</code> dengan <code>&lt;input type=\"email\"&gt;</code> dan tombol kirim. Browser memeriksa format email sendiri jika ada atribut <code>required</code> dan <code>type=\"email\"</code>. Saat dikirim, JavaScript bisa mencegat dengan <code>event.preventDefault()</code> lalu mengirim lewat <code>fetch</code>.",
+   "### Praktik terbaik di industri",
+   "Setiap input punya <code>&lt;label&gt;</code> (boleh disembunyikan secara visual tapi tetap terbaca). Pesan sukses dan error diumumkan dengan <code>aria-live</code>. Pakai <code>autocomplete=\"email\"</code>. Kelompokkan tautan footer dalam beberapa <code>&lt;nav&gt;</code> berlabel. Tahun hak cipta jangan lupa diperbarui.",
+   "### Kesalahan umum dan cara men-debug",
+   "Input tanpa label, hanya placeholder yang hilang saat mengetik. Pesan berhasil muncul tapi pembaca layar tidak tahu. Tombol kirim bisa ditekan berkali-kali; nonaktifkan saat mengirim.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa placeholder tidak bisa menggantikan label?\"</b> Jawab: placeholder hilang saat pengguna mulai mengetik, kontrasnya rendah, dan tidak selalu dibaca pembaca layar. Label tetap terlihat dan terhubung ke input lewat atribut for."
+  ],
+  "cara": [
+   {
+    "t": "Form newsletter",
+    "d": null,
+    "code": "<form class=\"newsletter\" action=\"/api/langganan\" method=\"post\">\n  <label for=\"email\">Email</label>\n  <div class=\"baris\">\n    <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n    <button class=\"btn btn-primer\" type=\"submit\">Langganan</button>\n  </div>\n  <p class=\"status\" aria-live=\"polite\"></p>\n</form>",
+    "lang": "html"
+   },
+   {
+    "t": "Kirim tanpa memuat ulang halaman",
+    "d": null,
+    "code": "const form = document.querySelector('.newsletter');\nconst status = form.querySelector('.status');\n\nform.addEventListener('submit', async (e) => {\n  e.preventDefault();\n  const tombol = form.querySelector('button');\n  tombol.disabled = true;\n  try {\n    const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });\n    status.textContent = res.ok ? 'Terima kasih, cek email kamu.' : 'Gagal, coba lagi.';\n  } finally {\n    tombol.disabled = false;\n  }\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Footer beberapa kolom",
+    "d": null,
+    "code": ".footer {\n  display: grid;\n  gap: 32px;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  padding: 48px var(--ruang-4);\n  background: var(--color-teks);\n  color: #fff;\n}\n.newsletter .baris { display: flex; gap: 8px; flex-wrap: wrap; }\n.newsletter input { flex: 1 1 200px; min-height: 48px; }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Atribut input email",
+    "h": [
+     "Atribut",
+     "Fungsi"
+    ],
+    "r": [
+     [
+      "type=\"email\"",
+      "Keyboard email di HP, cek format"
+     ],
+     [
+      "required",
+      "Tidak bisa dikirim kosong"
+     ],
+     [
+      "autocomplete=\"email\"",
+      "Isi otomatis dari browser"
+     ],
+     [
+      "id + label for",
+      "Menghubungkan label"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Breakpoint adalah lebar layar tempat tata letak berubah. Desainer biasanya membuat frame 360, 768, dan 1440. Dengan mobile-first, CSS dasar untuk 360, lalu <code>@media (min-width: 768px)</code> dan <code>@media (min-width: 1024px)</code> menambahkan perubahan. Browser mengevaluasi media query setiap kali jendela berubah ukuran, jadi layout ikut menyesuaikan tanpa memuat ulang.",
+   "### Praktik terbaik di industri",
+   "Ambil breakpoint dari desain, bukan dari daftar perangkat. Simpan angkanya konsisten di seluruh proyek. Uji di antara breakpoint (misalnya 500 dan 900 px), karena di situlah layout sering rusak. Gunakan unit lentur (<code>%</code>, <code>fr</code>, <code>min()</code>, <code>clamp()</code>) agar halaman tetap rapi di lebar mana pun.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>max-width</code> dan <code>min-width</code> campur aduk sehingga aturan saling timpa. Lupa meta viewport sehingga HP menampilkan versi desktop yang mengecil. Elemen dengan lebar tetap (misalnya 400 px) membuat gulir horizontal di HP 360.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menentukan breakpoint?\"</b> Jawab: dari desain dan dari isi: tambahkan breakpoint saat layout mulai terlihat rusak atau terlalu renggang, bukan berdasarkan nama perangkat. Lalu uji di lebar di antara breakpoint."
+  ],
+  "cara": [
+   {
+    "t": "Meta viewport wajib",
+    "d": null,
+    "code": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+    "lang": "html"
+   },
+   {
+    "t": "Tiga lapis breakpoint",
+    "d": null,
+    "code": "/* dasar: HP 360 */\n.produk .grid { display: grid; gap: 16px; }\n\n/* tablet */\n@media (min-width: 768px) {\n  .produk .grid { grid-template-columns: repeat(2, 1fr); }\n}\n\n/* desktop */\n@media (min-width: 1024px) {\n  .produk .grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Mencari elemen yang membuat gulir horizontal",
+    "d": null,
+    "code": "// tempel di Console DevTools\ndocument.querySelectorAll('*').forEach((el) => {\n  if (el.getBoundingClientRect().right > document.documentElement.clientWidth) {\n    console.log('terlalu lebar:', el);\n  }\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Breakpoint proyek",
+    "h": [
+     "Nama",
+     "min-width",
+     "Frame desain"
+    ],
+    "r": [
+     [
+      "Dasar (HP)",
+      "-",
+      "360"
+     ],
+     [
+      "Tablet",
+      "768px",
+      "768"
+     ],
+     [
+      "Desktop",
+      "1024px",
+      "1440"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Atribut <code>srcset</code> memberi browser beberapa versi gambar dengan lebar berbeda, dan <code>sizes</code> memberi tahu seberapa lebar gambar akan tampil. Browser lalu memilih file terkecil yang cukup tajam untuk layar itu, termasuk memperhitungkan kepadatan piksel. Elemen <code>&lt;picture&gt;</code> dipakai untuk art direction (potongan gambar berbeda di HP dan desktop) atau memberi format AVIF dengan cadangan WebP.",
+   "### Praktik terbaik di industri",
+   "Siapkan 3 sampai 4 ukuran (misalnya 480, 800, 1200, 1600). Tulis <code>sizes</code> sesuai layout nyata, misalnya <code>(min-width: 1024px) 50vw, 100vw</code> untuk hero dua kolom. Tetap beri <code>width</code>, <code>height</code>, dan alt. Gunakan <code>&lt;picture&gt;</code> hanya jika memang perlu potongan atau format berbeda.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>sizes</code> tidak ditulis sehingga browser menganggap gambar 100vw dan memuat file terbesar. Lebar di <code>srcset</code> salah (ditulis 800w padahal file 1200 px). Gambar tetap buram di retina karena ukuran terbesar terlalu kecil. Cek file yang dipilih di tab Network DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa bedanya srcset dengan picture?\"</b> Jawab: srcset dengan sizes menyerahkan pilihan resolusi ke browser untuk gambar yang sama. picture memberi kendali penuh: gambar atau format berbeda untuk kondisi media tertentu, misalnya potongan potret untuk HP dan lanskap untuk desktop."
+  ],
+  "cara": [
+   {
+    "t": "Satu gambar, beberapa resolusi",
+    "d": null,
+    "code": "<img src=\"hero-800.webp\"\n     srcset=\"hero-480.webp 480w, hero-800.webp 800w, hero-1200.webp 1200w, hero-1600.webp 1600w\"\n     sizes=\"(min-width: 1024px) 50vw, 100vw\"\n     width=\"1600\" height=\"1200\"\n     alt=\"Biji kopi di atas karung goni\"\n     fetchpriority=\"high\">",
+    "lang": "html"
+   },
+   {
+    "t": "Potongan berbeda dan format modern",
+    "d": null,
+    "code": "<picture>\n  <source media=\"(min-width: 1024px)\" srcset=\"hero-lebar.avif\" type=\"image/avif\">\n  <source media=\"(min-width: 1024px)\" srcset=\"hero-lebar.webp\" type=\"image/webp\">\n  <source srcset=\"hero-potret.avif\" type=\"image/avif\">\n  <img src=\"hero-potret.webp\" alt=\"Barista menuang kopi\" width=\"720\" height=\"960\">\n</picture>",
+    "lang": "html"
+   },
+   {
+    "t": "Membuat beberapa ukuran sekaligus",
+    "d": null,
+    "code": "for w in 480 800 1200 1600; do\n  npx sharp-cli -i hero.jpg -o hero-$w.webp resize $w\ndone",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Menulis sizes dari layout",
+    "h": [
+     "Layout gambar",
+     "sizes"
+    ],
+    "r": [
+     [
+      "Selebar layar",
+      "100vw"
+     ],
+     [
+      "Setengah di desktop",
+      "(min-width: 1024px) 50vw, 100vw"
+     ],
+     [
+      "Kartu grid 4 kolom",
+      "(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+     ],
+     [
+      "Lebar tetap 320",
+      "320px"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pixel-perfect berarti hasil kode semirip mungkin dengan desain di lebar yang sama. Caranya membandingkan tangkapan layar halaman dengan ekspor frame Figma, misalnya dengan menumpuknya (overlay) dengan opasitas 50%. Perbedaan kecil wajar karena browser dan Figma merender font sedikit berbeda.",
+   "### Praktik terbaik di industri",
+   "Tetapkan toleransi bersama desainer, misalnya selisih maksimal 2 px. Bandingkan di breakpoint utama. Gunakan ekstensi overlay atau alat visual regression (Playwright <code>toHaveScreenshot</code>) untuk menjaga hasil tetap sama setelah perubahan. Catat penyimpangan yang disengaja dan minta persetujuan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengejar 0 px sampai menulis angka aneh seperti <code>margin-top: 13.5px</code>. Membandingkan di zoom browser yang bukan 100%. Font berbeda karena font desain belum dimuat; periksa tab Network.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Seberapa pixel-perfect hasil slicing seharusnya?\"</b> Jawab: cukup mirip dalam toleransi yang disepakati (biasanya 1 sampai 2 px) di breakpoint utama, dengan token dan komponen yang konsisten. Lebih penting halaman lentur di semua lebar daripada identik di satu lebar."
+  ],
+  "cara": [
+   {
+    "t": "Overlay desain di atas halaman",
+    "d": null,
+    "code": ".overlay-desain {\n  position: fixed;\n  inset: 0 auto auto 50%;\n  transform: translateX(-50%);\n  width: 1440px;\n  opacity: 0.5;\n  pointer-events: none;\n  z-index: 9999;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Tangkapan layar otomatis dengan Playwright",
+    "d": null,
+    "code": "import { test, expect } from '@playwright/test';\n\nfor (const lebar of [360, 768, 1440]) {\n  test(`beranda ${lebar}px`, async ({ page }) => {\n    await page.setViewportSize({ width: lebar, height: 900 });\n    await page.goto('/');\n    await expect(page).toHaveScreenshot(`beranda-${lebar}.png`, { maxDiffPixelRatio: 0.01 });\n  });\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Catatan penyimpangan",
+    "d": null,
+    "code": "Halaman: Beranda\n- Hero 1440: judul 1 px lebih rendah (render font). Diterima.\n- Kartu produk 768: 2 kolom, desain 3 kolom terlalu sempit. Disetujui Dina, 12 Des.",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Toleransi yang umum disepakati",
+    "h": [
+     "Aspek",
+     "Toleransi"
+    ],
+    "r": [
+     [
+      "Jarak dan ukuran",
+      "± 2 px"
+     ],
+     [
+      "Warna",
+      "Sama persis dengan token"
+     ],
+     [
+      "Ukuran huruf",
+      "Sama persis"
+     ],
+     [
+      "Posisi teks",
+      "± 2 px (beda render font)"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-4-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aksesibilitas memastikan halaman bisa dipakai semua orang, termasuk pengguna pembaca layar, keyboard saja, atau penglihatan rendah. Browser membangun pohon aksesibilitas dari HTML: peran (tombol, tautan), nama (teks atau label), dan status. Pembaca layar membaca pohon ini, bukan tampilan visual.",
+   "### Praktik terbaik di industri",
+   "Targetkan WCAG 2.2 AA: kontras teks 4,5:1, target sentuh minimal 24 px (48 px lebih baik), fokus selalu terlihat, semua fungsi bisa dipakai dengan keyboard. Uji dengan Tab dari atas sampai bawah, dengan Lighthouse atau axe, dan sekali dengan pembaca layar (NVDA atau VoiceOver). Tambahkan tautan \"Lewati ke konten\".",
+   "### Kesalahan umum dan cara men-debug",
+   "Teks abu-abu muda di latar putih yang gagal kontras. Ikon tombol tanpa nama sehingga dibaca \"tombol\" saja. Urutan Tab melompat-lompat karena <code>tabindex</code> positif. Animasi tidak berhenti untuk pengguna yang memilih kurangi gerak.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menguji aksesibilitas halaman?\"</b> Jawab: menjalankan alat otomatis seperti axe atau Lighthouse untuk masalah yang terdeteksi mesin, lalu uji manual: navigasi dengan keyboard saja, cek kontras, perbesar ke 200%, dan coba dengan pembaca layar."
+  ],
+  "cara": [
+   {
+    "t": "Tautan lewati ke konten",
+    "d": null,
+    "code": "<a class=\"lewati\" href=\"#isi\">Lewati ke konten</a>\n<header>...</header>\n<main id=\"isi\">...</main>",
+    "lang": "html"
+   },
+   {
+    "t": "Gaya lewati dan fokus",
+    "d": null,
+    "code": ".lewati {\n  position: absolute;\n  left: 8px;\n  top: -48px;\n  padding: 8px 16px;\n  background: #fff;\n}\n.lewati:focus { top: 8px; }\n\n:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Uji otomatis dengan axe",
+    "d": null,
+    "code": "npx @axe-core/cli http://localhost:5173 --exit",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Daftar uji aksesibilitas",
+    "h": [
+     "Uji",
+     "Alat",
+     "Lulus jika"
+    ],
+    "r": [
+     [
+      "Kontras",
+      "DevTools / axe",
+      "≥ 4,5 : 1 teks biasa"
+     ],
+     [
+      "Keyboard",
+      "Tombol Tab",
+      "Semua bisa dicapai, fokus terlihat"
+     ],
+     [
+      "Nama elemen",
+      "axe",
+      "Tidak ada tombol tanpa nama"
+     ],
+     [
+      "Zoom 200%",
+      "Browser",
+      "Tidak ada isi terpotong"
+     ],
+     [
+      "Pembaca layar",
+      "NVDA / VoiceOver",
+      "Urutan dan label masuk akal"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek landing page menggabungkan semua yang sudah dipelajari: token di <code>:root</code>, HTML semantik, navbar responsif, hero grid, kartu produk, testimoni scroll-snap, footer, dan gambar responsif. Kerjakan berurutan dari kerangka ke detail, karena setiap lapis bergantung pada lapis sebelumnya.",
+   "### Praktik terbaik di industri",
+   "Pisahkan CSS per bagian dengan komentar atau file (<code>token.css</code>, <code>komponen.css</code>, <code>halaman.css</code>). Commit kecil per bagian. Buat daftar periksa dari desain dan centang satu per satu. Tunjukkan progres ke desainer lebih awal, bukan di akhir.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung menata halaman penuh tanpa komponen sehingga gaya tombol berbeda-beda. Lupa state hover dan fokus karena fokus pada tampilan diam. Tidak menguji di HP sungguhan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Ceritakan cara kamu mengerjakan proyek slicing dari awal sampai serah terima.\"</b> Jawab: audit desain dan token, kerangka HTML semantik, komponen terkecil dulu, layout mobile-first lalu desktop, state dan aksesibilitas, QA terhadap desain, lalu deploy pratinjau dan dokumentasi untuk tim."
+  ],
+  "cara": [
+   {
+    "t": "Struktur file proyek",
+    "d": null,
+    "code": "kopi-kita/\n├── index.html\n├── css/\n│   ├── token.css      # warna, font, jarak dari Figma\n│   ├── dasar.css      # reset, body, tipografi\n│   ├── komponen.css   # .btn, .kartu, .nav\n│   └── halaman.css    # hero, produk, footer\n├── img/\n└── js/menu.js",
+    "lang": "text"
+   },
+   {
+    "t": "Urutan memuat CSS",
+    "d": null,
+    "code": "<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Kopi Kita - Kopi Nusantara dipanggang mingguan</title>\n  <link rel=\"stylesheet\" href=\"css/token.css\">\n  <link rel=\"stylesheet\" href=\"css/dasar.css\">\n  <link rel=\"stylesheet\" href=\"css/komponen.css\">\n  <link rel=\"stylesheet\" href=\"css/halaman.css\">\n  <script src=\"js/menu.js\" defer></script>\n</head>",
+    "lang": "html"
+   },
+   {
+    "t": "Reset dasar yang ringkas",
+    "d": null,
+    "code": "*, *::before, *::after { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: var(--font-badan, system-ui, sans-serif);\n  color: var(--color-teks);\n  line-height: 1.5;\n}\nimg { max-width: 100%; height: auto; display: block; }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Urutan pengerjaan landing page",
+    "h": [
+     "Urutan",
+     "Bagian",
+     "Selesai jika"
+    ],
+    "r": [
+     [
+      "1",
+      "Token dan reset",
+      "Semua warna lewat var()"
+     ],
+     [
+      "2",
+      "Kerangka HTML",
+      "Lulus validator, judul berurutan"
+     ],
+     [
+      "3",
+      "Komponen",
+      "Tombol dan kartu punya semua state"
+     ],
+     [
+      "4",
+      "Section HP",
+      "Rapi di 360"
+     ],
+     [
+      "5",
+      "Section desktop",
+      "Rapi di 768 dan 1440"
+     ],
+     [
+      "6",
+      "QA",
+      "Overlay ± 2 px, axe bersih"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Deploy berarti menaruh hasil kode di server agar bisa dibuka lewat internet. Untuk situs statis, layanan seperti Vercel, Netlify, atau GitHub Pages mengambil kode dari repositori Git, lalu menyajikannya lewat CDN. Setiap push ke branch bisa menghasilkan URL pratinjau sendiri, sehingga desainer bisa memeriksa sebelum digabung ke versi utama.",
+   "### Praktik terbaik di industri",
+   "Simpan kode di Git sejak awal dan buat branch per fitur. Kirim URL pratinjau ke desainer untuk review. Pastikan path aset relatif dan huruf besar/kecil nama file benar (server Linux membedakannya). Aktifkan HTTPS dan cek skor Lighthouse di URL produksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Gambar tidak muncul di server karena nama file <code>Hero.webp</code> dipanggil <code>hero.webp</code>. Halaman 404 karena file utama bukan <code>index.html</code>. Batas deploy harian layanan gratis terlampaui karena push terlalu sering; kumpulkan perubahan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa bedanya deploy pratinjau dan produksi?\"</b> Jawab: pratinjau dibuat dari branch atau pull request untuk review dan tidak memengaruhi pengguna. Produksi adalah versi yang dibuka pengunjung, biasanya dari branch utama setelah review disetujui."
+  ],
+  "cara": [
+   {
+    "t": "Simpan ke Git dan kirim ke GitHub",
+    "d": null,
+    "code": "git init\ngit add .\ngit commit -m \"Landing page Kopi Kita\"\ngit branch -M main\ngit remote add origin https://github.com/kamu/kopi-kita.git\ngit push -u origin main",
+    "lang": "bash"
+   },
+   {
+    "t": "Branch untuk perubahan dan pratinjau",
+    "d": null,
+    "code": "git switch -c perbaiki-hero\n# ... ubah file ...\ngit commit -am \"Hero: gambar responsif\"\ngit push -u origin perbaiki-hero\n# buka pull request, Vercel memberi URL pratinjau",
+    "lang": "bash"
+   },
+   {
+    "t": "Deploy dengan Vercel CLI",
+    "d": null,
+    "code": "npm i -g vercel\nvercel          # deploy pratinjau\nvercel --prod   # deploy produksi",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan hosting situs statis",
+    "h": [
+     "Layanan",
+     "Pratinjau per PR",
+     "Domain gratis"
+    ],
+    "r": [
+     [
+      "Vercel",
+      "Ya",
+      "nama.vercel.app"
+     ],
+     [
+      "Netlify",
+      "Ya",
+      "nama.netlify.app"
+     ],
+     [
+      "GitHub Pages",
+      "Tidak bawaan",
+      "user.github.io"
+     ],
+     [
+      "Cloudflare Pages",
+      "Ya",
+      "nama.pages.dev"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "QA sebelum serah terima memeriksa halaman dari sisi pengguna: tampilan di berbagai lebar dan browser, interaksi, aksesibilitas, performa, dan SEO dasar. Lighthouse mengukur performa (LCP, CLS, INP), aksesibilitas, praktik terbaik, dan SEO dalam satu laporan.",
+   "### Praktik terbaik di industri",
+   "Jalankan daftar periksa yang sama untuk setiap proyek. Uji di Chrome, Firefox, dan Safari (atau iOS). Targetkan Lighthouse ≥ 90 di semua kategori di HP. Serahkan dengan URL pratinjau, daftar penyimpangan yang disetujui, dan catatan cara menjalankan proyek.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya menguji di Chrome desktop. Lupa judul dan meta description. Favicon dan gambar Open Graph tidak ada sehingga tautan yang dibagikan terlihat kosong.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa saja yang kamu periksa sebelum menyerahkan halaman?\"</b> Jawab: kemiripan dengan desain di breakpoint utama, semua state interaksi, keyboard dan kontras, performa dan ukuran gambar, SEO dasar seperti title dan meta description, serta uji lintas browser."
+  ],
+  "cara": [
+   {
+    "t": "Daftar periksa serah terima",
+    "d": null,
+    "code": "[ ] 360, 768, 1440: overlay ± 2 px\n[ ] Hover, fokus, nonaktif, error, kosong\n[ ] Tab dari atas ke bawah, fokus terlihat\n[ ] axe: 0 pelanggaran\n[ ] Lighthouse HP: semua ≥ 90\n[ ] Chrome, Firefox, Safari\n[ ] title, meta description, favicon, og:image\n[ ] URL pratinjau dan catatan penyimpangan dikirim",
+    "lang": "text"
+   },
+   {
+    "t": "SEO dasar di head",
+    "d": null,
+    "code": "<title>Kopi Kita - Kopi Nusantara dipanggang mingguan</title>\n<meta name=\"description\" content=\"Biji kopi Gayo, Toraja, dan Kintamani, dipanggang di Medan dan dikirim dalam 2 hari.\">\n<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n<meta property=\"og:title\" content=\"Kopi Kita\">\n<meta property=\"og:image\" content=\"https://kopikita.id/og.jpg\">",
+    "lang": "html"
+   },
+   {
+    "t": "Lighthouse dari terminal",
+    "d": null,
+    "code": "npx lighthouse https://kopi-kita.vercel.app \\\n  --form-factor=mobile --output=html --output-path=laporan.html",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Target Core Web Vitals",
+    "h": [
+     "Metrik",
+     "Arti",
+     "Baik"
+    ],
+    "r": [
+     [
+      "LCP",
+      "Waktu isi terbesar tampil",
+      "≤ 2,5 detik"
+     ],
+     [
+      "CLS",
+      "Pergeseran layout",
+      "≤ 0,1"
+     ],
+     [
+      "INP",
+      "Respons interaksi",
+      "≤ 200 ms"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Papan Figma \"Kopi Kita\" berisi frame HP 360 dan desktop 1440, halaman komponen, dan Variables untuk token. Di Dev Mode, setiap layer menampilkan ukuran dan jarak. Dari papan ini kita akan membuat landing page lengkap langkah demi langkah, sama seperti alur di tim produk.",
+   "### Praktik terbaik di industri",
+   "Mulai dengan membuka semua frame dan halaman komponen. Cari nama komponen, varian, dan token. Tandai bagian yang tidak jelas dengan komentar di Figma, bukan di chat, agar keputusan tercatat di dekat desainnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung mengekspor seluruh frame sebagai gambar lalu dijadikan latar halaman. Melewatkan halaman komponen sehingga membuat ulang yang sudah ada. Tidak memeriksa apakah ada frame tablet.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu membaca file Figma yang dibuat orang lain?\"</b> Jawab: mulai dari halaman cover dan komponen, cek Variables dan styles, lalu baca setiap frame dari HP ke desktop sambil mencatat komponen yang berulang, token, dan state. Pertanyaan ditulis sebagai komentar di frame terkait."
+  ],
+  "cara": [
+   {
+    "t": "Inventaris dari papan Kopi Kita",
+    "d": null,
+    "code": "Frame: Beranda 360, Beranda 1440\nKomponen: Button (Primer, Garis), Kartu produk, Navbar\nToken: color/brand/600 #6B3E26, color/krem/50 #FFF8F0,\n       radius/md 12, spacing 4-8-16-24-32-48\nFont: Fraunces (judul), Inter (isi)",
+    "lang": "text"
+   },
+   {
+    "t": "Komentar untuk desainer",
+    "d": null,
+    "code": "@desainer Kartu produk: saat stok habis tampil bagaimana?\n@desainer Frame 768 belum ada: boleh 2 kolom produk?",
+    "lang": "text"
+   },
+   {
+    "t": "Kerangka file awal",
+    "d": null,
+    "code": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Kopi Kita</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n</body>\n</html>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Isi papan Figma",
+    "h": [
+     "Halaman Figma",
+     "Isi",
+     "Dipakai untuk"
+    ],
+    "r": [
+     [
+      "Cover",
+      "Nama proyek, versi",
+      "Konteks"
+     ],
+     [
+      "Komponen",
+      "Button, Kartu, Navbar",
+      "Kelas CSS"
+     ],
+     [
+      "Beranda",
+      "Frame 360 dan 1440",
+      "Layout"
+     ],
+     [
+      "Variables",
+      "Warna, jarak, radius",
+      ":root"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Audit desain berarti memeriksa desain sebelum menulis kode: apa saja komponennya, berapa varian, token apa yang dipakai, dan apa yang belum ada. Hasilnya inventaris yang menjadi peta kerja. Komponen yang berulang di banyak tempat ditulis sekali sebagai kelas CSS.",
+   "### Praktik terbaik di industri",
+   "Tulis inventaris dalam tabel: komponen, varian, state, tempat dipakai. Cocokkan setiap warna dan jarak di frame dengan token; nilai yang tidak ada di token adalah tanda pertanyaan untuk desainer. Perkirakan waktu per komponen.",
+   "### Kesalahan umum dan cara men-debug",
+   "Melewatkan audit lalu menemukan di tengah jalan bahwa kartu punya 3 versi berbeda. Menganggap warna yang mirip adalah warna yang sama tanpa mengecek hex. Tidak mencatat state yang hilang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa manfaat inventaris komponen?\"</b> Jawab: menghindari kode ganda, memperjelas cakupan kerja dan perkiraan waktu, serta menemukan ketidakkonsistenan desain sejak awal sehingga bisa diselesaikan bersama desainer."
+  ],
+  "cara": [
+   {
+    "t": "Tabel inventaris komponen",
+    "d": null,
+    "code": "Komponen      Varian           State                 Dipakai di\nButton        Primer, Garis    default hover fokus   navbar, hero, kartu, CTA\nKartu produk  -                default hover habis   produk\nNavbar        HP, desktop      menu terbuka          semua halaman\nInput email   -                default fokus error   footer",
+    "lang": "text"
+   },
+   {
+    "t": "Nilai di luar token",
+    "d": null,
+    "code": "Ditemukan:\n- Hero padding 36 (token terdekat 32) -> tanya desainer\n- Abu-abu #6B7280 di footer (token #52606D) -> tanya desainer",
+    "lang": "text"
+   },
+   {
+    "t": "Kerangka komentar kode per komponen",
+    "d": null,
+    "code": "/* ===== Button ===== */\n/* ===== Kartu produk ===== */\n/* ===== Navbar ===== */\n/* ===== Input ===== */",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perkiraan waktu per komponen",
+    "h": [
+     "Komponen",
+     "Varian × state",
+     "Perkiraan"
+    ],
+    "r": [
+     [
+      "Button",
+      "2 × 4",
+      "1 jam"
+     ],
+     [
+      "Kartu produk",
+      "1 × 3",
+      "1,5 jam"
+     ],
+     [
+      "Navbar",
+      "2 × 2",
+      "2 jam"
+     ],
+     [
+      "Input email",
+      "1 × 3",
+      "1 jam"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Token dari Figma Variables dipindah ke <code>:root</code> sebagai CSS variables. Setiap warna, ukuran huruf, jarak, dan radius punya nama. Komponen hanya memakai <code>var()</code>, sehingga jika desainer mengubah warna merek, cukup satu baris yang diganti.",
+   "### Praktik terbaik di industri",
+   "Gunakan skala jarak yang terbatas (4, 8, 16, 24, 32, 48) dan jangan menambah angka baru tanpa alasan. Pisahkan token di file sendiri. Font dimuat dengan <code>font-display: swap</code> dan disimpan di token.",
+   "### Kesalahan umum dan cara men-debug",
+   "Token ditulis tetapi komponen masih memakai hex langsung. Nama token tidak cocok dengan Figma sehingga sulit dicocokkan. Font tidak dimuat sehingga yang tampil font cadangan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menjaga konsistensi antara desain dan kode?\"</b> Jawab: dengan token yang namanya sama di Figma dan CSS, komponen yang hanya memakai token, dan pemeriksaan berkala bahwa tidak ada nilai mentah di CSS."
+  ],
+  "cara": [
+   {
+    "t": "Token Kopi Kita",
+    "d": null,
+    "code": ":root {\n  --color-brand-600: #6B3E26;\n  --color-krem-50: #FFF8F0;\n  --color-teks: #2B1A10;\n  --font-judul: \"Fraunces\", Georgia, serif;\n  --font-badan: \"Inter\", system-ui, sans-serif;\n  --ruang-1: 4px;\n  --ruang-2: 8px;\n  --ruang-3: 16px;\n  --ruang-4: 24px;\n  --ruang-5: 32px;\n  --ruang-6: 48px;\n  --radius-md: 12px;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Memuat font dengan aman",
+    "d": null,
+    "code": "@font-face {\n  font-family: \"Inter\";\n  src: url(\"/font/inter.woff2\") format(\"woff2\");\n  font-weight: 400 700;\n  font-display: swap;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Mencari nilai mentah yang tersisa",
+    "d": null,
+    "code": "grep -nE \"#[0-9a-fA-F]{3,6}\\b\" css/komponen.css css/halaman.css",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Skala jarak",
+    "h": [
+     "Token",
+     "Nilai",
+     "Contoh pemakaian"
+    ],
+    "r": [
+     [
+      "--ruang-1",
+      "4",
+      "Jarak ikon dan teks"
+     ],
+     [
+      "--ruang-2",
+      "8",
+      "Gap tombol"
+     ],
+     [
+      "--ruang-3",
+      "16",
+      "Padding sisi HP"
+     ],
+     [
+      "--ruang-4",
+      "24",
+      "Padding kartu"
+     ],
+     [
+      "--ruang-5",
+      "32",
+      "Jarak antar section HP"
+     ],
+     [
+      "--ruang-6",
+      "48",
+      "Jarak kolom desktop"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kerangka HTML ditulis dari urutan blok di frame HP, dari atas ke bawah: header, hero, produk, cerita, CTA, footer. Urutan HTML adalah urutan baca pembaca layar dan urutan Tab keyboard, jadi harus masuk akal walau tanpa CSS.",
+   "### Praktik terbaik di industri",
+   "Tulis seluruh kerangka dulu tanpa gaya, lalu buka di browser: halaman harus tetap bisa dibaca. Validasi dengan W3C validator. Gunakan kelas yang menjelaskan peran (<code>.hero</code>, <code>.kartu</code>), bukan tampilan (<code>.kotak-merah</code>).",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah urutan HTML untuk menyesuaikan tampilan desktop, sehingga urutan baca kacau. Kelas berdasarkan warna yang nanti berubah. Judul section dilewatkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa urutan HTML penting walaupun CSS bisa memindah posisi?\"</b> Jawab: karena pembaca layar dan keyboard mengikuti urutan HTML, bukan posisi visual. Jika keduanya berbeda, pengguna akan melompat-lompat dan bingung."
+  ],
+  "cara": [
+   {
+    "t": "Kerangka Kopi Kita",
+    "d": null,
+    "code": "<a class=\"lewati\" href=\"#isi\">Lewati ke konten</a>\n<header class=\"nav\">...</header>\n<main id=\"isi\">\n  <section class=\"hero\">\n    <p class=\"eyebrow\">Roastery Medan sejak 2019</p>\n    <h1>Kopi Nusantara, dipanggang setiap minggu</h1>\n    <p class=\"lead\">Biji pilihan dari Gayo, Toraja, dan Kintamani.</p>\n    <div class=\"aksi\">\n      <a class=\"btn btn-primer\" href=\"#produk\">Lihat menu</a>\n      <a class=\"btn btn-garis\" href=\"#langganan\">Langganan</a>\n    </div>\n  </section>\n  <section id=\"produk\" class=\"produk\">\n    <h2>Paling dicari</h2>\n    <div class=\"grid\">...</div>\n  </section>\n  <section id=\"langganan\" class=\"cta\">...</section>\n</main>\n<footer class=\"footer\">...</footer>",
+    "lang": "html"
+   },
+   {
+    "t": "Uji tanpa CSS",
+    "d": null,
+    "code": "// Console: matikan semua stylesheet sementara\n[...document.styleSheets].forEach((s) => (s.disabled = true));",
+    "lang": "js"
+   },
+   {
+    "t": "Validasi HTML",
+    "d": null,
+    "code": "npx html-validate index.html",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Urutan blok dan elemen",
+    "h": [
+     "Blok",
+     "Elemen",
+     "Judul"
+    ],
+    "r": [
+     [
+      "Header",
+      "header.nav",
+      "-"
+     ],
+     [
+      "Hero",
+      "section.hero",
+      "h1"
+     ],
+     [
+      "Produk",
+      "section.produk",
+      "h2"
+     ],
+     [
+      "CTA",
+      "section.cta",
+      "h2"
+     ],
+     [
+      "Footer",
+      "footer",
+      "h2 per kolom (opsional)"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Layout HP ditulis tanpa media query. Navbar memakai flexbox dengan <code>justify-content: space-between</code>; menu disembunyikan dan diganti tombol. Hero satu kolom dengan jarak dari redline. Semua angka diambil dari skala token.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>gap</code> untuk jarak antar elemen, bukan margin di setiap anak. Uji di 320 dan 360 px. Pastikan tombol aksi selebar layar di HP jika desain begitu, dengan tinggi minimal 48 px.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis gaya desktop dulu lalu menimpanya untuk HP. Angka jarak yang tidak ada di token. Judul terlalu panjang meluber di 320 px karena tidak ada <code>overflow-wrap</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu memastikan halaman rapi di HP terkecil?\"</b> Jawab: menguji di 320 px, memakai unit lentur, membiarkan teks membungkus dengan overflow-wrap, dan memeriksa tidak ada gulir horizontal."
+  ],
+  "cara": [
+   {
+    "t": "Navbar dan hero HP",
+    "d": null,
+    "code": ".nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: var(--ruang-2) var(--ruang-3);\n}\n.nav .menu { display: none; }\n\n.hero {\n  display: flex;\n  flex-direction: column;\n  gap: var(--ruang-3);\n  padding: var(--ruang-5) var(--ruang-3);\n}\n.hero h1 {\n  font: 600 28px/36px var(--font-judul);\n  overflow-wrap: anywhere;\n  margin: 0;\n}\n.hero .aksi { display: flex; flex-direction: column; gap: var(--ruang-2); }",
+    "lang": "css"
+   },
+   {
+    "t": "Gambar hero menyesuaikan lebar",
+    "d": null,
+    "code": ".hero-gambar {\n  aspect-ratio: 4 / 3;\n  border-radius: var(--radius-md);\n  background: #B07A52 url(\"img/hero.webp\") center / cover;\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Cek di lebar 320",
+    "d": null,
+    "code": "// Console: periksa tidak ada gulir horizontal\ndocument.documentElement.scrollWidth <= document.documentElement.clientWidth",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Redline hero HP",
+    "h": [
+     "Jarak",
+     "Nilai",
+     "Token"
+    ],
+    "r": [
+     [
+      "Padding sisi",
+      "16",
+      "--ruang-3"
+     ],
+     [
+      "Padding atas-bawah",
+      "32",
+      "--ruang-5"
+     ],
+     [
+      "Antar elemen",
+      "16",
+      "--ruang-3"
+     ],
+     [
+      "Antar tombol",
+      "8",
+      "--ruang-2"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kartu produk adalah komponen yang berulang: foto, nama, asal, harga, dan tombol. Ditulis sekali, lalu grid menyusunnya. Di HP satu kolom (atau dua untuk kartu kecil). <code>aspect-ratio</code> menjaga foto tetap persegi sebelum gambar dimuat.",
+   "### Praktik terbaik di industri",
+   "Kartu memakai flex kolom agar tombol selalu di bawah walau teks berbeda panjang. Harga memakai <code>font-variant-numeric: tabular-nums</code> agar angka sejajar. Foto diberi ukuran dan lazy load. Semua kartu punya struktur HTML sama.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tinggi kartu berbeda karena nama produk 1 atau 2 baris; dorong tombol dengan <code>margin-top: auto</code>. Foto melar karena tidak memakai <code>object-fit: cover</code>. Harga ditulis tanpa format ribuan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat kartu dengan tinggi seragam di grid?\"</b> Jawab: grid sudah menyamakan tinggi baris; di dalam kartu gunakan flex kolom dan margin-top: auto pada tombol agar selalu menempel di bawah."
+  ],
+  "cara": [
+   {
+    "t": "Komponen kartu",
+    "d": null,
+    "code": ".kartu {\n  display: flex;\n  flex-direction: column;\n  gap: var(--ruang-2);\n  padding: var(--ruang-3);\n  border-radius: var(--radius-md);\n  background: #fff;\n}\n.kartu-foto {\n  aspect-ratio: 1;\n  border-radius: 8px;\n  background: var(--foto, #ddd);\n}\n.kartu .harga { font-weight: 700; font-variant-numeric: tabular-nums; }\n.kartu .btn { margin-top: auto; }",
+    "lang": "css"
+   },
+   {
+    "t": "Grid produk HP",
+    "d": null,
+    "code": ".produk .grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: var(--ruang-3);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Foto asli dengan object-fit",
+    "d": null,
+    "code": "<img class=\"kartu-foto\" src=\"img/gayo-400.webp\" alt=\"Kemasan Kopi Gayo\"\n     width=\"400\" height=\"400\" loading=\"lazy\" style=\"object-fit: cover\">",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bagian kartu produk",
+    "h": [
+     "Bagian",
+     "Elemen",
+     "Gaya"
+    ],
+    "r": [
+     [
+      "Foto",
+      "img / div",
+      "aspect-ratio 1, radius 8"
+     ],
+     [
+      "Nama",
+      "h3",
+      "16/24 600"
+     ],
+     [
+      "Asal",
+      "p.asal",
+      "14/20 abu"
+     ],
+     [
+      "Harga",
+      "p.harga",
+      "700, tabular-nums"
+     ],
+     [
+      "Tombol",
+      "a.btn",
+      "margin-top: auto"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Layout desktop ditambahkan di media query. Kontainer dibatasi lebarnya dan ditengahkan. Navbar menampilkan menu dalam baris. Hero menjadi dua kolom dengan grid. Gaya HP tetap menjadi dasar; media query hanya menambah atau mengubah yang perlu.",
+   "### Praktik terbaik di industri",
+   "Kumpulkan semua aturan satu breakpoint di satu blok media query per komponen, dekat dengan gaya dasarnya. Gunakan <code>min()</code> untuk kontainer agar tidak perlu breakpoint tambahan. Uji juga di 1280 dan 1920.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kontainer tanpa batas lebar sehingga teks memanjang di layar lebar. Menu desktop tetap tersembunyi. Tombol ☰ masih terlihat di desktop.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menata halaman di layar sangat lebar seperti 1920 px?\"</b> Jawab: membatasi lebar kontainer isi (misalnya 1200 px) dan menengahkannya, sementara latar section boleh selebar layar. Lebar baca teks dibatasi sekitar 60 sampai 75 karakter."
+  ],
+  "cara": [
+   {
+    "t": "Kontainer dan navbar desktop",
+    "d": null,
+    "code": ".kontainer { width: min(100% - 2 * var(--ruang-3), 1200px); margin-inline: auto; }\n\n@media (min-width: 1024px) {\n  .nav { padding-block: var(--ruang-3); }\n  .nav .menu { display: flex; gap: var(--ruang-4); }\n  .nav .tombol-menu { display: none; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Hero dua kolom",
+    "d": null,
+    "code": "@media (min-width: 1024px) {\n  .hero {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    align-items: center;\n    gap: var(--ruang-6);\n    padding-block: 80px;\n  }\n  .hero h1 { font-size: 48px; line-height: 56px; }\n  .hero .aksi { flex-direction: row; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Uji beberapa lebar sekaligus",
+    "d": null,
+    "code": "npx playwright screenshot --viewport-size=1024,800 http://localhost:5173 h1024.png\nnpx playwright screenshot --viewport-size=1440,900 http://localhost:5173 h1440.png\nnpx playwright screenshot --viewport-size=1920,1080 http://localhost:5173 h1920.png",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perubahan dari HP ke desktop",
+    "h": [
+     "Bagian",
+     "HP",
+     "Desktop"
+    ],
+    "r": [
+     [
+      "Kontainer",
+      "100% - 32",
+      "maks. 1200, tengah"
+     ],
+     [
+      "Navbar",
+      "Logo + ☰",
+      "Logo + menu + CTA"
+     ],
+     [
+      "Hero",
+      "1 kolom, h1 28",
+      "2 kolom, h1 48"
+     ],
+     [
+      "Tombol hero",
+      "Bertumpuk",
+      "Sebaris"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Bagian produk, CTA, dan footer ditata ulang untuk desktop. Grid produk menjadi 4 kolom, CTA menjadi baris dengan judul di kiri dan tombol di kanan, footer menjadi beberapa kolom. Semua masih memakai komponen dan token yang sama.",
+   "### Praktik terbaik di industri",
+   "Jangan mengubah komponen kartu untuk desktop; cukup ubah grid di sekitarnya. CTA memakai flex dengan <code>justify-content: space-between</code> dan <code>flex-wrap</code> agar aman di lebar tanggung. Footer memakai grid dengan kolom pertama lebih lebar untuk logo dan deskripsi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kartu melebar terlalu besar di 1024 karena grid 4 kolom terlalu dini; tambahkan tahap 2 atau 3 kolom. CTA rusak di 800 px karena tidak ada wrap. Teks footer kontras rendah di latar gelap.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menjaga komponen tetap sama di semua breakpoint?\"</b> Jawab: komponen tidak tahu ukuran layar; yang berubah hanyalah layout di sekitarnya, seperti jumlah kolom grid. Dengan begitu satu komponen dipakai di semua tempat tanpa varian ukuran layar."
+  ],
+  "cara": [
+   {
+    "t": "Produk 2 lalu 4 kolom",
+    "d": null,
+    "code": "@media (min-width: 768px) {\n  .produk .grid { grid-template-columns: repeat(3, 1fr); }\n}\n@media (min-width: 1200px) {\n  .produk .grid { grid-template-columns: repeat(4, 1fr); gap: var(--ruang-4); }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "CTA sebaris di desktop",
+    "d": null,
+    "code": ".cta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--ruang-3);\n  padding: var(--ruang-5);\n  border-radius: var(--radius-md);\n  background: var(--color-brand-600);\n  color: var(--color-krem-50);\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Footer beberapa kolom",
+    "d": null,
+    "code": "@media (min-width: 1024px) {\n  .footer { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--ruang-5); }\n}",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kolom produk per lebar",
+    "h": [
+     "Lebar",
+     "Kolom",
+     "Gap"
+    ],
+    "r": [
+     [
+      "< 768",
+      "2",
+      "16"
+     ],
+     [
+      "768 - 1199",
+      "3",
+      "16"
+     ],
+     [
+      "≥ 1200",
+      "4",
+      "24"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-9": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setelah layout jadi, tambahkan state: hover dan tekan pada tombol dan kartu, fokus untuk keyboard, nonaktif, dan stok habis. Lalu uji aksesibilitas dan bandingkan dengan desain menggunakan overlay. Ini tahap yang membedakan hasil junior dan profesional.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>:focus-visible</code> agar outline hanya muncul saat memakai keyboard. Tambahkan transisi pendek (150 ms) dan matikan untuk <code>prefers-reduced-motion</code>. State stok habis ditandai dengan teks, bukan hanya abu-abu. Catat hasil overlay di setiap breakpoint.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hover yang mengubah ukuran elemen sehingga tetangga bergeser; pakai <code>transform</code> atau bayangan. Tidak ada state tekan di HP. Kontras tombol nonaktif terlalu rendah untuk dibaca sama sekali.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"State apa saja yang perlu ada pada sebuah tombol?\"</b> Jawab: default, hover, fokus (keyboard), tekan (active), nonaktif, dan bila perlu memuat. Setiap state harus bisa dibedakan tanpa hanya mengandalkan warna."
+  ],
+  "cara": [
+   {
+    "t": "State kartu dan tombol",
+    "d": null,
+    "code": ".kartu { transition: transform 150ms, box-shadow 150ms; }\n.kartu:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }\n.btn:active { transform: scale(0.98); }\n.btn:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }\n\n.kartu.habis .btn { pointer-events: none; opacity: 0.6; }\n.kartu.habis .harga::after { content: \" · Stok habis\"; font-weight: 400; }\n\n@media (prefers-reduced-motion: reduce) {\n  .kartu, .btn { transition: none; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Tombol stok habis yang jujur",
+    "d": null,
+    "code": "<button class=\"btn btn-primer\" disabled aria-describedby=\"stok-gayo\">Tambah</button>\n<p id=\"stok-gayo\">Stok habis, tersedia lagi Senin</p>",
+    "lang": "html"
+   },
+   {
+    "t": "Catatan QA per breakpoint",
+    "d": null,
+    "code": "360  : overlay cocok, axe 0 masalah\n768  : kartu 3 kolom (disetujui), fokus terlihat\n1440 : judul hero 1 px lebih rendah (font), diterima",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "State yang diuji",
+    "h": [
+     "Komponen",
+     "State",
+     "Cara uji"
+    ],
+    "r": [
+     [
+      "Tombol",
+      "hover, fokus, tekan, nonaktif",
+      "Mouse, Tab, klik tahan"
+     ],
+     [
+      "Kartu",
+      "hover, fokus di dalam, habis",
+      "Mouse, Tab, data habis"
+     ],
+     [
+      "Menu HP",
+      "terbuka, tertutup",
+      "Tombol ☰, Esc"
+     ],
+     [
+      "Form",
+      "fokus, error, sukses",
+      "Kirim kosong dan benar"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-6-10": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hasil akhir adalah halaman yang cocok dengan desain di 360, 768, dan 1440, semua state lengkap, lulus uji aksesibilitas, cepat dimuat, dan sudah dideploy ke URL pratinjau. Serah terima berisi tautan, catatan penyimpangan, dan cara menjalankan proyek, sehingga orang lain bisa melanjutkan.",
+   "### Praktik terbaik di industri",
+   "Tulis README singkat: cara menjalankan, struktur file, token, dan keputusan penting. Lampirkan skor Lighthouse dan tangkapan layar tiap breakpoint. Minta desainer menandatangani (approve) sebelum digabung ke produksi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Serah terima hanya berupa tautan tanpa catatan. Lupa menghapus file overlay atau console.log. Tidak memberi tahu penyimpangan yang disengaja sehingga dianggap bug.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa isi serah terima yang baik setelah slicing?\"</b> Jawab: URL pratinjau, README cara menjalankan dan struktur, daftar penyimpangan yang disetujui, hasil QA (Lighthouse, aksesibilitas, tangkapan layar), dan daftar pekerjaan lanjutan bila ada."
+  ],
+  "cara": [
+   {
+    "t": "README serah terima",
+    "d": null,
+    "code": "# Kopi Kita - landing page\n\nPratinjau: https://kopi-kita.vercel.app\n\n## Menjalankan\nnpx serve .\n\n## Struktur\ncss/token.css    token dari Figma Variables\ncss/komponen.css .btn, .kartu, .nav\ncss/halaman.css  hero, produk, cta, footer\n\n## QA\nLighthouse HP: 98 / 100 / 100 / 100\naxe: 0 pelanggaran\n\n## Penyimpangan disetujui\n- Produk 3 kolom di 768 (Dina, 12 Des)",
+    "lang": "text"
+   },
+   {
+    "t": "Bersihkan sebelum serah terima",
+    "d": null,
+    "code": "grep -rn \"console.log\\|overlay-desain\" js css index.html",
+    "lang": "bash"
+   },
+   {
+    "t": "Tag versi serah terima",
+    "d": null,
+    "code": "git tag -a v1.0 -m \"Serah terima landing page\"\ngit push origin v1.0",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Checklist serah terima",
+    "h": [
+     "Item",
+     "Bukti"
+    ],
+    "r": [
+     [
+      "Kemiripan desain",
+      "Tangkapan 360/768/1440"
+     ],
+     [
+      "Aksesibilitas",
+      "Laporan axe"
+     ],
+     [
+      "Performa",
+      "Lighthouse ≥ 90"
+     ],
+     [
+      "Dokumentasi",
+      "README"
+     ],
+     [
+      "Persetujuan",
+      "Komentar approve desainer"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Gaya editorial meniru majalah: huruf serif besar untuk judul, banyak ruang kosong, foto lebar, dan grid asimetris. CTA WhatsApp memakai tautan <code>https://wa.me/62...?text=...</code> yang membuka aplikasi WhatsApp dengan pesan terisi. Teks pesan harus di-encode dengan <code>encodeURIComponent</code> agar spasi dan simbol aman.",
+   "### Praktik terbaik di industri",
+   "Batasi dua keluarga font. Pakai skala huruf yang tegas (misalnya 16, 20, 32, 56). Foto produk batik ditampilkan besar dengan alt yang menyebut motif. Tombol WhatsApp menyebut tujuannya (\"Tanya stok via WhatsApp\") dan nomor diformat internasional tanpa 0 di depan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nomor WhatsApp ditulis <code>0812...</code> sehingga tautan gagal; ganti dengan <code>62812...</code>. Judul serif terlalu besar meluber di HP; pakai <code>clamp</code>. Foto motif berat karena tidak dikompres.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menerjemahkan gaya visual seperti editorial ke CSS?\"</b> Jawab: dengan token tipografi (font, skala, jarak baris), grid yang memberi ruang kosong, dan aturan pemakaian gambar. Gaya disimpan di token agar bisa diganti tanpa mengubah struktur."
+  ],
+  "cara": [
+   {
+    "t": "Tipografi editorial",
+    "d": null,
+    "code": ":root {\n  --font-judul: \"Playfair Display\", Georgia, serif;\n  --font-badan: \"Source Sans 3\", system-ui, sans-serif;\n}\nh1, h2 { font-family: var(--font-judul); font-weight: 600; letter-spacing: -0.01em; }\nh1 { font-size: clamp(36px, 6vw, 72px); line-height: 1.05; }\n.lead { font-size: 20px; max-width: 52ch; }",
+    "lang": "css"
+   },
+   {
+    "t": "Grid asimetris untuk produk unggulan",
+    "d": null,
+    "code": "@media (min-width: 1024px) {\n  .unggulan {\n    display: grid;\n    grid-template-columns: 2fr 1fr;\n    grid-template-rows: auto auto;\n    gap: var(--ruang-4);\n  }\n  .unggulan .besar { grid-row: span 2; }\n}",
+    "lang": "css"
+   },
+   {
+    "t": "Tautan WhatsApp dengan pesan",
+    "d": null,
+    "code": "const nomor = '6281234567890';\nconst pesan = 'Halo, saya mau tanya stok batik Parang ukuran L';\ndocument.querySelector('.cta-wa').href =\n  `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`;",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Skala huruf editorial",
+    "h": [
+     "Peran",
+     "HP",
+     "Desktop"
+    ],
+    "r": [
+     [
+      "h1",
+      "36",
+      "72"
+     ],
+     [
+      "h2",
+      "28",
+      "40"
+     ],
+     [
+      "Lead",
+      "18",
+      "20"
+     ],
+     [
+      "Isi",
+      "16",
+      "16"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kalkulator patungan membaca input total tagihan, pajak, tip, dan jumlah orang, lalu menghitung bagian tiap orang. Perhitungan dilakukan setiap kali input berubah (event <code>input</code>). Hasil diumumkan ke pembaca layar lewat <code>&lt;output&gt;</code> atau <code>aria-live</code>. Pembulatan rupiah dilakukan di akhir, dan selisih pembulatan dibebankan ke satu orang agar total tetap pas.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>inputmode=\"numeric\"</code> agar HP menampilkan keyboard angka. Format angka dengan <code>Intl.NumberFormat('id-ID')</code>. Tolak jumlah orang 0. Tampilkan rincian (subtotal, pajak, tip) agar pengguna percaya hasilnya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pembagian 100.000 / 3 menghasilkan 33.333,33 dan totalnya tidak kembali 100.000; tangani sisa. Input berisi titik ribuan dibaca NaN; bersihkan dulu. Hasil tidak terbaca pembaca layar.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menangani sisa pembulatan saat membagi uang?\"</b> Jawab: hitung bagian dasar dengan pembulatan ke bawah, lalu bagikan sisanya satu per satu ke beberapa orang pertama, sehingga jumlah semua bagian sama persis dengan total."
+  ],
+  "cara": [
+   {
+    "t": "Hitung bagian dengan sisa yang adil",
+    "d": null,
+    "code": "function bagi(total, orang) {\n  const dasar = Math.floor(total / orang);\n  const sisa = total - dasar * orang;\n  return Array.from({ length: orang }, (_, i) => dasar + (i < sisa ? 1 : 0));\n}\n\nconst rp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });\nconsole.log(bagi(100000, 3).map((n) => rp.format(n)));\n// [ 'Rp 33.334', 'Rp 33.333', 'Rp 33.333' ]",
+    "lang": "js"
+   },
+   {
+    "t": "Form angka yang ramah HP",
+    "d": null,
+    "code": "<form class=\"patungan\">\n  <label for=\"total\">Total tagihan</label>\n  <input id=\"total\" inputmode=\"numeric\" autocomplete=\"off\">\n  <label for=\"orang\">Jumlah orang</label>\n  <input id=\"orang\" type=\"number\" min=\"1\" value=\"2\">\n  <output for=\"total orang\" aria-live=\"polite\" class=\"hasil\"></output>\n</form>",
+    "lang": "html"
+   },
+   {
+    "t": "Membersihkan input rupiah",
+    "d": null,
+    "code": "const angka = (teks) => Number(String(teks).replace(/[^\\d]/g, '')) || 0;\nconsole.log(angka('Rp 150.000')); // 150000",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rincian yang ditampilkan",
+    "h": [
+     "Baris",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Subtotal",
+      "Rp 300.000"
+     ],
+     [
+      "Pajak 10%",
+      "Rp 30.000"
+     ],
+     [
+      "Tip 5%",
+      "Rp 15.000"
+     ],
+     [
+      "Total",
+      "Rp 345.000"
+     ],
+     [
+      "Per orang (4)",
+      "Rp 86.250"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dashboard cuaca mengambil data dari API dengan <code>fetch</code>. Selama menunggu, tampil skeleton; jika gagal, tampil pesan error dan tombol coba lagi; jika offline (<code>navigator.onLine</code> false atau event <code>offline</code>), tampil data terakhir dari <code>localStorage</code> beserta waktunya. Setiap kondisi adalah state yang dirancang, bukan kejadian kebetulan.",
+   "### Praktik terbaik di industri",
+   "Rancang empat state sejak awal: memuat, berhasil, error, offline. Skeleton meniru bentuk isi agar layout tidak melompat. Pesan error menjelaskan apa yang terjadi dan apa yang bisa dilakukan. Simpan waktu data terakhir dan tampilkan dengan jujur.",
+   "### Kesalahan umum dan cara men-debug",
+   "Layar putih saat API lambat karena tidak ada state memuat. Error ditelan <code>catch</code> kosong. Data offline ditampilkan seolah terbaru. Skeleton berkedip terus untuk pengguna yang mengurangi gerak.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"State apa yang wajib ada di layar yang memuat data dari server?\"</b> Jawab: memuat, berhasil, kosong, error, dan bila relevan offline. Setiap state punya tampilan dan aksi yang jelas, misalnya coba lagi."
+  ],
+  "cara": [
+   {
+    "t": "Ambil data dengan semua state",
+    "d": null,
+    "code": "async function muat() {\n  tampil('memuat');\n  try {\n    const res = await fetch('/api/cuaca?kota=Medan');\n    if (!res.ok) throw new Error(res.status);\n    const data = await res.json();\n    localStorage.setItem('cuaca', JSON.stringify({ data, waktu: Date.now() }));\n    tampil('berhasil', data);\n  } catch {\n    const simpan = JSON.parse(localStorage.getItem('cuaca') || 'null');\n    simpan ? tampil('offline', simpan.data, simpan.waktu) : tampil('error');\n  }\n}\nwindow.addEventListener('online', muat);",
+    "lang": "js"
+   },
+   {
+    "t": "Skeleton yang menghormati gerak",
+    "d": null,
+    "code": ".skeleton {\n  border-radius: 8px;\n  background: linear-gradient(90deg, #EEE 25%, #F5F5F5 50%, #EEE 75%);\n  background-size: 200% 100%;\n  animation: kilau 1.2s infinite;\n}\n@keyframes kilau { to { background-position: -200% 0; } }\n@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }",
+    "lang": "css"
+   },
+   {
+    "t": "Pesan error yang membantu",
+    "d": null,
+    "code": "<div class=\"error\" role=\"alert\">\n  <p>Data cuaca gagal dimuat. Periksa koneksi lalu coba lagi.</p>\n  <button class=\"btn btn-garis\" type=\"button\" onclick=\"muat()\">Coba lagi</button>\n</div>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Empat state dashboard",
+    "h": [
+     "State",
+     "Tampilan",
+     "Aksi"
+    ],
+    "r": [
+     [
+      "Memuat",
+      "Skeleton kartu",
+      "-"
+     ],
+     [
+      "Berhasil",
+      "Suhu, ikon, 5 hari",
+      "Ganti kota"
+     ],
+     [
+      "Error",
+      "Pesan + ikon",
+      "Coba lagi"
+     ],
+     [
+      "Offline",
+      "Data lama + \"3 jam lalu\"",
+      "Otomatis muat saat online"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kanban board menyusun kartu dalam kolom (Akan, Dikerjakan, Selesai). Drag and drop dengan mouse saja tidak cukup; pengguna keyboard harus bisa memindah kartu. Polanya: fokus kartu, tekan Spasi untuk mengangkat, panah kiri/kanan untuk pindah kolom, Spasi lagi untuk meletakkan. Setiap perpindahan diumumkan lewat <code>aria-live</code>.",
+   "### Praktik terbaik di industri",
+   "Kolom adalah <code>&lt;section&gt;</code> berjudul dengan <code>&lt;ul&gt;</code>, kartu adalah <code>&lt;li&gt;</code> dengan <code>tabindex=\"0\"</code>. Sediakan juga menu \"Pindah ke...\" sebagai alternatif. Simpan urutan di <code>localStorage</code>. Jelaskan pintasan keyboard di halaman.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hanya mendukung drag mouse sehingga gagal di keyboard dan sulit di layar sentuh. Fokus hilang setelah kartu dipindah; kembalikan fokus ke kartu itu. Perubahan tidak diumumkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat drag and drop yang aksesibel?\"</b> Jawab: sediakan cara non-drag: tombol atau pintasan keyboard untuk memindah, umumkan perubahan dengan aria-live, jaga fokus pada item yang dipindah, dan jelaskan cara pakainya."
+  ],
+  "cara": [
+   {
+    "t": "Struktur kolom dan kartu",
+    "d": null,
+    "code": "<p id=\"petunjuk\">Fokus kartu, Spasi untuk angkat, panah untuk pindah kolom, Spasi untuk letakkan.</p>\n<div class=\"papan\">\n  <section aria-labelledby=\"k1\"><h2 id=\"k1\">Akan</h2>\n    <ul><li tabindex=\"0\" aria-describedby=\"petunjuk\">Desain logo</li></ul>\n  </section>\n  <section aria-labelledby=\"k2\"><h2 id=\"k2\">Dikerjakan</h2><ul></ul></section>\n  <section aria-labelledby=\"k3\"><h2 id=\"k3\">Selesai</h2><ul></ul></section>\n</div>\n<p class=\"sr-only\" aria-live=\"assertive\" id=\"umum\"></p>",
+    "lang": "html"
+   },
+   {
+    "t": "Pindah kartu dengan keyboard",
+    "d": null,
+    "code": "const kolom = [...document.querySelectorAll('.papan ul')];\nlet diangkat = null;\n\ndocument.querySelector('.papan').addEventListener('keydown', (e) => {\n  const kartu = e.target.closest('li');\n  if (!kartu) return;\n  if (e.key === ' ') {\n    e.preventDefault();\n    diangkat = diangkat ? null : kartu;\n    umumkan(diangkat ? `${kartu.textContent} diangkat` : `${kartu.textContent} diletakkan`);\n  }\n  if (diangkat && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {\n    const i = kolom.indexOf(kartu.parentElement) + (e.key === 'ArrowRight' ? 1 : -1);\n    if (kolom[i]) {\n      kolom[i].append(kartu);\n      kartu.focus();\n      umumkan(`Pindah ke ${kolom[i].previousElementSibling.textContent}`);\n    }\n  }\n});\nconst umumkan = (t) => (document.getElementById('umum').textContent = t);",
+    "lang": "js"
+   },
+   {
+    "t": "Papan tiga kolom yang bisa digeser di HP",
+    "d": null,
+    "code": ".papan {\n  display: grid;\n  grid-auto-flow: column;\n  grid-auto-columns: minmax(280px, 1fr);\n  gap: var(--ruang-3);\n  overflow-x: auto;\n  scroll-snap-type: x mandatory;\n}\n.papan section { scroll-snap-align: start; }\n.papan li:focus-visible { outline: 3px solid #F59E0B; }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pintasan keyboard",
+    "h": [
+     "Tombol",
+     "Aksi"
+    ],
+    "r": [
+     [
+      "Tab",
+      "Pindah antar kartu"
+     ],
+     [
+      "Spasi",
+      "Angkat / letakkan"
+     ],
+     [
+      "← →",
+      "Pindah kolom saat diangkat"
+     ],
+     [
+      "Esc",
+      "Batalkan angkat"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Form multi-langkah di web memecah formulir menjadi beberapa <code>&lt;fieldset&gt;</code>, hanya satu yang tampil. Validasi bawaan browser (<code>required</code>, <code>pattern</code>, <code>type</code>) dicek dengan <code>form.reportValidity()</code> atau per field dengan <code>checkValidity()</code> sebelum pindah langkah. Data disimpan di <code>sessionStorage</code> agar tidak hilang saat halaman dimuat ulang.",
+   "### Praktik terbaik di industri",
+   "Tampilkan \"Langkah 2 dari 3\" sebagai teks dan pindahkan fokus ke judul langkah baru. Pesan error ditulis di bawah field dan dihubungkan dengan <code>aria-describedby</code>. Tombol kembali tidak menghapus isi. Langkah terakhir menampilkan ringkasan sebelum kirim.",
+   "### Kesalahan umum dan cara men-debug",
+   "Fokus tetap di tombol Lanjut setelah pindah langkah sehingga pembaca layar tidak tahu ada isi baru. Field yang disembunyikan masih <code>required</code> sehingga form tidak bisa dikirim. Data hilang saat menekan kembali di browser.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana memindah fokus dengan benar di form multi-langkah?\"</b> Jawab: setelah pindah langkah, fokus dipindah ke judul langkah baru (dengan tabindex -1) sehingga pembaca layar mengumumkannya dan pengguna keyboard mulai dari atas langkah itu."
+  ],
+  "cara": [
+   {
+    "t": "Fieldset per langkah",
+    "d": null,
+    "code": "<form id=\"daftar\" novalidate>\n  <fieldset data-langkah=\"1\">\n    <legend tabindex=\"-1\">Langkah 1 dari 3: Data diri</legend>\n    <label for=\"nama\">Nama lengkap</label>\n    <input id=\"nama\" name=\"nama\" required autocomplete=\"name\">\n    <label for=\"hp\">Nomor HP</label>\n    <input id=\"hp\" name=\"hp\" required inputmode=\"tel\" pattern=\"08\\d{8,11}\" aria-describedby=\"hp-err\">\n    <p id=\"hp-err\" class=\"err\"></p>\n  </fieldset>\n  <fieldset data-langkah=\"2\" hidden>...</fieldset>\n  <button type=\"button\" class=\"lanjut\">Lanjut</button>\n</form>",
+    "lang": "html"
+   },
+   {
+    "t": "Validasi lalu pindah langkah",
+    "d": null,
+    "code": "function lanjut(sekarang) {\n  const fs = document.querySelector(`[data-langkah=\"${sekarang}\"]`);\n  const field = [...fs.querySelectorAll('input')];\n  const valid = field.every((f) => f.checkValidity());\n  if (!valid) {\n    field.find((f) => !f.checkValidity()).focus();\n    return;\n  }\n  fs.hidden = true;\n  const baru = document.querySelector(`[data-langkah=\"${sekarang + 1}\"]`);\n  baru.hidden = false;\n  baru.querySelector('legend').focus();\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Simpan draf otomatis",
+    "d": null,
+    "code": "const form = document.getElementById('daftar');\nform.addEventListener('input', () => {\n  sessionStorage.setItem('draf', JSON.stringify(Object.fromEntries(new FormData(form))));\n});",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Validasi bawaan HTML",
+    "h": [
+     "Atribut",
+     "Memeriksa"
+    ],
+    "r": [
+     [
+      "required",
+      "Tidak kosong"
+     ],
+     [
+      "type=\"email\"",
+      "Format email"
+     ],
+     [
+      "pattern",
+      "Pola regex"
+     ],
+     [
+      "min / max",
+      "Batas angka atau tanggal"
+     ],
+     [
+      "minlength",
+      "Panjang minimal"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Pencarian instan memfilter katalog perpustakaan saat pengguna mengetik. Input dibungkus debounce (menunggu 250 ms setelah ketikan terakhir) supaya tidak memanggil server di setiap huruf. Permintaan lama dibatalkan dengan <code>AbortController</code> agar hasil yang terlambat tidak menimpa hasil baru. Jumlah hasil diumumkan dengan <code>aria-live</code>.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>&lt;input type=\"search\"&gt;</code> dengan label. Sorot kata yang cocok dengan <code>&lt;mark&gt;</code>. Sinkronkan kueri ke URL (<code>?q=</code>) agar bisa dibagikan dan tombol kembali bekerja. Tampilkan state kosong dengan saran.",
+   "### Kesalahan umum dan cara men-debug",
+   "Hasil berkedip dan salah urutan karena respons lama datang belakangan. Pembaca layar diam saat hasil berubah. Menyorot dengan <code>innerHTML</code> tanpa meng-escape judul sehingga rawan XSS.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana mencegah respons lama menimpa hasil pencarian terbaru?\"</b> Jawab: batalkan permintaan sebelumnya dengan AbortController setiap ada kueri baru, atau simpan penanda kueri terakhir dan abaikan respons yang bukan untuk kueri itu."
+  ],
+  "cara": [
+   {
+    "t": "Debounce dan batalkan permintaan lama",
+    "d": null,
+    "code": "let timer;\nlet pengendali;\n\ndocument.getElementById('cari').addEventListener('input', (e) => {\n  clearTimeout(timer);\n  timer = setTimeout(async () => {\n    pengendali?.abort();\n    pengendali = new AbortController();\n    const q = e.target.value.trim();\n    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);\n    try {\n      const res = await fetch(`/api/buku?q=${encodeURIComponent(q)}`, { signal: pengendali.signal });\n      tampilkan(await res.json(), q);\n    } catch (err) {\n      if (err.name !== 'AbortError') throw err;\n    }\n  }, 250);\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Sorot kata tanpa XSS",
+    "d": null,
+    "code": "function sorot(teks, q) {\n  const li = document.createElement('li');\n  const i = teks.toLowerCase().indexOf(q.toLowerCase());\n  if (i < 0 || !q) { li.textContent = teks; return li; }\n  const mark = document.createElement('mark');\n  mark.textContent = teks.slice(i, i + q.length);\n  li.append(teks.slice(0, i), mark, teks.slice(i + q.length));\n  return li;\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Kotak cari dan pengumuman hasil",
+    "d": null,
+    "code": "<label for=\"cari\">Cari judul atau penulis</label>\n<input id=\"cari\" type=\"search\" autocomplete=\"off\">\n<p aria-live=\"polite\" class=\"jumlah\">12 buku ditemukan</p>\n<ul class=\"hasil\"></ul>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Teknik pencarian instan",
+    "h": [
+     "Teknik",
+     "Masalah yang dicegah"
+    ],
+    "r": [
+     [
+      "Debounce 250 ms",
+      "Banjir permintaan"
+     ],
+     [
+      "AbortController",
+      "Hasil lama menimpa baru"
+     ],
+     [
+      "?q= di URL",
+      "Tidak bisa dibagikan"
+     ],
+     [
+      "aria-live",
+      "Pembaca layar tidak tahu hasil"
+     ],
+     [
+      "textContent",
+      "XSS dari data"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-7": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Storefront menampilkan katalog, keranjang, dan checkout. Keranjang disimpan di <code>localStorage</code> agar tidak hilang. Saat bayar dengan QRIS, server membuat transaksi di payment gateway dan mengembalikan gambar atau string QR; halaman menampilkannya dan menunggu status pembayaran (polling setiap beberapa detik atau webhook ke server lalu push ke halaman). Harga dan total dihitung ulang di server, bukan dipercaya dari browser.",
+   "### Praktik terbaik di industri",
+   "Total, ongkir, dan batas waktu bayar terlihat jelas. Tampilkan QR cukup besar (minimal 240 px) dengan kontras tinggi dan nominal di bawahnya. Hentikan polling saat lunas atau kedaluwarsa. Jangan pernah menaruh kunci rahasia payment gateway di JavaScript browser.",
+   "### Kesalahan umum dan cara men-debug",
+   "Total dari browser dikirim ke server dan dipercaya, sehingga bisa dimanipulasi. Polling tidak berhenti dan membebani server. Pengguna menekan bayar dua kali dan membuat dua transaksi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa harga tidak boleh dihitung hanya di browser?\"</b> Jawab: karena semua yang ada di browser bisa diubah pengguna. Server harus menghitung ulang total dari id produk dan jumlah, lalu membuat transaksi pembayaran dengan nominal dari server."
+  ],
+  "cara": [
+   {
+    "t": "Keranjang di localStorage",
+    "d": null,
+    "code": "const keranjang = JSON.parse(localStorage.getItem('keranjang') || '[]');\n\nfunction tambah(id, jumlah = 1) {\n  const item = keranjang.find((x) => x.id === id);\n  item ? (item.jumlah += jumlah) : keranjang.push({ id, jumlah });\n  localStorage.setItem('keranjang', JSON.stringify(keranjang));\n}\n// yang dikirim ke server hanya id dan jumlah, bukan harga",
+    "lang": "js"
+   },
+   {
+    "t": "Tunggu status pembayaran QRIS",
+    "d": null,
+    "code": "async function tungguBayar(idPesanan) {\n  const batas = Date.now() + 15 * 60 * 1000;\n  while (Date.now() < batas) {\n    const res = await fetch(`/api/pesanan/${idPesanan}/status`);\n    const { status } = await res.json();\n    if (status === 'lunas') return tampilSukses();\n    if (status === 'gagal') return tampilGagal();\n    await new Promise((r) => setTimeout(r, 4000));\n  }\n  tampilKedaluwarsa();\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Tampilan QR yang mudah dipindai",
+    "d": null,
+    "code": ".qris {\n  display: grid;\n  justify-items: center;\n  gap: var(--ruang-2);\n  padding: var(--ruang-4);\n  background: #fff;\n  border-radius: var(--radius-md);\n}\n.qris img { width: min(280px, 80vw); height: auto; image-rendering: pixelated; }\n.qris .nominal { font-size: 24px; font-weight: 700; }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tanggung jawab browser dan server",
+    "h": [
+     "Hal",
+     "Browser",
+     "Server"
+    ],
+    "r": [
+     [
+      "Isi keranjang",
+      "Simpan id + jumlah",
+      "Validasi stok"
+     ],
+     [
+      "Harga dan total",
+      "Tampilkan",
+      "Hitung ulang"
+     ],
+     [
+      "Transaksi QRIS",
+      "Tampilkan QR",
+      "Buat di gateway"
+     ],
+     [
+      "Kunci API",
+      "Tidak pernah",
+      "Disimpan aman"
+     ],
+     [
+      "Status bayar",
+      "Polling / tampil",
+      "Terima webhook"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-8": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dashboard real-time menerima data baru tanpa memuat ulang halaman, lewat WebSocket atau Server-Sent Events (SSE). SSE cukup untuk data satu arah dari server ke browser dan otomatis tersambung ulang. Setiap pesan baru memperbarui kartu angka dan grafik. Agar ringan, perubahan dikumpulkan lalu digambar sekali per frame dengan <code>requestAnimationFrame</code>.",
+   "### Praktik terbaik di industri",
+   "Tampilkan status koneksi (tersambung, menyambung ulang). Angka besar memakai <code>tabular-nums</code> agar tidak bergoyang saat berubah. Jangan mengumumkan setiap perubahan ke pembaca layar; sediakan ringkasan berkala atau tombol segarkan. Batasi titik grafik (misalnya 60 terakhir).",
+   "### Kesalahan umum dan cara men-debug",
+   "Halaman makin lambat karena data grafik terus bertambah tanpa batas. Koneksi putus diam-diam dan angka berhenti tanpa pemberitahuan. Setiap pesan memicu render ulang seluruh halaman.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memilih SSE dan kapan WebSocket?\"</b> Jawab: SSE untuk aliran data satu arah dari server ke browser, lebih sederhana dan otomatis tersambung ulang lewat HTTP biasa. WebSocket untuk komunikasi dua arah yang sering, seperti chat atau kolaborasi."
+  ],
+  "cara": [
+   {
+    "t": "Menerima data dengan SSE",
+    "d": null,
+    "code": "const sumber = new EventSource('/api/stream/pesanan');\nconst status = document.querySelector('.status-koneksi');\nlet antre = null;\n\nsumber.onopen = () => (status.textContent = 'Tersambung');\nsumber.onerror = () => (status.textContent = 'Menyambung ulang...');\nsumber.onmessage = (e) => {\n  antre = JSON.parse(e.data);\n  requestAnimationFrame(() => {\n    if (!antre) return;\n    perbarui(antre);\n    antre = null;\n  });\n};",
+    "lang": "js"
+   },
+   {
+    "t": "Batasi titik grafik",
+    "d": null,
+    "code": "const titik = [];\nfunction tambahTitik(nilai) {\n  titik.push(nilai);\n  if (titik.length > 60) titik.shift();\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Kartu angka yang stabil",
+    "d": null,
+    "code": ".kpi {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: var(--ruang-3);\n}\n.kpi .angka {\n  font-size: 32px;\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n}\n.status-koneksi::before { content: \"● \"; color: #16A34A; }",
+    "lang": "css"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan teknologi real-time",
+    "h": [
+     "Teknologi",
+     "Arah",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Polling",
+      "Browser bertanya",
+      "Data jarang berubah"
+     ],
+     [
+      "SSE",
+      "Server ke browser",
+      "Dashboard, notifikasi"
+     ],
+     [
+      "WebSocket",
+      "Dua arah",
+      "Chat, kolaborasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-9": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Asisten belajar dengan RAG (retrieval-augmented generation) mencari potongan materi yang relevan dari basis dokumen, lalu mengirim potongan itu bersama pertanyaan ke model bahasa di server. Jawaban dikirim bertahap (streaming) dan disertai daftar sumber. Antarmuka menampilkan jawaban yang tumbuh perlahan dan tautan ke potongan sumber.",
+   "### Praktik terbaik di industri",
+   "Selalu tampilkan sumber yang bisa diklik di bawah jawaban. Beri label bahwa jawaban dibuat AI dan bisa keliru. Sediakan tombol hentikan saat jawaban sedang ditulis. Jaga gulir: otomatis ke bawah hanya jika pengguna sudah di bawah. Kunci API model hanya di server.",
+   "### Kesalahan umum dan cara men-debug",
+   "Jawaban tanpa sumber sehingga pengguna tidak bisa memeriksa. Teks streaming dimasukkan dengan <code>innerHTML</code> sehingga rawan XSS. Pembaca layar membacakan setiap token; umumkan saat jawaban selesai saja.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu RAG dan kenapa dipakai?\"</b> Jawab: RAG mengambil dokumen yang relevan lalu memberikannya ke model sebagai konteks, sehingga jawaban berdasarkan sumber yang benar, bisa dikutip, dan selalu terbaru tanpa melatih ulang model."
+  ],
+  "cara": [
+   {
+    "t": "Membaca jawaban streaming",
+    "d": null,
+    "code": "async function tanya(q, wadah) {\n  const kendali = new AbortController();\n  document.querySelector('.stop').onclick = () => kendali.abort();\n  const res = await fetch('/api/tanya', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ q }),\n    signal: kendali.signal,\n  });\n  const pembaca = res.body.pipeThrough(new TextDecoderStream()).getReader();\n  for (;;) {\n    const { value, done } = await pembaca.read();\n    if (done) break;\n    wadah.textContent += value; // textContent, bukan innerHTML\n  }\n  document.getElementById('umum').textContent = 'Jawaban selesai';\n}",
+    "lang": "js"
+   },
+   {
+    "t": "Jawaban dengan sumber",
+    "d": null,
+    "code": "<article class=\"jawaban\">\n  <p class=\"label-ai\">Dibuat AI, periksa sumbernya</p>\n  <div class=\"isi\" aria-busy=\"true\"></div>\n  <h3>Sumber</h3>\n  <ol class=\"sumber\">\n    <li><a href=\"/materi/css/flexbox#gap\">CSS Flexbox: properti gap</a></li>\n  </ol>\n  <button class=\"btn btn-garis stop\" type=\"button\">Hentikan</button>\n</article>\n<p id=\"umum\" class=\"sr-only\" aria-live=\"polite\"></p>",
+    "lang": "html"
+   },
+   {
+    "t": "Gulir otomatis yang sopan",
+    "d": null,
+    "code": "function gulirJikaDiBawah(el) {\n  const diBawah = el.scrollHeight - el.scrollTop - el.clientHeight < 40;\n  if (diBawah) el.scrollTop = el.scrollHeight;\n}",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alur RAG",
+    "h": [
+     "Tahap",
+     "Di mana",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "Pecah dokumen",
+      "Server (sekali)",
+      "Potongan + embedding"
+     ],
+     [
+      "Cari potongan",
+      "Server",
+      "3 - 5 potongan relevan"
+     ],
+     [
+      "Tanya model",
+      "Server",
+      "Jawaban + id sumber"
+     ],
+     [
+      "Tampilkan",
+      "Browser",
+      "Teks streaming + tautan sumber"
+     ]
+    ]
+   }
+  ]
+ },
+ "slw-7-10": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "PWA (progressive web app) offline-first menyimpan aset di cache lewat service worker dan data di IndexedDB. Saat offline, transaksi kas baru disimpan lokal dengan status \"belum terkirim\". Saat online kembali, antrean dikirim ke server (sinkronisasi). Manifest membuat aplikasi bisa dipasang di layar utama HP seperti aplikasi biasa.",
+   "### Praktik terbaik di industri",
+   "Tampilkan status sinkron per transaksi dan jumlah antrean. Beri id unik dari perangkat (misalnya <code>crypto.randomUUID()</code>) agar server tidak mencatat dua kali. Uji dengan DevTools mode Offline. Ikon manifest lengkap (192 dan 512 px) dan warna tema sesuai merek.",
+   "### Kesalahan umum dan cara men-debug",
+   "Service worker lama terus dipakai sehingga perubahan tidak muncul; kelola versi cache. Data ganda karena antrean dikirim dua kali tanpa id unik. Pengguna mengira data sudah tersimpan di server padahal masih lokal.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana mencegah data ganda saat sinkronisasi offline?\"</b> Jawab: setiap catatan diberi id unik dari perangkat, server memakai id itu sebagai kunci sehingga pengiriman ulang tidak membuat catatan baru (idempoten), dan antrean hanya dihapus setelah server mengonfirmasi."
+  ],
+  "cara": [
+   {
+    "t": "Manifest aplikasi",
+    "d": null,
+    "code": "{\n  \"name\": \"Kas Koperasi Desa\",\n  \"short_name\": \"Kas Desa\",\n  \"start_url\": \"/\",\n  \"display\": \"standalone\",\n  \"theme_color\": \"#166534\",\n  \"background_color\": \"#F0FDF4\",\n  \"icons\": [\n    { \"src\": \"/ikon-192.png\", \"sizes\": \"192x192\", \"type\": \"image/png\" },\n    { \"src\": \"/ikon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\" }\n  ]\n}",
+    "lang": "json"
+   },
+   {
+    "t": "Service worker: cache aset",
+    "d": null,
+    "code": "const VERSI = 'kas-v3';\nconst ASET = ['/', '/index.html', '/css/style.css', '/js/app.js'];\n\nself.addEventListener('install', (e) => {\n  e.waitUntil(caches.open(VERSI).then((c) => c.addAll(ASET)));\n});\nself.addEventListener('activate', (e) => {\n  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== VERSI).map((n) => caches.delete(n)))));\n});\nself.addEventListener('fetch', (e) => {\n  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));\n});",
+    "lang": "js"
+   },
+   {
+    "t": "Kirim antrean saat online",
+    "d": null,
+    "code": "async function sinkron(antrean) {\n  for (const t of antrean.filter((x) => !x.terkirim)) {\n    const res = await fetch('/api/kas', {\n      method: 'PUT', // idempoten: id dari perangkat\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(t),\n    });\n    if (res.ok) t.terkirim = true;\n  }\n}\nwindow.addEventListener('online', () => sinkron(muatAntrean()));\n// transaksi baru: { id: crypto.randomUUID(), jumlah, jenis, waktu, terkirim: false }",
+    "lang": "js"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Penyimpanan di PWA",
+    "h": [
+     "Data",
+     "Disimpan di",
+     "Alasan"
+    ],
+    "r": [
+     [
+      "HTML, CSS, JS",
+      "Cache (service worker)",
+      "Buka saat offline"
+     ],
+     [
+      "Transaksi kas",
+      "IndexedDB",
+      "Banyak data terstruktur"
+     ],
+     [
+      "Pengaturan kecil",
+      "localStorage",
+      "Sederhana"
+     ],
+     [
+      "Data resmi",
+      "Server",
+      "Sumber kebenaran"
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -4,12 +4,12 @@ import "./globals.css";
 import { Header, MobileNav, Footer } from "@/components/Chrome";
 import { Toaster } from "@/components/Toaster";
 import { AutoOffline, SwRegister } from "@/components/Offline";
-import { SITE_URL } from "@/lib/data";
+import { SITE_URL, catalog } from "@/lib/data";
 
 const sans = Jost({ subsets: ["latin"], variable: "--f-sans", display: "swap", weight: ["400", "600", "700", "800"] });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap", weight: ["400", "600"], preload: false });
 
-const DESC = "Akademi coding, data, dan desain berbahasa Indonesia: 39 jalur belajar dari dasar sampai siap kerja, studi kasus industri, proyek portofolio, Python dan SQL langsung di browser.";
+const DESC = `Akademi coding, data, dan desain berbahasa Indonesia: ${catalog().tracks.length} jalur belajar dari dasar sampai siap kerja, studi kasus industri, proyek portofolio, Python dan SQL langsung di browser.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

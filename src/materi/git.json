@@ -1249,5 +1249,64 @@
     ]
    }
   ]
+ },
+ "git-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Alur pull request memisahkan pekerjaan ke cabang: <code>main</code> selalu siap terbit, setiap fitur dikerjakan di cabangnya sendiri, lalu digabung lewat PR setelah tes otomatis di GitHub Actions lulus. Branch protection membuat aturan ini dipaksa oleh GitHub, bukan hanya kesepakatan. Konflik merge terjadi saat dua cabang mengubah baris yang sama; Git menandai bagian itu dengan <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, dan <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, dan kamu memilih isi akhirnya sebelum commit.",
+   "### Praktik terbaik di industri",
+   "Buat cabang kecil yang berumur pendek, satu fitur per PR. Tulis pesan commit dengan Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>) agar riwayat mudah dibaca. Isi deskripsi PR dengan apa yang berubah dan cara mengujinya. Tarik perubahan terbaru dari <code>main</code> sebelum membuka PR untuk memperkecil konflik.",
+   "### Kesalahan umum dan cara men-debug",
+   "Commit langsung ke <code>main</code> sehingga tes dilewati. Commit file <code>.env</code> atau <code>node_modules</code> karena <code>.gitignore</code> dibuat belakangan. Menyelesaikan konflik dengan menghapus perubahan orang lain tanpa membaca.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu menyelesaikan konflik merge?\"</b> Jawab: menarik main terbaru ke cabangku, membuka file yang konflik, membaca kedua versi di antara penanda, memilih atau menggabungkan isinya, menghapus penanda, menjalankan tes, lalu commit dan menjelaskan keputusan di PR."
+  ],
+  "cara": [
+   {
+    "t": "Satu fitur, satu cabang, satu PR",
+    "d": null,
+    "code": "git switch -c feat/bagian-proyek\n# ... ubah index.html ...\ngit add index.html\ngit commit -m \"feat: tambah bagian proyek dengan 3 kartu\"\ngit push -u origin feat/bagian-proyek\n# buka PR di GitHub: feat/bagian-proyek -> main",
+    "lang": "bash"
+   },
+   {
+    "t": "Menyelesaikan konflik",
+    "d": null,
+    "code": "git switch feat/kontak\ngit merge main\n# CONFLICT (content): Merge conflict in index.html\n# di index.html:\n# <<<<<<< HEAD\n# <h2>Hubungi saya</h2>\n# =======\n# <h2>Kontak</h2>\n# >>>>>>> main\n# pilih isi akhir, hapus penanda, lalu:\ngit add index.html\ngit commit -m \"fix: selesaikan konflik judul bagian kontak\"",
+    "lang": "bash"
+   },
+   {
+    "t": "Tes otomatis untuk PR",
+    "d": null,
+    "code": "# .github/workflows/cek.yml\nname: cek\non: pull_request\njobs:\n  html:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npx --yes html-validate \"*.html\"",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pengaturan repositori",
+    "h": [
+     "Pengaturan",
+     "Tujuan"
+    ],
+    "r": [
+     [
+      "Branch protection main",
+      "Wajib PR, tidak bisa push langsung"
+     ],
+     [
+      "Status check wajib",
+      "Tes harus lulus sebelum merge"
+     ],
+     [
+      "GitHub Pages dari main",
+      "Situs selalu versi yang sudah dicek"
+     ],
+     [
+      ".gitignore sejak commit pertama",
+      "Rahasia dan dependensi tidak ikut"
+     ]
+    ]
+   }
+  ]
  }
 }

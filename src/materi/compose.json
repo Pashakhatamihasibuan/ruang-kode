@@ -1,0 +1,1453 @@
+{
+ "compose-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Plugin kompiler Compose mengubah setiap fungsi <code>@Composable</code> sehingga menerima parameter tersembunyi bernama <code>Composer</code>. Saat pertama dijalankan, Compose mencatat pohon tampilan (<i>slot table</i>). Ketika data berubah, Compose menjalankan ulang hanya fungsi yang membaca data itu (<i>recomposition</i>), membandingkan hasilnya, lalu menggambar ulang bagian yang berubah saja.",
+   "Karena fungsi composable bisa dipanggil berkali-kali dan dalam urutan apa pun, fungsi itu harus cepat dan tidak boleh punya efek samping seperti menulis ke database.",
+   "### Praktik terbaik di industri",
+   "Nama fungsi composable yang menampilkan UI memakai <code>PascalCase</code> seperti class (<code>KartuProduk</code>), karena ia mewakili sebuah elemen. Buat composable kecil yang menerima data lewat parameter, sehingga mudah dipakai ulang dan dipratinjau dengan <code>@Preview</code>. Sediakan beberapa preview untuk keadaan berbeda, misalnya teks panjang dan mode gelap.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil fungsi <code>@Composable</code> dari fungsi biasa (<i>@Composable invocations can only happen from the context of a @Composable function</i>). Menaruh perhitungan berat atau panggilan jaringan langsung di composable sehingga diulang setiap recomposition. Pakai <i>Layout Inspector</i> di Android Studio untuk melihat berapa kali sebuah composable digambar ulang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu UI deklaratif?\"</b> Jawab: kita menggambarkan tampilan sebagai fungsi dari state saat ini, dan framework yang memperbarui layar ketika state berubah, bukan kita yang mengubah view satu per satu seperti di XML dengan findViewById."
+  ],
+  "cara": [
+   {
+    "t": "Composable yang menerima parameter",
+    "d": null,
+    "code": "@Composable\nfun Sapaan(nama: String, jumlahPesanan: Int) {\n    Text(\"Halo, $nama!\")\n    Text(\"Kamu punya $jumlahPesanan pesanan aktif\")\n}\n\n@Preview(showBackground = true)\n@Composable\nfun SapaanPreview() {\n    Sapaan(nama = \"Rina\", jumlahPesanan = 2)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Beberapa preview untuk keadaan berbeda",
+    "d": null,
+    "code": "@Preview(name = \"Nama pendek\", showBackground = true)\n@Composable\nfun PreviewPendek() = Sapaan(\"Rina\", 0)\n\n@Preview(name = \"Nama panjang\", showBackground = true)\n@Composable\nfun PreviewPanjang() = Sapaan(\"Raden Ajeng Kartini Sosroningrat\", 12)\n\n@Preview(name = \"Huruf besar\", fontScale = 1.5f, showBackground = true)\n@Composable\nfun PreviewHurufBesar() = Sapaan(\"Budi\", 3)",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Pintu masuk dari Activity",
+    "d": null,
+    "code": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Sapaan(nama = \"Rina\", jumlahPesanan = 2)\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "XML View dibanding Compose",
+    "h": [
+     "Aspek",
+     "XML View",
+     "Jetpack Compose"
+    ],
+    "r": [
+     [
+      "Bahasa",
+      "XML + Kotlin",
+      "Kotlin saja"
+     ],
+     [
+      "Mengubah tampilan",
+      "findViewById lalu setText",
+      "Ubah state, Compose menggambar ulang"
+     ],
+     [
+      "Daftar",
+      "RecyclerView + Adapter",
+      "LazyColumn"
+     ],
+     [
+      "Pratinjau",
+      "Layout editor",
+      "@Preview"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Compose mengatur tata letak dalam satu kali jalan: induk memberi batas ukuran (<i>constraints</i>) ke anak, anak mengukur dirinya, lalu induk menempatkan anak. Karena setiap elemen hanya diukur sekali, tata letak bersarang di Compose tidak mahal seperti di sistem View lama.",
+   "Urutan <code>Modifier</code> penting karena diterapkan dari luar ke dalam. <code>padding</code> lalu <code>background</code> memberi jarak di luar warna, sedangkan <code>background</code> lalu <code>padding</code> memberi jarak di dalam warna.",
+   "### Praktik terbaik di industri",
+   "Setiap composable yang bisa dipakai ulang sebaiknya menerima parameter <code>modifier: Modifier = Modifier</code> dan meneruskannya ke elemen terluar, agar pemanggil bisa mengatur ukuran dan posisi. Pakai <code>dp</code> untuk ukuran dan <code>sp</code> untuk teks agar mengikuti pengaturan ukuran huruf pengguna. Gunakan kelipatan 4 atau 8 dp untuk jarak agar konsisten.",
+   "### Kesalahan umum dan cara men-debug",
+   "Urutan modifier terbalik sehingga area klik atau warna tidak sesuai. <code>Row</code> berisi teks panjang yang mendorong elemen lain keluar layar; beri <code>Modifier.weight(1f)</code> pada teks. Memakai <code>fillMaxSize</code> di dalam <code>Column</code> yang bisa digulir sehingga ukurannya tak terbatas.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa urutan Modifier penting?\"</b> Jawab: setiap modifier membungkus hasil modifier sebelumnya, jadi <code>padding().background()</code> dan <code>background().padding()</code> menghasilkan tampilan yang berbeda."
+  ],
+  "cara": [
+   {
+    "t": "Komponen menerima modifier dari luar",
+    "d": null,
+    "code": "@Composable\nfun KartuProduk(nama: String, harga: Int, modifier: Modifier = Modifier) {\n    Row(\n        modifier = modifier\n            .fillMaxWidth()\n            .background(Color(0xFFF5F5F5), RoundedCornerShape(12.dp))\n            .padding(16.dp),\n        verticalAlignment = Alignment.CenterVertically,\n    ) {\n        Column(Modifier.weight(1f)) {\n            Text(nama, fontSize = 18.sp, fontWeight = FontWeight.Bold)\n            Text(\"Rp $harga\", color = Color.Gray)\n        }\n        Text(\"Beli\", color = Color(0xFF6200EE))\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Urutan modifier mengubah hasil",
+    "d": null,
+    "code": "@Composable\nfun BandingUrutan() {\n    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {\n        // jarak di LUAR warna\n        Text(\"Padding dulu\", Modifier.padding(16.dp).background(Color.Yellow))\n        // jarak di DALAM warna\n        Text(\"Background dulu\", Modifier.background(Color.Yellow).padding(16.dp))\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Box untuk menumpuk: lencana di atas ikon",
+    "d": null,
+    "code": "@Composable\nfun IkonKeranjang(jumlah: Int) {\n    Box(Modifier.size(48.dp)) {\n        Icon(Icons.Default.ShoppingCart, contentDescription = \"Keranjang\",\n            modifier = Modifier.align(Alignment.Center))\n        Box(\n            Modifier\n                .align(Alignment.TopEnd)\n                .size(20.dp)\n                .background(Color.Red, CircleShape),\n            contentAlignment = Alignment.Center,\n        ) {\n            Text(\"$jumlah\", color = Color.White, fontSize = 11.sp)\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Wadah tata letak",
+    "h": [
+     "Wadah",
+     "Menyusun",
+     "Pengatur jarak dan rata"
+    ],
+    "r": [
+     [
+      "Column",
+      "Atas ke bawah",
+      "verticalArrangement, horizontalAlignment"
+     ],
+     [
+      "Row",
+      "Kiri ke kanan",
+      "horizontalArrangement, verticalAlignment"
+     ],
+     [
+      "Box",
+      "Bertumpuk",
+      "contentAlignment, Modifier.align"
+     ],
+     [
+      "Spacer",
+      "Ruang kosong",
+      "Modifier.height / width"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>mutableStateOf</code> membuat objek yang bisa diamati. Saat sebuah composable membaca <code>.value</code>, Compose mencatat bahwa composable itu bergantung pada state tersebut. Ketika nilainya berubah, hanya composable yang membacanya yang dijadwalkan untuk recomposition.",
+   "<code>remember</code> menyimpan objek di <i>slot table</i> selama composable itu masih tampil. <code>rememberSaveable</code> juga menyimpannya ke <code>Bundle</code>, sehingga nilai bertahan ketika layar diputar atau proses aplikasi dihentikan sementara oleh sistem.",
+   "### Praktik terbaik di industri",
+   "Terapkan <i>state hoisting</i>: angkat state ke pemanggil dan kirim ke bawah sebagai nilai plus callback (<code>nilai</code>, <code>onNilaiBerubah</code>). Composable tanpa state sendiri lebih mudah dipakai ulang dan diuji. Simpan state di tempat terendah yang masih bisa diakses semua pemakainya. Untuk state layar yang kompleks, pindahkan ke ViewModel.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>remember</code> sehingga nilai kembali ke awal setiap recomposition. Memakai <code>mutableListOf</code> biasa di state lalu menambah isinya; Compose tidak tahu ada perubahan. Pakai <code>mutableStateListOf</code> atau ganti list dengan list baru. Nilai hilang saat layar diputar berarti perlu <code>rememberSaveable</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu state hoisting?\"</b> Jawab: memindahkan state ke composable pemanggil, lalu mengirim nilai dan fungsi pengubahnya sebagai parameter, sehingga composable anak menjadi stateless dan mudah dipakai ulang."
+  ],
+  "cara": [
+   {
+    "t": "State hoisting: penghitung yang bisa dipakai ulang",
+    "d": null,
+    "code": "@Composable\nfun PemilihJumlah(jumlah: Int, onUbah: (Int) -> Unit) {\n    Row(verticalAlignment = Alignment.CenterVertically) {\n        Button(onClick = { if (jumlah > 0) onUbah(jumlah - 1) }) { Text(\"-\") }\n        Text(\"$jumlah\", Modifier.padding(horizontal = 16.dp), fontSize = 20.sp)\n        Button(onClick = { onUbah(jumlah + 1) }) { Text(\"+\") }\n    }\n}\n\n@Composable\nfun LayarPesanan() {\n    var kopi by rememberSaveable { mutableStateOf(0) }\n    var teh by rememberSaveable { mutableStateOf(0) }\n    Column(Modifier.padding(16.dp)) {\n        Text(\"Kopi\"); PemilihJumlah(kopi) { kopi = it }\n        Text(\"Teh\"); PemilihJumlah(teh) { teh = it }\n        Text(\"Total: ${kopi * 18000 + teh * 15000}\")\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "List sebagai state",
+    "d": null,
+    "code": "@Composable\nfun DaftarBelanja() {\n    val isi = remember { mutableStateListOf(\"Gula\", \"Kopi\") }\n    Column(Modifier.padding(16.dp)) {\n        for (barang in isi) Text(\"- $barang\")\n        Button(onClick = { isi.add(\"Barang ${isi.size + 1}\") }) {\n            Text(\"Tambah\")\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Nilai turunan tidak perlu state sendiri",
+    "d": "Hitung dari state yang ada agar tidak ada dua sumber kebenaran.",
+    "code": "@Composable\nfun FormKata() {\n    var kataSandi by remember { mutableStateOf(\"\") }\n    val kuat = kataSandi.length >= 8          // dihitung, bukan disimpan\n    Column(Modifier.padding(16.dp)) {\n        Button(onClick = { kataSandi += \"a1\" }) { Text(\"Ketik\") }\n        Text(\"Panjang: ${kataSandi.length}\")\n        Text(if (kuat) \"Kata sandi kuat\" else \"Terlalu pendek\")\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis penyimpanan state",
+    "h": [
+     "API",
+     "Bertahan saat",
+     "Hilang saat"
+    ],
+    "r": [
+     [
+      "remember",
+      "Recomposition",
+      "Layar diputar, proses mati"
+     ],
+     [
+      "rememberSaveable",
+      "Recomposition dan layar diputar",
+      "Pengguna menutup aplikasi"
+     ],
+     [
+      "ViewModel",
+      "Layar diputar",
+      "Layar ditutup permanen"
+     ],
+     [
+      "Database / DataStore",
+      "Aplikasi ditutup",
+      "Data dihapus"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>LazyColumn</code> hanya membuat dan mengukur item yang terlihat di layar ditambah sedikit cadangan. Saat digulir, item yang keluar layar dibuang dan item baru dibuat. <code>key</code> memberi identitas tetap pada setiap item, sehingga ketika daftar berubah Compose tahu item mana yang pindah, bukan menggambar ulang semuanya.",
+   "<code>TextField</code> di Compose dikendalikan state: ia menampilkan <code>value</code> yang kamu berikan dan melapor lewat <code>onValueChange</code>. Jika state tidak diperbarui, teks di layar tidak berubah.",
+   "### Praktik terbaik di industri",
+   "Selalu beri <code>key</code> yang stabil (misalnya <code>id</code> dari database) pada <code>items</code>. Gunakan <code>contentType</code> bila daftar berisi jenis item berbeda. Atur <code>KeyboardOptions</code> sesuai isi kolom (angka, email, kata sandi) dan tampilkan pesan error di bawah kolom dengan <code>isError</code> dan <code>supportingText</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh <code>LazyColumn</code> di dalam <code>Column</code> yang bisa digulir (<i>Vertically scrollable component was measured with an infinity maximum height</i>). Memakai indeks sebagai key sehingga animasi dan state item tertukar saat ada yang dihapus. TextField tidak bisa diketik karena <code>onValueChange</code> tidak memperbarui state.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa LazyColumn lebih efisien dari Column dengan scroll?\"</b> Jawab: Column membuat semua item sekaligus, sedangkan LazyColumn hanya membuat item yang terlihat, sehingga daftar ribuan item tetap ringan."
+  ],
+  "cara": [
+   {
+    "t": "Daftar dengan key, header, dan pemisah",
+    "d": null,
+    "code": "data class Produk(val id: Int, val nama: String, val harga: Int)\n\n@Composable\nfun DaftarProduk(produk: List<Produk>) {\n    LazyColumn(\n        contentPadding = PaddingValues(16.dp),\n        verticalArrangement = Arrangement.spacedBy(8.dp),\n    ) {\n        item { Text(\"Menu (${produk.size})\", fontSize = 20.sp) }\n        items(produk, key = { it.id }) { p ->\n            Row(Modifier.fillMaxWidth()) {\n                Text(p.nama, Modifier.weight(1f))\n                Text(\"Rp ${p.harga}\")\n            }\n            HorizontalDivider()\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Kolom pencarian yang menyaring daftar",
+    "d": null,
+    "code": "@Composable\nfun CariProduk(semua: List<Produk>) {\n    var kata by remember { mutableStateOf(\"\") }\n    val hasil = semua.filter { it.nama.contains(kata, ignoreCase = true) }\n    Column(Modifier.padding(16.dp)) {\n        OutlinedTextField(\n            value = kata,\n            onValueChange = { kata = it },\n            label = { Text(\"Cari menu\") },\n            singleLine = true,\n            modifier = Modifier.fillMaxWidth(),\n        )\n        LazyColumn { items(hasil, key = { it.id }) { Text(it.nama, Modifier.padding(8.dp)) } }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Validasi kolom angka",
+    "d": null,
+    "code": "@Composable\nfun KolomHarga() {\n    var teks by remember { mutableStateOf(\"\") }\n    val salah = teks.isNotEmpty() && teks.toIntOrNull() == null\n    OutlinedTextField(\n        value = teks,\n        onValueChange = { teks = it },\n        label = { Text(\"Harga\") },\n        isError = salah,\n        supportingText = { if (salah) Text(\"Masukkan angka saja\") },\n        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),\n    )\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Daftar di Compose",
+    "h": [
+     "Komponen",
+     "Arah",
+     "Kapan dipakai"
+    ],
+    "r": [
+     [
+      "Column + verticalScroll",
+      "Vertikal",
+      "Isi sedikit dan tetap"
+     ],
+     [
+      "LazyColumn",
+      "Vertikal",
+      "Daftar panjang atau dari API"
+     ],
+     [
+      "LazyRow",
+      "Horizontal",
+      "Carousel kategori"
+     ],
+     [
+      "LazyVerticalGrid",
+      "Grid",
+      "Galeri produk"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Scaffold</code> mengukur topBar dan bottomBar lebih dulu, lalu memberikan sisa ruang ke isi layar lewat parameter <code>innerPadding</code>. Itulah sebabnya isi harus memakai <code>Modifier.padding(innerPadding)</code>, agar tidak tertutup bar.",
+   "<code>NavHost</code> menyimpan <i>back stack</i>, yaitu tumpukan layar yang sudah dibuka. <code>navigate(\"detail/7\")</code> menaruh layar baru di atas tumpukan, dan tombol kembali mengambilnya dari atas. Setiap layar di back stack punya lifecycle dan penyimpanan state sendiri.",
+   "### Praktik terbaik di industri",
+   "Kirim hanya ID lewat rute navigasi, bukan objek utuh, lalu ambil datanya dari repository di layar tujuan. Jangan kirim <code>NavController</code> ke composable anak; kirim callback seperti <code>onBukaDetail: (Int) -&gt; Unit</code>, sehingga composable bisa dipratinjau dan diuji. Navigation Compose versi baru mendukung rute bertipe aman dengan <code>@Serializable</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa memakai <code>innerPadding</code> sehingga isi tertutup TopAppBar. Menekan tab bawah berkali-kali menumpuk layar yang sama; gunakan <code>launchSingleTop = true</code> dan <code>popUpTo</code>. Rute salah ketik menyebabkan <i>Navigation destination that matches request cannot be found</i>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa tidak mengirim NavController ke semua composable?\"</b> Jawab: composable menjadi terikat pada navigasi sehingga sulit dipratinjau, dipakai ulang, dan diuji. Lebih baik kirim callback dan biarkan satu tempat yang mengatur navigasi."
+  ],
+  "cara": [
+   {
+    "t": "Scaffold dengan TopAppBar, FAB, dan Snackbar",
+    "d": null,
+    "code": "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun LayarUtama(onTambah: () -> Unit) {\n    val snackbar = remember { SnackbarHostState() }\n    Scaffold(\n        topBar = { TopAppBar(title = { Text(\"Toko Kopi\") }) },\n        floatingActionButton = {\n            FloatingActionButton(onClick = onTambah) { Icon(Icons.Default.Add, \"Tambah\") }\n        },\n        snackbarHost = { SnackbarHost(snackbar) },\n    ) { innerPadding ->\n        Text(\"Isi layar\", Modifier.padding(innerPadding).padding(16.dp))\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Navigasi dengan argumen ID",
+    "d": null,
+    "code": "@Composable\nfun AplikasiToko() {\n    val nav = rememberNavController()\n    NavHost(nav, startDestination = \"daftar\") {\n        composable(\"daftar\") {\n            LayarDaftar(onBukaDetail = { id -> nav.navigate(\"detail/$id\") })\n        }\n        composable(\"detail/{id}\") { entry ->\n            val id = entry.arguments?.getString(\"id\")?.toIntOrNull() ?: 0\n            LayarDetail(id = id, onKembali = { nav.popBackStack() })\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Tab bawah tanpa menumpuk layar",
+    "d": null,
+    "code": "@Composable\nfun BarBawah(nav: NavHostController, aktif: String) {\n    NavigationBar {\n        for ((rute, label) in listOf(\"beranda\" to \"Beranda\", \"pesanan\" to \"Pesanan\", \"akun\" to \"Akun\")) {\n            NavigationBarItem(\n                selected = aktif == rute,\n                onClick = {\n                    nav.navigate(rute) {\n                        popUpTo(nav.graph.startDestinationId) { saveState = true }\n                        launchSingleTop = true\n                        restoreState = true\n                    }\n                },\n                icon = { Icon(Icons.Default.Home, label) },\n                label = { Text(label) },\n            )\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Slot Scaffold",
+    "h": [
+     "Slot",
+     "Isi umum",
+     "Komponen"
+    ],
+    "r": [
+     [
+      "topBar",
+      "Judul dan aksi",
+      "TopAppBar"
+     ],
+     [
+      "bottomBar",
+      "Tab utama",
+      "NavigationBar"
+     ],
+     [
+      "floatingActionButton",
+      "Aksi utama layar",
+      "FloatingActionButton"
+     ],
+     [
+      "snackbarHost",
+      "Pesan singkat",
+      "SnackbarHost"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "ViewModel disimpan oleh <code>ViewModelStore</code> milik Activity atau layar navigasi, sehingga tidak ikut hancur ketika layar diputar. <code>viewModelScope</code> otomatis dibatalkan saat ViewModel dibersihkan, jadi coroutine di dalamnya tidak bocor.",
+   "<code>collectAsStateWithLifecycle()</code> berhenti mengumpulkan Flow ketika aplikasi masuk latar, menghemat baterai dan jaringan. <code>collectAsState()</code> biasa tetap mengumpulkan walau layar tidak terlihat.",
+   "### Praktik terbaik di industri",
+   "Ekspos satu <code>StateFlow&lt;UiState&gt;</code> per layar, dengan <code>UiState</code> berupa data class atau sealed class. Aksi pengguna masuk lewat fungsi ViewModel (<code>onCari</code>, <code>onSegarkan</code>). ViewModel tidak boleh menyimpan referensi ke <code>Context</code> Activity atau composable. Layar tingkat atas menerima ViewModel, layar anak hanya menerima data dan callback.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat ViewModel dengan constructor langsung (<code>KursViewModel()</code>) di composable sehingga dibuat ulang setiap recomposition; pakai <code>viewModel()</code>. Mengekspos <code>MutableStateFlow</code> ke UI sehingga layar bisa mengubah state sembarangan. Memanggil API di <code>init</code> tanpa penanganan error sehingga layar tidak pernah keluar dari keadaan memuat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa ViewModel bertahan saat layar diputar?\"</b> Jawab: rotasi menghancurkan dan membuat ulang Activity, tetapi ViewModel disimpan di ViewModelStore yang dipertahankan selama perubahan konfigurasi, dan baru dibersihkan saat layar benar-benar ditutup."
+  ],
+  "cara": [
+   {
+    "t": "UiState sebagai sealed interface",
+    "d": null,
+    "code": "sealed interface ProdukUiState {\n    data object Memuat : ProdukUiState\n    data class Sukses(val produk: List<Produk>) : ProdukUiState\n    data class Gagal(val pesan: String) : ProdukUiState\n}\n\nclass ProdukViewModel(private val repo: ProdukRepository) : ViewModel() {\n    private val _state = MutableStateFlow<ProdukUiState>(ProdukUiState.Memuat)\n    val state: StateFlow<ProdukUiState> = _state.asStateFlow()\n\n    init { muat() }\n\n    fun muat() = viewModelScope.launch {\n        _state.value = ProdukUiState.Memuat\n        _state.value = runCatching { repo.semua() }\n            .fold({ ProdukUiState.Sukses(it) }, { ProdukUiState.Gagal(it.message ?: \"Gagal\") })\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Layar membaca state dan mengirim aksi",
+    "d": null,
+    "code": "@Composable\nfun LayarProduk(vm: ProdukViewModel = viewModel()) {\n    val state by vm.state.collectAsStateWithLifecycle()\n    when (val s = state) {\n        ProdukUiState.Memuat -> CircularProgressIndicator()\n        is ProdukUiState.Gagal -> Column {\n            Text(\"Error: ${s.pesan}\")\n            Button(onClick = vm::muat) { Text(\"Coba lagi\") }\n        }\n        is ProdukUiState.Sukses -> DaftarProduk(s.produk)\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Repository sebagai sumber data",
+    "d": null,
+    "code": "interface ProdukRepository {\n    suspend fun semua(): List<Produk>\n}\n\nclass ProdukRepositoryPalsu : ProdukRepository {\n    override suspend fun semua(): List<Produk> {\n        delay(500)\n        return listOf(Produk(1, \"Kopi susu\", 18000), Produk(2, \"Teh tarik\", 15000))\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lapisan arsitektur Android",
+    "h": [
+     "Lapisan",
+     "Tanggung jawab",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "UI (Composable)",
+      "Menampilkan state, mengirim aksi",
+      "LayarProduk"
+     ],
+     [
+      "ViewModel",
+      "State layar, logika presentasi",
+      "ProdukViewModel"
+     ],
+     [
+      "Repository",
+      "Menggabungkan sumber data",
+      "ProdukRepository"
+     ],
+     [
+      "Sumber data",
+      "API dan database",
+      "Retrofit, Room"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>MaterialTheme</code> menyediakan warna, tipografi, dan bentuk lewat <i>CompositionLocal</i>, yaitu nilai yang bisa dibaca oleh semua composable di bawahnya tanpa dikirim sebagai parameter. Komponen Material seperti <code>Button</code> dan <code>Card</code> membaca <code>MaterialTheme.colorScheme</code> untuk menentukan warnanya.",
+   "<i>Dynamic color</i> di Android 12 ke atas mengambil warna dari wallpaper pengguna lewat <code>dynamicLightColorScheme(context)</code>. Di versi lebih lama, aplikasi memakai skema warna yang kamu tentukan sendiri.",
+   "### Praktik terbaik di industri",
+   "Jangan menulis warna langsung di komponen; pakai peran warna seperti <code>colorScheme.primary</code> dan <code>colorScheme.onSurface</code>, sehingga mode gelap bekerja otomatis. Buat skema warna dari satu warna merek dengan <i>Material Theme Builder</i>. Periksa kontras teks minimal 4,5:1. Uji setiap layar dengan preview mode terang dan gelap.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>Color.Black</code> untuk teks sehingga tidak terbaca di mode gelap. Lupa membungkus layar dengan tema aplikasi sehingga warna kembali ke ungu bawaan. Status bar tidak menyatu karena <i>edge-to-edge</i> belum diaktifkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu CompositionLocal?\"</b> Jawab: cara mengirim nilai secara implisit ke semua composable di bawahnya, seperti tema, tanpa menambah parameter di setiap fungsi."
+  ],
+  "cara": [
+   {
+    "t": "Skema warna terang dan gelap",
+    "d": null,
+    "code": "private val Terang = lightColorScheme(\n    primary = Color(0xFF6D4C41),\n    onPrimary = Color.White,\n    secondary = Color(0xFF8D6E63),\n    background = Color(0xFFFFFBF7),\n)\n\nprivate val Gelap = darkColorScheme(\n    primary = Color(0xFFD7B7A8),\n    onPrimary = Color(0xFF3E2723),\n    secondary = Color(0xFFBCAAA4),\n    background = Color(0xFF1C1B1A),\n)",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Tema aplikasi dengan dynamic color",
+    "d": null,
+    "code": "@Composable\nfun TemaToko(gelap: Boolean = isSystemInDarkTheme(), dinamis: Boolean = true, isi: @Composable () -> Unit) {\n    val context = LocalContext.current\n    val warna = when {\n        dinamis && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->\n            if (gelap) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)\n        gelap -> Gelap\n        else -> Terang\n    }\n    MaterialTheme(colorScheme = warna, typography = Typography(), content = isi)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Memakai peran warna, bukan warna langsung",
+    "d": null,
+    "code": "@Composable\nfun Lencana(teks: String) {\n    Text(\n        teks,\n        color = MaterialTheme.colorScheme.onPrimary,\n        style = MaterialTheme.typography.labelLarge,\n        modifier = Modifier\n            .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)\n            .padding(horizontal = 12.dp, vertical = 4.dp),\n    )\n}\n\n@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)\n@Composable\nfun LencanaGelap() = TemaToko(gelap = true, dinamis = false) { Lencana(\"Promo\") }",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Peran warna Material 3",
+    "h": [
+     "Peran",
+     "Dipakai untuk",
+     "Pasangan teks"
+    ],
+    "r": [
+     [
+      "primary",
+      "Tombol utama, elemen aktif",
+      "onPrimary"
+     ],
+     [
+      "secondary",
+      "Elemen pendukung",
+      "onSecondary"
+     ],
+     [
+      "surface",
+      "Kartu, sheet",
+      "onSurface"
+     ],
+     [
+      "background",
+      "Latar layar",
+      "onBackground"
+     ],
+     [
+      "error",
+      "Pesan dan kolom salah",
+      "onError"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>animate*AsState</code> menyimpan nilai saat ini dan target. Setiap kali target berubah, ia menjalankan animasi di coroutine dan mengubah nilainya per frame (sekitar 60 kali per detik). Composable yang membaca nilai itu digambar ulang di setiap frame. <code>spring</code> menghitung gerak berdasarkan fisika pegas, sehingga animasi bisa disela di tengah jalan tanpa patah.",
+   "### Praktik terbaik di industri",
+   "Gunakan animasi untuk memberi makna (menunjukkan perubahan, asal elemen), bukan sekadar hiasan. Durasi umum 150 sampai 300 ms. Hormati pengaturan <i>Remove animations</i> pengguna. Untuk nilai yang berubah setiap frame, baca state di dalam lambda modifier seperti <code>Modifier.graphicsLayer { }</code> agar hanya tahap gambar yang diulang, bukan seluruh recomposition.",
+   "### Kesalahan umum dan cara men-debug",
+   "Animasi patah karena target diganti di setiap recomposition. Memakai <code>AnimatedVisibility</code> di dalam <code>Row</code> atau <code>Column</code> tanpa sadar bahwa animasi bawaannya mengikuti arah wadah. Animasi tersendat karena membaca nilai animasi di level atas sehingga seluruh layar digambar ulang. Gunakan <i>Animation Preview</i> di Android Studio untuk memeriksa langkah demi langkah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai spring dan kapan tween?\"</b> Jawab: spring untuk gerak alami yang bisa disela, misalnya tombol yang membesar. tween untuk durasi pasti, misalnya memudar 300 ms."
+  ],
+  "cara": [
+   {
+    "t": "Tombol favorit dengan warna dan ukuran beranimasi",
+    "d": null,
+    "code": "@Composable\nfun TombolFavorit() {\n    var suka by remember { mutableStateOf(false) }\n    val warna by animateColorAsState(if (suka) Color.Red else Color.Gray, label = \"warna\")\n    val skala by animateFloatAsState(\n        if (suka) 1.3f else 1f,\n        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),\n        label = \"skala\",\n    )\n    Icon(\n        Icons.Default.Favorite, contentDescription = \"Suka\", tint = warna,\n        modifier = Modifier.size(32.dp).graphicsLayer { scaleX = skala; scaleY = skala }\n            .clickable { suka = !suka },\n    )\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "AnimatedVisibility dan animateContentSize",
+    "d": null,
+    "code": "@Composable\nfun KartuDetail(judul: String, isi: String) {\n    var buka by remember { mutableStateOf(false) }\n    Card(Modifier.fillMaxWidth().animateContentSize().clickable { buka = !buka }) {\n        Column(Modifier.padding(16.dp)) {\n            Text(judul, style = MaterialTheme.typography.titleMedium)\n            AnimatedVisibility(visible = buka, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {\n                Text(isi, Modifier.padding(top = 8.dp))\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "AnimatedContent untuk angka yang berganti",
+    "d": null,
+    "code": "@Composable\nfun AngkaKeranjang(jumlah: Int) {\n    AnimatedContent(\n        targetState = jumlah,\n        transitionSpec = {\n            (slideInVertically { it } + fadeIn(tween(200))) togetherWith\n                (slideOutVertically { -it } + fadeOut(tween(200)))\n        },\n        label = \"jumlah\",\n    ) { n -> Text(\"$n barang\", fontSize = 20.sp) }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "API animasi Compose",
+    "h": [
+     "API",
+     "Untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "animate*AsState",
+      "Satu nilai menuju target",
+      "Warna tombol"
+     ],
+     [
+      "AnimatedVisibility",
+      "Muncul dan hilang",
+      "Detail kartu"
+     ],
+     [
+      "AnimatedContent",
+      "Isi berganti",
+      "Angka keranjang"
+     ],
+     [
+      "animateContentSize",
+      "Ukuran berubah halus",
+      "Kartu melebar"
+     ],
+     [
+      "rememberInfiniteTransition",
+      "Berulang terus",
+      "Efek shimmer saat memuat"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>LaunchedEffect(key)</code> menjalankan coroutine ketika composable pertama kali tampil, membatalkannya ketika composable hilang, dan memulai ulang ketika <code>key</code> berubah. <code>rememberCoroutineScope()</code> memberi scope yang terikat pada composable, untuk memulai coroutine dari callback seperti klik tombol. <code>DisposableEffect</code> menyediakan blok <code>onDispose</code> untuk membersihkan sesuatu, misalnya melepas listener.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>LaunchedEffect</code> untuk efek yang dipicu oleh state, misalnya menampilkan Snackbar saat ada pesan error. Gunakan <code>rememberCoroutineScope</code> untuk efek yang dipicu klik. Pilih key dengan sengaja: <code>Unit</code> berarti sekali saja, <code>id</code> berarti ulang setiap id berubah. Logika bisnis tetap di ViewModel; side effect di UI hanya untuk hal yang benar-benar terkait tampilan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil <code>launch</code> langsung di badan composable sehingga berjalan di setiap recomposition. Memakai <code>LaunchedEffect(true)</code> lalu heran efek tidak berjalan ulang saat data berubah. Lambda lama terpakai di efek yang berjalan lama; bungkus dengan <code>rememberUpdatedState</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda LaunchedEffect dan rememberCoroutineScope?\"</b> Jawab: LaunchedEffect menjalankan coroutine otomatis berdasarkan key saat komposisi, sedangkan rememberCoroutineScope memberi scope untuk memulai coroutine sendiri dari event seperti klik."
+  ],
+  "cara": [
+   {
+    "t": "Snackbar saat ada pesan error",
+    "d": null,
+    "code": "@Composable\nfun LayarDenganPesan(pesanError: String?, onPesanTerbaca: () -> Unit) {\n    val snackbar = remember { SnackbarHostState() }\n    LaunchedEffect(pesanError) {\n        if (pesanError != null) {\n            snackbar.showSnackbar(pesanError)\n            onPesanTerbaca()\n        }\n    }\n    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { p ->\n        Text(\"Isi layar\", Modifier.padding(p))\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Coroutine dari klik: gulir ke atas",
+    "d": null,
+    "code": "@Composable\nfun DaftarPanjang(isi: List<String>) {\n    val daftar = rememberLazyListState()\n    val scope = rememberCoroutineScope()\n    val jauh by remember { derivedStateOf { daftar.firstVisibleItemIndex > 5 } }\n    Box {\n        LazyColumn(state = daftar) { items(isi) { Text(it, Modifier.padding(16.dp)) } }\n        if (jauh) {\n            Button(onClick = { scope.launch { daftar.animateScrollToItem(0) } },\n                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {\n                Text(\"Ke atas\")\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "DisposableEffect untuk mendaftar dan melepas",
+    "d": null,
+    "code": "@Composable\nfun PantauKoneksi(onBerubah: (Boolean) -> Unit) {\n    val context = LocalContext.current\n    val callbackTerbaru by rememberUpdatedState(onBerubah)\n    DisposableEffect(Unit) {\n        val cm = context.getSystemService(ConnectivityManager::class.java)\n        val cb = object : ConnectivityManager.NetworkCallback() {\n            override fun onAvailable(network: Network) = callbackTerbaru(true)\n            override fun onLost(network: Network) = callbackTerbaru(false)\n        }\n        cm.registerDefaultNetworkCallback(cb)\n        onDispose { cm.unregisterNetworkCallback(cb) }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "API side effect",
+    "h": [
+     "API",
+     "Kapan berjalan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "LaunchedEffect(key)",
+      "Saat tampil dan saat key berubah",
+      "Snackbar, muat data"
+     ],
+     [
+      "rememberCoroutineScope",
+      "Saat kamu memanggil launch",
+      "Klik tombol gulir"
+     ],
+     [
+      "DisposableEffect",
+      "Saat tampil, bersih saat hilang",
+      "Listener sensor"
+     ],
+     [
+      "derivedStateOf",
+      "Saat state sumber berubah",
+      "Tampilkan tombol ke atas"
+     ],
+     [
+      "rememberUpdatedState",
+      "Selalu nilai terbaru",
+      "Callback di efek panjang"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Room memakai KSP untuk membaca anotasi <code>@Entity</code>, <code>@Dao</code>, dan <code>@Database</code> saat build, lalu membuat kode SQLite yang sebenarnya. Query di <code>@Query</code> diperiksa terhadap skema tabel saat kompilasi, sehingga salah ketik nama kolom langsung ketahuan. Fungsi DAO yang mengembalikan <code>Flow</code> akan memancarkan data baru otomatis setiap kali tabel terkait berubah.",
+   "### Praktik terbaik di industri",
+   "Buat satu objek database untuk seluruh aplikasi (singleton). Gunakan fungsi <code>suspend</code> untuk tulis dan <code>Flow</code> untuk baca. Simpan skema dengan <code>exportSchema = true</code> dan tulis <code>Migration</code> untuk setiap perubahan versi, agar data pengguna tidak hilang saat update. Pisahkan Entity (bentuk tabel) dari model UI bila bentuknya berbeda.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah Entity tanpa menaikkan versi (<i>Room cannot verify the data integrity</i>). Memakai <code>fallbackToDestructiveMigration</code> di produksi sehingga data pengguna terhapus. Menjalankan query di thread utama. Buka <i>App Inspection > Database Inspector</i> di Android Studio untuk melihat dan menjalankan query langsung.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa DAO mengembalikan Flow?\"</b> Jawab: agar UI otomatis diperbarui setiap kali data di tabel berubah, tanpa perlu memuat ulang secara manual."
+  ],
+  "cara": [
+   {
+    "t": "Entity dan DAO",
+    "d": null,
+    "code": "@Entity(tableName = \"catatan\")\ndata class Catatan(\n    @PrimaryKey(autoGenerate = true) val id: Int = 0,\n    val judul: String,\n    val isi: String,\n    val dibuat: Long = System.currentTimeMillis(),\n)\n\n@Dao\ninterface CatatanDao {\n    @Query(\"SELECT * FROM catatan ORDER BY dibuat DESC\")\n    fun semua(): Flow<List<Catatan>>\n\n    @Query(\"SELECT * FROM catatan WHERE judul LIKE '%' || :kata || '%'\")\n    fun cari(kata: String): Flow<List<Catatan>>\n\n    @Upsert\n    suspend fun simpan(c: Catatan)\n\n    @Delete\n    suspend fun hapus(c: Catatan)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Database dan migrasi",
+    "d": null,
+    "code": "@Database(entities = [Catatan::class], version = 2, exportSchema = true)\nabstract class AppDatabase : RoomDatabase() {\n    abstract fun catatanDao(): CatatanDao\n}\n\nval MIGRASI_1_2 = object : Migration(1, 2) {\n    override fun migrate(db: SupportSQLiteDatabase) {\n        db.execSQL(\"ALTER TABLE catatan ADD COLUMN dibuat INTEGER NOT NULL DEFAULT 0\")\n    }\n}\n\nfun buatDatabase(context: Context) =\n    Room.databaseBuilder(context, AppDatabase::class.java, \"catatan.db\")\n        .addMigrations(MIGRASI_1_2)\n        .build()",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Repository dan ViewModel memakai DAO",
+    "d": null,
+    "code": "class CatatanRepository(private val dao: CatatanDao) {\n    val semua = dao.semua()\n    suspend fun simpan(judul: String, isi: String) = dao.simpan(Catatan(judul = judul, isi = isi))\n}\n\nclass CatatanViewModel(private val repo: CatatanRepository) : ViewModel() {\n    val daftar = repo.semua.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())\n    fun simpan(judul: String, isi: String) = viewModelScope.launch { repo.simpan(judul, isi) }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga bagian Room",
+    "h": [
+     "Bagian",
+     "Anotasi",
+     "Isi"
+    ],
+    "r": [
+     [
+      "Entity",
+      "@Entity, @PrimaryKey",
+      "Data class = satu tabel"
+     ],
+     [
+      "DAO",
+      "@Dao, @Query, @Upsert, @Delete",
+      "Fungsi akses data"
+     ],
+     [
+      "Database",
+      "@Database",
+      "Daftar entity dan versi"
+     ],
+     [
+      "Migration",
+      "Migration(lama, baru)",
+      "Perubahan skema"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Preferences DataStore menyimpan pasangan kunci-nilai dalam satu file Protocol Buffers di penyimpanan internal. Setiap perubahan ditulis secara atomik lewat <code>edit { }</code> di coroutine, sehingga tidak ada data setengah tertulis. Data dibaca sebagai <code>Flow</code>, jadi UI ikut berubah otomatis saat pengaturan diubah.",
+   "SharedPreferences lama membaca file secara sinkron di thread utama dan bisa membuat aplikasi tersendat, itulah alasan DataStore menggantikannya.",
+   "### Praktik terbaik di industri",
+   "Buat satu instance DataStore per file dengan delegate <code>preferencesDataStore</code> di tingkat atas file. Bungkus DataStore dalam class repository (<code>PengaturanRepository</code>) agar UI tidak tahu detail kuncinya. Tangani <code>IOException</code> saat membaca dengan operator <code>catch</code>. Untuk data terstruktur atau banyak, pakai Room; DataStore hanya untuk pengaturan kecil.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat lebih dari satu DataStore untuk file yang sama (<i>There are multiple DataStores active for the same file</i>). Menyimpan daftar besar atau gambar di DataStore. Lupa bahwa nilai awal adalah null bila kunci belum pernah ditulis; beri nilai bawaan dengan <code>?:</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa DataStore lebih baik dari SharedPreferences?\"</b> Jawab: DataStore sepenuhnya asinkron dengan coroutine dan Flow, menulis secara atomik, dan tidak memblokir thread utama."
+  ],
+  "cara": [
+   {
+    "t": "Repository pengaturan",
+    "d": null,
+    "code": "val Context.dataStore by preferencesDataStore(name = \"pengaturan\")\n\nclass PengaturanRepository(private val context: Context) {\n    private val MODE_GELAP = booleanPreferencesKey(\"mode_gelap\")\n    private val UKURAN_HURUF = intPreferencesKey(\"ukuran_huruf\")\n\n    val modeGelap: Flow<Boolean> = context.dataStore.data\n        .catch { emit(emptyPreferences()) }\n        .map { it[MODE_GELAP] ?: false }\n\n    suspend fun setModeGelap(aktif: Boolean) {\n        context.dataStore.edit { it[MODE_GELAP] = aktif }\n    }\n\n    suspend fun setUkuranHuruf(sp: Int) {\n        context.dataStore.edit { it[UKURAN_HURUF] = sp }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Saklar mode gelap di layar",
+    "d": null,
+    "code": "@Composable\nfun BarisModeGelap(repo: PengaturanRepository) {\n    val gelap by repo.modeGelap.collectAsState(initial = false)\n    val scope = rememberCoroutineScope()\n    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {\n        Text(\"Mode gelap\", Modifier.weight(1f))\n        Switch(checked = gelap, onCheckedChange = { scope.launch { repo.setModeGelap(it) } })\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Tema mengikuti pengaturan",
+    "d": null,
+    "code": "@Composable\nfun AplikasiDenganPengaturan(repo: PengaturanRepository) {\n    val gelap by repo.modeGelap.collectAsState(initial = false)\n    TemaToko(gelap = gelap) {\n        BarisModeGelap(repo)\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pilihan penyimpanan lokal",
+    "h": [
+     "Pilihan",
+     "Cocok untuk",
+     "Bentuk data"
+    ],
+    "r": [
+     [
+      "Preferences DataStore",
+      "Pengaturan kecil",
+      "Kunci-nilai"
+     ],
+     [
+      "Proto DataStore",
+      "Pengaturan bertipe",
+      "Objek Protobuf"
+     ],
+     [
+      "Room",
+      "Data terstruktur, banyak",
+      "Tabel SQLite"
+     ],
+     [
+      "File",
+      "Gambar, dokumen",
+      "Byte"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Library Jetpack dirilis terpisah dari versi Android, sehingga fitur baru bisa dipakai di ponsel lama. <i>Compose BOM</i> (Bill of Materials) adalah daftar versi yang sudah diuji cocok satu sama lain. Dengan BOM, kamu cukup menulis versi BOM sekali dan semua library Compose mengikuti.",
+   "Coil memuat gambar dari internet di coroutine, menyimpan hasilnya di cache memori dan disk, lalu menampilkannya lewat <code>AsyncImage</code>.",
+   "### Praktik terbaik di industri",
+   "Gunakan version catalog dan Compose BOM agar versi konsisten. Pilih library yang aktif dirawat dan banyak dipakai. Untuk setiap library baru, periksa dampaknya ke ukuran APK dan waktu build. Pakai <code>placeholder</code> dan <code>error</code> pada gambar agar layar tidak kosong saat memuat atau gagal.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencampur versi library Compose secara manual sehingga muncul <i>NoSuchMethodError</i> saat berjalan. Lupa izin <code>INTERNET</code> di manifest sehingga gambar tidak pernah muncul. Menambah library besar hanya untuk satu fungsi kecil.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Library apa yang biasa kamu pakai di proyek Android?\"</b> Jawab dengan alasan, bukan daftar: misalnya Retrofit untuk API karena matang dan mendukung coroutine, Room karena query diperiksa saat kompilasi, Hilt untuk DI karena terintegrasi dengan ViewModel, dan Coil karena ringan dan berbasis coroutine."
+  ],
+  "cara": [
+   {
+    "t": "Dependensi dengan Compose BOM",
+    "d": null,
+    "code": "dependencies {\n    val composeBom = platform(\"androidx.compose:compose-bom:2025.12.00\")\n    implementation(composeBom)\n    implementation(\"androidx.compose.material3:material3\")\n    implementation(\"androidx.compose.ui:ui-tooling-preview\")\n    debugImplementation(\"androidx.compose.ui:ui-tooling\")\n\n    implementation(\"androidx.navigation:navigation-compose:2.9.0\")\n    implementation(\"androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0\")\n    implementation(\"io.coil-kt.coil3:coil-compose:3.2.0\")\n    implementation(\"io.coil-kt.coil3:coil-network-okhttp:3.2.0\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menampilkan gambar dengan Coil",
+    "d": null,
+    "code": "@Composable\nfun FotoProduk(url: String) {\n    AsyncImage(\n        model = url,\n        contentDescription = \"Foto produk\",\n        contentScale = ContentScale.Crop,\n        placeholder = painterResource(R.drawable.memuat),\n        error = painterResource(R.drawable.gambar_rusak),\n        modifier = Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)),\n    )\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Version catalog untuk Android",
+    "d": null,
+    "code": "[versions]\ncomposeBom = \"2025.12.00\"\nroom = \"2.7.0\"\n\n[libraries]\ncompose-bom = { group = \"androidx.compose\", name = \"compose-bom\", version.ref = \"composeBom\" }\ncompose-material3 = { group = \"androidx.compose.material3\", name = \"material3\" }\nroom-runtime = { group = \"androidx.room\", name = \"room-runtime\", version.ref = \"room\" }\nroom-ktx = { group = \"androidx.room\", name = \"room-ktx\", version.ref = \"room\" }",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Library Android yang umum",
+    "h": [
+     "Kebutuhan",
+     "Library",
+     "Asal"
+    ],
+    "r": [
+     [
+      "UI",
+      "Jetpack Compose + Material 3",
+      "Google"
+     ],
+     [
+      "Navigasi",
+      "Navigation Compose",
+      "Google"
+     ],
+     [
+      "Database",
+      "Room",
+      "Google"
+     ],
+     [
+      "Jaringan",
+      "Retrofit + OkHttp",
+      "Square"
+     ],
+     [
+      "Gambar",
+      "Coil",
+      "Komunitas"
+     ],
+     [
+      "DI",
+      "Hilt",
+      "Google"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-5-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Compose membangun <i>semantics tree</i>, pohon informasi tentang setiap elemen (teks, deskripsi, apakah bisa diklik) yang juga dipakai pembaca layar seperti TalkBack. API tes Compose mencari node di pohon ini, bukan di piksel layar. Itulah sebabnya <code>contentDescription</code> yang baik sekaligus membantu aksesibilitas dan pengujian.",
+   "Tes Compose otomatis menunggu sampai UI tenang (<i>idle</i>) sebelum memeriksa, sehingga kamu jarang perlu <code>Thread.sleep</code>.",
+   "### Praktik terbaik di industri",
+   "Uji composable stateless dengan memberi data palsu langsung, tanpa ViewModel. Cari elemen dengan teks atau deskripsi yang dilihat pengguna; pakai <code>testTag</code> hanya bila tidak ada pilihan lain. Uji ViewModel terpisah dengan unit test biasa yang lebih cepat. Ikuti piramida tes: banyak unit test, sedikit UI test.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mencari teks yang muncul lebih dari sekali sehingga error <i>Expected exactly '1' node but found '2'</i>. Menguji layar yang memanggil API sungguhan sehingga tes tidak stabil. Gunakan <code>composeRule.onRoot().printToLog(\"TES\")</code> untuk mencetak pohon semantics dan melihat apa yang sebenarnya ada.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu semantics tree di Compose?\"</b> Jawab: pohon makna elemen UI yang dipakai aksesibilitas dan pengujian untuk menemukan elemen berdasarkan teks, deskripsi, atau aksi yang bisa dilakukan."
+  ],
+  "cara": [
+   {
+    "t": "Tes interaksi tombol penghitung",
+    "d": null,
+    "code": "class PemilihJumlahTest {\n    @get:Rule\n    val composeRule = createComposeRule()\n\n    @Test\n    fun tombolTambahMenaikkanJumlah() {\n        composeRule.setContent {\n            var n by remember { mutableStateOf(0) }\n            PemilihJumlah(jumlah = n, onUbah = { n = it })\n        }\n        composeRule.onNodeWithText(\"+\").performClick()\n        composeRule.onNodeWithText(\"+\").performClick()\n        composeRule.onNodeWithText(\"2\").assertIsDisplayed()\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Tes keadaan layar dengan data palsu",
+    "d": null,
+    "code": "@Test\nfun pesanErrorDanTombolCobaLagiTampil() {\n    var dicoba = false\n    composeRule.setContent {\n        KontenProduk(state = ProdukUiState.Gagal(\"Tidak ada koneksi\"), onCobaLagi = { dicoba = true })\n    }\n    composeRule.onNodeWithText(\"Error: Tidak ada koneksi\").assertIsDisplayed()\n    composeRule.onNodeWithText(\"Coba lagi\").performClick()\n    assertTrue(dicoba)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Unit test ViewModel dengan coroutine",
+    "d": null,
+    "code": "class ProdukViewModelTest {\n    @Test\n    fun suksesSetelahMuat() = runTest {\n        val vm = ProdukViewModel(ProdukRepositoryPalsu())\n        advanceUntilIdle()\n        val s = vm.state.value\n        assertTrue(s is ProdukUiState.Sukses)\n        assertEquals(2, (s as ProdukUiState.Sukses).produk.size)\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Piramida tes Android",
+    "h": [
+     "Jenis",
+     "Menguji",
+     "Kecepatan"
+    ],
+    "r": [
+     [
+      "Unit test",
+      "ViewModel, repository, fungsi",
+      "Sangat cepat (JVM)"
+     ],
+     [
+      "Tes UI composable",
+      "Satu komponen atau layar",
+      "Sedang"
+     ],
+     [
+      "Tes end-to-end",
+      "Alur lengkap di perangkat",
+      "Lambat"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Alur data aplikasi catatan satu arah. Room memancarkan <code>Flow&lt;List&lt;Catatan&gt;&gt;</code>, ViewModel menggabungkannya dengan kata pencarian lalu mengubahnya menjadi <code>StateFlow</code>, dan layar mengumpulkannya. Saat pengguna menyimpan catatan, ViewModel menulis ke Room, Room memancarkan daftar baru, dan layar terbarui sendiri tanpa kode tambahan.",
+   "### Praktik terbaik di industri",
+   "Gabungkan beberapa Flow dengan <code>combine</code> untuk pencarian dan filter. Pisahkan layar menjadi composable stateful (menerima ViewModel) dan stateless (menerima data dan callback) agar mudah dipratinjau. Tambahkan konfirmasi atau fitur <i>undo</i> lewat Snackbar sebelum menghapus permanen.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil query pencarian baru di setiap ketukan tanpa debounce. Lupa key di <code>LazyColumn</code> sehingga animasi hapus melompat. Menyimpan catatan kosong. Bila daftar tidak berubah setelah menyimpan, pastikan DAO mengembalikan <code>Flow</code>, bukan <code>List</code> sekali baca.",
+   "### Catatan mentor",
+   "Jadikan proyek ini portofolio: tambahkan README dengan tangkapan layar, diagram arsitektur, dan daftar library. Pertanyaan wawancara: <b>\"Bagaimana kamu menggabungkan pencarian dengan data dari database?\"</b> Jawab: simpan kata pencarian di <code>MutableStateFlow</code>, gabungkan dengan <code>flatMapLatest</code> ke query DAO, lalu ekspos hasilnya sebagai StateFlow."
+  ],
+  "cara": [
+   {
+    "t": "ViewModel dengan pencarian",
+    "d": null,
+    "code": "class CatatanViewModel(private val dao: CatatanDao) : ViewModel() {\n    private val kata = MutableStateFlow(\"\")\n\n    @OptIn(ExperimentalCoroutinesApi::class)\n    val daftar: StateFlow<List<Catatan>> = kata\n        .debounce(300)\n        .flatMapLatest { k -> if (k.isBlank()) dao.semua() else dao.cari(k) }\n        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())\n\n    fun cari(k: String) { kata.value = k }\n\n    fun simpan(judul: String, isi: String) {\n        if (judul.isBlank()) return\n        viewModelScope.launch { dao.simpan(Catatan(judul = judul.trim(), isi = isi)) }\n    }\n\n    fun hapus(c: Catatan) = viewModelScope.launch { dao.hapus(c) }\n    fun batalHapus(c: Catatan) = viewModelScope.launch { dao.simpan(c) }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Hapus dengan undo lewat Snackbar",
+    "d": null,
+    "code": "@Composable\nfun LayarCatatan(vm: CatatanViewModel) {\n    val daftar by vm.daftar.collectAsStateWithLifecycle()\n    val snackbar = remember { SnackbarHostState() }\n    val scope = rememberCoroutineScope()\n    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { p ->\n        LazyColumn(Modifier.padding(p)) {\n            items(daftar, key = { it.id }) { c ->\n                ListItem(\n                    headlineContent = { Text(c.judul) },\n                    supportingContent = { Text(c.isi, maxLines = 2) },\n                    trailingContent = {\n                        IconButton(onClick = {\n                            vm.hapus(c)\n                            scope.launch {\n                                val r = snackbar.showSnackbar(\"Catatan dihapus\", actionLabel = \"Batal\")\n                                if (r == SnackbarResult.ActionPerformed) vm.batalHapus(c)\n                            }\n                        }) { Icon(Icons.Default.Delete, \"Hapus\") }\n                    },\n                    modifier = Modifier.animateItem(),\n                )\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Struktur folder proyek",
+    "d": null,
+    "code": "app/src/main/java/id/catatan/\n├─ data/\n│  ├─ Catatan.kt          ← Entity\n│  ├─ CatatanDao.kt       ← DAO\n│  └─ AppDatabase.kt\n├─ ui/\n│  ├─ CatatanViewModel.kt\n│  ├─ LayarCatatan.kt\n│  └─ theme/\n└─ MainActivity.kt",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fitur dan materi yang dipakai",
+    "h": [
+     "Fitur",
+     "Materi",
+     "API utama"
+    ],
+    "r": [
+     [
+      "Daftar catatan",
+      "LazyColumn",
+      "items(key = ...)"
+     ],
+     [
+      "Pencarian",
+      "Flow",
+      "debounce, flatMapLatest"
+     ],
+     [
+      "Simpan dan hapus",
+      "Room",
+      "@Upsert, @Delete"
+     ],
+     [
+      "Undo",
+      "Side effect",
+      "Snackbar + rememberCoroutineScope"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Sistem Android, bukan aplikasi, yang mengatur kapan Activity dibuat, dijeda, dan dihancurkan. Saat pengguna memutar layar atau mengganti bahasa (<i>configuration change</i>), Activity dihancurkan lalu dibuat ulang. Saat memori kurang, sistem bisa mematikan proses aplikasi di latar, dan ketika pengguna kembali, Activity dibuat ulang dari state yang disimpan.",
+   "<code>AndroidManifest.xml</code> adalah daftar yang dibaca sistem sebelum aplikasi berjalan: komponen apa saja yang ada, izin yang diminta, dan Activity mana yang menjadi pintu masuk.",
+   "### Praktik terbaik di industri",
+   "Pakai satu Activity dengan Navigation Compose. Simpan state penting di ViewModel dan <code>SavedStateHandle</code> agar bertahan saat proses dimatikan. Aktifkan <code>enableEdgeToEdge()</code> agar tampilan memenuhi layar dengan benar di Android terbaru. Gunakan <code>Log.d</code> dengan tag yang konsisten saat debug, lalu hapus atau matikan untuk rilis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyimpan data di variabel Activity sehingga hilang saat layar diputar. Menjalankan kerja berat di <code>onCreate</code> sehingga aplikasi lambat terbuka. Lupa mendaftarkan Activity di manifest (<i>ActivityNotFoundException</i>). Aktifkan <i>Don't keep activities</i> di Developer Options untuk menguji apakah state bertahan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang terjadi saat layar diputar?\"</b> Jawab: Activity dihancurkan dan dibuat ulang, sehingga composable dan state <code>remember</code> hilang, sedangkan ViewModel dan state <code>rememberSaveable</code> bertahan."
+  ],
+  "cara": [
+   {
+    "t": "Mengamati lifecycle dengan log",
+    "d": null,
+    "code": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge()\n        Log.d(\"Siklus\", \"onCreate, state tersimpan: ${savedInstanceState != null}\")\n        setContent { TemaToko { AplikasiToko() } }\n    }\n    override fun onStart() { super.onStart(); Log.d(\"Siklus\", \"onStart: terlihat\") }\n    override fun onResume() { super.onResume(); Log.d(\"Siklus\", \"onResume: bisa disentuh\") }\n    override fun onPause() { super.onPause(); Log.d(\"Siklus\", \"onPause\") }\n    override fun onStop() { super.onStop(); Log.d(\"Siklus\", \"onStop: tidak terlihat\") }\n    override fun onDestroy() { super.onDestroy(); Log.d(\"Siklus\", \"onDestroy\") }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Lifecycle di dalam composable",
+    "d": null,
+    "code": "@Composable\nfun SaatTampil(onTampil: () -> Unit, onSembunyi: () -> Unit) {\n    val lifecycleOwner = LocalLifecycleOwner.current\n    DisposableEffect(lifecycleOwner) {\n        val pengamat = LifecycleEventObserver { _, event ->\n            if (event == Lifecycle.Event.ON_RESUME) onTampil()\n            if (event == Lifecycle.Event.ON_PAUSE) onSembunyi()\n        }\n        lifecycleOwner.lifecycle.addObserver(pengamat)\n        onDispose { lifecycleOwner.lifecycle.removeObserver(pengamat) }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Manifest minimal",
+    "d": null,
+    "code": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"android.permission.INTERNET\" />\n    <application\n        android:label=\"@string/app_name\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:theme=\"@style/Theme.TokoKopi\">\n        <activity android:name=\".MainActivity\" android:exported=\"true\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\" />\n                <category android:name=\"android.intent.category.LAUNCHER\" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>",
+    "lang": "html"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tahap lifecycle Activity",
+    "h": [
+     "Callback",
+     "Keadaan",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "onCreate",
+      "Dibuat",
+      "setContent, inisialisasi"
+     ],
+     [
+      "onStart",
+      "Terlihat",
+      "Mulai mengamati data"
+     ],
+     [
+      "onResume",
+      "Bisa disentuh",
+      "Kamera, sensor"
+     ],
+     [
+      "onPause",
+      "Sebagian tertutup",
+      "Jeda video"
+     ],
+     [
+      "onStop",
+      "Tidak terlihat",
+      "Hentikan pekerjaan berat"
+     ],
+     [
+      "onDestroy",
+      "Dihancurkan",
+      "Bersihkan sisa"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Saat implicit intent dikirim, sistem mencocokkan aksi, kategori, dan jenis data dengan <code>intent-filter</code> semua aplikasi yang terpasang, lalu menampilkan pilihan atau langsung membuka aplikasi yang cocok. Izin berbahaya (kamera, lokasi, notifikasi di Android 13 ke atas) harus diminta saat aplikasi berjalan; sistem menampilkan dialog dan mengembalikan hasilnya lewat <i>Activity Result API</i>.",
+   "### Praktik terbaik di industri",
+   "Minta izin tepat sebelum fitur dipakai, bukan saat aplikasi dibuka, dan jelaskan alasannya lebih dulu. Siapkan jalur cadangan bila pengguna menolak. Untuk memilih foto, pakai <i>Photo Picker</i> yang tidak butuh izin penyimpanan. Gunakan <code>rememberLauncherForActivityResult</code> di Compose, bukan <code>onActivityResult</code> yang sudah usang.",
+   "### Kesalahan umum dan cara men-debug",
+   "Meminta semua izin sekaligus saat start sehingga pengguna menolak. Tidak menangani kasus tidak ada aplikasi yang bisa membuka intent (<i>ActivityNotFoundException</i>). Lupa mendeklarasikan izin di manifest sehingga dialog tidak pernah muncul. Uji juga kasus \"tolak dan jangan tanya lagi\".",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda explicit dan implicit intent?\"</b> Jawab: explicit intent menyebut komponen tujuan secara pasti, biasanya di dalam aplikasi sendiri. Implicit intent hanya menyebut aksi dan data, lalu sistem memilih aplikasi yang bisa menanganinya."
+  ],
+  "cara": [
+   {
+    "t": "Implicit intent: bagikan dan buka peta",
+    "d": null,
+    "code": "@Composable\nfun TombolBagikan(teks: String) {\n    val context = LocalContext.current\n    Button(onClick = {\n        val kirim = Intent(Intent.ACTION_SEND).apply {\n            type = \"text/plain\"\n            putExtra(Intent.EXTRA_TEXT, teks)\n        }\n        context.startActivity(Intent.createChooser(kirim, \"Bagikan lewat\"))\n    }) { Text(\"Bagikan\") }\n}\n\nfun bukaPeta(context: Context, alamat: String) {\n    val i = Intent(Intent.ACTION_VIEW, Uri.parse(\"geo:0,0?q=${Uri.encode(alamat)}\"))\n    runCatching { context.startActivity(i) }\n        .onFailure { Toast.makeText(context, \"Tidak ada aplikasi peta\", Toast.LENGTH_SHORT).show() }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Meminta izin kamera saat dibutuhkan",
+    "d": null,
+    "code": "@Composable\nfun TombolPindaiQr(onMulaiPindai: () -> Unit) {\n    var ditolak by remember { mutableStateOf(false) }\n    val minta = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { diizinkan ->\n        if (diizinkan) onMulaiPindai() else ditolak = true\n    }\n    Column {\n        Button(onClick = { minta.launch(Manifest.permission.CAMERA) }) { Text(\"Pindai QR pembayaran\") }\n        if (ditolak) Text(\"Izin kamera dibutuhkan untuk memindai QR. Aktifkan di Pengaturan.\")\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Photo Picker tanpa izin penyimpanan",
+    "d": null,
+    "code": "@Composable\nfun PilihFoto(onDipilih: (Uri) -> Unit) {\n    val pilih = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->\n        if (uri != null) onDipilih(uri)\n    }\n    Button(onClick = {\n        pilih.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))\n    }) { Text(\"Pilih foto produk\") }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Empat komponen aplikasi Android",
+    "h": [
+     "Komponen",
+     "Gunanya",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Activity",
+      "Layar yang dilihat pengguna",
+      "MainActivity"
+     ],
+     [
+      "Service",
+      "Kerja tanpa layar",
+      "Pemutar musik"
+     ],
+     [
+      "BroadcastReceiver",
+      "Menanggapi kejadian sistem",
+      "Baterai lemah, boot selesai"
+     ],
+     [
+      "ContentProvider",
+      "Berbagi data antaraplikasi",
+      "Kontak, galeri"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "WorkManager menyimpan setiap tugas di database internalnya, sehingga tugas tetap ada walau aplikasi ditutup atau ponsel di-restart. Ia menjalankan tugas ketika syarat (<i>constraints</i>) terpenuhi, misalnya ada internet atau sedang mengisi daya, dan mengulanginya dengan jeda yang makin panjang (<i>backoff</i>) bila gagal. Di belakang layar ia memakai JobScheduler milik sistem.",
+   "### Praktik terbaik di industri",
+   "Gunakan WorkManager untuk tugas yang harus pasti selesai, bukan untuk tugas yang langsung terlihat pengguna. Beri nama unik (<code>enqueueUniqueWork</code>) agar tugas yang sama tidak menumpuk. Buat worker <i>idempotent</i>, artinya aman bila dijalankan lebih dari sekali. Tugas berkala minimal berjarak 15 menit.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai WorkManager untuk timer tepat waktu; sistem bisa menunda tugas demi menghemat baterai. Mendaftarkan tugas berkala setiap aplikasi dibuka sehingga berlipat ganda. Lupa mengembalikan <code>Result.retry()</code> saat gagal sementara. Lihat status tugas di <i>App Inspection > Background Task Inspector</i>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai WorkManager dan kapan coroutine biasa?\"</b> Jawab: coroutine untuk kerja yang terikat layar dan boleh batal bila layar ditutup. WorkManager untuk kerja yang harus selesai walau aplikasi ditutup, seperti sinkronisasi dan unggah."
+  ],
+  "cara": [
+   {
+    "t": "CoroutineWorker untuk sinkronisasi pesanan",
+    "d": null,
+    "code": "class SinkronWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {\n    override suspend fun doWork(): Result {\n        val percobaan = runAttemptCount\n        return try {\n            kirimPesananTertunda()\n            Result.success()\n        } catch (e: IOException) {\n            if (percobaan < 5) Result.retry() else Result.failure()\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menjadwalkan sekali dan berkala",
+    "d": null,
+    "code": "fun jadwalkanSinkron(context: Context) {\n    val syarat = Constraints.Builder()\n        .setRequiredNetworkType(NetworkType.CONNECTED)\n        .build()\n\n    val sekali = OneTimeWorkRequestBuilder<SinkronWorker>()\n        .setConstraints(syarat)\n        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)\n        .build()\n    WorkManager.getInstance(context)\n        .enqueueUniqueWork(\"sinkron-pesanan\", ExistingWorkPolicy.KEEP, sekali)\n\n    val berkala = PeriodicWorkRequestBuilder<SinkronWorker>(6, TimeUnit.HOURS)\n        .setConstraints(syarat).build()\n    WorkManager.getInstance(context)\n        .enqueueUniquePeriodicWork(\"sinkron-rutin\", ExistingPeriodicWorkPolicy.KEEP, berkala)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menampilkan status tugas di layar",
+    "d": null,
+    "code": "@Composable\nfun StatusSinkron() {\n    val context = LocalContext.current\n    val info by WorkManager.getInstance(context)\n        .getWorkInfosForUniqueWorkFlow(\"sinkron-pesanan\")\n        .collectAsState(initial = emptyList())\n    val status = info.firstOrNull()?.state\n    Text(\n        when (status) {\n            WorkInfo.State.RUNNING -> \"Menyinkronkan...\"\n            WorkInfo.State.SUCCEEDED -> \"Semua pesanan terkirim\"\n            WorkInfo.State.ENQUEUED -> \"Menunggu koneksi\"\n            else -> \"Belum ada sinkronisasi\"\n        }\n    )\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih alat kerja latar",
+    "h": [
+     "Kebutuhan",
+     "Alat",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Selama layar terbuka",
+      "Coroutine di viewModelScope",
+      "Muat daftar produk"
+     ],
+     [
+      "Harus selesai walau aplikasi ditutup",
+      "WorkManager",
+      "Sinkron pesanan offline"
+     ],
+     [
+      "Berjalan terus dan terlihat pengguna",
+      "Foreground service",
+      "Navigasi, pemutar musik"
+     ],
+     [
+      "Tepat pada jam tertentu",
+      "AlarmManager",
+      "Pengingat minum obat"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Hilt dibangun di atas Dagger. Saat build, prosesor anotasi membaca <code>@Inject</code>, <code>@Module</code>, dan <code>@Provides</code>, lalu membuat kode yang merangkai objek. Karena dicek saat kompilasi, dependensi yang hilang langsung menjadi error build, bukan crash saat aplikasi dipakai. Komponen Hilt mengikuti lifecycle Android: <code>SingletonComponent</code> hidup selama aplikasi, <code>ViewModelComponent</code> selama ViewModel.",
+   "### Praktik terbaik di industri",
+   "Utamakan <i>constructor injection</i> dengan <code>@Inject constructor</code>. Pakai <code>@Binds</code> untuk menghubungkan interface ke implementasi, dan <code>@Provides</code> hanya untuk objek dari library luar seperti Retrofit atau Room. Gunakan <code>@Singleton</code> hanya untuk objek yang memang harus satu, seperti database dan HTTP client. Untuk tes, ganti modul dengan <code>@TestInstallIn</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>@HiltAndroidApp</code> pada class Application atau <code>@AndroidEntryPoint</code> pada Activity. <i>MissingBinding</i> berarti Hilt tidak tahu cara membuat sebuah tipe; tambahkan <code>@Inject constructor</code> atau <code>@Provides</code>. Membuat ViewModel dengan <code>viewModel()</code> biasa padahal butuh Hilt; pakai <code>hiltViewModel()</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda @Binds dan @Provides?\"</b> Jawab: @Binds menghubungkan interface ke implementasi yang sudah bisa di-inject dan lebih efisien, sedangkan @Provides berisi kode untuk membuat objek, dipakai untuk class dari library luar."
+  ],
+  "cara": [
+   {
+    "t": "Application, Activity, dan ViewModel",
+    "d": null,
+    "code": "@HiltAndroidApp\nclass TokoApp : Application()\n\n@AndroidEntryPoint\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent { TemaToko { LayarProduk() } }\n    }\n}\n\n@HiltViewModel\nclass ProdukViewModel @Inject constructor(\n    private val repo: ProdukRepository,\n) : ViewModel() { /* ... */ }\n\n@Composable\nfun LayarProduk(vm: ProdukViewModel = hiltViewModel()) { /* ... */ }",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Module dengan @Provides dan @Binds",
+    "d": null,
+    "code": "@Module\n@InstallIn(SingletonComponent::class)\nobject ModulData {\n    @Provides @Singleton\n    fun database(@ApplicationContext context: Context): AppDatabase =\n        Room.databaseBuilder(context, AppDatabase::class.java, \"toko.db\").build()\n\n    @Provides\n    fun produkDao(db: AppDatabase): ProdukDao = db.produkDao()\n}\n\n@Module\n@InstallIn(SingletonComponent::class)\nabstract class ModulRepository {\n    @Binds @Singleton\n    abstract fun produkRepository(impl: ProdukRepositoryImpl): ProdukRepository\n}\n\nclass ProdukRepositoryImpl @Inject constructor(private val dao: ProdukDao) : ProdukRepository { /* ... */ }",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Mengganti modul saat tes",
+    "d": null,
+    "code": "@Module\n@TestInstallIn(components = [SingletonComponent::class], replaces = [ModulRepository::class])\nabstract class ModulRepositoryPalsu {\n    @Binds\n    abstract fun produkRepository(palsu: ProdukRepositoryPalsu): ProdukRepository\n}\n\n@HiltAndroidTest\nclass LayarProdukTest {\n    @get:Rule(order = 0) val hilt = HiltAndroidRule(this)\n    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()\n\n    @Test\n    fun menampilkanDataPalsu() {\n        compose.onNodeWithText(\"Kopi susu\").assertIsDisplayed()\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Komponen dan scope Hilt",
+    "h": [
+     "Komponen",
+     "Hidup selama",
+     "Scope"
+    ],
+    "r": [
+     [
+      "SingletonComponent",
+      "Aplikasi berjalan",
+      "@Singleton"
+     ],
+     [
+      "ActivityRetainedComponent",
+      "Activity termasuk rotasi",
+      "@ActivityRetainedScoped"
+     ],
+     [
+      "ViewModelComponent",
+      "ViewModel hidup",
+      "@ViewModelScoped"
+     ],
+     [
+      "ActivityComponent",
+      "Activity hidup",
+      "@ActivityScoped"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Retrofit membaca anotasi di interface (<code>@GET</code>, <code>@Query</code>, <code>@Path</code>) lalu membuat implementasinya saat berjalan. Fungsi <code>suspend</code> dijalankan di thread latar milik OkHttp, dan hasil JSON diubah menjadi objek Kotlin oleh <i>converter</i>. OkHttp <i>interceptor</i> adalah rantai fungsi yang bisa memeriksa dan mengubah setiap permintaan dan respons, misalnya menambah header token.",
+   "Pola <i>offline-first</i>: UI selalu membaca dari database. Repository mengambil data dari API, menyimpannya ke database, dan database memancarkan data baru ke UI.",
+   "### Praktik terbaik di industri",
+   "Satu instance Retrofit dan OkHttp untuk seluruh aplikasi. Tambahkan logging interceptor hanya di build debug. Atur timeout. Pisahkan DTO (bentuk JSON) dari Entity dan model UI, lalu ubah dengan fungsi pemetaan. Tangani error jaringan dan kode HTTP secara eksplisit, lalu terjemahkan menjadi pesan yang dimengerti pengguna.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa izin INTERNET. Memakai <code>http://</code> sehingga diblokir <i>cleartext</i> di Android 9 ke atas. Field JSON baru membuat parsing gagal; aktifkan <code>ignoreUnknownKeys</code>. Menampilkan pesan teknis seperti <code>HTTP 500</code> ke pengguna. Pakai <i>Network Inspector</i> di Android Studio untuk melihat permintaan dan respons.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu interceptor di OkHttp?\"</b> Jawab: fungsi yang dijalankan untuk setiap permintaan dan respons, dipakai untuk menambah header autentikasi, mencatat log, mencoba ulang, atau menyimpan cache."
+  ],
+  "cara": [
+   {
+    "t": "Interface API dan Retrofit",
+    "d": null,
+    "code": "@Serializable\ndata class ProdukDto(val id: Int, val nama: String, val harga: Int)\n\ninterface TokoApi {\n    @GET(\"produk\")\n    suspend fun semua(@Query(\"halaman\") halaman: Int = 1): List<ProdukDto>\n\n    @GET(\"produk/{id}\")\n    suspend fun detail(@Path(\"id\") id: Int): ProdukDto\n}\n\nfun buatApi(tokenProvider: () -> String?): TokoApi {\n    val klien = OkHttpClient.Builder()\n        .addInterceptor { chain ->\n            val req = chain.request().newBuilder()\n            tokenProvider()?.let { req.header(\"Authorization\", \"Bearer $it\") }\n            chain.proceed(req.build())\n        }\n        .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })\n        .connectTimeout(15, TimeUnit.SECONDS)\n        .build()\n    val json = Json { ignoreUnknownKeys = true }\n    return Retrofit.Builder()\n        .baseUrl(\"https://api.contoh.id/\")\n        .client(klien)\n        .addConverterFactory(json.asConverterFactory(\"application/json\".toMediaType()))\n        .build()\n        .create(TokoApi::class.java)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Repository offline-first",
+    "d": null,
+    "code": "class ProdukRepositoryImpl @Inject constructor(\n    private val api: TokoApi,\n    private val dao: ProdukDao,\n) : ProdukRepository {\n    override val semua: Flow<List<Produk>> = dao.semua().map { list -> list.map { it.keModel() } }\n\n    override suspend fun segarkan(): Result<Unit> = runCatching {\n        val dariServer = api.semua()\n        dao.gantiSemua(dariServer.map { it.keEntity() })\n    }\n}\n\nfun ProdukDto.keEntity() = ProdukEntity(id, nama, harga)\nfun ProdukEntity.keModel() = Produk(id, nama, harga)",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menerjemahkan error untuk pengguna",
+    "d": null,
+    "code": "fun Throwable.pesanPengguna(): String = when (this) {\n    is UnknownHostException, is ConnectException -> \"Tidak ada koneksi internet. Data terakhir ditampilkan.\"\n    is SocketTimeoutException -> \"Server lambat merespons. Coba lagi sebentar.\"\n    is HttpException -> when (code()) {\n        401 -> \"Sesi berakhir, silakan masuk lagi.\"\n        404 -> \"Data tidak ditemukan.\"\n        in 500..599 -> \"Server sedang bermasalah.\"\n        else -> \"Terjadi kesalahan (${code()}).\"\n    }\n    else -> \"Terjadi kesalahan tak terduga.\"\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Peran setiap bagian jaringan",
+    "h": [
+     "Bagian",
+     "Tugas",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Retrofit",
+      "Interface API menjadi panggilan HTTP",
+      "@GET(\"produk\")"
+     ],
+     [
+      "OkHttp",
+      "Mengirim permintaan, koneksi, cache",
+      "OkHttpClient"
+     ],
+     [
+      "Interceptor",
+      "Mengubah setiap permintaan",
+      "Header Authorization"
+     ],
+     [
+      "Converter",
+      "JSON ke objek Kotlin",
+      "kotlinx.serialization"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-8-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>PagingSource</code> tahu cara memuat satu halaman data berdasarkan kunci (nomor halaman atau ID terakhir). <code>Pager</code> memanggilnya saat pengguna mendekati akhir daftar (sesuai <code>prefetchDistance</code>), menyimpan halaman yang sudah dimuat, dan memancarkan <code>PagingData</code> lewat Flow. <code>RemoteMediator</code> menambah lapisan database: data dari API disimpan ke Room, dan daftar dibaca dari Room, sehingga tetap bisa digulir saat offline.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>cachedIn(viewModelScope)</code> agar data tidak dimuat ulang saat layar diputar. Atur <code>pageSize</code> sesuai kebutuhan layar, biasanya 20 sampai 50. Tampilkan status memuat dan tombol coba lagi di akhir daftar menggunakan <code>loadState</code>. Beri key yang stabil pada item.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>cachedIn</code> sehingga data dimuat ulang dari awal. Kunci halaman berikutnya salah sehingga data berulang atau berhenti. Memanggil <code>collectAsLazyPagingItems</code> di luar composable. Cetak kunci setiap <code>load</code> untuk memeriksa urutan halaman.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa tidak memuat semua data sekaligus?\"</b> Jawab: memuat ribuan item boros jaringan, memori, dan waktu. Paging memuat sedikit demi sedikit sesuai yang dilihat pengguna, sehingga layar cepat tampil."
+  ],
+  "cara": [
+   {
+    "t": "PagingSource berbasis nomor halaman",
+    "d": null,
+    "code": "class ProdukPagingSource(private val api: TokoApi) : PagingSource<Int, ProdukDto>() {\n    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ProdukDto> {\n        val halaman = params.key ?: 1\n        return try {\n            val data = api.semua(halaman)\n            LoadResult.Page(\n                data = data,\n                prevKey = if (halaman == 1) null else halaman - 1,\n                nextKey = if (data.isEmpty()) null else halaman + 1,\n            )\n        } catch (e: IOException) {\n            LoadResult.Error(e)\n        }\n    }\n\n    override fun getRefreshKey(state: PagingState<Int, ProdukDto>) =\n        state.anchorPosition?.let { state.closestPageToPosition(it)?.prevKey?.plus(1) }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "ViewModel dengan Pager dan cachedIn",
+    "d": null,
+    "code": "@HiltViewModel\nclass KatalogViewModel @Inject constructor(api: TokoApi) : ViewModel() {\n    val produk: Flow<PagingData<ProdukDto>> = Pager(\n        config = PagingConfig(pageSize = 20, prefetchDistance = 5),\n        pagingSourceFactory = { ProdukPagingSource(api) },\n    ).flow.cachedIn(viewModelScope)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Daftar dengan status memuat dan coba lagi",
+    "d": null,
+    "code": "@Composable\nfun LayarKatalog(vm: KatalogViewModel = hiltViewModel()) {\n    val item = vm.produk.collectAsLazyPagingItems()\n    LazyColumn {\n        items(item.itemCount, key = item.itemKey { it.id }) { i ->\n            item[i]?.let { Text(it.nama, Modifier.padding(16.dp)) }\n        }\n        when (val s = item.loadState.append) {\n            is LoadState.Loading -> item { CircularProgressIndicator(Modifier.padding(16.dp)) }\n            is LoadState.Error -> item {\n                Button(onClick = { item.retry() }) { Text(\"Gagal memuat. Coba lagi\") }\n            }\n            else -> {}\n        }\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Komponen Paging 3",
+    "h": [
+     "Komponen",
+     "Tugas",
+     "Lapisan"
+    ],
+    "r": [
+     [
+      "PagingSource",
+      "Memuat satu halaman",
+      "Data"
+     ],
+     [
+      "RemoteMediator",
+      "API ke database untuk offline",
+      "Data"
+     ],
+     [
+      "Pager + PagingConfig",
+      "Mengatur ukuran dan pemuatan",
+      "ViewModel"
+     ],
+     [
+      "collectAsLazyPagingItems",
+      "Menampilkan di LazyColumn",
+      "UI"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Tanda tangan digital membuktikan bahwa pembaruan aplikasi berasal dari pengembang yang sama. Android menolak memasang pembaruan yang ditandatangani kunci berbeda. Dengan <i>Play App Signing</i>, kamu menandatangani dengan <i>upload key</i>, lalu Google menandatangani ulang dengan <i>app signing key</i> yang disimpan aman di server Google.",
+   "R8 menghapus kode dan resource yang tidak terpakai, menyingkat nama class (<i>obfuscation</i>), dan mengoptimalkan kode. Android App Bundle (<code>.aab</code>) membuat Play Store bisa mengirim APK khusus per perangkat (bahasa, kepadatan layar, arsitektur CPU), sehingga ukuran unduhan lebih kecil.",
+   "### Praktik terbaik di industri",
+   "Simpan keystore dan kata sandinya di luar repositori, misalnya di secret CI atau <code>local.properties</code> yang di-ignore. Aktifkan <code>isMinifyEnabled</code> dan <code>isShrinkResources</code> untuk rilis, lalu uji build rilis sebelum diunggah. Simpan file <code>mapping.txt</code> agar stack trace dari pengguna bisa dibaca. Naikkan <code>versionCode</code> setiap rilis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Commit keystore ke Git. Aplikasi crash hanya di build rilis karena R8 menghapus class yang dipakai lewat reflection; tambahkan aturan <code>-keep</code> di <code>proguard-rules.pro</code>. Lupa menaikkan <code>versionCode</code> sehingga unggahan ditolak. Uji build rilis di perangkat nyata dengan <code>./gradlew installRelease</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda APK dan AAB?\"</b> Jawab: APK adalah paket yang langsung dipasang, sedangkan AAB adalah format unggahan ke Play Store yang kemudian dipecah Google menjadi APK khusus per perangkat sehingga lebih kecil."
+  ],
+  "cara": [
+   {
+    "t": "Membuat upload key",
+    "d": null,
+    "code": "keytool -genkeypair -v \\\n  -keystore upload-key.jks \\\n  -alias upload \\\n  -keyalg RSA -keysize 2048 -validity 10000\n\n# simpan file .jks di luar repositori dan catat kata sandinya di pengelola sandi",
+    "lang": "bash"
+   },
+   {
+    "t": "Konfigurasi rilis di Gradle",
+    "d": null,
+    "code": "android {\n    defaultConfig {\n        versionCode = 12\n        versionName = \"1.3.0\"\n    }\n    signingConfigs {\n        create(\"rilis\") {\n            storeFile = file(System.getenv(\"KEYSTORE_PATH\") ?: \"upload-key.jks\")\n            storePassword = System.getenv(\"KEYSTORE_PASSWORD\")\n            keyAlias = \"upload\"\n            keyPassword = System.getenv(\"KEY_PASSWORD\")\n        }\n    }\n    buildTypes {\n        release {\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\")\n            signingConfig = signingConfigs.getByName(\"rilis\")\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Aturan keep dan perintah build rilis",
+    "d": null,
+    "code": "# proguard-rules.pro: pertahankan class yang dibaca lewat reflection\n-keep class id.toko.data.remote.dto.** { *; }\n\n# terminal\n./gradlew bundleRelease     # hasil: app/build/outputs/bundle/release/app-release.aab\n./gradlew installRelease    # pasang build rilis di perangkat untuk diuji",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Langkah menyiapkan rilis",
+    "h": [
+     "Langkah",
+     "Alat",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "Buat upload key",
+      "keytool",
+      "upload-key.jks"
+     ],
+     [
+      "Atur signing dan R8",
+      "build.gradle.kts",
+      "Build rilis kecil dan aman"
+     ],
+     [
+      "Build bundle",
+      "./gradlew bundleRelease",
+      "app-release.aab"
+     ],
+     [
+      "Unggah",
+      "Play Console",
+      "Rilis ke jalur pengujian"
+     ]
+    ]
+   }
+  ]
+ },
+ "compose-9-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Play Console mengirim rilis ke jalur (<i>track</i>) berbeda. Setiap jalur punya daftar penguji sendiri. <i>Staged rollout</i> mengirim versi baru ke sebagian kecil pengguna dulu, misalnya 10 persen, sehingga masalah ketahuan sebelum semua orang mendapatkannya. Android vitals mengumpulkan data crash dan ANR (aplikasi tidak merespons) dari perangkat pengguna yang mengizinkan.",
+   "### Praktik terbaik di industri",
+   "Selalu lewati internal testing sebelum produksi. Naikkan rollout bertahap (10, 25, 50, 100 persen) sambil memantau crash rate. Batas yang dipakai Google untuk perilaku buruk: crash rate pengguna di atas 1,09 persen dan ANR rate di atas 0,47 persen. Pasang Firebase Crashlytics untuk laporan crash yang lebih rinci, dan otomatiskan unggahan dari CI.",
+   "### Kesalahan umum dan cara men-debug",
+   "Langsung rilis ke produksi 100 persen. Mengisi formulir Data safety yang tidak sesuai dengan data yang benar-benar dikumpulkan, sehingga aplikasi ditolak. Lupa bahwa akun pribadi baru wajib menjalankan closed testing dengan penguji sebelum boleh rilis produksi. Bila crash naik setelah rilis, hentikan rollout dan perbaiki.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu staged rollout dan kenapa penting?\"</b> Jawab: merilis ke sebagian pengguna dulu untuk memantau crash dan ulasan, sehingga bila ada bug serius dampaknya kecil dan rollout bisa dihentikan."
+  ],
+  "cara": [
+   {
+    "t": "Daftar periksa sebelum rilis produksi",
+    "d": null,
+    "code": "[ ] versionCode dinaikkan, versionName diperbarui\n[ ] Build rilis diuji di perangkat nyata (R8 aktif)\n[ ] Tangkapan layar dan deskripsi toko diperbarui\n[ ] Formulir Data safety sesuai data yang dikumpulkan\n[ ] Kebijakan privasi bisa diakses\n[ ] Internal testing lulus tanpa crash\n[ ] mapping.txt diunggah untuk membaca stack trace\n[ ] Rencana rollout: 10% -> 25% -> 50% -> 100%",
+    "lang": "text"
+   },
+   {
+    "t": "Unggah otomatis dari CI dengan Gradle Play Publisher",
+    "d": null,
+    "code": "// build.gradle.kts\nplugins { id(\"com.github.triplet.play\") version \"3.12.1\" }\n\nplay {\n    serviceAccountCredentials.set(file(System.getenv(\"PLAY_JSON\") ?: \"play.json\"))\n    track.set(\"internal\")\n    userFraction.set(0.1)        // untuk jalur produksi bertahap\n}\n\n// terminal atau CI\n// ./gradlew publishReleaseBundle",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Memantau setelah rilis",
+    "d": null,
+    "code": "Hari 1  : rollout 10%  -> cek crash rate, ANR, ulasan baru\nHari 2-3: rollout 25%  -> bandingkan dengan versi sebelumnya\nHari 4-5: rollout 50%  -> pantau metrik bisnis (checkout, login)\nHari 7  : rollout 100% bila semua stabil\nMasalah serius -> Halt rollout, perbaiki, rilis versionCode baru",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jalur rilis Play Console",
+    "h": [
+     "Jalur",
+     "Penguji",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "Internal testing",
+      "Hingga 100 orang",
+      "Uji cepat tim sendiri"
+     ],
+     [
+      "Closed testing",
+      "Daftar email atau grup",
+      "Uji beta terbatas"
+     ],
+     [
+      "Open testing",
+      "Siapa saja yang bergabung",
+      "Beta publik"
+     ],
+     [
+      "Production",
+      "Semua pengguna",
+      "Rilis resmi, bisa bertahap"
+     ]
+    ]
+   }
+  ]
+ }
+}

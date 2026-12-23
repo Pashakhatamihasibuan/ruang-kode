@@ -1,0 +1,1602 @@
+{
+ "dsa-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Algoritma</b> adalah urutan langkah yang pasti untuk menyelesaikan masalah, sedangkan <b>struktur data</b> adalah cara menyusun data di memori agar langkah-langkah itu efisien. Keduanya selalu berpasangan: mencari nama di list Python berarti memeriksa elemen satu per satu, sedangkan mencari di <code>set</code> langsung melompat ke lokasinya lewat <i>hash</i>. Hasilnya sama, tetapi jumlah langkahnya bisa berbeda ribuan kali lipat saat datanya membesar.",
+   "Komputer tidak \"pintar\"; ia hanya sangat cepat menjalankan langkah. Karena itu yang membedakan program cepat dan lambat bukan kecepatan laptopnya, tetapi <b>berapa banyak langkah</b> yang dibutuhkan algoritmanya untuk data berukuran <code>n</code>.",
+   "### Praktik terbaik di industri",
+   "Mulai dari solusi yang paling sederhana dan benar, ukur, baru optimalkan bagian yang terbukti lambat. Pilih struktur data bawaan yang tepat lebih dulu (<code>list</code>, <code>dict</code>, <code>set</code>) sebelum menulis struktur sendiri; implementasi bawaan Python ditulis dalam C dan sudah sangat teruji.",
+   "### Kesalahan umum dan cara men-debug",
+   "Kesalahan klasik pemula adalah mengecek keanggotaan dengan <code>in</code> pada list besar di dalam loop, sehingga program yang lancar untuk 100 data mendadak macet untuk 100.000 data. Saat program terasa lambat, ukur dulu dengan modul <code>time</code> atau <code>timeit</code> dan cari loop di dalam loop.",
+   "### Catatan mentor",
+   "Hampir semua perusahaan teknologi besar menguji algoritma dan struktur data saat wawancara, dan di pekerjaan sehari-hari pemahaman ini membuatmu tahu kenapa sebuah halaman lambat. Pertanyaan wawancara: <b>\"Kenapa mencari di set lebih cepat daripada di list?\"</b> Jawab: list memeriksa elemen satu per satu (O(n)), sedangkan set menghitung hash elemen dan langsung menuju lokasinya (rata-rata O(1))."
+  ],
+  "cara": [
+   {
+    "t": "Masalah yang sama, dua struktur data",
+    "d": "Mencari 1.000 nomor pesanan di antara 200.000 pesanan.",
+    "code": "import time\n\npesanan = list(range(200_000))\ndicari = list(range(199_000, 200_000))\n\nmulai = time.perf_counter()\nketemu = sum(1 for x in dicari if x in pesanan)        # list: periksa satu per satu\nwaktu_list = time.perf_counter() - mulai\n\npesanan_set = set(pesanan)\nmulai = time.perf_counter()\nketemu = sum(1 for x in dicari if x in pesanan_set)    # set: langsung ke lokasi hash\nwaktu_set = time.perf_counter() - mulai\n\nprint(\"ketemu:\", ketemu)\nprint(\"set jauh lebih cepat:\", waktu_set * 100 < waktu_list)",
+    "lang": "python"
+   },
+   {
+    "t": "Algoritma sebagai langkah yang pasti",
+    "d": "Mencari harga termurah: setiap langkah jelas dan selalu berhenti.",
+    "code": "harga = [45_000, 12_000, 30_000, 8_000, 27_000]\n\ntermurah = harga[0]           # langkah 1: anggap yang pertama termurah\nfor h in harga[1:]:           # langkah 2: bandingkan dengan sisanya\n    if h < termurah:\n        termurah = h          # langkah 3: ganti jika ketemu yang lebih murah\nprint(\"termurah:\", termurah)  # langkah 4: hasil\nprint(\"cara bawaan:\", min(harga))",
+    "lang": "python"
+   },
+   {
+    "t": "Menghitung langkah, bukan detik",
+    "d": "Jumlah langkah tidak bergantung pada kecepatan laptop.",
+    "code": "def cari_linear(data, target):\n    langkah = 0\n    for x in data:\n        langkah += 1\n        if x == target:\n            break\n    return langkah\n\nfor n in [10, 1_000, 100_000]:\n    data = list(range(n))\n    print(f\"n={n:>7,}: {cari_linear(data, n - 1):>7,} langkah\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Struktur data bawaan Python dan kekuatannya",
+    "h": [
+     "Struktur",
+     "Kuat untuk",
+     "Lemah untuk"
+    ],
+    "r": [
+     [
+      "<code>list</code>",
+      "Akses dengan indeks, tambah di akhir",
+      "Mencari nilai, sisip di depan"
+     ],
+     [
+      "<code>dict</code>",
+      "Cari dengan kunci",
+      "Data yang butuh urutan terurut"
+     ],
+     [
+      "<code>set</code>",
+      "Cek keanggotaan, buang duplikat",
+      "Menyimpan urutan atau duplikat"
+     ],
+     [
+      "<code>tuple</code>",
+      "Data tetap, kunci dict",
+      "Data yang sering berubah"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Notasi Big-O</b> menggambarkan bagaimana jumlah langkah tumbuh ketika ukuran data <code>n</code> membesar, dengan mengabaikan konstanta dan suku kecil. <code>O(1)</code> berarti langkahnya tetap berapa pun datanya (mengambil <code>data[0]</code>); <code>O(log n)</code> berarti setiap langkah membuang separuh data (binary search); <code>O(n)</code> berarti memeriksa setiap elemen sekali; <code>O(n²)</code> berarti untuk setiap elemen kita memeriksa semua elemen lagi (loop bersarang).",
+   "Big-O biasanya menyatakan <b>kasus terburuk</b>. Mencari dengan loop bisa saja menemukan target di posisi pertama, tetapi kita tetap menyebutnya O(n) karena kita harus siap dengan kemungkinan target ada di paling akhir atau tidak ada sama sekali.",
+   "### Praktik terbaik di industri",
+   "Saat meninjau kode, cari pola yang diam-diam O(n²): <code>in</code> pada list di dalam loop, <code>list.index()</code> atau <code>list.remove()</code> di dalam loop, dan query database di dalam loop. Untuk data kecil (puluhan elemen) perbedaan ini tidak terasa, jadi utamakan kode yang mudah dibaca; untuk data yang bisa tumbuh tanpa batas, Big-O menjadi penentu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap <code>O(2n)</code> lebih lambat dari <code>O(n)</code> dalam Big-O; keduanya sama-sama O(n) karena konstanta diabaikan. Kesalahan lain adalah lupa bahwa operasi bawaan juga punya biaya: <code>x in list</code> adalah O(n), <code>sorted()</code> adalah O(n log n). Untuk membuktikan dugaan, jalankan kode dengan n yang dinaikkan 10 kali lipat dan lihat apakah waktunya naik 10 kali (O(n)) atau 100 kali (O(n²)).",
+   "### Catatan mentor",
+   "Setiap kali menjawab soal algoritma di wawancara, akhiri dengan menyebut kompleksitas waktu dan ruangnya; pewawancara hampir selalu menanyakannya. Pertanyaan wawancara: <b>\"Berapa Big-O dari dua loop berurutan dan dua loop bersarang?\"</b> Jawab: berurutan O(n + n) = O(n); bersarang O(n × n) = O(n²)."
+  ],
+  "cara": [
+   {
+    "t": "Empat kelas kompleksitas",
+    "d": "Setiap fungsi menghitung langkahnya sendiri.",
+    "code": "def o1(data):\n    return 1                      # ambil elemen pertama: selalu 1 langkah\n\ndef olog(n):\n    langkah = 0\n    while n > 1:\n        n //= 2                   # buang separuh setiap langkah\n        langkah += 1\n    return langkah\n\ndef on(data):\n    return len(data)              # periksa setiap elemen sekali\n\ndef on2(data):\n    return len(data) * len(data)  # loop di dalam loop\n\nfor n in [8, 1_024, 1_000_000]:\n    data = range(n)\n    print(f\"n={n:>9,}  O(1)={o1(data)}  O(log n)={olog(n):>2}  O(n)={on(data):>9,}  O(n²)={on2(data):,}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Mengenali O(n²) yang tersembunyi",
+    "d": "Mencari email ganda: versi kedua memakai set.",
+    "code": "email = [f\"user{i}@mail.id\" for i in range(3_000)] + [\"user7@mail.id\"]\n\ndef ganda_lambat(daftar):               # O(n²): in pada list di dalam loop\n    dilihat = []\n    for e in daftar:\n        if e in dilihat:\n            return e\n        dilihat.append(e)\n\ndef ganda_cepat(daftar):                # O(n): in pada set rata-rata O(1)\n    dilihat = set()\n    for e in daftar:\n        if e in dilihat:\n            return e\n        dilihat.add(e)\n\nprint(ganda_lambat(email), ganda_cepat(email))",
+    "lang": "python"
+   },
+   {
+    "t": "Membuktikan pertumbuhan dengan mengukur",
+    "d": "Jika n naik 2 kali, waktu O(n²) naik sekitar 4 kali (angka pastinya bergantung pada laptop).",
+    "code": "import time\n\ndef pasangan(n):\n    hitung = 0\n    for i in range(n):\n        for j in range(n):\n            hitung += 1\n    return hitung\n\nwaktu = []\nfor n in [500, 1_000, 2_000]:\n    mulai = time.perf_counter()\n    pasangan(n)\n    waktu.append(time.perf_counter() - mulai)\n\nprint(\"n x2, waktu naik lebih dari 3 kali:\", waktu[1] / waktu[0] > 3, waktu[2] / waktu[1] > 3)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kelas Big-O yang paling sering muncul",
+    "h": [
+     "Big-O",
+     "Nama",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "O(1)",
+      "Konstan",
+      "<code>data[i]</code>, <code>x in set</code>, <code>dict[k]</code>"
+     ],
+     [
+      "O(log n)",
+      "Logaritmik",
+      "Binary search"
+     ],
+     [
+      "O(n)",
+      "Linear",
+      "Satu loop, <code>x in list</code>, <code>sum()</code>"
+     ],
+     [
+      "O(n log n)",
+      "Linearitmik",
+      "<code>sorted()</code>, merge sort"
+     ],
+     [
+      "O(n²)",
+      "Kuadratik",
+      "Loop bersarang, bubble sort"
+     ],
+     [
+      "O(2ⁿ)",
+      "Eksponensial",
+      "Mencoba semua subset"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Kompleksitas waktu</b> menghitung pertumbuhan jumlah langkah, sedangkan <b>kompleksitas ruang</b> menghitung memori tambahan yang dipakai algoritma selain data masukan. Membalik list dengan membuat list baru memakai ruang O(n); membalik di tempat dengan menukar elemen dari dua ujung hanya memakai beberapa variabel, yaitu O(1).",
+   "Sering kali waktu dan ruang bisa ditukar: menyimpan hasil yang sudah dihitung di <code>dict</code> (memakai memori lebih) membuat pencarian berikutnya instan. Ini disebut <i>time-space trade-off</i> dan menjadi dasar teknik seperti cache dan dynamic programming.",
+   "### Praktik terbaik di industri",
+   "Di server dengan RAM terbatas atau saat memproses berkas besar, kompleksitas ruang sama pentingnya dengan waktu. Gunakan <b>generator</b> (<code>(x for x in ...)</code>) atau membaca berkas baris demi baris agar data tidak dimuat sekaligus. Ukur ukuran objek dengan <code>sys.getsizeof</code> atau <code>tracemalloc</code> saat curiga ada pemborosan memori.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membuat salinan list tanpa sadar, misalnya <code>data[1:]</code> di dalam loop, yang menambah O(n) ruang dan waktu di setiap putaran. Menyimpan seluruh isi berkas log ke list padahal cukup menghitung jumlahnya. Jika program kehabisan memori (<i>MemoryError</i> atau proses mati), cari bagian yang mengumpulkan data ke list dan ganti dengan pemrosesan bertahap.",
+   "### Catatan mentor",
+   "Pewawancara sering bertanya lanjutan: \"Bisakah kamu melakukannya dengan ruang O(1)?\" Pertanyaan wawancara: <b>\"Apa bedanya kompleksitas waktu dan ruang, beri contoh trade-off-nya.\"</b> Jawab: waktu adalah pertumbuhan jumlah langkah, ruang adalah pertumbuhan memori tambahan; contoh trade-off adalah menyimpan hasil hitungan di dict agar pencarian ulang O(1) dengan biaya memori O(n)."
+  ],
+  "cara": [
+   {
+    "t": "Membalik list: ruang O(n) dan O(1)",
+    "d": null,
+    "code": "def balik_salin(data):          # ruang O(n): list baru\n    hasil = []\n    for i in range(len(data) - 1, -1, -1):\n        hasil.append(data[i])\n    return hasil\n\ndef balik_di_tempat(data):      # ruang O(1): hanya dua indeks\n    kiri, kanan = 0, len(data) - 1\n    while kiri < kanan:\n        data[kiri], data[kanan] = data[kanan], data[kiri]\n        kiri += 1\n        kanan -= 1\n    return data\n\nprint(balik_salin([1, 2, 3, 4, 5]))\nprint(balik_di_tempat([1, 2, 3, 4, 5]))",
+    "lang": "python"
+   },
+   {
+    "t": "List dan generator: memori yang dipakai",
+    "d": "Generator menghasilkan nilai satu per satu, tidak menyimpan semuanya.",
+    "code": "import sys\n\nkuadrat_list = [x * x for x in range(1_000_000)]\nkuadrat_gen = (x * x for x in range(1_000_000))\n\nprint(\"list     :\", sys.getsizeof(kuadrat_list) // 1024, \"KB\")\nprint(\"generator:\", sys.getsizeof(kuadrat_gen), \"byte\")\nprint(\"jumlahnya sama:\", sum(kuadrat_list) == sum(kuadrat_gen))",
+    "lang": "python"
+   },
+   {
+    "t": "Trade-off: memori demi kecepatan",
+    "d": "Harga produk dicari berkali-kali: simpan sekali di dict.",
+    "code": "produk = [(\"KP01\", \"Kopi Gayo\", 85_000), (\"TH02\", \"Teh Melati\", 30_000), (\"GL03\", \"Gula Aren\", 22_000)]\n\ndef harga_lambat(kode):                 # O(n) setiap kali dipanggil\n    for k, nama, harga in produk:\n        if k == kode:\n            return harga\n\nindeks = {k: harga for k, nama, harga in produk}   # ruang O(n), dibuat sekali\n\npesanan = [\"TH02\", \"KP01\", \"TH02\", \"GL03\"]\nprint([harga_lambat(k) for k in pesanan])\nprint([indeks[k] for k in pesanan])     # setiap pencarian O(1)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kompleksitas ruang operasi umum",
+    "h": [
+     "Kode",
+     "Ruang tambahan"
+    ],
+    "r": [
+     [
+      "<code>for x in data</code>",
+      "O(1)"
+     ],
+     [
+      "<code>sorted(data)</code>",
+      "O(n), list baru"
+     ],
+     [
+      "<code>data.sort()</code>",
+      "O(n) kasus terburuk di CPython, tanpa list baru"
+     ],
+     [
+      "<code>data[::-1]</code>",
+      "O(n), salinan"
+     ],
+     [
+      "<code>set(data)</code>",
+      "O(n)"
+     ],
+     [
+      "Generator <code>(x for x in data)</code>",
+      "O(1)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Array</b> menyimpan elemen di blok memori yang bersebelahan, sehingga alamat elemen ke-<code>i</code> bisa dihitung langsung: alamat awal + <code>i</code> × ukuran elemen. Itulah sebabnya <code>data[i]</code> selalu O(1). <code>list</code> di Python adalah <b>array dinamis</b> yang menyimpan referensi ke objek; ketika kapasitasnya penuh, Python membuat blok baru yang lebih besar (sekitar 1,125 kali) dan menyalin semua referensi ke sana.",
+   "Karena penyalinan itu jarang terjadi, <code>append()</code> rata-rata tetap O(1); ini disebut <b>amortized O(1)</b>. Sebaliknya, menyisipkan atau menghapus di depan (<code>insert(0, x)</code>, <code>pop(0)</code>) harus menggeser semua elemen sesudahnya, sehingga O(n).",
+   "### Praktik terbaik di industri",
+   "Tambah dan hapus di <b>akhir</b> list, bukan di depan. Jika memang butuh operasi di kedua ujung, pakai struktur antrean yang akan dibahas di pelajaran Queue. Untuk data angka berjumlah jutaan, tim data memakai <code>array</code> atau NumPy yang menyimpan angka mentah secara rapat sehingga jauh lebih hemat memori.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>IndexError: list index out of range</i> berarti indeks lebih besar dari <code>len(data) - 1</code>; ingat indeks mulai dari 0. Mengubah list sambil melakukan loop di atasnya (misalnya <code>remove()</code> di dalam <code>for</code>) membuat elemen terlewat; buat list baru dengan list comprehension. Membuat list 2D dengan <code>[[0] * 3] * 3</code> menghasilkan tiga referensi ke baris yang sama; gunakan <code>[[0] * 3 for _ in range(3)]</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa append di list Python O(1) tetapi insert(0, x) O(n)?\"</b> Jawab: append menaruh elemen di slot kosong terakhir dan hanya sesekali memperbesar kapasitas (amortized O(1)), sedangkan insert di depan harus menggeser semua elemen satu posisi."
+  ],
+  "cara": [
+   {
+    "t": "Kapasitas tumbuh bertahap",
+    "d": "Ukuran memori list hanya naik sesekali, bukan di setiap append.",
+    "code": "import sys\n\ndata = []\nukuran_terakhir = sys.getsizeof(data)\nfor i in range(20):\n    data.append(i)\n    ukuran = sys.getsizeof(data)\n    if ukuran != ukuran_terakhir:\n        print(f\"len={len(data):>2}: kapasitas diperbesar, {ukuran} byte\")\n        ukuran_terakhir = ukuran",
+    "lang": "python"
+   },
+   {
+    "t": "Akhir vs depan: bedanya terasa",
+    "d": null,
+    "code": "import time\n\ndef isi_akhir(n):\n    data = []\n    for i in range(n):\n        data.append(i)          # O(1) amortized\n\ndef isi_depan(n):\n    data = []\n    for i in range(n):\n        data.insert(0, i)       # O(n): geser semua elemen\n\nfor f in (isi_akhir, isi_depan):\n    mulai = time.perf_counter()\n    f(50_000)\n    print(f.__name__, \"lebih dari 0,1 detik:\", time.perf_counter() - mulai > 0.1)",
+    "lang": "python"
+   },
+   {
+    "t": "Jebakan list 2D",
+    "d": "Denah kursi bioskop 3 x 4.",
+    "code": "salah = [[0] * 4] * 3\nsalah[0][1] = 1                 # mengubah satu kursi...\nprint(\"salah:\", salah)          # ...ketiga baris ikut berubah\n\nbenar = [[0] * 4 for _ in range(3)]\nbenar[0][1] = 1\nprint(\"benar:\", benar)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Biaya operasi list Python",
+    "h": [
+     "Operasi",
+     "Big-O"
+    ],
+    "r": [
+     [
+      "<code>data[i]</code>, <code>data[i] = x</code>",
+      "O(1)"
+     ],
+     [
+      "<code>append(x)</code>, <code>pop()</code>",
+      "O(1) amortized"
+     ],
+     [
+      "<code>insert(0, x)</code>, <code>pop(0)</code>",
+      "O(n)"
+     ],
+     [
+      "<code>x in data</code>, <code>data.index(x)</code>",
+      "O(n)"
+     ],
+     [
+      "<code>data[a:b]</code>",
+      "O(b - a)"
+     ],
+     [
+      "<code>data.sort()</code>",
+      "O(n log n)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Two pointers</b> memakai dua indeks yang bergerak di dalam array untuk menggantikan loop bersarang. Ada dua bentuk utama: dua pointer dari <b>ujung yang berlawanan</b> yang bergerak saling mendekat (mencari pasangan di data terurut, memeriksa palindrom), dan dua pointer <b>searah</b> dengan kecepatan berbeda (menghapus duplikat, memisahkan elemen).",
+   "Kuncinya adalah setiap langkah menyingkirkan sejumlah kemungkinan dengan pasti. Di data terurut, jika <code>kiri + kanan</code> kurang dari target, semua pasangan dengan <code>kiri</code> saat ini pasti terlalu kecil, jadi <code>kiri</code> boleh maju. Karena setiap pointer hanya bergerak maju, totalnya O(n) langkah.",
+   "### Praktik terbaik di industri",
+   "Teknik ini muncul di kode nyata saat menggabungkan dua daftar terurut (misalnya jadwal atau transaksi dua sumber), membandingkan dua versi data, dan memproses array besar tanpa memori tambahan. Tulis invarian (kondisi yang selalu benar) di komentar, misalnya \"semua elemen sebelum <code>tulis</code> sudah unik\", agar logikanya mudah ditinjau.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa bahwa pola dua ujung butuh data <b>terurut</b>; di data acak hasilnya salah. Kondisi loop <code>kiri &lt;= kanan</code> atau <code>kiri &lt; kanan</code> yang tertukar bisa membuat elemen dipasangkan dengan dirinya sendiri. Saat hasil salah, cetak <code>kiri</code>, <code>kanan</code>, dan nilai keduanya di setiap putaran untuk data kecil.",
+   "### Catatan mentor",
+   "Two Sum versi terurut, Valid Palindrome, dan Container With Most Water adalah soal wawancara klasik. Pertanyaan wawancara: <b>\"Bagaimana mencari dua angka berjumlah target di list terurut tanpa memori tambahan?\"</b> Jawab: pointer dari dua ujung; jika jumlah terlalu kecil geser kiri, terlalu besar geser kanan; O(n) waktu, O(1) ruang."
+  ],
+  "cara": [
+   {
+    "t": "Pasangan berjumlah target di data terurut",
+    "d": null,
+    "code": "def dua_jumlah(data, target):\n    kiri, kanan = 0, len(data) - 1\n    while kiri < kanan:\n        s = data[kiri] + data[kanan]\n        if s == target:\n            return data[kiri], data[kanan]\n        if s < target:\n            kiri += 1          # butuh lebih besar\n        else:\n            kanan -= 1         # butuh lebih kecil\n    return None\n\nharga = [8_000, 12_000, 15_000, 27_000, 30_000, 45_000]\nprint(dua_jumlah(harga, 57_000))\nprint(dua_jumlah(harga, 1_000))",
+    "lang": "python"
+   },
+   {
+    "t": "Palindrom: dua ujung saling mendekat",
+    "d": "Hanya huruf dan angka yang dibandingkan.",
+    "code": "def palindrom(teks):\n    i, j = 0, len(teks) - 1\n    while i < j:\n        if not teks[i].isalnum():\n            i += 1\n        elif not teks[j].isalnum():\n            j -= 1\n        elif teks[i].lower() != teks[j].lower():\n            return False\n        else:\n            i += 1\n            j -= 1\n    return True\n\nfor t in [\"Kasur ini rusak\", \"Ada apa, Ada?\", \"Kopi susu\"]:\n    print(t, \"->\", palindrom(t))",
+    "lang": "python"
+   },
+   {
+    "t": "Searah: hapus duplikat di tempat",
+    "d": "Pointer baca menjelajah, pointer tulis menandai posisi hasil unik berikutnya.",
+    "code": "def hapus_duplikat(data):            # data terurut\n    if not data:\n        return 0\n    tulis = 1\n    for baca in range(1, len(data)):\n        if data[baca] != data[tulis - 1]:\n            data[tulis] = data[baca]\n            tulis += 1\n    return tulis                      # panjang bagian unik\n\nskor = [60, 60, 70, 85, 85, 85, 90]\nn = hapus_duplikat(skor)\nprint(skor[:n])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Variasi two pointers",
+    "h": [
+     "Pola",
+     "Gerakan pointer",
+     "Contoh soal"
+    ],
+    "r": [
+     [
+      "Dua ujung",
+      "Kiri maju, kanan mundur",
+      "Two Sum terurut, palindrom"
+     ],
+     [
+      "Searah baca-tulis",
+      "Baca selalu maju, tulis saat syarat terpenuhi",
+      "Hapus duplikat, pindahkan nol"
+     ],
+     [
+      "Dua list",
+      "Satu pointer per list",
+      "Gabung dua list terurut"
+     ],
+     [
+      "Cepat-lambat",
+      "Satu maju 2 langkah, satu 1 langkah",
+      "Titik tengah linked list"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Sliding window</b> memproses subarray berurutan dengan \"jendela\" yang bergeser. Daripada menjumlahkan ulang setiap jendela dari awal (O(n × k)), kita menambahkan elemen yang masuk dan mengurangi elemen yang keluar, sehingga setiap geseran O(1) dan totalnya O(n). Jendela bisa berukuran tetap (rata-rata 7 hari) atau berubah-ubah (subarray terpendek yang jumlahnya mencapai target).",
+   "<b>Prefix sum</b> menyimpan jumlah kumulatif: <code>prefix[i]</code> adalah jumlah elemen sebelum indeks <code>i</code>. Setelah dihitung sekali dalam O(n), jumlah rentang <code>a</code> sampai <code>b</code> bisa dijawab dalam O(1) dengan <code>prefix[b + 1] - prefix[a]</code>. Fungsi <code>itertools.accumulate</code> membuat jumlah kumulatif ini dengan ringkas.",
+   "### Praktik terbaik di industri",
+   "Sliding window dipakai untuk <i>moving average</i> di dasbor penjualan, <i>rate limiting</i> (jumlah request dalam 60 detik terakhir), dan deteksi anomali. Prefix sum dipakai saat banyak pertanyaan rentang diajukan ke data yang jarang berubah, misalnya total omzet antara dua tanggal. Di analisis data, <code>pandas</code> menyediakan <code>rolling()</code> dan <code>cumsum()</code> untuk keduanya.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>Off-by-one</i> adalah musuh utama: jendela terakhir sering terlewat atau indeks prefix bergeser satu. Uji selalu dengan data kecil yang jawabannya bisa dihitung manual, termasuk kasus k sama dengan panjang data dan data kosong. Untuk jendela yang berubah ukuran, pastikan elemen keluar dikurangi <b>sebelum</b> pointer kiri bergeser.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menghitung jumlah maksimum k elemen berurutan dalam O(n)?\"</b> Jawab: hitung jumlah jendela pertama, lalu geser satu per satu dengan menambah elemen baru dan mengurangi elemen yang keluar, sambil mencatat nilai maksimum."
+  ],
+  "cara": [
+   {
+    "t": "Jendela tetap: omzet 3 hari terbaik",
+    "d": null,
+    "code": "omzet = [120, 80, 150, 200, 90, 170, 60]   # ribu rupiah per hari\nk = 3\n\njendela = sum(omzet[:k])\nterbaik, mulai = jendela, 0\nfor i in range(k, len(omzet)):\n    jendela += omzet[i] - omzet[i - k]     # masuk satu, keluar satu\n    if jendela > terbaik:\n        terbaik, mulai = jendela, i - k + 1\n\nprint(\"terbaik:\", terbaik, \"mulai hari ke-\", mulai + 1, omzet[mulai:mulai + k])",
+    "lang": "python"
+   },
+   {
+    "t": "Jendela berubah: subarray terpendek mencapai target",
+    "d": "Berapa hari berturut-turut paling sedikit untuk mencapai omzet 350?",
+    "code": "def terpendek(data, target):\n    kiri, total, hasil = 0, 0, len(data) + 1\n    for kanan, x in enumerate(data):\n        total += x\n        while total >= target:             # perkecil dari kiri selama masih cukup\n            hasil = min(hasil, kanan - kiri + 1)\n            total -= data[kiri]\n            kiri += 1\n    return hasil if hasil <= len(data) else 0\n\nomzet = [120, 80, 150, 200, 90, 170, 60]\nprint(terpendek(omzet, 350), \"hari\")\nprint(terpendek(omzet, 10_000), \"hari (tidak mungkin)\")",
+    "lang": "python"
+   },
+   {
+    "t": "Prefix sum: banyak pertanyaan rentang",
+    "d": "accumulate dengan initial=0 membuat prefix[0] = 0.",
+    "code": "from itertools import accumulate\n\nomzet = [120, 80, 150, 200, 90, 170, 60]\nprefix = list(accumulate(omzet, initial=0))\nprint(\"prefix:\", prefix)\n\ndef total(a, b):                           # hari a..b, indeks mulai 0\n    return prefix[b + 1] - prefix[a]\n\nprint(\"hari 1-3:\", total(0, 2))\nprint(\"hari 4-7:\", total(3, 6))\nprint(\"hari 2-5:\", total(1, 4))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai teknik mana",
+    "h": [
+     "Teknik",
+     "Persiapan",
+     "Per pertanyaan",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Hitung ulang setiap jendela",
+      "-",
+      "O(k)",
+      "Data sangat kecil"
+     ],
+     [
+      "Sliding window",
+      "-",
+      "O(1) per geser",
+      "Satu kali lewat, jendela berurutan"
+     ],
+     [
+      "Prefix sum",
+      "O(n)",
+      "O(1)",
+      "Banyak pertanyaan rentang"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Linked list</b> menyimpan data dalam <i>node</i> yang tersebar di memori; setiap node berisi nilai dan referensi ke node berikutnya. Tidak ada indeks: untuk mencapai elemen ke-<code>i</code> kita harus berjalan dari <code>head</code> sebanyak <code>i</code> langkah (O(n)). Kelebihannya, menyisipkan atau menghapus node cukup mengubah satu atau dua referensi (O(1)) asalkan kita sudah memegang node di dekatnya; tidak ada elemen yang perlu digeser seperti di array.",
+   "Ada <i>singly linked list</i> (hanya <code>next</code>) dan <i>doubly linked list</i> (punya <code>next</code> dan <code>prev</code>) yang bisa ditelusuri dua arah. Struktur seperti riwayat <i>undo</i>, daftar putar musik, dan cache LRU memakai doubly linked list di dalamnya.",
+   "### Praktik terbaik di industri",
+   "Di Python sehari-hari kamu jarang menulis linked list sendiri karena <code>list</code> dan antrean bawaan sudah cukup. Pahami konsepnya karena ia muncul di wawancara, di struktur lain (hash table dengan <i>chaining</i>, LRU cache), dan di bahasa tingkat rendah. Saat menulisnya, gunakan <b>node dummy</b> (node palsu di depan) untuk menyederhanakan kasus sisip dan hapus di awal list.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>AttributeError: 'NoneType' object has no attribute 'next'</i> berarti kode mencoba maju melewati node terakhir; periksa <code>if node is not None</code> sebelum mengakses <code>node.next</code>. Kehilangan sisa list karena mengubah <code>next</code> sebelum menyimpannya ke variabel sementara adalah kesalahan klasik saat membalik list. Gambar kotak dan panah di kertas untuk 3 node sebelum menulis kode.",
+   "### Catatan mentor",
+   "Membalik linked list adalah salah satu soal wawancara yang paling sering keluar. Pertanyaan wawancara: <b>\"Kapan linked list lebih baik daripada array?\"</b> Jawab: ketika sering menyisip dan menghapus di tengah atau di depan dan kita sudah memegang posisinya; array lebih baik untuk akses acak dengan indeks dan lebih ramah cache CPU."
+  ],
+  "cara": [
+   {
+    "t": "Node dan penelusuran",
+    "d": "Antrean pelanggan di kasir sebagai linked list.",
+    "code": "class Node:\n    def __init__(self, nilai, next=None):\n        self.nilai = nilai\n        self.next = next\n\nhead = Node(\"Andi\", Node(\"Budi\", Node(\"Citra\")))\n\nnode = head\nwhile node is not None:\n    print(node.nilai, end=\" -> \")\n    node = node.next\nprint(\"None\")",
+    "lang": "python"
+   },
+   {
+    "t": "Sisip dan hapus dengan mengubah referensi",
+    "d": "Node dummy membuat hapus di posisi pertama sama mudahnya dengan di tengah.",
+    "code": "class Node:\n    def __init__(self, nilai, next=None):\n        self.nilai = nilai\n        self.next = next\n\ndef cetak(head):\n    hasil = []\n    while head:\n        hasil.append(head.nilai)\n        head = head.next\n    print(hasil)\n\ndef sisip_setelah(node, nilai):\n    node.next = Node(nilai, node.next)        # O(1)\n\ndef hapus(head, nilai):\n    dummy = Node(None, head)\n    sebelum = dummy\n    while sebelum.next and sebelum.next.nilai != nilai:\n        sebelum = sebelum.next\n    if sebelum.next:\n        sebelum.next = sebelum.next.next      # lompati node yang dihapus\n    return dummy.next\n\nhead = Node(\"Andi\", Node(\"Budi\", Node(\"Citra\")))\nsisip_setelah(head, \"Ayu\")\ncetak(head)\nhead = hapus(head, \"Andi\")\ncetak(head)",
+    "lang": "python"
+   },
+   {
+    "t": "Membalik linked list",
+    "d": "Simpan next dulu sebelum memutar panahnya.",
+    "code": "class Node:\n    def __init__(self, nilai, next=None):\n        self.nilai = nilai\n        self.next = next\n\ndef balik(head):\n    sebelum = None\n    sekarang = head\n    while sekarang:\n        berikut = sekarang.next     # 1. simpan sisa list\n        sekarang.next = sebelum     # 2. putar panah\n        sebelum = sekarang          # 3. maju\n        sekarang = berikut\n    return sebelum\n\nhead = balik(Node(1, Node(2, Node(3, Node(4)))))\nwhile head:\n    print(head.nilai, end=\" \")\n    head = head.next\nprint()",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Array (list Python) dan linked list",
+    "h": [
+     "Operasi",
+     "Array",
+     "Linked list"
+    ],
+    "r": [
+     [
+      "Akses elemen ke-i",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "Sisip/hapus di depan",
+      "O(n)",
+      "O(1)"
+     ],
+     [
+      "Sisip/hapus setelah node yang dipegang",
+      "O(n)",
+      "O(1)"
+     ],
+     [
+      "Cari nilai",
+      "O(n)",
+      "O(n)"
+     ],
+     [
+      "Memori per elemen",
+      "Kecil, bersebelahan",
+      "Lebih besar, ada referensi"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Stack</b> bekerja dengan prinsip <b>LIFO</b> (<i>last in, first out</i>): elemen yang terakhir masuk adalah yang pertama keluar, seperti tumpukan piring. Operasinya hanya <code>push</code> (taruh di atas), <code>pop</code> (ambil dari atas), dan <code>peek</code> (lihat yang di atas). Di Python, <code>list</code> sudah menjadi stack yang baik karena <code>append()</code> dan <code>pop()</code> bekerja di akhir list dalam O(1).",
+   "Komputer sendiri memakai stack untuk melacak pemanggilan fungsi (<i>call stack</i>): setiap fungsi yang dipanggil ditumpuk, dan saat selesai diambil kembali. Itulah asal nama <i>stack trace</i> di pesan error dan <i>stack overflow</i> saat pemanggilan terlalu dalam.",
+   "### Praktik terbaik di industri",
+   "Stack dipakai untuk fitur <i>undo/redo</i> di editor, tombol kembali di browser, memeriksa pasangan kurung di parser dan linter, serta mengevaluasi ekspresi. Bungkus stack dalam class kecil dengan nama method yang jelas jika dipakai di banyak tempat, agar tidak ada yang tanpa sengaja mengambil dari depan list.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>IndexError: pop from empty list</i> berarti <code>pop()</code> dipanggil pada stack kosong; periksa <code>if stack:</code> lebih dulu. Memakai <code>pop(0)</code> membuat list bekerja seperti antrean dan menjadi O(n). Saat logika stack membingungkan, cetak isi stack di setiap langkah untuk masukan kecil.",
+   "### Catatan mentor",
+   "Soal <i>Valid Parentheses</i> hampir pasti pernah ditanyakan di wawancara junior. Pertanyaan wawancara: <b>\"Bagaimana memeriksa apakah kurung dalam teks seimbang?\"</b> Jawab: telusuri karakter; kurung buka di-push, kurung tutup harus cocok dengan elemen di atas stack lalu di-pop; di akhir stack harus kosong."
+  ],
+  "cara": [
+   {
+    "t": "Operasi dasar stack",
+    "d": "Riwayat halaman yang dikunjungi.",
+    "code": "riwayat = []\nriwayat.append(\"beranda\")       # push\nriwayat.append(\"produk\")\nriwayat.append(\"keranjang\")\nprint(\"di atas:\", riwayat[-1])  # peek\nprint(\"kembali dari:\", riwayat.pop())\nprint(\"kembali dari:\", riwayat.pop())\nprint(\"sekarang:\", riwayat[-1], \"| isi:\", riwayat)",
+    "lang": "python"
+   },
+   {
+    "t": "Memeriksa kurung seimbang",
+    "d": null,
+    "code": "def seimbang(teks):\n    pasangan = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in teks:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pasangan:\n            if not stack or stack.pop() != pasangan[c]:\n                return False\n    return not stack\n\nfor t in [\"harga[(a + b) * 2]\", \"{[}]\", \"((total)\", \"f(x) = {y: [1, 2]}\"]:\n    print(f\"{t:22} -> {seimbang(t)}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Undo dan redo dengan dua stack",
+    "d": null,
+    "code": "class Editor:\n    def __init__(self):\n        self.teks = \"\"\n        self.undo_stack = []\n        self.redo_stack = []\n\n    def ketik(self, s):\n        self.undo_stack.append(self.teks)\n        self.redo_stack.clear()          # aksi baru menghapus riwayat redo\n        self.teks += s\n\n    def undo(self):\n        if self.undo_stack:\n            self.redo_stack.append(self.teks)\n            self.teks = self.undo_stack.pop()\n\n    def redo(self):\n        if self.redo_stack:\n            self.undo_stack.append(self.teks)\n            self.teks = self.redo_stack.pop()\n\ne = Editor()\ne.ketik(\"Halo\")\ne.ketik(\", dunia\")\ne.undo(); print(repr(e.teks))\ne.redo(); print(repr(e.teks))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operasi stack dengan list Python",
+    "h": [
+     "Operasi",
+     "Kode",
+     "Big-O"
+    ],
+    "r": [
+     [
+      "push",
+      "<code>s.append(x)</code>",
+      "O(1)"
+     ],
+     [
+      "pop",
+      "<code>s.pop()</code>",
+      "O(1)"
+     ],
+     [
+      "peek",
+      "<code>s[-1]</code>",
+      "O(1)"
+     ],
+     [
+      "kosong?",
+      "<code>not s</code>",
+      "O(1)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Queue</b> bekerja dengan prinsip <b>FIFO</b> (<i>first in, first out</i>): yang pertama datang dilayani lebih dulu, seperti antrean kasir. <code>list</code> tidak cocok untuk antrean karena <code>pop(0)</code> menggeser semua elemen (O(n)). <code>collections.deque</code> (<i>double-ended queue</i>) dibangun dari blok-blok yang saling terhubung, sehingga menambah dan mengambil di <b>kedua ujung</b> sama-sama O(1).",
+   "<code>deque(maxlen=n)</code> otomatis membuang elemen paling lama saat penuh, cocok untuk menyimpan n aktivitas terakhir. Untuk antrean antar-<i>thread</i> tersedia <code>queue.Queue</code> yang aman dipakai bersamaan.",
+   "### Praktik terbaik di industri",
+   "Antrean ada di mana-mana: job antrean pengiriman email, BFS di graph, buffer pesan, dan <i>rate limiter</i>. Di sistem besar antrean dipindah ke layanan khusus seperti Redis, RabbitMQ, atau Kafka agar tidak hilang saat aplikasi mati. Di dalam satu program, gunakan <code>deque</code> untuk FIFO dan jangan pernah <code>list.pop(0)</code> di data yang bisa besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>IndexError: pop from an empty deque</i> berarti antrean kosong; periksa <code>while antrean:</code> sebelum <code>popleft()</code>. Tertukar <code>pop()</code> dengan <code>popleft()</code> mengubah antrean menjadi stack tanpa disadari. Mengakses <code>antrean[i]</code> di tengah deque adalah O(n), jadi jangan pakai deque untuk akses acak.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana membuat queue yang efisien di Python?\"</b> Jawab: pakai <code>collections.deque</code> dengan <code>append()</code> dan <code>popleft()</code>, keduanya O(1); list dengan <code>pop(0)</code> adalah O(n) karena semua elemen digeser."
+  ],
+  "cara": [
+   {
+    "t": "Antrean pesanan dengan deque",
+    "d": null,
+    "code": "from collections import deque\n\nantrean = deque()\nantrean.append(\"Pesanan #101\")      # masuk di belakang\nantrean.append(\"Pesanan #102\")\nantrean.append(\"Pesanan #103\")\n\nwhile antrean:\n    print(\"diproses:\", antrean.popleft(), \"| sisa:\", len(antrean))",
+    "lang": "python"
+   },
+   {
+    "t": "list.pop(0) dan deque.popleft()",
+    "d": null,
+    "code": "import time\nfrom collections import deque\n\nn = 100_000\ndata_list = list(range(n))\nmulai = time.perf_counter()\nwhile data_list:\n    data_list.pop(0)\nwaktu_list = time.perf_counter() - mulai\n\ndata_deque = deque(range(n))\nmulai = time.perf_counter()\nwhile data_deque:\n    data_deque.popleft()\nwaktu_deque = time.perf_counter() - mulai\n\nprint(\"deque lebih cepat:\", waktu_deque < waktu_list)",
+    "lang": "python"
+   },
+   {
+    "t": "Dua ujung dan maxlen",
+    "d": "Menyimpan 3 produk terakhir yang dilihat.",
+    "code": "from collections import deque\n\nterakhir = deque(maxlen=3)\nfor p in [\"kopi\", \"teh\", \"gula\", \"susu\", \"roti\"]:\n    terakhir.append(p)\n    print(list(terakhir))\n\nterakhir.appendleft(\"promo\")        # sisip di depan, yang paling belakang terbuang\nprint(list(terakhir))\nterakhir.rotate(1)                  # putar satu langkah\nprint(list(terakhir))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Method deque",
+    "h": [
+     "Method",
+     "Ujung",
+     "Big-O"
+    ],
+    "r": [
+     [
+      "<code>append(x)</code> / <code>pop()</code>",
+      "Kanan",
+      "O(1)"
+     ],
+     [
+      "<code>appendleft(x)</code> / <code>popleft()</code>",
+      "Kiri",
+      "O(1)"
+     ],
+     [
+      "<code>deque(maxlen=n)</code>",
+      "Buang otomatis saat penuh",
+      "O(1)"
+     ],
+     [
+      "<code>d[i]</code>",
+      "Tengah",
+      "O(n)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Hash table</b> menyimpan pasangan kunci-nilai di array berisi <i>slot</i>. Fungsi <b>hash</b> mengubah kunci menjadi bilangan bulat, lalu bilangan itu dipetakan ke nomor slot (misalnya sisa bagi dengan jumlah slot). Mencari kunci berarti menghitung hash-nya lagi dan langsung melompat ke slot itu, sehingga rata-rata O(1) berapa pun banyaknya data.",
+   "Dua kunci bisa jatuh ke slot yang sama; ini disebut <b>tabrakan</b> (<i>collision</i>). Ada dua cara menanganinya: <i>chaining</i> (setiap slot berisi list kecil) dan <i>open addressing</i> (cari slot kosong berikutnya; cara ini yang dipakai <code>dict</code> CPython). Saat tabel terlalu penuh, tabel diperbesar dan semua kunci di-<i>rehash</i>. Karena kunci harus menghasilkan hash yang sama sepanjang hidupnya, kunci <code>dict</code> dan elemen <code>set</code> harus <i>immutable</i> seperti <code>str</code>, <code>int</code>, dan <code>tuple</code>.",
+   "### Praktik terbaik di industri",
+   "<code>dict</code> dan <code>set</code> adalah struktur yang paling sering dipakai untuk mempercepat kode: indeks pencarian, menghapus duplikat, dan menghitung frekuensi. Sejak Python 3.7, <code>dict</code> juga menjaga urutan penyisipan. Untuk class buatan sendiri yang dijadikan kunci, definisikan <code>__eq__</code> dan <code>__hash__</code> bersama-sama, atau pakai <code>@dataclass(frozen=True)</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>TypeError: unhashable type: 'list'</i> berarti list dipakai sebagai kunci; ubah menjadi <code>tuple</code>. <i>KeyError</i> berarti kunci tidak ada; pakai <code>d.get(k, bawaan)</code> jika kunci boleh tidak ada. Ingat bahwa O(1) adalah rata-rata; jika banyak kunci bertabrakan, kasus terburuknya O(n).",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana dict bisa mencari dalam O(1)?\"</b> Jawab: kunci di-hash menjadi angka yang menunjuk langsung ke slot di array; tabrakan ditangani dengan chaining atau open addressing, dan tabel diperbesar saat terlalu penuh agar tabrakan tetap jarang."
+  ],
+  "cara": [
+   {
+    "t": "Hash table mini dengan chaining",
+    "d": "Versi sederhana untuk melihat isi slot.",
+    "code": "class HashTable:\n    def __init__(self, ukuran=5):\n        self.slot = [[] for _ in range(ukuran)]\n\n    def _indeks(self, kunci):\n        return sum(ord(c) for c in kunci) % len(self.slot)   # hash sederhana\n\n    def simpan(self, kunci, nilai):\n        isi = self.slot[self._indeks(kunci)]\n        for pasangan in isi:\n            if pasangan[0] == kunci:\n                pasangan[1] = nilai\n                return\n        isi.append([kunci, nilai])\n\n    def ambil(self, kunci):\n        for k, v in self.slot[self._indeks(kunci)]:\n            if k == kunci:\n                return v\n        raise KeyError(kunci)\n\nstok = HashTable()\nfor nama, jumlah in [(\"kopi\", 12), (\"teh\", 30), (\"gula\", 7), (\"susu\", 4)]:\n    stok.simpan(nama, jumlah)\nfor i, isi in enumerate(stok.slot):\n    print(i, isi)\nprint(\"stok teh:\", stok.ambil(\"teh\"))",
+    "lang": "python"
+   },
+   {
+    "t": "Hash di Python dan kunci yang sah",
+    "d": null,
+    "code": "print(hash(\"kopi\") == hash(\"kopi\"))       # selalu sama di satu proses\nprint(hash(42), hash((1, 2)) == hash((1, 2)))\n\nharga = {(\"kopi\", \"250g\"): 45_000}        # tuple boleh jadi kunci\nprint(harga[(\"kopi\", \"250g\")])\n\ntry:\n    harga[[\"kopi\", \"500g\"]] = 85_000      # list tidak boleh\nexcept TypeError as e:\n    print(\"TypeError:\", e)",
+    "lang": "python"
+   },
+   {
+    "t": "get, setdefault, dan cek keanggotaan",
+    "d": null,
+    "code": "stok = {\"kopi\": 12, \"teh\": 30}\n\nprint(stok.get(\"gula\", 0))                # tidak ada: nilai bawaan\nprint(\"kopi\" in stok)                     # cek kunci, O(1)\nstok.setdefault(\"gula\", 0)                # isi jika belum ada\nstok[\"gula\"] += 5\nprint(stok)\nprint(list(stok))                         # urutan penyisipan terjaga",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operasi dict dan set",
+    "h": [
+     "Operasi",
+     "Rata-rata",
+     "Terburuk"
+    ],
+    "r": [
+     [
+      "<code>d[k]</code>, <code>d[k] = v</code>, <code>k in d</code>",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "<code>del d[k]</code>",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "<code>s.add(x)</code>, <code>x in s</code>",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "Iterasi semua elemen",
+      "O(n)",
+      "O(n)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Banyak soal nyata bisa diubah dari O(n²) menjadi O(n) dengan satu pola: <b>simpan apa yang sudah dilihat di dict atau set</b>, lalu jawab pertanyaan untuk elemen berikutnya dengan pencarian O(1). Pola yang paling sering: menghitung frekuensi, mengelompokkan berdasarkan kunci, mencari pasangan (\"sudahkah aku melihat pasangannya?\"), dan menghapus duplikat.",
+   "Modul <code>collections</code> menyediakan dua alat yang menyingkat pola ini: <code>Counter</code> (dict khusus untuk menghitung, lengkap dengan <code>most_common()</code>) dan <code>defaultdict</code> (dict yang otomatis membuat nilai awal, misalnya list kosong, saat kunci baru diakses).",
+   "### Praktik terbaik di industri",
+   "Pakai <code>Counter</code> untuk laporan frekuensi (produk terlaris, kata terbanyak, kode error tersering) dan <code>defaultdict(list)</code> untuk mengelompokkan data, misalnya pesanan per pelanggan. Kode menjadi lebih pendek dan maksudnya jelas bagi pembaca. Untuk data sangat besar di analisis, padanannya di pandas adalah <code>value_counts()</code> dan <code>groupby()</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa bahwa <code>defaultdict</code> membuat kunci baru hanya dengan <i>membaca</i> <code>d[k]</code>, sehingga kunci kosong bisa muncul tanpa sengaja; pakai <code>k in d</code> untuk memeriksa. Dalam soal pasangan, mengecek pasangan <b>setelah</b> menyimpan elemen sendiri bisa memasangkan elemen dengan dirinya; cek dulu, baru simpan.",
+   "### Catatan mentor",
+   "Two Sum versi tidak terurut adalah soal wawancara nomor satu di banyak daftar latihan. Pertanyaan wawancara: <b>\"Cari dua indeks yang nilainya berjumlah target dalam O(n).\"</b> Jawab: telusuri sekali; untuk setiap angka cek apakah <code>target - angka</code> sudah ada di dict <code>nilai -&gt; indeks</code>; jika belum, simpan angka itu."
+  ],
+  "cara": [
+   {
+    "t": "Menghitung frekuensi dengan Counter",
+    "d": "Produk terlaris dari daftar transaksi.",
+    "code": "from collections import Counter\n\ntransaksi = [\"kopi\", \"teh\", \"kopi\", \"roti\", \"kopi\", \"teh\", \"susu\", \"roti\", \"kopi\"]\nhitung = Counter(transaksi)\nprint(hitung)\nprint(\"3 terlaris:\", hitung.most_common(3))\nprint(\"teh terjual:\", hitung[\"teh\"], \"| gula:\", hitung[\"gula\"])",
+    "lang": "python"
+   },
+   {
+    "t": "Mengelompokkan dengan defaultdict",
+    "d": null,
+    "code": "from collections import defaultdict\n\npesanan = [(\"Sari\", \"kopi\"), (\"Budi\", \"teh\"), (\"Sari\", \"roti\"), (\"Dina\", \"kopi\"), (\"Budi\", \"susu\")]\nper_pelanggan = defaultdict(list)\nfor nama, produk in pesanan:\n    per_pelanggan[nama].append(produk)      # list kosong dibuat otomatis\n\nfor nama, daftar in per_pelanggan.items():\n    print(nama, daftar)",
+    "lang": "python"
+   },
+   {
+    "t": "Two Sum dan anagram dengan dict",
+    "d": null,
+    "code": "from collections import defaultdict\n\ndef dua_jumlah(angka, target):\n    dilihat = {}                             # nilai -> indeks\n    for i, x in enumerate(angka):\n        if target - x in dilihat:            # cek dulu...\n            return dilihat[target - x], i\n        dilihat[x] = i                       # ...baru simpan\n    return None\n\nprint(dua_jumlah([27, 8, 45, 12, 30], 57))\n\nkelompok = defaultdict(list)\nfor kata in [\"kasur\", \"rusak\", \"makan\", \"sukar\", \"kaman\"]:\n    kelompok[\"\".join(sorted(kata))].append(kata)\nprint(list(kelompok.values()))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pola dict dan set",
+    "h": [
+     "Pola",
+     "Alat",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Hitung frekuensi",
+      "<code>Counter</code>",
+      "Produk terlaris"
+     ],
+     [
+      "Kelompokkan",
+      "<code>defaultdict(list)</code>",
+      "Pesanan per pelanggan"
+     ],
+     [
+      "Pernah dilihat?",
+      "<code>set</code>",
+      "Deteksi duplikat"
+     ],
+     [
+      "Cari pasangan",
+      "<code>dict</code> nilai ke indeks",
+      "Two Sum"
+     ],
+     [
+      "Kunci kanonik",
+      "<code>dict</code> dengan kunci hasil olahan",
+      "Kelompok anagram"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Rekursi</b> adalah fungsi yang memanggil dirinya sendiri untuk menyelesaikan versi masalah yang lebih kecil. Setiap fungsi rekursif butuh dua bagian: <b>kasus dasar</b> (kondisi berhenti yang langsung mengembalikan jawaban) dan <b>langkah rekursif</b> (memanggil diri sendiri dengan masukan yang lebih dekat ke kasus dasar). Setiap pemanggilan ditaruh di <i>call stack</i> bersama variabel lokalnya; saat kasus dasar tercapai, hasil dikembalikan satu per satu sambil stack dibongkar.",
+   "Python membatasi kedalaman rekursi sekitar 1.000 tingkat (lihat <code>sys.getrecursionlimit()</code>) untuk mencegah memori habis. Karena setiap tingkat memakai ruang stack, rekursi sedalam n memakai ruang O(n).",
+   "### Praktik terbaik di industri",
+   "Rekursi paling cocok untuk data yang bentuknya memang bersarang: folder di dalam folder, komentar berbalas, menu bertingkat, JSON, dan tree. Untuk perulangan lurus seperti menjumlahkan list, loop biasa lebih cepat dan tidak berisiko melewati batas kedalaman. Jika rekursi menghitung ulang hal yang sama berkali-kali, simpan hasilnya (memoization, dibahas di pelajaran dynamic programming).",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>RecursionError: maximum recursion depth exceeded</i> hampir selalu berarti kasus dasar tidak pernah tercapai: masukannya tidak mengecil, atau kondisi berhentinya salah. Tambahkan <code>print</code> berisi argumen dan kedalaman di awal fungsi untuk melihat jalannya pemanggilan. Jangan menaikkan batas dengan <code>sys.setrecursionlimit</code> sebagai solusi; ubah ke loop jika datanya memang dalam.",
+   "### Catatan mentor",
+   "Rekursi adalah fondasi untuk tree, graph DFS, merge sort, dan backtracking, jadi kuasai sekarang. Pertanyaan wawancara: <b>\"Apa dua syarat fungsi rekursif yang benar?\"</b> Jawab: ada kasus dasar yang menghentikan rekursi, dan setiap pemanggilan rekursif bergerak mendekati kasus dasar itu."
+  ],
+  "cara": [
+   {
+    "t": "Kasus dasar dan langkah rekursif",
+    "d": "Faktorial dan hitung mundur dengan jejak kedalaman.",
+    "code": "def faktorial(n):\n    if n <= 1:                 # kasus dasar\n        return 1\n    return n * faktorial(n - 1)  # langkah rekursif: masalah lebih kecil\n\ndef hitung_mundur(n, kedalaman=0):\n    print(\"  \" * kedalaman + f\"hitung_mundur({n})\")\n    if n == 0:\n        print(\"  \" * kedalaman + \"selesai\")\n        return\n    hitung_mundur(n - 1, kedalaman + 1)\n\nprint(faktorial(5))\nhitung_mundur(3)",
+    "lang": "python"
+   },
+   {
+    "t": "Data bersarang: total ukuran folder",
+    "d": "Folder berisi berkas (angka KB) atau folder lain (dict).",
+    "code": "proyek = {\n    \"README.md\": 4,\n    \"src\": {\"main.py\": 12, \"util.py\": 6, \"data\": {\"kota.csv\": 120}},\n    \"tests\": {\"test_main.py\": 8},\n}\n\ndef total_ukuran(folder):\n    total = 0\n    for nama, isi in folder.items():\n        if isinstance(isi, dict):\n            total += total_ukuran(isi)     # masuk ke subfolder\n        else:\n            total += isi\n    return total\n\nprint(total_ukuran(proyek), \"KB\")\nprint(total_ukuran(proyek[\"src\"]), \"KB di src\")",
+    "lang": "python"
+   },
+   {
+    "t": "Batas kedalaman dan versi loop",
+    "d": null,
+    "code": "import sys\n\ndef jumlah_rekursif(n):\n    return 0 if n == 0 else n + jumlah_rekursif(n - 1)\n\ndef jumlah_loop(n):\n    total = 0\n    for i in range(n + 1):\n        total += i\n    return total\n\nprint(\"batas:\", sys.getrecursionlimit())\nprint(jumlah_rekursif(500), jumlah_loop(500))\ntry:\n    jumlah_rekursif(50_000)\nexcept RecursionError as e:\n    print(\"RecursionError:\", e)\nprint(jumlah_loop(50_000))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Rekursi dan loop",
+    "h": [
+     "Aspek",
+     "Rekursi",
+     "Loop"
+    ],
+    "r": [
+     [
+      "Cocok untuk",
+      "Data bersarang, tree, bagi-dan-taklukkan",
+      "Perulangan lurus"
+     ],
+     [
+      "Ruang",
+      "O(kedalaman) di call stack",
+      "O(1) tambahan"
+     ],
+     [
+      "Risiko",
+      "RecursionError jika terlalu dalam",
+      "Infinite loop"
+     ],
+     [
+      "Keterbacaan",
+      "Ringkas untuk struktur bersarang",
+      "Jelas untuk urutan"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Binary search</b> mencari di data <b>terurut</b> dengan membandingkan target ke elemen tengah: jika target lebih kecil, buang separuh kanan; jika lebih besar, buang separuh kiri. Karena setiap langkah membuang separuh data, satu juta elemen hanya butuh sekitar 20 langkah (log₂ 1.000.000 ≈ 20), sehingga kompleksitasnya O(log n).",
+   "Modul <code>bisect</code> menyediakan binary search siap pakai: <code>bisect_left</code> mengembalikan posisi pertama di mana target bisa disisipkan tanpa merusak urutan, dan <code>insort</code> menyisipkan elemen di posisi yang benar. Ide yang sama bisa dipakai untuk \"mencari jawaban\": jika ada fungsi ya/tidak yang monoton (misalnya \"apakah kapasitas x cukup?\"), binary search bisa menemukan nilai terkecil yang memenuhi.",
+   "### Praktik terbaik di industri",
+   "Binary search ada di balik indeks database (B-tree), <code>git bisect</code> untuk mencari commit yang memasukkan bug, dan pencarian di berkas log terurut berdasarkan waktu. Di kode Python, pakai <code>bisect</code> daripada menulis sendiri karena versi buatan sendiri rawan <i>off-by-one</i>. Jika data sering dicari tetapi jarang berubah, urutkan sekali lalu pakai binary search berkali-kali.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa mengurutkan data membuat hasil binary search salah tanpa error. Kondisi <code>while kiri &lt;= kanan</code> dan pembaruan <code>kiri = tengah + 1</code> / <code>kanan = tengah - 1</code> yang tidak konsisten bisa menghasilkan infinite loop. Uji dengan target di posisi pertama, terakhir, di antara dua elemen, dan di luar jangkauan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa binary search O(log n) dan apa syaratnya?\"</b> Jawab: setiap langkah membagi dua ruang pencarian, sehingga jumlah langkah sebanyak berapa kali n bisa dibagi dua sampai tersisa satu; syaratnya data terurut dan bisa diakses dengan indeks dalam O(1)."
+  ],
+  "cara": [
+   {
+    "t": "Binary search manual dengan jejak langkah",
+    "d": null,
+    "code": "def binary_search(data, target):\n    kiri, kanan = 0, len(data) - 1\n    langkah = 0\n    while kiri <= kanan:\n        langkah += 1\n        tengah = (kiri + kanan) // 2\n        if data[tengah] == target:\n            return tengah, langkah\n        if data[tengah] < target:\n            kiri = tengah + 1\n        else:\n            kanan = tengah - 1\n    return -1, langkah\n\ndata = list(range(0, 2_000_000, 2))       # 1 juta angka genap terurut\nprint(binary_search(data, 1_337_000))\nprint(binary_search(data, 7))             # tidak ada",
+    "lang": "python"
+   },
+   {
+    "t": "Modul bisect: posisi dan sisip terurut",
+    "d": null,
+    "code": "from bisect import bisect_left, bisect_right, insort\n\nharga = [8_000, 12_000, 15_000, 15_000, 27_000, 45_000]\nprint(bisect_left(harga, 15_000), bisect_right(harga, 15_000))\n\ndef ada(data, x):\n    i = bisect_left(data, x)\n    return i < len(data) and data[i] == x\n\nprint(ada(harga, 27_000), ada(harga, 20_000))\ninsort(harga, 20_000)\nprint(harga)\n\n# jumlah produk dengan harga <= 15.000\nprint(bisect_right(harga, 15_000), \"produk\")",
+    "lang": "python"
+   },
+   {
+    "t": "Binary search pada jawaban",
+    "d": "Kapasitas truk terkecil agar semua paket terkirim dalam 3 hari (urutan tetap).",
+    "code": "def hari_dibutuhkan(paket, kapasitas):\n    hari, muatan = 1, 0\n    for p in paket:\n        if muatan + p > kapasitas:\n            hari += 1\n            muatan = 0\n        muatan += p\n    return hari\n\ndef kapasitas_minimum(paket, hari):\n    kiri, kanan = max(paket), sum(paket)\n    while kiri < kanan:\n        tengah = (kiri + kanan) // 2\n        if hari_dibutuhkan(paket, tengah) <= hari:\n            kanan = tengah            # cukup: coba lebih kecil\n        else:\n            kiri = tengah + 1         # kurang: harus lebih besar\n    return kiri\n\npaket = [3, 2, 2, 4, 1, 4]            # berat dalam kuintal\nprint(kapasitas_minimum(paket, 3), \"kuintal\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi bisect",
+    "h": [
+     "Fungsi",
+     "Mengembalikan"
+    ],
+    "r": [
+     [
+      "<code>bisect_left(a, x)</code>",
+      "Indeks pertama di mana <code>a[i] &gt;= x</code>"
+     ],
+     [
+      "<code>bisect_right(a, x)</code>",
+      "Indeks pertama di mana <code>a[i] &gt; x</code>"
+     ],
+     [
+      "<code>insort(a, x)</code>",
+      "Menyisipkan x, list tetap terurut (O(n) karena geser)"
+     ],
+     [
+      "<code>bisect_right - bisect_left</code>",
+      "Jumlah kemunculan x"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Bubble sort</b> berulang kali membandingkan pasangan bersebelahan dan menukarnya jika urutannya salah; setelah putaran pertama elemen terbesar \"menggelembung\" ke ujung kanan. <b>Insertion sort</b> membangun bagian terurut di kiri: setiap elemen baru diambil lalu digeser ke kiri sampai menemukan tempatnya, seperti merapikan kartu di tangan.",
+   "Keduanya O(n²) di kasus rata-rata dan terburuk, tetapi insertion sort hanya O(n) jika data <b>hampir terurut</b>, karena setiap elemen hanya bergeser sedikit. Keduanya juga <i>stabil</i> (elemen bernilai sama tidak bertukar urutan) dan <i>in-place</i> (ruang O(1)).",
+   "### Praktik terbaik di industri",
+   "Di kode produksi, pakai <code>sorted()</code> atau <code>list.sort()</code>. Python memakai <b>Timsort</b>, gabungan merge sort dan insertion sort yang O(n log n), stabil, dan sangat cepat untuk data dunia nyata yang sering sebagian sudah terurut. Pelajari bubble dan insertion sort untuk memahami cara berpikir algoritma, dan karena insertion sort benar-benar dipakai di dalam Timsort untuk potongan kecil. Urutkan berdasarkan beberapa kriteria dengan <code>key=</code> berisi tuple.",
+   "### Kesalahan umum dan cara men-debug",
+   "Batas loop bagian dalam yang salah (<code>range(n)</code> alih-alih <code>range(n - 1 - i)</code>) membuat <i>IndexError</i> atau perbandingan sia-sia. Lupa bahwa <code>list.sort()</code> mengembalikan <code>None</code> sehingga <code>data = data.sort()</code> menghapus datamu. Untuk memeriksa algoritma sort buatan sendiri, bandingkan hasilnya dengan <code>sorted()</code> untuk banyak list acak.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan insertion sort lebih baik daripada algoritma O(n log n)?\"</b> Jawab: untuk data sangat kecil atau hampir terurut, karena overhead-nya kecil dan kasus terbaiknya O(n); itulah sebabnya Timsort memakainya untuk potongan pendek."
+  ],
+  "cara": [
+   {
+    "t": "Bubble sort dengan berhenti lebih awal",
+    "d": null,
+    "code": "def bubble_sort(data):\n    data = data[:]\n    n = len(data)\n    for i in range(n - 1):\n        ditukar = False\n        for j in range(n - 1 - i):          # bagian kanan sudah terurut\n            if data[j] > data[j + 1]:\n                data[j], data[j + 1] = data[j + 1], data[j]\n                ditukar = True\n        print(f\"putaran {i + 1}: {data}\")\n        if not ditukar:                     # tidak ada tukar: sudah terurut\n            break\n    return data\n\nbubble_sort([29, 10, 14, 37, 13])",
+    "lang": "python"
+   },
+   {
+    "t": "Insertion sort dan data hampir terurut",
+    "d": null,
+    "code": "def insertion_sort(data):\n    data = data[:]\n    geser = 0\n    for i in range(1, len(data)):\n        kunci = data[i]\n        j = i - 1\n        while j >= 0 and data[j] > kunci:\n            data[j + 1] = data[j]           # geser ke kanan\n            j -= 1\n            geser += 1\n        data[j + 1] = kunci\n    return data, geser\n\nprint(insertion_sort([29, 10, 14, 37, 13]))\nprint(\"acak     :\", insertion_sort(list(range(1000, 0, -1)))[1], \"geser\")\nprint(\"hampir   :\", insertion_sort(list(range(1000)) + [500])[1], \"geser\")",
+    "lang": "python"
+   },
+   {
+    "t": "Sort bawaan: key, reverse, dan stabil",
+    "d": null,
+    "code": "import random\n\nproduk = [(\"Teh Melati\", 30_000, 4.6), (\"Kopi Gayo\", 85_000, 4.8),\n          (\"Gula Aren\", 22_000, 4.6), (\"Kopi Toraja\", 95_000, 4.8)]\n\nprint([p[0] for p in sorted(produk, key=lambda p: p[1])])                # termurah\nprint([p[0] for p in sorted(produk, key=lambda p: (-p[2], p[1]))])       # rating tinggi, lalu murah\n\ndef insertion_sort(data):\n    data = data[:]\n    for i in range(1, len(data)):\n        kunci, j = data[i], i - 1\n        while j >= 0 and data[j] > kunci:\n            data[j + 1] = data[j]\n            j -= 1\n        data[j + 1] = kunci\n    return data\n\nacak = [[random.randint(0, 99) for _ in range(30)] for _ in range(200)]\nprint(\"sama dengan sorted:\", all(insertion_sort(a) == sorted(a) for a in acak))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Algoritma sorting dasar",
+    "h": [
+     "Algoritma",
+     "Terbaik",
+     "Rata-rata/terburuk",
+     "Stabil"
+    ],
+    "r": [
+     [
+      "Bubble sort",
+      "O(n)",
+      "O(n²)",
+      "Ya"
+     ],
+     [
+      "Insertion sort",
+      "O(n)",
+      "O(n²)",
+      "Ya"
+     ],
+     [
+      "Timsort (<code>sorted</code>)",
+      "O(n)",
+      "O(n log n)",
+      "Ya"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-5-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Merge sort</b> memakai strategi <i>bagi dan taklukkan</i>: bagi list menjadi dua, urutkan masing-masing secara rekursif, lalu <b>gabungkan</b> dua list terurut dengan dua pointer. Pembagian menghasilkan log n tingkat, dan setiap tingkat menggabungkan n elemen, sehingga selalu O(n log n). Kekurangannya, ia butuh ruang tambahan O(n) untuk hasil gabungan.",
+   "<b>Quick sort</b> memilih satu <b>pivot</b>, memisahkan elemen menjadi yang lebih kecil dan lebih besar dari pivot (<i>partition</i>), lalu mengurutkan kedua bagian secara rekursif. Rata-rata O(n log n) dan bisa in-place, tetapi kasus terburuknya O(n²) jika pivot selalu elemen terkecil atau terbesar, misalnya memilih elemen pertama pada data yang sudah terurut. Memilih pivot acak membuat kasus terburuk itu sangat tidak mungkin.",
+   "### Praktik terbaik di industri",
+   "Timsort di Python adalah turunan merge sort, sedangkan banyak pustaka C++ memakai introsort (quick sort yang beralih ke heap sort jika rekursi terlalu dalam). Merge sort juga dipakai untuk <i>external sorting</i>: mengurutkan berkas yang terlalu besar untuk RAM dengan mengurutkan potongan lalu menggabungkannya, cara yang sama dipakai database untuk <code>ORDER BY</code> data besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa menambahkan sisa elemen setelah salah satu list habis saat menggabungkan, sehingga elemen hilang. Partisi quick sort yang tidak menempatkan elemen sama dengan pivot dengan benar menyebabkan rekursi tanpa akhir pada data berisi banyak duplikat; pisahkan menjadi tiga kelompok (kurang, sama, lebih). Selalu uji dengan list kosong, satu elemen, semua sama, dan sudah terurut.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bandingkan merge sort dan quick sort.\"</b> Jawab: merge sort selalu O(n log n), stabil, tetapi butuh ruang O(n); quick sort rata-rata O(n log n) dan in-place sehingga sering lebih cepat di praktik, tetapi kasus terburuk O(n²) dan tidak stabil."
+  ],
+  "cara": [
+   {
+    "t": "Merge sort",
+    "d": null,
+    "code": "def gabung(kiri, kanan):\n    hasil, i, j = [], 0, 0\n    while i < len(kiri) and j < len(kanan):\n        if kiri[i] <= kanan[j]:          # <= menjaga stabilitas\n            hasil.append(kiri[i]); i += 1\n        else:\n            hasil.append(kanan[j]); j += 1\n    return hasil + kiri[i:] + kanan[j:]  # jangan lupa sisanya\n\ndef merge_sort(data):\n    if len(data) <= 1:\n        return data\n    tengah = len(data) // 2\n    return gabung(merge_sort(data[:tengah]), merge_sort(data[tengah:]))\n\nprint(merge_sort([38, 27, 43, 3, 9, 82, 10]))",
+    "lang": "python"
+   },
+   {
+    "t": "Quick sort dengan pivot acak dan tiga kelompok",
+    "d": null,
+    "code": "import random\n\ndef quick_sort(data):\n    if len(data) <= 1:\n        return data\n    pivot = random.choice(data)\n    kurang = [x for x in data if x < pivot]\n    sama = [x for x in data if x == pivot]\n    lebih = [x for x in data if x > pivot]\n    return quick_sort(kurang) + sama + quick_sort(lebih)\n\nprint(quick_sort([38, 27, 43, 3, 9, 82, 10]))\nprint(quick_sort([5, 5, 5, 1, 5]))",
+    "lang": "python"
+   },
+   {
+    "t": "Membandingkan dengan sorted()",
+    "d": "Ketiganya O(n log n), tetapi Timsort jauh lebih cepat karena ditulis dalam C.",
+    "code": "import random, time\n\ndef gabung(kiri, kanan):\n    hasil, i, j = [], 0, 0\n    while i < len(kiri) and j < len(kanan):\n        if kiri[i] <= kanan[j]:\n            hasil.append(kiri[i]); i += 1\n        else:\n            hasil.append(kanan[j]); j += 1\n    return hasil + kiri[i:] + kanan[j:]\n\ndef merge_sort(data):\n    if len(data) <= 1:\n        return data\n    t = len(data) // 2\n    return gabung(merge_sort(data[:t]), merge_sort(data[t:]))\n\ndata = [random.randint(0, 10**6) for _ in range(100_000)]\nmulai = time.perf_counter(); a = merge_sort(data); t_merge = time.perf_counter() - mulai\nmulai = time.perf_counter(); b = sorted(data); t_sorted = time.perf_counter() - mulai\nprint(\"hasil sama:\", a == b)\nprint(\"sorted() lebih cepat:\", t_sorted < t_merge)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Merge sort dan quick sort",
+    "h": [
+     "Aspek",
+     "Merge sort",
+     "Quick sort"
+    ],
+    "r": [
+     [
+      "Rata-rata",
+      "O(n log n)",
+      "O(n log n)"
+     ],
+     [
+      "Terburuk",
+      "O(n log n)",
+      "O(n²)"
+     ],
+     [
+      "Ruang tambahan",
+      "O(n)",
+      "O(log n) jika in-place"
+     ],
+     [
+      "Stabil",
+      "Ya",
+      "Tidak (versi in-place)"
+     ],
+     [
+      "Dipakai di",
+      "Timsort, external sort",
+      "Introsort di C++"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Binary tree</b> adalah struktur bertingkat di mana setiap node punya paling banyak dua anak: kiri dan kanan. Node paling atas disebut <b>root</b>, node tanpa anak disebut <b>leaf</b>, dan <b>tinggi</b> tree adalah jumlah tingkat dari root ke leaf terjauh. Karena setiap subtree juga sebuah tree, hampir semua operasinya ditulis secara rekursif.",
+   "Ada dua cara menelusuri tree. <b>DFS</b> (<i>depth-first</i>) masuk sedalam mungkin dulu, dalam tiga urutan: <i>preorder</i> (node, kiri, kanan), <i>inorder</i> (kiri, node, kanan), dan <i>postorder</i> (kiri, kanan, node). <b>BFS</b> atau <i>level order</i> menelusuri tingkat demi tingkat memakai queue.",
+   "### Praktik terbaik di industri",
+   "Tree ada di DOM halaman web, sistem berkas, struktur organisasi, <i>abstract syntax tree</i> yang dipakai compiler dan linter, serta indeks database. Pilih urutan penelusuran sesuai tugas: preorder untuk menyalin atau mencetak struktur, postorder untuk menghitung dari bawah (ukuran folder, menghapus), dan level order untuk tampilan per tingkat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa kasus dasar <code>if node is None: return</code> membuat <i>AttributeError</i> saat mencapai anak kosong. Memakai list biasa dengan <code>pop(0)</code> untuk BFS membuatnya lambat; pakai <code>deque</code>. Gambar tree kecil di kertas dan tulis urutan penelusuran yang diharapkan sebelum menjalankan kode.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Hitung tinggi (maximum depth) binary tree.\"</b> Jawab: rekursif, tinggi tree kosong 0, selain itu 1 + maksimum tinggi subtree kiri dan kanan; O(n) waktu dan O(h) ruang untuk call stack."
+  ],
+  "cara": [
+   {
+    "t": "Membangun tree dan tiga urutan DFS",
+    "d": null,
+    "code": "class Node:\n    def __init__(self, nilai, kiri=None, kanan=None):\n        self.nilai, self.kiri, self.kanan = nilai, kiri, kanan\n\n#        A\n#      /   \\\n#     B     C\n#    / \\     \\\n#   D   E     F\nroot = Node(\"A\", Node(\"B\", Node(\"D\"), Node(\"E\")), Node(\"C\", None, Node(\"F\")))\n\ndef preorder(n):\n    return [] if n is None else [n.nilai] + preorder(n.kiri) + preorder(n.kanan)\n\ndef inorder(n):\n    return [] if n is None else inorder(n.kiri) + [n.nilai] + inorder(n.kanan)\n\ndef postorder(n):\n    return [] if n is None else postorder(n.kiri) + postorder(n.kanan) + [n.nilai]\n\nprint(\"pre :\", preorder(root))\nprint(\"in  :\", inorder(root))\nprint(\"post:\", postorder(root))",
+    "lang": "python"
+   },
+   {
+    "t": "Level order dengan queue",
+    "d": null,
+    "code": "from collections import deque\n\nclass Node:\n    def __init__(self, nilai, kiri=None, kanan=None):\n        self.nilai, self.kiri, self.kanan = nilai, kiri, kanan\n\nroot = Node(\"A\", Node(\"B\", Node(\"D\"), Node(\"E\")), Node(\"C\", None, Node(\"F\")))\n\ndef per_tingkat(root):\n    hasil, antrean = [], deque([root])\n    while antrean:\n        tingkat = []\n        for _ in range(len(antrean)):\n            n = antrean.popleft()\n            tingkat.append(n.nilai)\n            if n.kiri: antrean.append(n.kiri)\n            if n.kanan: antrean.append(n.kanan)\n        hasil.append(tingkat)\n    return hasil\n\nprint(per_tingkat(root))",
+    "lang": "python"
+   },
+   {
+    "t": "Tinggi, jumlah node, dan jumlah nilai",
+    "d": "Struktur organisasi: nilai adalah gaji (juta rupiah).",
+    "code": "class Node:\n    def __init__(self, nilai, kiri=None, kanan=None):\n        self.nilai, self.kiri, self.kanan = nilai, kiri, kanan\n\nkantor = Node(30, Node(18, Node(9), Node(10)), Node(20, None, Node(8)))\n\ndef tinggi(n):\n    return 0 if n is None else 1 + max(tinggi(n.kiri), tinggi(n.kanan))\n\ndef banyak(n):\n    return 0 if n is None else 1 + banyak(n.kiri) + banyak(n.kanan)\n\ndef total(n):\n    return 0 if n is None else n.nilai + total(n.kiri) + total(n.kanan)\n\nprint(\"tinggi:\", tinggi(kantor), \"| orang:\", banyak(kantor), \"| total gaji:\", total(kantor))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Urutan penelusuran tree",
+    "h": [
+     "Urutan",
+     "Pola",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Preorder",
+      "Node, kiri, kanan",
+      "Menyalin, mencetak struktur"
+     ],
+     [
+      "Inorder",
+      "Kiri, node, kanan",
+      "BST: hasil terurut"
+     ],
+     [
+      "Postorder",
+      "Kiri, kanan, node",
+      "Hitung dari bawah, menghapus"
+     ],
+     [
+      "Level order (BFS)",
+      "Tingkat demi tingkat",
+      "Tampilan per tingkat, jarak terpendek"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Binary search tree (BST)</b> adalah binary tree dengan aturan: semua nilai di subtree kiri lebih kecil dari node, dan semua nilai di subtree kanan lebih besar. Aturan ini membuat pencarian mirip binary search: di setiap node kita tahu harus belok kiri atau kanan, sehingga mencari, menyisip, dan menghapus memakan O(h) dengan h tinggi tree. Penelusuran inorder pada BST selalu menghasilkan nilai terurut.",
+   "Jika BST <b>seimbang</b>, h ≈ log n dan semua operasi O(log n). Tetapi jika data disisipkan dalam urutan terurut (1, 2, 3, ...), setiap node hanya punya anak kanan dan tree berubah menjadi seperti linked list dengan h = n, sehingga operasinya O(n). <i>Self-balancing tree</i> seperti AVL dan red-black tree memutar node otomatis agar tinggi tetap O(log n).",
+   "### Praktik terbaik di industri",
+   "Di Python kamu hampir tidak pernah menulis BST sendiri: <code>dict</code> dan <code>set</code> sudah memberi O(1) untuk pencarian, dan untuk data terurut ada <code>bisect</code> atau paket <code>sortedcontainers</code>. BST seimbang dipakai di dalam <code>TreeMap</code> Java, <code>std::map</code> C++, dan konsepnya berkembang menjadi B-tree di indeks database. Pahami BST agar mengerti kenapa indeks database cepat dan kapan ia melambat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memvalidasi BST hanya dengan membandingkan node dengan anak langsungnya adalah kesalahan klasik; aturan berlaku untuk <b>seluruh</b> subtree, jadi bawa batas bawah dan atas saat menelusuri. Lupa mengembalikan node dari fungsi sisip rekursif membuat node baru tidak pernah tersambung. Uji dengan menyisipkan data terurut untuk melihat tree yang tidak seimbang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana memvalidasi apakah sebuah binary tree adalah BST?\"</b> Jawab: telusuri secara rekursif sambil membawa rentang (batas bawah, batas atas) yang sah; setiap node harus berada di rentangnya, dan rentang itu dipersempit saat turun ke kiri atau kanan. Alternatifnya, cek bahwa hasil inorder terurut naik."
+  ],
+  "cara": [
+   {
+    "t": "Sisip, cari, dan inorder terurut",
+    "d": null,
+    "code": "class Node:\n    def __init__(self, nilai):\n        self.nilai, self.kiri, self.kanan = nilai, None, None\n\ndef sisip(node, nilai):\n    if node is None:\n        return Node(nilai)\n    if nilai < node.nilai:\n        node.kiri = sisip(node.kiri, nilai)\n    elif nilai > node.nilai:\n        node.kanan = sisip(node.kanan, nilai)\n    return node                       # kembalikan agar tetap tersambung\n\ndef cari(node, nilai, langkah=1):\n    if node is None:\n        return False, langkah\n    if nilai == node.nilai:\n        return True, langkah\n    anak = node.kiri if nilai < node.nilai else node.kanan\n    return cari(anak, nilai, langkah + 1)\n\ndef inorder(n):\n    return [] if n is None else inorder(n.kiri) + [n.nilai] + inorder(n.kanan)\n\nroot = None\nfor x in [50, 30, 70, 20, 40, 60, 80]:\n    root = sisip(root, x)\nprint(inorder(root))\nprint(cari(root, 60), cari(root, 65))",
+    "lang": "python"
+   },
+   {
+    "t": "Seimbang dan miring",
+    "d": "Data yang sama, urutan sisip berbeda.",
+    "code": "class Node:\n    def __init__(self, nilai):\n        self.nilai, self.kiri, self.kanan = nilai, None, None\n\ndef sisip(node, nilai):\n    if node is None:\n        return Node(nilai)\n    if nilai < node.nilai:\n        node.kiri = sisip(node.kiri, nilai)\n    else:\n        node.kanan = sisip(node.kanan, nilai)\n    return node\n\ndef tinggi(n):\n    return 0 if n is None else 1 + max(tinggi(n.kiri), tinggi(n.kanan))\n\ndef bangun_seimbang(data):            # ambil tengah sebagai root\n    if not data:\n        return []\n    t = len(data) // 2\n    return [data[t]] + bangun_seimbang(data[:t]) + bangun_seimbang(data[t + 1:])\n\ndata = list(range(1, 128))\nmiring = None\nfor x in data:\n    miring = sisip(miring, x)\nseimbang = None\nfor x in bangun_seimbang(data):\n    seimbang = sisip(seimbang, x)\nprint(\"127 node, tinggi miring  :\", tinggi(miring))\nprint(\"127 node, tinggi seimbang:\", tinggi(seimbang))",
+    "lang": "python"
+   },
+   {
+    "t": "Memvalidasi BST dengan rentang",
+    "d": null,
+    "code": "class Node:\n    def __init__(self, nilai, kiri=None, kanan=None):\n        self.nilai, self.kiri, self.kanan = nilai, kiri, kanan\n\ndef valid(node, bawah=float(\"-inf\"), atas=float(\"inf\")):\n    if node is None:\n        return True\n    if not bawah < node.nilai < atas:\n        return False\n    return valid(node.kiri, bawah, node.nilai) and valid(node.kanan, node.nilai, atas)\n\nbenar = Node(50, Node(30, Node(20), Node(40)), Node(70))\njebakan = Node(50, Node(30, Node(20), Node(60)), Node(70))   # 60 di kiri 50\nprint(valid(benar), valid(jebakan))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kompleksitas BST",
+    "h": [
+     "Operasi",
+     "Seimbang",
+     "Miring (terburuk)"
+    ],
+    "r": [
+     [
+      "Cari",
+      "O(log n)",
+      "O(n)"
+     ],
+     [
+      "Sisip",
+      "O(log n)",
+      "O(n)"
+     ],
+     [
+      "Hapus",
+      "O(log n)",
+      "O(n)"
+     ],
+     [
+      "Inorder (semua terurut)",
+      "O(n)",
+      "O(n)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Heap</b> adalah binary tree lengkap dengan aturan: setiap node lebih kecil atau sama dengan anak-anaknya (<i>min-heap</i>). Akibatnya elemen terkecil selalu di root. Heap disimpan rapat di list biasa tanpa referensi: anak dari indeks <code>i</code> ada di <code>2i + 1</code> dan <code>2i + 2</code>. Menambah elemen menaruhnya di akhir lalu \"naik\" sampai posisinya benar; mengambil minimum memindahkan elemen terakhir ke root lalu \"turun\". Keduanya O(log n), dan melihat minimum O(1).",
+   "Modul <code>heapq</code> menyediakan operasi ini pada list biasa: <code>heappush</code>, <code>heappop</code>, <code>heapify</code> (mengubah list menjadi heap dalam O(n)), serta <code>nlargest</code> dan <code>nsmallest</code>. <code>heapq</code> hanya min-heap; untuk max-heap simpan nilai negatif. Heap adalah cara standar membuat <b>priority queue</b>: antrean yang selalu melayani prioritas tertinggi lebih dulu.",
+   "### Praktik terbaik di industri",
+   "Priority queue dipakai di penjadwal tugas, antrean tiket berdasarkan tingkat keparahan, algoritma Dijkstra, dan menggabungkan banyak berkas log terurut. Untuk \"ambil k terbesar dari jutaan data\", heap berukuran k memberi O(n log k) dan memori O(k), jauh lebih hemat daripada mengurutkan semuanya. Simpan tuple <code>(prioritas, urutan_masuk, data)</code> agar elemen dengan prioritas sama tetap urut kedatangan dan objek data tidak perlu dibandingkan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira list heap terurut penuh; hanya <code>heap[0]</code> yang dijamin terkecil. <i>TypeError: '<' not supported</i> muncul jika dua entri berprioritas sama dan heapq mencoba membandingkan dict atau objek di posisi berikutnya; tambahkan penghitung urutan di tuple. Memanggil <code>heappush</code> pada list yang belum di-<code>heapify</code> merusak aturan heap.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Cari k elemen terbesar dari aliran data yang sangat besar.\"</b> Jawab: pertahankan min-heap berukuran k; untuk setiap elemen baru, jika lebih besar dari <code>heap[0]</code>, ganti root dengan <code>heapreplace</code>; hasilnya O(n log k) waktu dan O(k) ruang."
+  ],
+  "cara": [
+   {
+    "t": "Operasi heapq dan isi list-nya",
+    "d": null,
+    "code": "import heapq\n\nharga = [45, 12, 30, 8, 27, 50, 15]\nheapq.heapify(harga)                      # O(n)\nprint(\"heap :\", harga, \"| min:\", harga[0])\nheapq.heappush(harga, 5)\nprint(\"ambil:\", [heapq.heappop(harga) for _ in range(3)])\nprint(\"sisa :\", harga)\nprint(\"3 terbesar:\", heapq.nlargest(3, [45, 12, 30, 8, 27, 50, 15]))",
+    "lang": "python"
+   },
+   {
+    "t": "Priority queue tiket layanan",
+    "d": "Prioritas 1 paling mendesak; penghitung menjaga urutan kedatangan.",
+    "code": "import heapq\nfrom itertools import count\n\nantrean, nomor = [], count()\n\ndef tambah(prioritas, tiket):\n    heapq.heappush(antrean, (prioritas, next(nomor), tiket))\n\ntambah(3, {\"id\": 101, \"judul\": \"Ganti foto profil\"})\ntambah(1, {\"id\": 102, \"judul\": \"Pembayaran gagal\"})\ntambah(2, {\"id\": 103, \"judul\": \"Ongkir salah\"})\ntambah(1, {\"id\": 104, \"judul\": \"Tidak bisa login\"})\n\nwhile antrean:\n    p, _, t = heapq.heappop(antrean)\n    print(f\"P{p} #{t['id']} {t['judul']}\")",
+    "lang": "python"
+   },
+   {
+    "t": "Top-k dari aliran data dengan heap berukuran k",
+    "d": null,
+    "code": "import heapq, random\n\nrandom.seed(7)\naliran = (random.randint(1, 1_000_000) for _ in range(200_000))   # data datang satu per satu\n\nk, top = 5, []\nfor x in aliran:\n    if len(top) < k:\n        heapq.heappush(top, x)\n    elif x > top[0]:\n        heapq.heapreplace(top, x)          # buang yang terkecil di antara top-k\n\nprint(sorted(top, reverse=True))\nprint(\"memori hanya\", len(top), \"elemen\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi heapq",
+    "h": [
+     "Fungsi",
+     "Big-O"
+    ],
+    "r": [
+     [
+      "<code>heapify(list)</code>",
+      "O(n)"
+     ],
+     [
+      "<code>heappush(h, x)</code>",
+      "O(log n)"
+     ],
+     [
+      "<code>heappop(h)</code>",
+      "O(log n)"
+     ],
+     [
+      "<code>h[0]</code> (lihat minimum)",
+      "O(1)"
+     ],
+     [
+      "<code>heapreplace(h, x)</code>",
+      "O(log n)"
+     ],
+     [
+      "<code>nlargest(k, data)</code>",
+      "O(n log k)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Graph</b> terdiri dari <b>simpul</b> (<i>vertex</i>) dan <b>sisi</b> (<i>edge</i>) yang menghubungkannya. Graph bisa <i>berarah</i> (follow di media sosial) atau <i>tidak berarah</i> (pertemanan), dan sisinya bisa berbobot (jarak antar kota). Cara menyimpannya yang paling umum adalah <b>adjacency list</b>: dict yang memetakan setiap simpul ke daftar tetangganya, hemat untuk graph yang jarang terhubung. <i>Adjacency matrix</i> (tabel n × n) cocok untuk graph padat dan pengecekan sisi O(1).",
+   "<b>BFS</b> menjelajah dari simpul awal ke semua tetangga dulu, lalu tetangga dari tetangga, memakai queue; karena itu BFS menemukan <b>jalur dengan jumlah sisi paling sedikit</b> di graph tak berbobot. <b>DFS</b> menyelam sedalam mungkin di satu cabang sebelum mundur, memakai stack atau rekursi; cocok untuk mendeteksi siklus, mencari komponen terhubung, dan menelusuri semua kemungkinan. Keduanya O(V + E) dan wajib mencatat simpul yang sudah dikunjungi.",
+   "### Praktik terbaik di industri",
+   "Graph ada di rekomendasi \"teman dari teman\", peta dan rute, dependensi paket (<code>pip</code>, <code>npm</code>), alur microservice, dan deteksi penipuan. Untuk graph kecil sampai menengah di Python, pustaka <b>NetworkX</b> menyediakan semua algoritma ini; untuk data sangat besar dipakai database graph seperti Neo4j. Tulis sendiri saat wawancara atau saat butuh kontrol penuh.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa menandai simpul yang sudah dikunjungi membuat BFS/DFS berputar selamanya di graph bersiklus. Menandai simpul sebagai dikunjungi saat <b>dikeluarkan</b> dari queue (bukan saat dimasukkan) membuat simpul yang sama masuk antrean berkali-kali. Untuk graph tak berarah, ingat menambahkan sisi ke dua arah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai BFS dan kapan DFS?\"</b> Jawab: BFS untuk jalur terpendek berdasarkan jumlah langkah di graph tak berbobot dan penelusuran per tingkat; DFS untuk menjelajah semua jalur, deteksi siklus, dan topological sort; keduanya O(V + E)."
+  ],
+  "cara": [
+   {
+    "t": "Adjacency list dan BFS jalur terpendek",
+    "d": "Jaringan rute antar kota (tak berbobot).",
+    "code": "from collections import deque\n\nrute = {\n    \"Medan\": [\"Pekanbaru\", \"Padang\"],\n    \"Pekanbaru\": [\"Medan\", \"Padang\", \"Jambi\"],\n    \"Padang\": [\"Medan\", \"Pekanbaru\", \"Bengkulu\"],\n    \"Jambi\": [\"Pekanbaru\", \"Palembang\"],\n    \"Bengkulu\": [\"Padang\", \"Palembang\"],\n    \"Palembang\": [\"Jambi\", \"Bengkulu\", \"Lampung\"],\n    \"Lampung\": [\"Palembang\"],\n}\n\ndef jalur_terpendek(graph, awal, tujuan):\n    asal = {awal: None}                 # sekaligus penanda dikunjungi\n    antrean = deque([awal])\n    while antrean:\n        kota = antrean.popleft()\n        if kota == tujuan:\n            jalur = []\n            while kota:\n                jalur.append(kota)\n                kota = asal[kota]\n            return jalur[::-1]\n        for t in graph[kota]:\n            if t not in asal:           # tandai saat dimasukkan\n                asal[t] = kota\n                antrean.append(t)\n    return None\n\nprint(jalur_terpendek(rute, \"Medan\", \"Lampung\"))",
+    "lang": "python"
+   },
+   {
+    "t": "DFS dan komponen terhubung",
+    "d": "Kelompok pengguna yang saling terhubung.",
+    "code": "teman = {\n    \"ani\": [\"budi\"], \"budi\": [\"ani\", \"caca\"], \"caca\": [\"budi\"],\n    \"dedi\": [\"eka\"], \"eka\": [\"dedi\"],\n    \"fani\": [],\n}\n\ndef dfs(graph, mulai, dikunjungi):\n    stack, kelompok = [mulai], []\n    while stack:\n        u = stack.pop()\n        if u in dikunjungi:\n            continue\n        dikunjungi.add(u)\n        kelompok.append(u)\n        stack.extend(graph[u])\n    return kelompok\n\ndikunjungi, kelompok = set(), []\nfor orang in teman:\n    if orang not in dikunjungi:\n        kelompok.append(dfs(teman, orang, dikunjungi))\nprint(kelompok)",
+    "lang": "python"
+   },
+   {
+    "t": "Mendeteksi siklus di graph berarah",
+    "d": "Dependensi antar modul: siklus berarti impor melingkar.",
+    "code": "impor = {\"app\": [\"db\", \"auth\"], \"auth\": [\"db\", \"util\"], \"db\": [\"util\"], \"util\": []}\n\ndef ada_siklus(graph):\n    PUTIH, ABU, HITAM = 0, 1, 2          # belum, sedang dijelajah, selesai\n    warna = {u: PUTIH for u in graph}\n\n    def kunjungi(u):\n        warna[u] = ABU\n        for v in graph[u]:\n            if warna[v] == ABU:           # kembali ke simpul di jalur saat ini\n                return True\n            if warna[v] == PUTIH and kunjungi(v):\n                return True\n        warna[u] = HITAM\n        return False\n\n    return any(warna[u] == PUTIH and kunjungi(u) for u in graph)\n\nprint(ada_siklus(impor))\nimpor[\"util\"].append(\"app\")\nprint(ada_siklus(impor))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "BFS dan DFS",
+    "h": [
+     "Aspek",
+     "BFS",
+     "DFS"
+    ],
+    "r": [
+     [
+      "Struktur bantu",
+      "Queue (<code>deque</code>)",
+      "Stack atau rekursi"
+     ],
+     [
+      "Urutan",
+      "Per tingkat (melebar)",
+      "Sedalam mungkin dulu"
+     ],
+     [
+      "Jalur terpendek tak berbobot",
+      "Ya",
+      "Tidak dijamin"
+     ],
+     [
+      "Cocok untuk",
+      "Jarak minimum, per tingkat",
+      "Siklus, komponen, topological sort"
+     ],
+     [
+      "Kompleksitas",
+      "O(V + E)",
+      "O(V + E)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Dijkstra</b> mencari jalur terpendek dari satu simpul ke semua simpul lain di graph dengan bobot <b>tidak negatif</b>. Algoritma menyimpan jarak terbaik sementara untuk setiap simpul (awalnya tak hingga, kecuali simpul awal 0), lalu berulang kali mengambil simpul dengan jarak terkecil yang belum final dari <b>priority queue</b> dan mencoba memperpendek jarak tetangganya (<i>relaxation</i>). Begitu sebuah simpul diambil, jaraknya pasti final, karena semua jalur lain sudah lebih panjang dan bobot tidak bisa negatif.",
+   "Dengan heap, kompleksitasnya O((V + E) log V). BFS adalah kasus khusus Dijkstra saat semua bobot sama dengan 1.",
+   "### Praktik terbaik di industri",
+   "Dijkstra dan turunannya (A* yang menambahkan perkiraan jarak ke tujuan) dipakai aplikasi peta, ojek online untuk estimasi rute, routing jaringan (protokol OSPF), dan logistik. Bobot tidak harus jarak: bisa waktu tempuh, biaya, atau risiko. Untuk graph berbobot negatif pakai Bellman-Ford, dan untuk peta skala nasional dipakai teknik praproses seperti <i>contraction hierarchies</i>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tidak melewati entri basi di heap: satu simpul bisa masuk heap beberapa kali dengan jarak berbeda, jadi abaikan entri yang jaraknya lebih besar dari jarak terbaik yang tercatat. Memakai Dijkstra pada bobot negatif menghasilkan jawaban salah tanpa error. Untuk merekonstruksi rute, simpan simpul asal setiap kali jarak diperbarui.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Dijkstra tidak bekerja dengan bobot negatif?\"</b> Jawab: Dijkstra menganggap jarak simpul yang sudah diambil dari heap sudah final; sisi negatif bisa membuat jalur yang lewat simpul lain menjadi lebih pendek setelahnya, sehingga anggapan itu salah."
+  ],
+  "cara": [
+   {
+    "t": "Dijkstra dengan heapq",
+    "d": "Waktu tempuh antar titik pengantaran dalam menit.",
+    "code": "import heapq\n\njalan = {\n    \"Gudang\": {\"A\": 7, \"B\": 9, \"F\": 14},\n    \"A\": {\"Gudang\": 7, \"B\": 10, \"C\": 15},\n    \"B\": {\"Gudang\": 9, \"A\": 10, \"C\": 11, \"F\": 2},\n    \"C\": {\"A\": 15, \"B\": 11, \"D\": 6},\n    \"D\": {\"C\": 6, \"E\": 9},\n    \"E\": {\"D\": 9, \"F\": 9},\n    \"F\": {\"Gudang\": 14, \"B\": 2, \"E\": 9},\n}\n\ndef dijkstra(graph, awal):\n    jarak = {u: float(\"inf\") for u in graph}\n    asal = {awal: None}\n    jarak[awal] = 0\n    heap = [(0, awal)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > jarak[u]:\n            continue                       # entri basi\n        for v, bobot in graph[u].items():\n            baru = d + bobot\n            if baru < jarak[v]:            # relaxation\n                jarak[v] = baru\n                asal[v] = u\n                heapq.heappush(heap, (baru, v))\n    return jarak, asal\n\njarak, asal = dijkstra(jalan, \"Gudang\")\nprint(jarak)",
+    "lang": "python"
+   },
+   {
+    "t": "Merekonstruksi rute",
+    "d": null,
+    "code": "import heapq\n\njalan = {\n    \"Gudang\": {\"A\": 7, \"B\": 9, \"F\": 14}, \"A\": {\"Gudang\": 7, \"B\": 10, \"C\": 15},\n    \"B\": {\"Gudang\": 9, \"A\": 10, \"C\": 11, \"F\": 2}, \"C\": {\"A\": 15, \"B\": 11, \"D\": 6},\n    \"D\": {\"C\": 6, \"E\": 9}, \"E\": {\"D\": 9, \"F\": 9}, \"F\": {\"Gudang\": 14, \"B\": 2, \"E\": 9},\n}\n\ndef dijkstra(graph, awal):\n    jarak, asal, heap = {u: float(\"inf\") for u in graph}, {awal: None}, [(0, awal)]\n    jarak[awal] = 0\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > jarak[u]:\n            continue\n        for v, w in graph[u].items():\n            if d + w < jarak[v]:\n                jarak[v], asal[v] = d + w, u\n                heapq.heappush(heap, (d + w, v))\n    return jarak, asal\n\ndef rute(asal, tujuan):\n    jalur = []\n    while tujuan is not None:\n        jalur.append(tujuan)\n        tujuan = asal[tujuan]\n    return \" -> \".join(reversed(jalur))\n\njarak, asal = dijkstra(jalan, \"Gudang\")\nfor t in [\"E\", \"D\"]:\n    print(f\"{rute(asal, t)}  ({jarak[t]} menit)\")",
+    "lang": "python"
+   },
+   {
+    "t": "Bobot negatif membuat Dijkstra salah",
+    "d": null,
+    "code": "import heapq\n\ngraph = {\"S\": {\"A\": 2, \"B\": 5}, \"A\": {\"C\": 2}, \"B\": {\"A\": -4}, \"C\": {}}\n\ndef dijkstra(graph, awal):\n    jarak, selesai, heap = {u: float(\"inf\") for u in graph}, set(), [(0, awal)]\n    jarak[awal] = 0\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in selesai:\n            continue\n        selesai.add(u)                     # dianggap final\n        for v, w in graph[u].items():\n            if v not in selesai and d + w < jarak[v]:\n                jarak[v] = d + w\n                heapq.heappush(heap, (d + w, v))\n    return jarak\n\nprint(\"Dijkstra:\", dijkstra(graph, \"S\"))\nprint(\"benar   : A = 1 (S->B->A), C = 3\")",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Algoritma jalur terpendek",
+    "h": [
+     "Algoritma",
+     "Bobot",
+     "Kompleksitas"
+    ],
+    "r": [
+     [
+      "BFS",
+      "Semua sama (tak berbobot)",
+      "O(V + E)"
+     ],
+     [
+      "Dijkstra + heap",
+      "Tidak negatif",
+      "O((V + E) log V)"
+     ],
+     [
+      "Bellman-Ford",
+      "Boleh negatif",
+      "O(V × E)"
+     ],
+     [
+      "A*",
+      "Tidak negatif + perkiraan jarak",
+      "Biasanya lebih cepat dari Dijkstra"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Topological sort</b> mengurutkan simpul graph berarah sehingga setiap sisi <code>u -&gt; v</code> menempatkan <code>u</code> sebelum <code>v</code>, misalnya \"pasang database sebelum aplikasi\". Ini hanya mungkin jika graph <b>tidak punya siklus</b> (<i>DAG</i>, directed acyclic graph). <b>Algoritma Kahn</b> menghitung <i>in-degree</i> (jumlah panah masuk) setiap simpul, memasukkan semua simpul ber-in-degree 0 ke queue, lalu berulang kali mengeluarkan satu simpul, menambahkannya ke hasil, dan mengurangi in-degree tetangganya.",
+   "Jika di akhir jumlah simpul di hasil lebih sedikit dari total simpul, berarti ada siklus. Alternatifnya memakai DFS: tambahkan simpul ke hasil setelah semua tetangganya selesai, lalu balik urutannya. Kompleksitas keduanya O(V + E).",
+   "### Praktik terbaik di industri",
+   "Topological sort ada di balik urutan build (Make, Gradle), resolusi dependensi paket, urutan migrasi database, penjadwalan tugas di Airflow dan dbt, serta urutan mata kuliah prasyarat. Python 3.9+ menyediakan <code>graphlib.TopologicalSorter</code> di pustaka standar, yang juga bisa memberi kelompok tugas yang boleh dijalankan paralel.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membalik arah panah (\"A dibutuhkan B\" vs \"A membutuhkan B\") menghasilkan urutan terbalik; tulis jelas arti panahnya di komentar. Lupa memasukkan simpul yang tidak punya sisi sama sekali membuatnya hilang dari hasil. Jika hasil kurang dari jumlah simpul, cetak simpul yang in-degree-nya masih lebih dari 0 untuk menemukan siklusnya.",
+   "### Catatan mentor",
+   "Soal <i>Course Schedule</i> (bisakah semua mata kuliah diselesaikan?) adalah variasi wawancara yang paling sering. Pertanyaan wawancara: <b>\"Bagaimana mendeteksi bahwa urutan prasyarat mustahil dipenuhi?\"</b> Jawab: jalankan algoritma Kahn; jika ada simpul yang tidak pernah mencapai in-degree 0, berarti ada siklus dan urutan mustahil."
+  ],
+  "cara": [
+   {
+    "t": "Algoritma Kahn",
+    "d": "Panah u -> v berarti u harus selesai sebelum v.",
+    "code": "from collections import deque\n\ntugas = {\n    \"desain DB\": [\"API\", \"migrasi\"],\n    \"migrasi\": [\"deploy\"],\n    \"API\": [\"frontend\", \"tes\"],\n    \"frontend\": [\"tes\"],\n    \"tes\": [\"deploy\"],\n    \"deploy\": [],\n}\n\ndef urutan(graph):\n    masuk = {u: 0 for u in graph}\n    for u in graph:\n        for v in graph[u]:\n            masuk[v] += 1\n    antrean = deque(u for u in graph if masuk[u] == 0)\n    hasil = []\n    while antrean:\n        u = antrean.popleft()\n        hasil.append(u)\n        for v in graph[u]:\n            masuk[v] -= 1\n            if masuk[v] == 0:\n                antrean.append(v)\n    if len(hasil) < len(graph):\n        raise ValueError(\"ada siklus: \" + str([u for u in masuk if masuk[u] > 0]))\n    return hasil\n\nprint(urutan(tugas))\ntugas[\"deploy\"].append(\"desain DB\")\ntry:\n    urutan(tugas)\nexcept ValueError as e:\n    print(e)",
+    "lang": "python"
+   },
+   {
+    "t": "graphlib di pustaka standar",
+    "d": "Format graphlib: simpul -> himpunan prasyaratnya.",
+    "code": "from graphlib import TopologicalSorter\n\nprasyarat = {\n    \"Struktur Data\": {\"Algoritma Dasar\"},\n    \"Basis Data\": {\"Algoritma Dasar\"},\n    \"Web Backend\": {\"Basis Data\", \"Struktur Data\"},\n    \"Proyek Akhir\": {\"Web Backend\"},\n}\nprint(list(TopologicalSorter(prasyarat).static_order()))\n\nts = TopologicalSorter(prasyarat)\nts.prepare()\nsemester = 1\nwhile ts.is_active():\n    siap = ts.get_ready()                  # bisa diambil bersamaan\n    print(f\"semester {semester}: {sorted(siap)}\")\n    ts.done(*siap)\n    semester += 1",
+    "lang": "python"
+   },
+   {
+    "t": "Versi DFS",
+    "d": "Simpul dimasukkan setelah semua yang bergantung padanya selesai, lalu dibalik.",
+    "code": "tugas = {\n    \"desain DB\": [\"API\", \"migrasi\"], \"migrasi\": [\"deploy\"], \"API\": [\"frontend\", \"tes\"],\n    \"frontend\": [\"tes\"], \"tes\": [\"deploy\"], \"deploy\": [],\n}\n\ndef topo_dfs(graph):\n    selesai, hasil = set(), []\n    def kunjungi(u):\n        if u in selesai:\n            return\n        selesai.add(u)\n        for v in graph[u]:\n            kunjungi(v)\n        hasil.append(u)                    # semua penerus sudah masuk\n    for u in graph:\n        kunjungi(u)\n    return hasil[::-1]\n\nprint(topo_dfs(tugas))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Contoh topological sort di dunia nyata",
+    "h": [
+     "Bidang",
+     "Simpul",
+     "Panah"
+    ],
+    "r": [
+     [
+      "Build tool",
+      "Modul",
+      "Modul A dibutuhkan modul B"
+     ],
+     [
+      "Manajer paket",
+      "Paket",
+      "Dependensi"
+     ],
+     [
+      "Migrasi database",
+      "Berkas migrasi",
+      "Migrasi sebelumnya"
+     ],
+     [
+      "Pipeline data (Airflow, dbt)",
+      "Tugas/model",
+      "Sumber data"
+     ],
+     [
+      "Kurikulum",
+      "Mata kuliah",
+      "Prasyarat"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Dynamic programming (DP)</b> menyelesaikan masalah yang bisa dipecah menjadi submasalah yang <b>tumpang-tindih</b>: submasalah yang sama muncul berkali-kali. Fibonacci rekursif polos menghitung <code>fib(30)</code> dengan lebih dari satu juta pemanggilan karena <code>fib(28)</code>, <code>fib(27)</code>, dan seterusnya dihitung ulang terus. DP menyimpan jawaban setiap submasalah sekali, sehingga totalnya cukup O(n).",
+   "Ada dua gaya. <b>Memoization</b> (<i>top-down</i>): tulis rekursi biasa, lalu simpan hasilnya di dict atau pakai dekorator <code>functools.lru_cache</code>/<code>cache</code>. <b>Tabulation</b> (<i>bottom-up</i>): isi tabel dari kasus terkecil ke yang terbesar dengan loop, tanpa rekursi sehingga aman dari batas kedalaman, dan sering bisa dihemat ruangnya karena hanya beberapa nilai terakhir yang dibutuhkan.",
+   "### Praktik terbaik di industri",
+   "DP dipakai di koreksi ejaan (edit distance), diff berkas dan Git, penjadwalan dan alokasi anggaran, bioinformatika, dan penentuan harga. Langkah merancang DP: definisikan <b>state</b> (apa yang diwakili <code>dp[i]</code>), tulis <b>transisi</b> (bagaimana <code>dp[i]</code> dihitung dari state lebih kecil), tentukan <b>kasus dasar</b>, lalu urutan pengisian. Mulai dari memoization karena paling mirip solusi rekursif, lalu ubah ke tabulation jika butuh kecepatan atau kedalaman besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>lru_cache</code> pada fungsi berargumen list atau dict memunculkan <i>TypeError: unhashable type</i>; ubah argumen menjadi tuple atau indeks. Definisi state yang kurang lengkap membuat jawaban salah karena dua situasi berbeda berbagi satu entri cache. Cetak tabel DP untuk masukan kecil dan cocokkan dengan hitungan manual.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa bedanya memoization dan tabulation?\"</b> Jawab: memoization adalah rekursi top-down yang menyimpan hasil saat pertama dihitung dan hanya menghitung submasalah yang dibutuhkan; tabulation mengisi tabel bottom-up dengan loop, tanpa risiko batas rekursi dan sering bisa dihemat memorinya."
+  ],
+  "cara": [
+   {
+    "t": "Fibonacci: polos, memo, dan tabel",
+    "d": null,
+    "code": "from functools import lru_cache\n\npanggilan = 0\ndef fib_polos(n):\n    global panggilan\n    panggilan += 1\n    return n if n < 2 else fib_polos(n - 1) + fib_polos(n - 2)\n\n@lru_cache(maxsize=None)\ndef fib_memo(n):\n    return n if n < 2 else fib_memo(n - 1) + fib_memo(n - 2)\n\ndef fib_tabel(n):\n    a, b = 0, 1                     # hanya simpan dua nilai terakhir\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\nprint(fib_polos(25), \"dengan\", f\"{panggilan:,}\", \"panggilan\")\nprint(fib_memo(25), fib_memo.cache_info())\nprint(fib_tabel(200))",
+    "lang": "python"
+   },
+   {
+    "t": "Pecahan uang minimum",
+    "d": "Berapa lembar paling sedikit untuk membentuk sebuah nominal?",
+    "code": "def lembar_minimum(pecahan, target):\n    dp = [0] + [float(\"inf\")] * target     # dp[x] = lembar minimum untuk nominal x\n    for x in range(1, target + 1):\n        for p in pecahan:\n            if p <= x and dp[x - p] + 1 < dp[x]:\n                dp[x] = dp[x - p] + 1\n    return dp[target] if dp[target] != float(\"inf\") else -1\n\nprint(lembar_minimum([1, 2, 5, 10, 20, 50, 100], 186))   # ribuan rupiah\nprint(lembar_minimum([3, 7], 13))\nprint(lembar_minimum([3, 7], 5))",
+    "lang": "python"
+   },
+   {
+    "t": "Jumlah jalan di grid",
+    "d": "Kurir hanya bergerak ke kanan atau ke bawah; X adalah jalan ditutup.",
+    "code": "peta = [\n    \". . . .\",\n    \". X . .\",\n    \". . . X\",\n    \"X . . .\",\n]\ngrid = [baris.split() for baris in peta]\nn, m = len(grid), len(grid[0])\n\ndp = [[0] * m for _ in range(n)]\nfor i in range(n):\n    for j in range(m):\n        if grid[i][j] == \"X\":\n            continue\n        if i == 0 and j == 0:\n            dp[i][j] = 1\n        else:\n            dp[i][j] = (dp[i - 1][j] if i > 0 else 0) + (dp[i][j - 1] if j > 0 else 0)\n\nfor baris in dp:\n    print(baris)\nprint(\"jumlah jalan:\", dp[-1][-1])",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memoization dan tabulation",
+    "h": [
+     "Aspek",
+     "Memoization",
+     "Tabulation"
+    ],
+    "r": [
+     [
+      "Arah",
+      "Top-down (rekursi)",
+      "Bottom-up (loop)"
+     ],
+     [
+      "Alat di Python",
+      "<code>@lru_cache</code>, <code>@cache</code>, dict",
+      "list atau tabel 2D"
+     ],
+     [
+      "Submasalah dihitung",
+      "Hanya yang dibutuhkan",
+      "Semua di tabel"
+     ],
+     [
+      "Batas rekursi",
+      "Bisa terkena",
+      "Aman"
+     ],
+     [
+      "Hemat ruang",
+      "Sulit",
+      "Sering bisa (simpan baris terakhir)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Knapsack 0/1</b>: ada kapasitas tas dan sejumlah barang dengan berat dan nilai; setiap barang diambil utuh atau tidak sama sekali. State-nya <code>dp[i][w]</code> = nilai maksimum dengan i barang pertama dan kapasitas w. Untuk barang ke-i ada dua pilihan: tidak diambil (<code>dp[i-1][w]</code>) atau diambil jika muat (<code>dp[i-1][w - berat] + nilai</code>); ambil yang lebih besar. Kompleksitasnya O(n × W).",
+   "<b>LCS</b> (<i>longest common subsequence</i>) mencari urutan karakter terpanjang yang muncul di dua teks dengan urutan sama, tidak harus bersebelahan. <code>dp[i][j]</code> = panjang LCS dari i karakter pertama teks A dan j karakter pertama teks B: jika karakternya sama, <code>dp[i-1][j-1] + 1</code>; jika tidak, maksimum dari membuang satu karakter di salah satu teks. Inilah dasar alat <b>diff</b>.",
+   "### Praktik terbaik di industri",
+   "Knapsack muncul sebagai pemilihan proyek dalam anggaran, pemuatan kontainer, dan pemilihan iklan dalam slot terbatas. LCS dan saudaranya <i>edit distance</i> (Levenshtein) dipakai di <code>git diff</code>, pemeriksa plagiarisme, saran ejaan \"maksud Anda...\", dan pencocokan nama pelanggan yang salah ketik. Di Python, modul <code>difflib</code> sudah menyediakan perbandingan teks siap pakai.",
+   "### Kesalahan umum dan cara men-debug",
+   "Pada versi knapsack satu dimensi, loop kapasitas harus berjalan <b>mundur</b>; jika maju, satu barang bisa terambil berkali-kali (itu menjadi soal <i>unbounded knapsack</i>). Indeks tabel yang bergeser satu (<code>dp</code> berukuran n + 1) sering membuat <i>IndexError</i>. Untuk mengetahui barang mana yang dipilih, telusuri tabel dari pojok kanan bawah ke belakang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa knapsack 0/1 tidak bisa diselesaikan dengan greedy rasio nilai/berat?\"</b> Jawab: karena barang tidak bisa dipecah, memilih rasio terbaik dulu bisa menyisakan ruang yang terbuang; DP mencoba kedua pilihan untuk setiap barang sehingga menjamin optimum."
+  ],
+  "cara": [
+   {
+    "t": "Knapsack 0/1 dan barang yang dipilih",
+    "d": "Memilih produk untuk paket promo dengan batas berat 10 kg.",
+    "code": "barang = [(\"Kopi 2kg\", 2, 170), (\"Beras 5kg\", 5, 80), (\"Madu 3kg\", 3, 150),\n          (\"Teh 1kg\", 1, 60), (\"Gula 4kg\", 4, 50)]       # (nama, berat, nilai ribu)\nW = 10\nn = len(barang)\n\ndp = [[0] * (W + 1) for _ in range(n + 1)]\nfor i in range(1, n + 1):\n    nama, berat, nilai = barang[i - 1]\n    for w in range(W + 1):\n        dp[i][w] = dp[i - 1][w]                           # tidak diambil\n        if berat <= w:\n            dp[i][w] = max(dp[i][w], dp[i - 1][w - berat] + nilai)\n\npilih, w = [], W\nfor i in range(n, 0, -1):                                 # telusuri balik\n    if dp[i][w] != dp[i - 1][w]:\n        pilih.append(barang[i - 1][0])\n        w -= barang[i - 1][1]\nprint(\"nilai maksimum:\", dp[n][W])\nprint(\"dipilih:\", pilih[::-1])",
+    "lang": "python"
+   },
+   {
+    "t": "Knapsack satu dimensi: loop mundur",
+    "d": null,
+    "code": "def knapsack(barang, W):\n    dp = [0] * (W + 1)\n    for berat, nilai in barang:\n        for w in range(W, berat - 1, -1):     # mundur: setiap barang sekali\n            dp[w] = max(dp[w], dp[w - berat] + nilai)\n    return dp[W]\n\ndef knapsack_salah(barang, W):\n    dp = [0] * (W + 1)\n    for berat, nilai in barang:\n        for w in range(berat, W + 1):         # maju: barang bisa terambil berulang\n            dp[w] = max(dp[w], dp[w - berat] + nilai)\n    return dp[W]\n\nbarang = [(2, 170), (5, 80), (3, 150), (1, 60), (4, 50)]\nprint(knapsack(barang, 10), knapsack_salah(barang, 10))",
+    "lang": "python"
+   },
+   {
+    "t": "LCS dan difflib",
+    "d": null,
+    "code": "import difflib\n\ndef lcs(a, b):\n    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    hasil, i, j = [], len(a), len(b)               # bangun ulang teksnya\n    while i and j:\n        if a[i - 1] == b[j - 1]:\n            hasil.append(a[i - 1]); i -= 1; j -= 1\n        elif dp[i - 1][j] >= dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n    return \"\".join(reversed(hasil))\n\nprint(lcs(\"PEMROGRAMAN\", \"PROGRAM\"))\nprint(lcs(\"kopi susu gula aren\", \"kopi gula aren\"))\nlama = [\"kopi 2\", \"teh 1\", \"gula 3\"]\nbaru = [\"kopi 2\", \"gula 3\", \"susu 1\"]\nprint(\"\\n\".join(difflib.unified_diff(lama, baru, lineterm=\"\", n=0)))",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tabel DP dua soal klasik",
+    "h": [
+     "Soal",
+     "State",
+     "Transisi",
+     "Kompleksitas"
+    ],
+    "r": [
+     [
+      "Knapsack 0/1",
+      "<code>dp[i][w]</code>",
+      "max(tidak ambil, ambil)",
+      "O(n × W)"
+     ],
+     [
+      "LCS",
+      "<code>dp[i][j]</code>",
+      "sama: +1 diagonal; beda: max kiri/atas",
+      "O(n × m)"
+     ],
+     [
+      "Edit distance",
+      "<code>dp[i][j]</code>",
+      "1 + min(sisip, hapus, ganti)",
+      "O(n × m)"
+     ]
+    ]
+   }
+  ]
+ },
+ "dsa-8-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<b>Greedy</b> mengambil pilihan yang terlihat terbaik di setiap langkah tanpa pernah mundur. Cepat dan sederhana, tetapi hanya benar untuk masalah yang punya <i>greedy choice property</i>: pilihan lokal terbaik selalu bagian dari solusi global terbaik. Contoh yang benar: menjadwalkan kegiatan terbanyak dengan memilih yang <b>selesai paling awal</b>, dan kembalian dengan pecahan rupiah standar. Contoh yang salah: kembalian dengan pecahan aneh seperti 1, 3, 4.",
+   "<b>Backtracking</b> menjelajah semua kemungkinan secara sistematis: buat satu pilihan, lanjutkan secara rekursif, lalu <b>batalkan</b> pilihan itu dan coba yang lain. Dengan <i>pruning</i> (memotong cabang yang pasti gagal lebih awal) jumlah kemungkinan yang dicek bisa turun drastis, meski kasus terburuknya tetap eksponensial.",
+   "### Praktik terbaik di industri",
+   "Greedy dipakai di penjadwalan ruang rapat, kompresi Huffman, algoritma pohon rentang minimum (Kruskal, Prim), dan heuristik cepat yang \"cukup baik\". Backtracking ada di pemecah sudoku, penyusun jadwal kuliah, pencocokan pola, dan <i>constraint solver</i>. Sebelum memakai greedy, coba cari contoh penyangkal kecil; jika tidak bisa dibuktikan benar, bandingkan dengan DP atau brute force untuk data kecil.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai greedy untuk masalah yang butuh DP adalah kesalahan paling umum, dan hasilnya salah tanpa error. Dalam backtracking, lupa membatalkan pilihan (<code>pop()</code> setelah rekursi) membuat jalur berikutnya membawa sisa pilihan lama; dan menyimpan list jalur tanpa menyalinnya (<code>hasil.append(jalur)</code> alih-alih <code>jalur[:]</code>) membuat semua hasil ikut berubah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana tahu kapan greedy boleh dipakai?\"</b> Jawab: buktikan bahwa pilihan lokal terbaik tidak pernah merugikan solusi akhir, biasanya dengan argumen pertukaran; jika ada contoh kecil di mana greedy kalah dari brute force, gunakan DP atau backtracking."
+  ],
+  "cara": [
+   {
+    "t": "Greedy yang benar: jadwal ruang rapat",
+    "d": "Pilih rapat yang selesai paling awal agar muat sebanyak mungkin.",
+    "code": "rapat = [(\"Sprint review\", 9, 11), (\"1:1 Sari\", 10, 11), (\"Demo klien\", 11, 13),\n         (\"Makan siang\", 12, 13), (\"Retro\", 13, 14), (\"Rapat anggaran\", 9, 15)]\n\nterpilih, selesai_terakhir = [], 0\nfor nama, mulai, selesai in sorted(rapat, key=lambda r: r[2]):\n    if mulai >= selesai_terakhir:\n        terpilih.append(nama)\n        selesai_terakhir = selesai\nprint(terpilih)",
+    "lang": "python"
+   },
+   {
+    "t": "Greedy yang salah: pecahan tidak standar",
+    "d": "Bandingkan dengan DP dari pelajaran sebelumnya.",
+    "code": "def greedy(pecahan, target):\n    lembar = 0\n    for p in sorted(pecahan, reverse=True):\n        lembar += target // p\n        target %= p\n    return lembar\n\ndef dp_minimum(pecahan, target):\n    dp = [0] + [float(\"inf\")] * target\n    for x in range(1, target + 1):\n        for p in pecahan:\n            if p <= x:\n                dp[x] = min(dp[x], dp[x - p] + 1)\n    return dp[target]\n\nprint(\"rupiah 186 :\", greedy([1, 2, 5, 10, 20, 50, 100], 186), dp_minimum([1, 2, 5, 10, 20, 50, 100], 186))\nprint(\"{1,3,4} 6  :\", greedy([1, 3, 4], 6), dp_minimum([1, 3, 4], 6))",
+    "lang": "python"
+   },
+   {
+    "t": "Backtracking: kombinasi menu sesuai budget",
+    "d": "Pilih, lanjutkan, lalu batalkan; potong cabang yang sudah melebihi budget.",
+    "code": "menu = [(\"Kopi\", 18), (\"Roti\", 15), (\"Teh\", 12), (\"Donat\", 10), (\"Air\", 5)]\nmenu.sort(key=lambda m: m[1])\nbudget = 30\nhasil = []\n\ndef cari(mulai, jalur, total):\n    if total == budget:\n        hasil.append(jalur[:])                 # salin, jangan referensi\n        return\n    for i in range(mulai, len(menu)):\n        nama, harga = menu[i]\n        if total + harga > budget:\n            break                              # pruning: sisanya lebih mahal\n        jalur.append(nama)                     # pilih\n        cari(i + 1, jalur, total + harga)      # lanjut\n        jalur.pop()                            # batalkan\n\ncari(0, [], 0)\nfor h in hasil:\n    print(h)",
+    "lang": "python"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Greedy, DP, dan backtracking",
+    "h": [
+     "Pendekatan",
+     "Ide",
+     "Kecepatan",
+     "Jaminan optimum"
+    ],
+    "r": [
+     [
+      "Greedy",
+      "Pilihan lokal terbaik, tidak mundur",
+      "Sangat cepat",
+      "Hanya untuk masalah tertentu"
+     ],
+     [
+      "Dynamic programming",
+      "Simpan jawaban submasalah",
+      "Polinomial",
+      "Ya"
+     ],
+     [
+      "Backtracking",
+      "Coba, lanjut, batalkan",
+      "Eksponensial (dikurangi pruning)",
+      "Ya, jika dijelajah penuh"
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,1522 @@
+{
+ "kotlin-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kompiler Kotlin (<code>kotlinc</code>) mengubah file <code>.kt</code> menjadi <i>bytecode</i> JVM, format yang sama dengan hasil kompilasi Java. Fungsi <code>main</code> di file <code>Halo.kt</code> menjadi method statis di class bernama <code>HaloKt</code>. Karena hasilnya bytecode JVM biasa, kode Kotlin bisa memanggil library Java dan sebaliknya.",
+   "Di Android, bytecode itu diubah lagi oleh alat bernama D8/R8 menjadi format DEX yang dijalankan Android Runtime (ART).",
+   "### Praktik terbaik di industri",
+   "Ikuti gaya resmi Kotlin: indentasi 4 spasi, nama fungsi dan variabel <code>camelCase</code>, nama class <code>PascalCase</code>. Biarkan IDE merapikan kode (<i>Reformat Code</i>), dan pasang <code>ktlint</code> atau <code>detekt</code> di proyek tim agar gaya seragam. Titik koma di akhir baris tidak diperlukan dan sebaiknya tidak ditulis.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>Println</code> dengan huruf besar atau lupa tanda kutip dua. Kotlin memakai tanda kutip dua untuk String dan kutip tunggal untuk satu karakter (<code>'A'</code>). Pesan <i>Unresolved reference</i> berarti nama yang kamu tulis tidak dikenal; periksa ejaan dan huruf besar kecilnya.",
+   "### Catatan mentor",
+   "Kotlin adalah bahasa utama Android dan juga banyak dipakai di backend dengan Spring Boot dan Ktor. Pertanyaan wawancara: <b>\"Bagaimana Kotlin bisa memakai library Java?\"</b> Jawab: Kotlin dikompilasi menjadi bytecode JVM yang sama, sehingga class Java dan Kotlin bisa saling memanggil dalam satu proyek."
+  ],
+  "cara": [
+   {
+    "t": "print dan println",
+    "d": "println pindah baris, print tidak.",
+    "code": "fun main() {\n    print(\"Toko \")\n    print(\"Kopi \")\n    println(\"Senja\")\n    println(\"Buka pukul 08.00\")\n    println()\n    println(\"Terima kasih\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Komentar",
+    "d": null,
+    "code": "/**\n * Komentar dokumentasi (KDoc), dipakai untuk menjelaskan fungsi dan class.\n */\nfun main() {\n    // komentar satu baris\n    println(\"Komentar tidak ikut dicetak\")\n    /* komentar\n       beberapa baris */\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Kompilasi dan jalankan dari terminal",
+    "d": null,
+    "code": "kotlinc Halo.kt -include-runtime -d halo.jar   # kompilasi ke JAR\njava -jar halo.jar                               # jalankan di JVM\nkotlinc                                          # REPL: coba kode baris per baris",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Dari kode Kotlin ke perangkat",
+    "h": [
+     "Langkah",
+     "Alat",
+     "Hasil"
+    ],
+    "r": [
+     [
+      "Kompilasi",
+      "kotlinc / Gradle",
+      "Bytecode JVM (.class)"
+     ],
+     [
+      "Server atau desktop",
+      "JVM",
+      "Program berjalan"
+     ],
+     [
+      "Android",
+      "D8 / R8",
+      "File DEX untuk ART"
+     ],
+     [
+      "Multiplatform",
+      "Kotlin/Native, Kotlin/Wasm",
+      "Kode mesin, WebAssembly"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di JVM, <code>Int</code> yang tidak nullable disimpan sebagai tipe primitif <code>int</code> yang cepat dan hemat memori. <code>Int?</code> harus disimpan sebagai objek <code>Integer</code> karena perlu bisa bernilai null. Kompiler Kotlin memilih bentuk ini otomatis, jadi kamu cukup memikirkan apakah nilainya boleh kosong.",
+   "Kompiler juga melacak pengecekan null. Setelah kamu memastikan nilai tidak null, Kotlin memperlakukannya sebagai tipe biasa di baris-baris berikutnya (<i>smart cast</i>).",
+   "### Praktik terbaik di industri",
+   "Pakai <code>val</code> secara bawaan dan <code>var</code> hanya bila nilainya memang berubah. Hindari <code>!!</code> karena akan menyebabkan <code>NullPointerException</code> bila ternyata null; lebih baik beri nilai cadangan dengan <code>?:</code>. Untuk angka besar seperti jumlah rupiah keseluruhan, pertimbangkan <code>Long</code>, karena batas <code>Int</code> sekitar 2,1 miliar.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>Type mismatch: inferred type is String? but String was expected</i> berarti nilai nullable dipakai di tempat yang tidak boleh null. <i>Val cannot be reassigned</i> berarti <code>val</code> diisi ulang. Angka melewati batas <code>Int</code> diam-diam menjadi negatif (<i>overflow</i>); gunakan <code>Long</code> untuk nilai besar.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda val dan var?\"</b> Jawab: val hanya bisa diisi sekali seperti final di Java, sedangkan var bisa diisi ulang. Perlu diingat val bukan berarti isinya tidak bisa berubah; objek yang ditunjuk val masih bisa berubah bila objeknya sendiri bisa diubah."
+  ],
+  "cara": [
+   {
+    "t": "Tipe eksplisit dan batas angka",
+    "d": null,
+    "code": "fun main() {\n    val stok: Int = 120\n    val omzetTahunan: Long = 3_500_000_000L     // melebihi batas Int\n    val harga: Double = 18500.0\n    val ukuran: Char = 'L'\n    val tersedia: Boolean = true\n    println(stok)\n    println(omzetTahunan)\n    println(Int.MAX_VALUE)\n    println(harga)\n    println(ukuran)\n    println(tersedia)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Operator Elvis dan safe call",
+    "d": null,
+    "code": "fun main() {\n    var kodePromo: String? = null\n    val promo = kodePromo ?: \"TANPA-PROMO\"\n    println(promo)\n    println(kodePromo?.length)          // null, tidak error\n\n    kodePromo = \"HEMAT10\"\n    println(kodePromo?.length ?: 0)     // 7\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Konversi tipe secara eksplisit",
+    "d": "Kotlin tidak mengubah tipe angka secara diam-diam.",
+    "code": "fun main() {\n    val jumlah: Int = 3\n    val harga: Double = 18500.0\n    val total = jumlah * harga          // Int dikali Double hasilnya Double\n    val totalBulat = total.toInt()\n    val teks = \"250\"\n    val angka = teks.toInt() + 50\n    println(total)\n    println(totalBulat)\n    println(angka)\n    println(teks.toIntOrNull() ?: 0)\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tipe dasar Kotlin",
+    "h": [
+     "Tipe",
+     "Ukuran",
+     "Contoh nilai"
+    ],
+    "r": [
+     [
+      "Int",
+      "32 bit",
+      "120"
+     ],
+     [
+      "Long",
+      "64 bit",
+      "3_500_000_000L"
+     ],
+     [
+      "Double",
+      "64 bit desimal",
+      "18500.0"
+     ],
+     [
+      "Boolean",
+      "true atau false",
+      "true"
+     ],
+     [
+      "Char",
+      "Satu karakter",
+      "'L'"
+     ],
+     [
+      "String",
+      "Teks",
+      "\"Kopi\""
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "String template dikompilasi menjadi <code>StringBuilder</code> yang menyambung bagian-bagian teks, jadi sama cepatnya dengan menyambung manual. Fungsi <code>\"%.2f\".format(x)</code> memanggil <code>String.format</code> milik Java, sehingga aturan formatnya sama persis dengan Java.",
+   "<i>Raw string</i> dengan tiga tanda kutip tidak memproses karakter escape seperti <code>\\n</code>, dan bisa ditulis beberapa baris. <code>trimIndent()</code> membuang indentasi yang sama di depan setiap baris.",
+   "### Praktik terbaik di industri",
+   "Gunakan string template daripada <code>+</code> agar mudah dibaca. Untuk angka dan uang yang tampil ke pengguna Android, pakai <code>NumberFormat</code> dengan <code>Locale(\"id\", \"ID\")</code> agar pemisah ribuan sesuai bahasa. Untuk teks banyak baris seperti query SQL atau JSON contoh, gunakan raw string.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>\"$produk.nama\"</code> padahal maksudnya properti; hasilnya teks objek diikuti \".nama\". Gunakan <code>\"${produk.nama}\"</code>. Spesifikasi format tidak cocok dengan tipe, misalnya <code>%d</code> untuk Double, menyebabkan <i>IllegalFormatConversionException</i>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu raw string di Kotlin?\"</b> Jawab: string dengan tiga tanda kutip yang tidak memproses escape dan bisa beberapa baris, cocok untuk regex, SQL, atau JSON."
+  ],
+  "cara": [
+   {
+    "t": "Spesifikasi format yang sering dipakai",
+    "d": null,
+    "code": "fun main() {\n    val nama = \"Rina\"\n    val ipk = 3.4567\n    val total = 7500000\n    println(\"%-10s|\".format(nama))          // rata kiri lebar 10\n    println(\"%10s|\".format(nama))           // rata kanan lebar 10\n    println(\"IPK %.2f\".format(ipk))\n    println(\"INV-%05d\".format(42))\n    println(\"Total %,d\".format(total))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Raw string dan trimIndent",
+    "d": null,
+    "code": "fun main() {\n    val menu = \"\"\"\n        Menu Hari Ini\n        - Kopi susu\n        - Teh tarik\n    \"\"\".trimIndent()\n    println(menu)\n\n    val pola = \"\"\"\\d{4}-\\d{2}\"\"\"            // tidak perlu escape ganda\n    println(pola)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Format rupiah dengan NumberFormat",
+    "d": null,
+    "code": "import java.text.NumberFormat\nimport java.util.Locale\n\nfun main() {\n    val rupiah = NumberFormat.getCurrencyInstance(Locale.of(\"id\", \"ID\"))\n    rupiah.maximumFractionDigits = 0\n    println(rupiah.format(7500000))\n    println(\"Kopi\".padEnd(12, '.') + \"18000\".padStart(8))\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara menyusun teks",
+    "h": [
+     "Cara",
+     "Contoh",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Template",
+      "\"Halo $nama\"",
+      "Teks sehari-hari"
+     ],
+     [
+      "Template ekspresi",
+      "\"Total ${a * b}\"",
+      "Hitungan di dalam teks"
+     ],
+     [
+      "format()",
+      "\"%.2f\".format(x)",
+      "Angka dengan desimal, kolom"
+     ],
+     [
+      "Raw string",
+      "\"\"\"...\"\"\"",
+      "Teks banyak baris, regex"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Karena <code>if</code> dan <code>when</code> adalah ekspresi, kompiler mewajibkan cabang <code>else</code> bila hasilnya disimpan, agar selalu ada nilai. <code>when</code> dengan nilai sederhana dikompilasi menjadi <i>tableswitch</i> JVM yang cepat, sedangkan <code>when</code> dengan rentang atau kondisi menjadi rangkaian <code>if</code>.",
+   "Range seperti <code>1..10</code> di dalam <code>for</code> tidak membuat list sungguhan; kompiler mengubahnya menjadi loop angka biasa sehingga tidak boros memori.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>when</code> bila cabang lebih dari dua. Pakai <code>until</code> atau <code>..&lt;</code> untuk indeks agar tidak salah batas, atau lebih baik lagi <code>for (i in list.indices)</code>. Untuk membaca isi list, cukup <code>for (x in list)</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>for (i in 0..list.size)</code> sehingga indeks terakhir keluar batas (<i>IndexOutOfBoundsException</i>). Lupa <code>else</code> pada <code>when</code> yang dipakai sebagai ekspresi. Menulis <code>10..1</code> dan heran loop tidak jalan; untuk mundur gunakan <code>10 downTo 1</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda .. dan until?\"</b> Jawab: <code>1..5</code> menyertakan 5, sedangkan <code>1 until 5</code> berhenti di 4. Until cocok untuk indeks yang dimulai dari 0."
+  ],
+  "cara": [
+   {
+    "t": "when dengan rentang dan beberapa nilai",
+    "d": null,
+    "code": "fun main() {\n    val nilai = 87\n    val huruf = when (nilai) {\n        in 85..100 -> \"A\"\n        in 70..84 -> \"B\"\n        in 55..69 -> \"C\"\n        else -> \"D\"\n    }\n    println(\"Nilai $nilai = $huruf\")\n\n    val hari = \"Sabtu\"\n    val jenis = when (hari) {\n        \"Sabtu\", \"Minggu\" -> \"Akhir pekan\"\n        else -> \"Hari kerja\"\n    }\n    println(jenis)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Range: downTo, step, dan until",
+    "d": null,
+    "code": "fun main() {\n    for (i in 5 downTo 1) print(\"$i \")\n    println()\n    for (i in 0..20 step 5) print(\"$i \")\n    println()\n    val kota = listOf(\"Medan\", \"Padang\", \"Aceh\")\n    for (i in 0 until kota.size) println(\"$i: ${kota[i]}\")\n    println(7 in 1..10)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "when tanpa argumen sebagai pengganti if berantai",
+    "d": null,
+    "code": "fun main() {\n    val total = 175000\n    val member = true\n    val ongkir = when {\n        total >= 200000 -> 0\n        member -> 5000\n        total >= 100000 -> 10000\n        else -> 20000\n    }\n    println(\"Ongkir: $ongkir\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Bentuk range",
+    "h": [
+     "Tulisan",
+     "Isi",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "1..5",
+      "1, 2, 3, 4, 5",
+      "Rentang termasuk batas atas"
+     ],
+     [
+      "1 until 5 / 1..<5",
+      "1, 2, 3, 4",
+      "Indeks dari 0"
+     ],
+     [
+      "5 downTo 1",
+      "5, 4, 3, 2, 1",
+      "Hitung mundur"
+     ],
+     [
+      "0..20 step 5",
+      "0, 5, 10, 15, 20",
+      "Lompat beberapa angka"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>repeat(n) { }</code> adalah fungsi biasa dari library standar yang menjalankan blok sebanyak n kali. Kompiler menyalin isinya langsung ke tempat pemanggilan, sehingga secepat loop <code>for</code> biasa.",
+   "Untuk prima, cukup dicek sampai akar kuadrat. Jika n punya pembagi di atas √n, pasangannya pasti di bawah √n dan sudah ketemu lebih dulu.",
+   "### Praktik terbaik di industri",
+   "Di kode nyata, urutkan dengan <code>sorted()</code> atau <code>sortedBy</code> bawaan Kotlin yang jauh lebih cepat dari bubble sort. Algoritma klasik tetap penting untuk wawancara. Uji dengan data kecil yang hasilnya kamu ketahui, data kosong, dan data yang sudah urut.",
+   "### Kesalahan umum dan cara men-debug",
+   "Fibonacci dengan <code>Int</code> meluap setelah suku ke-46; pakai <code>Long</code>. Lupa mengembalikan penanda pertukaran ke false di awal putaran sehingga loop tidak berhenti. Menganggap 1 bilangan prima. Cetak isi list setiap selesai satu putaran untuk melihat perubahan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Berapa kompleksitas bubble sort?\"</b> Jawab: O(n²) pada kasus terburuk dan rata-rata, O(n) bila data sudah urut dan kita berhenti saat satu putaran tidak ada pertukaran."
+  ],
+  "cara": [
+   {
+    "t": "Fibonacci dengan Long",
+    "d": null,
+    "code": "fun main() {\n    var a = 0L\n    var b = 1L\n    repeat(50) {\n        val berikut = a + b\n        a = b\n        b = berikut\n    }\n    println(\"Suku ke-50: $a\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Prima sampai akar kuadrat",
+    "d": null,
+    "code": "fun main() {\n    var daftar = \"\"\n    for (n in 2..40) {\n        var prima = true\n        var d = 2\n        while (d * d <= n) {\n            if (n % d == 0) prima = false\n            d++\n        }\n        if (prima) daftar += \"$n \"\n    }\n    println(\"Prima: $daftar\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Selection sort sebagai pembanding",
+    "d": null,
+    "code": "fun main() {\n    val data = mutableListOf(64, 25, 12, 22, 11)\n    for (i in 0 until data.size - 1) {\n        var min = i\n        for (j in i + 1 until data.size) {\n            if (data[j] < data[min]) min = j\n        }\n        val t = data[i]\n        data[i] = data[min]\n        data[min] = t\n        println(\"Putaran ${i + 1}: $data\")\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kompleksitas latihan",
+    "h": [
+     "Algoritma",
+     "Kerja",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Fibonacci loop",
+      "O(n)",
+      "Pakai Long untuk n besar"
+     ],
+     [
+      "Bubble sort",
+      "O(n²)",
+      "Bisa berhenti lebih awal"
+     ],
+     [
+      "Selection sort",
+      "O(n²)",
+      "Pertukaran paling sedikit"
+     ],
+     [
+      "Cek prima √n",
+      "O(√n)",
+      "Jauh lebih cepat"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Lambda di Kotlin dikompilasi menjadi objek fungsi. Fungsi koleksi seperti <code>filter</code> dan <code>map</code> bersifat <i>inline</i>, artinya isi lambda disalin langsung ke tempat pemanggilan, sehingga tidak ada biaya membuat objek. Setiap <code>filter</code> atau <code>map</code> pada list membuat list baru, jadi data aslinya tidak berubah.",
+   "<code>listOf</code> menghasilkan list <i>read-only</i>: tidak punya <code>add</code>. <code>mutableListOf</code> bisa diubah. Pembedaan ini mencegah data diubah dari tempat yang tidak diharapkan.",
+   "### Praktik terbaik di industri",
+   "Utamakan koleksi read-only dan ubah data dengan membuat koleksi baru. Gunakan parameter bernama untuk fungsi dengan banyak parameter. Untuk data besar dengan banyak langkah <code>filter</code>/<code>map</code>, pertimbangkan <code>asSequence()</code> agar tidak membuat list sementara di setiap langkah.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil <code>add</code> pada <code>listOf</code> (<i>Unresolved reference: add</i>). Mengira <code>map</code> mengubah list asli. Memakai <code>first()</code> pada list kosong sehingga muncul <i>NoSuchElementException</i>; gunakan <code>firstOrNull()</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda List dan MutableList?\"</b> Jawab: List hanya bisa dibaca, MutableList bisa ditambah, diubah, dan dihapus isinya. Memakai List sebagai tipe bawaan mencegah perubahan yang tidak disengaja."
+  ],
+  "cara": [
+   {
+    "t": "Nilai bawaan dan argumen bernama",
+    "d": null,
+    "code": "fun hitungTotal(harga: Int, jumlah: Int = 1, diskonPersen: Int = 0): Int {\n    val kotor = harga * jumlah\n    return kotor - kotor * diskonPersen / 100\n}\n\nfun main() {\n    println(hitungTotal(20000))\n    println(hitungTotal(20000, jumlah = 3))\n    println(hitungTotal(harga = 20000, diskonPersen = 10, jumlah = 2))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Map, groupBy, dan sumOf",
+    "d": null,
+    "code": "fun main() {\n    val stok = mapOf(\"kopi\" to 12, \"teh\" to 0, \"roti\" to 5)\n    println(stok.filter { it.value > 0 }.keys)\n\n    val pesanan = listOf(\"kopi\" to 18000, \"teh\" to 15000, \"kopi\" to 18000)\n    val perMenu = pesanan.groupBy({ it.first }, { it.second })\n    println(perMenu.mapValues { it.value.sum() })\n    println(\"Total: ${pesanan.sumOf { it.second }}\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Koleksi read-only dan mutable",
+    "d": null,
+    "code": "fun main() {\n    val menuTetap = listOf(\"Kopi\", \"Teh\")\n    val keranjang = mutableListOf<String>()\n    keranjang.add(\"Kopi\")\n    keranjang.add(\"Roti\")\n    keranjang.remove(\"Kopi\")\n    println(menuTetap)\n    println(keranjang)\n    println(menuTetap.firstOrNull { it.startsWith(\"S\") } ?: \"tidak ada\")\n    println(menuTetap.joinToString(\", \", prefix = \"[\", postfix = \"]\"))\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operasi koleksi yang sering dipakai",
+    "h": [
+     "Fungsi",
+     "Hasil",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "filter",
+      "Isi yang memenuhi syarat",
+      "harga.filter { it > 20000 }"
+     ],
+     [
+      "map",
+      "Setiap isi diubah",
+      "harga.map { it * 2 }"
+     ],
+     [
+      "sumOf",
+      "Jumlah",
+      "items.sumOf { it.harga }"
+     ],
+     [
+      "groupBy",
+      "Map berkelompok",
+      "pesanan.groupBy { it.menu }"
+     ],
+     [
+      "firstOrNull",
+      "Isi pertama atau null",
+      "list.firstOrNull { ... }"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>for (x in list)</code> memakai <i>iterator</i>: objek dengan <code>hasNext()</code> dan <code>next()</code>. Untuk range angka dan array, kompiler mengubahnya menjadi loop indeks biasa yang lebih cepat. <code>forEach</code> adalah fungsi, bukan kata kunci, sehingga <code>break</code> dan <code>continue</code> biasa tidak bisa dipakai di dalamnya.",
+   "Label seperti <code>luar@</code> memberi nama pada loop, sehingga <code>break@luar</code> bisa keluar dari loop luar sekaligus.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>for</code> atau <code>while</code> bila butuh <code>break</code>. Pakai <code>forEach</code> hanya untuk aksi sederhana di setiap isi. Gunakan <code>withIndex()</code> atau <code>forEachIndexed</code> daripada menghitung indeks sendiri. Selalu siapkan batas maksimum untuk loop yang menunggu sesuatu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menulis <code>break</code> di dalam <code>forEach</code> (<i>break and continue are only allowed inside a loop</i>). Lupa menambah penghitung di <code>while</code>. <i>Off-by-one</i> karena tertukar <code>..</code> dan <code>until</code>. Tulis tabel nilai variabel di awal setiap putaran saat ragu.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana keluar dari dua loop bersarang di Kotlin?\"</b> Jawab: beri label pada loop luar, misalnya <code>luar@ for (...)</code>, lalu panggil <code>break@luar</code> dari loop dalam."
+  ],
+  "cara": [
+   {
+    "t": "withIndex dan forEachIndexed",
+    "d": null,
+    "code": "fun main() {\n    val antrean = listOf(\"Rina\", \"Budi\", \"Sari\")\n    for ((i, nama) in antrean.withIndex()) {\n        println(\"Nomor ${i + 1}: $nama\")\n    }\n    antrean.forEachIndexed { i, nama -> println(\"$i -> $nama\") }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Label untuk loop bersarang",
+    "d": null,
+    "code": "fun main() {\n    val rak = listOf(listOf(\"gula\", \"teh\"), listOf(\"kopi\", \"susu\"), listOf(\"roti\"))\n    luar@ for (r in rak.indices) {\n        for (k in rak[r].indices) {\n            if (rak[r][k] == \"susu\") {\n                println(\"Susu di rak $r kolom $k\")\n                break@luar\n            }\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "continue untuk melewati data",
+    "d": null,
+    "code": "fun main() {\n    val transaksi = listOf(50000, -1, 120000, 0, 75000)\n    var total = 0\n    for (t in transaksi) {\n        if (t <= 0) continue      // lewati data tidak valid\n        total += t\n    }\n    println(\"Total valid: $total\")\n\n    var percobaan = 0\n    do {\n        percobaan++\n        println(\"Mencoba koneksi ke-$percobaan\")\n    } while (percobaan < 3)\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai loop yang mana",
+    "h": [
+     "Loop",
+     "Kondisi dicek",
+     "Bisa break?"
+    ],
+    "r": [
+     [
+      "for",
+      "Sebelum tiap putaran",
+      "Ya"
+     ],
+     [
+      "while",
+      "Sebelum tiap putaran",
+      "Ya"
+     ],
+     [
+      "do-while",
+      "Setelah tiap putaran",
+      "Ya"
+     ],
+     [
+      "forEach",
+      "Selama masih ada isi",
+      "Tidak (pakai return@forEach)"
+     ],
+     [
+      "repeat",
+      "Sebanyak n kali",
+      "Tidak"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-5": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>&amp;&amp;</code> dan <code>||</code> bersifat <i>short-circuit</i>: bagian kanan tidak dihitung bila hasil sudah pasti dari bagian kiri. Kotlin juga punya <code>and</code>, <code>or</code>, dan <code>xor</code> dalam bentuk fungsi infix. Bedanya, <code>and</code> dan <code>or</code> selalu menghitung kedua sisi, sehingga tidak cocok untuk melindungi dari null.",
+   "Setelah <code>s != null &amp;&amp; s.length &gt; 3</code>, kompiler tahu <code>s</code> tidak null di bagian kanan berkat <i>smart cast</i>.",
+   "### Praktik terbaik di industri",
+   "Simpan kondisi panjang di <code>val</code> bernama agar mudah dibaca. Gunakan <code>&amp;&amp;</code> dan <code>||</code> untuk kondisi sehari-hari. Hindari negasi ganda; ubah dengan hukum De Morgan menjadi bentuk positif. Fungsi seperti <code>isNullOrBlank()</code> sudah menggabungkan beberapa pengecekan sekaligus.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>and</code> untuk melindungi dari null sehingga tetap terjadi error. Kondisi <code>x != 1 || x != 2</code> yang selalu benar. Lupa tanda kurung saat mencampur <code>&amp;&amp;</code> dan <code>||</code>. Cetak setiap bagian kondisi secara terpisah untuk menemukan yang salah.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda && dan and di Kotlin?\"</b> Jawab: <code>&amp;&amp;</code> berhenti menghitung bila sisi kiri sudah false, sedangkan <code>and</code> adalah fungsi infix yang selalu menghitung kedua sisi."
+  ],
+  "cara": [
+   {
+    "t": "Short-circuit dan smart cast",
+    "d": null,
+    "code": "fun main() {\n    val kode: String? = null\n    val valid = kode != null && kode.length == 6\n    println(\"Valid: $valid\")\n\n    val nama: String? = \"  \"\n    println(\"Nama kosong? ${nama.isNullOrBlank()}\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Aturan bisnis bersyarat",
+    "d": null,
+    "code": "fun gratisOngkir(total: Int, member: Boolean, kota: String): Boolean {\n    val belanjaBesar = total >= 200000\n    val memberDekat = member && (kota == \"Medan\" || kota == \"Binjai\")\n    return belanjaBesar || memberDekat\n}\n\nfun main() {\n    println(gratisOngkir(250000, false, \"Padang\"))\n    println(gratisOngkir(80000, true, \"Binjai\"))\n    println(gratisOngkir(80000, true, \"Padang\"))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "De Morgan dan xor",
+    "d": null,
+    "code": "fun main() {\n    val stokAda = true\n    val alamatLengkap = false\n    println(!(stokAda && alamatLengkap) == (!stokAda || !alamatLengkap))\n    val pakaiKupon = true\n    val pakaiPoin = false\n    println(\"Hanya satu potongan dipakai: ${pakaiKupon xor pakaiPoin}\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator logika Kotlin",
+    "h": [
+     "Operator",
+     "Short-circuit?",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "&&",
+      "Ya",
+      "a != null && a.isNotEmpty()"
+     ],
+     [
+      "||",
+      "Ya",
+      "admin || pemilik"
+     ],
+     [
+      "!",
+      "-",
+      "!aktif"
+     ],
+     [
+      "and / or",
+      "Tidak",
+      "a and b"
+     ],
+     [
+      "xor",
+      "Tidak",
+      "kupon xor poin"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-2-6": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Random.nextInt(a, b)</code> menghasilkan angka dari a sampai b − 1; batas atas tidak ikut. <code>(1..6).random()</code> lebih mudah dibaca dan menyertakan kedua batas. <code>Random(seed)</code> menghasilkan deret yang sama setiap kali, berguna untuk tes. Semuanya acak semu dan bisa ditebak, jadi tidak aman untuk keamanan.",
+   "Untuk token dan OTP, pakai <code>java.security.SecureRandom</code> yang mengambil keacakan dari sistem operasi.",
+   "### Praktik terbaik di industri",
+   "Gunakan satu objek <code>Random</code> dan pakai ulang. Kirim objek <code>Random</code> sebagai parameter ke fungsi yang membutuhkannya, sehingga di tes kamu bisa memberi seed tetap. Untuk mengocok, pakai <code>shuffled()</code> yang menghasilkan list baru.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira <code>nextInt(1, 6)</code> bisa menghasilkan 6. Membuat token login dengan <code>Random</code> biasa. Hasil tes berubah-ubah karena tidak memakai seed. Jalankan ribuan kali lalu hitung frekuensi untuk memeriksa sebaran.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menguji kode yang memakai angka acak?\"</b> Jawab: jadikan sumber acak sebagai parameter, lalu di tes kirim <code>Random(seed)</code> agar hasilnya selalu sama dan bisa dibandingkan."
+  ],
+  "cara": [
+   {
+    "t": "Rentang dan seed",
+    "d": null,
+    "code": "import kotlin.random.Random\n\nfun main() {\n    val acak = Random(42)\n    println((1..6).map { acak.nextInt(1, 7) })\n    println(\"Desimal: %.3f\".format(acak.nextDouble()))\n    println(\"Pilih menu: ${listOf(\"Kopi\", \"Teh\", \"Susu\").random(acak)}\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Random sebagai parameter agar bisa diuji",
+    "d": null,
+    "code": "import kotlin.random.Random\n\nfun undian(peserta: List<String>, acak: Random = Random.Default): String = peserta.random(acak)\n\nfun main() {\n    val peserta = listOf(\"Rina\", \"Budi\", \"Sari\", \"Andi\")\n    println(undian(peserta, Random(1)))\n    println(undian(peserta, Random(1)))    // sama, karena seed sama\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Sebaran dadu dan OTP aman",
+    "d": null,
+    "code": "import java.security.SecureRandom\nimport kotlin.random.Random\n\nfun main() {\n    val acak = Random(7)\n    val hitung = IntArray(7)\n    repeat(6000) { hitung[acak.nextInt(1, 7)]++ }\n    for (sisi in 1..6) println(\"Sisi $sisi: ${hitung[sisi]}\")\n\n    val aman = SecureRandom()\n    val otp = (1..6).joinToString(\"\") { aman.nextInt(10).toString() }\n    println(\"Panjang OTP: ${otp.length}\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Sumber acak",
+    "h": [
+     "Sumber",
+     "Bisa diulang?",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "Random.Default",
+      "Tidak",
+      "Game, sampel"
+     ],
+     [
+      "Random(seed)",
+      "Ya",
+      "Tes, simulasi"
+     ],
+     [
+      "SecureRandom",
+      "Tidak",
+      "OTP, token, kata sandi"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Properti di constructor utama (<code>class Akun(val pemilik: String)</code>) dikompilasi menjadi field privat plus getter, dan <code>var</code> juga mendapat setter. Jadi <code>akun.saldo</code> sebenarnya memanggil <code>getSaldo()</code>. <code>data class</code> membuat lima fungsi otomatis berdasarkan properti di constructor utama: <code>equals</code>, <code>hashCode</code>, <code>toString</code>, <code>copy</code>, dan <code>componentN</code>.",
+   "<code>sealed class</code> hanya boleh diturunkan di paket dan modul yang sama. Karena kompiler tahu semua turunannya, <code>when</code> pada sealed class tidak butuh <code>else</code> bila semua kasus sudah ditulis.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>data class</code> untuk model data (respons API, baris database) dan class biasa untuk objek yang punya perilaku. Buat properti <code>val</code> sebisa mungkin, lalu ubah dengan <code>copy()</code>. Gunakan sealed class untuk keadaan layar dan hasil operasi, sehingga semua kasus pasti ditangani.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh properti di badan class lalu heran <code>toString</code> atau <code>equals</code> data class tidak memakainya; hanya properti di constructor utama yang dipakai. Lupa <code>()</code> saat menurunkan sealed class. Mengubah <code>var</code> di data class yang dipakai sebagai kunci Map sehingga data tidak bisa ditemukan lagi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa yang dibuat otomatis oleh data class?\"</b> Jawab: equals, hashCode, toString, copy, dan fungsi componentN untuk destructuring, semuanya berdasarkan properti di constructor utama."
+  ],
+  "cara": [
+   {
+    "t": "Class dengan init dan properti terhitung",
+    "d": null,
+    "code": "class Akun(val pemilik: String, saldoAwal: Int) {\n    var saldo = saldoAwal\n    val status: String\n        get() = if (saldo >= 1_000_000) \"Prioritas\" else \"Reguler\"\n\n    init {\n        println(\"Akun $pemilik dibuat\")\n    }\n\n    fun setor(jumlah: Int) {\n        if (jumlah > 0) saldo += jumlah\n    }\n}\n\nfun main() {\n    val a = Akun(\"Rina\", 900_000)\n    a.setor(200_000)\n    println(\"${a.pemilik}: ${a.saldo} (${a.status})\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "data class: equals, copy, toString",
+    "d": null,
+    "code": "data class Produk(val nama: String, val harga: Int, val stok: Int = 0)\n\nfun main() {\n    val a = Produk(\"Kopi\", 18000, 5)\n    val b = Produk(\"Kopi\", 18000, 5)\n    println(a == b)                    // true, isinya sama\n    val diskon = a.copy(harga = 15000)\n    println(diskon)\n    println(setOf(a, b).size)          // 1\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "sealed class dan when tanpa else",
+    "d": null,
+    "code": "sealed class Hasil\nclass Sukses(val data: List<String>) : Hasil()\nclass Gagal(val pesan: String) : Hasil()\nclass Memuat : Hasil()\n\nfun tampil(h: Hasil): String = when (h) {\n    is Sukses -> \"Data: ${h.data.size} item\"\n    is Gagal -> \"Error: ${h.pesan}\"\n    is Memuat -> \"Memuat...\"\n}\n\nfun main() {\n    println(tampil(Memuat()))\n    println(tampil(Sukses(listOf(\"a\", \"b\"))))\n    println(tampil(Gagal(\"Tidak ada koneksi\")))\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis class Kotlin",
+    "h": [
+     "Jenis",
+     "Gunanya",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "class",
+      "Objek dengan perilaku",
+      "Akun, Keranjang"
+     ],
+     [
+      "data class",
+      "Model data",
+      "Produk, Pengguna"
+     ],
+     [
+      "sealed class",
+      "Daftar keadaan yang pasti",
+      "Sukses, Gagal, Memuat"
+     ],
+     [
+      "enum class",
+      "Pilihan tetap tanpa data berbeda per objek",
+      "Status pesanan"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Extension function dikompilasi menjadi fungsi statis biasa yang menerima objek sebagai parameter pertama. <code>fun Int.keRupiah()</code> menjadi kira-kira <code>keRupiah(angka: Int)</code>. Karena itu extension tidak bisa mengakses anggota privat class dan dipilih berdasarkan tipe variabel saat kompilasi.",
+   "Scope function adalah fungsi inline dari library standar. Bedanya hanya dua hal: objek dirujuk sebagai <code>this</code> atau <code>it</code>, dan yang dikembalikan objek itu sendiri atau hasil lambda.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>let</code> untuk nilai nullable (<code>x?.let { }</code>), <code>apply</code> untuk mengatur objek baru, dan <code>also</code> untuk efek samping seperti log. Jangan menumpuk scope function berlapis karena sulit dibaca. Simpan extension yang terkait dalam satu file, misalnya <code>FormatExt.kt</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tertukar <code>apply</code> dan <code>also</code> atau <code>let</code> dan <code>run</code> sehingga yang dikembalikan bukan yang diharapkan. Membuat extension dengan nama sama seperti method asli; method asli selalu menang. Bila ragu, arahkan kursor ke <code>this</code> atau <code>it</code> di IDE untuk melihat tipenya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda let, apply, also, dan run?\"</b> Jawab: let dan also memakai <code>it</code>, apply dan run memakai <code>this</code>. apply dan also mengembalikan objek aslinya, sedangkan let dan run mengembalikan hasil lambda."
+  ],
+  "cara": [
+   {
+    "t": "Extension function dan extension property",
+    "d": null,
+    "code": "fun Int.keRupiah(): String =\n    \"Rp\" + toString().reversed().chunked(3).joinToString(\".\").reversed()\n\nval String.inisial: String\n    get() = split(\" \").filter { it.isNotEmpty() }.joinToString(\"\") { it.first().uppercase() }\n\nfun main() {\n    println(7500000.keRupiah())\n    println(\"rina sari dewi\".inisial)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Empat scope function",
+    "d": null,
+    "code": "data class Pengguna(var nama: String = \"\", var kota: String = \"\")\n\nfun main() {\n    val p = Pengguna().apply {        // atur objek, kembalikan objek\n        nama = \"Rina\"\n        kota = \"Medan\"\n    }.also { println(\"Dibuat: $it\") } // efek samping, kembalikan objek\n\n    val panjang = p.nama.let { it.length }            // hasil lambda\n    val sapaan = p.run { \"Halo $nama dari $kota\" }     // hasil lambda\n    println(panjang)\n    println(sapaan)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "let untuk nilai nullable dan takeIf",
+    "d": null,
+    "code": "fun main() {\n    val email: String? = \"rina@contoh.id\"\n    email?.let { println(\"Kirim struk ke $it\") }\n\n    val kosong: String? = null\n    kosong?.let { println(\"Tidak dicetak\") } ?: println(\"Email belum diisi\")\n\n    val umur = 17\n    val bolehDaftar = umur.takeIf { it >= 17 }\n    println(\"Umur valid: $bolehDaftar\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Scope function",
+    "h": [
+     "Fungsi",
+     "Objek dirujuk",
+     "Mengembalikan",
+     "Contoh pemakaian"
+    ],
+    "r": [
+     [
+      "let",
+      "it",
+      "Hasil lambda",
+      "x?.let { kirim(it) }"
+     ],
+     [
+      "run",
+      "this",
+      "Hasil lambda",
+      "hitung dengan banyak properti"
+     ],
+     [
+      "apply",
+      "this",
+      "Objek itu",
+      "Mengatur objek baru"
+     ],
+     [
+      "also",
+      "it",
+      "Objek itu",
+      "Log atau validasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kompiler mengubah fungsi <code>suspend</code> menjadi <i>state machine</i>. Setiap titik tunggu (<code>delay</code>, panggilan jaringan) menjadi satu keadaan. Saat menunggu, coroutine melepas thread dan menyimpan keadaannya, lalu dilanjutkan nanti, mungkin di thread lain. Karena itu ribuan coroutine bisa berjalan di beberapa thread saja.",
+   "<i>Structured concurrency</i>: setiap coroutine hidup di dalam sebuah scope. Jika scope dibatalkan, misalnya layar Android ditutup, semua coroutine di dalamnya ikut berhenti sehingga tidak ada kerja yang bocor.",
+   "### Praktik terbaik di industri",
+   "Di Android, pakai <code>viewModelScope</code> atau <code>lifecycleScope</code>, bukan <code>GlobalScope</code>. Pindahkan kerja jaringan dan database ke <code>Dispatchers.IO</code>, perhitungan berat ke <code>Dispatchers.Default</code>. Jalankan pekerjaan yang tidak saling bergantung dengan <code>async</code> agar bersamaan. <code>runBlocking</code> hanya untuk <code>main</code> dan tes.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil fungsi <code>suspend</code> dari fungsi biasa (<i>Suspend function should be called only from a coroutine</i>). Memakai <code>Thread.sleep</code> di coroutine sehingga thread ikut macet; gunakan <code>delay</code>. Lupa <code>await()</code> sehingga hasil tidak ditunggu. Cetak <code>Thread.currentThread().name</code> untuk melihat di thread mana kode berjalan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda launch dan async?\"</b> Jawab: launch memulai coroutine tanpa nilai kembalian dan mengembalikan Job, async mengembalikan Deferred yang hasilnya diambil dengan await."
+  ],
+  "cara": [
+   {
+    "t": "Berurutan dibanding bersamaan dengan async",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\nimport kotlin.system.measureTimeMillis\n\nsuspend fun ambil(nama: String): String {\n    delay(300)\n    return \"data $nama\"\n}\n\nfun main() = runBlocking {\n    val t1 = measureTimeMillis {\n        ambil(\"profil\")\n        ambil(\"pesanan\")\n    }\n    val t2 = measureTimeMillis {\n        val a = async { ambil(\"profil\") }\n        val b = async { ambil(\"pesanan\") }\n        println(\"${a.await()}, ${b.await()}\")\n    }\n    println(\"Berurutan sekitar ${t1 / 100 * 100} ms, bersamaan sekitar ${t2 / 100 * 100} ms\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Membatalkan coroutine dengan Job",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\n\nfun main() = runBlocking {\n    val job = launch {\n        repeat(10) { i ->\n            println(\"Mengunduh bagian $i\")\n            delay(100)\n        }\n    }\n    delay(350)\n    job.cancel()          // misalnya pengguna menutup layar\n    job.join()\n    println(\"Unduhan dibatalkan\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Dispatcher dan batas waktu",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\n\nsuspend fun bacaFile(): String = withContext(Dispatchers.IO) {\n    delay(100)\n    \"isi file\"\n}\n\nfun main() = runBlocking {\n    println(bacaFile())\n    val hasil = withTimeoutOrNull(200) {\n        delay(1000)\n        \"server menjawab\"\n    }\n    println(hasil ?: \"Server terlalu lama, coba lagi\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Dispatcher coroutines",
+    "h": [
+     "Dispatcher",
+     "Untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Dispatchers.Main",
+      "Mengubah tampilan",
+      "Memperbarui teks di layar Android"
+     ],
+     [
+      "Dispatchers.IO",
+      "Menunggu jaringan dan file",
+      "Panggil API, baca database"
+     ],
+     [
+      "Dispatchers.Default",
+      "Perhitungan berat",
+      "Mengolah gambar, sorting besar"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-3-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "File <code>build.gradle.kts</code> adalah kode Kotlin sungguhan yang dijalankan Gradle untuk menyusun daftar tugas build. Gradle membaca dependensi, mengunduhnya dari repositori seperti Maven Central dan Google, lalu menyimpannya di cache lokal. Tugas yang masukannya tidak berubah dilewati (<i>up-to-date</i>), sehingga build berikutnya lebih cepat.",
+   "<i>Version catalog</i> (<code>libs.versions.toml</code>) menyimpan versi di satu tempat dan membuat aksesor bertipe seperti <code>libs.ktor.client.core</code>.",
+   "### Praktik terbaik di industri",
+   "Simpan semua versi di version catalog. Gunakan <code>implementation</code> untuk dependensi biasa dan <code>testImplementation</code> untuk library tes. Commit Gradle Wrapper (<code>gradlew</code>) agar semua orang memakai versi Gradle yang sama. Aktifkan <i>configuration cache</i> untuk mempercepat build besar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Versi plugin Kotlin dan versi library tidak cocok. Lupa menambah repositori <code>google()</code> untuk library Android. Build lambat karena daemon kehabisan memori; atur <code>org.gradle.jvmargs</code> di <code>gradle.properties</code>. Jalankan <code>./gradlew dependencies</code> untuk melihat pohon dependensi saat ada konflik versi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda implementation dan api di Gradle?\"</b> Jawab: implementation menyembunyikan dependensi dari modul lain sehingga build lebih cepat, sedangkan api ikut membagikan dependensi itu ke modul yang memakai modul kita."
+  ],
+  "cara": [
+   {
+    "t": "build.gradle.kts untuk proyek JVM",
+    "d": null,
+    "code": "plugins {\n    kotlin(\"jvm\") version \"2.2.21\"\n    application\n}\n\nrepositories { mavenCentral() }\n\ndependencies {\n    implementation(\"org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2\")\n    testImplementation(kotlin(\"test\"))\n}\n\napplication { mainClass.set(\"MainKt\") }",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Version catalog",
+    "d": null,
+    "code": "# gradle/libs.versions.toml\n[versions]\nkotlin = \"2.2.21\"\ncoroutines = \"1.10.2\"\n\n[libraries]\ncoroutines-core = { module = \"org.jetbrains.kotlinx:kotlinx-coroutines-core\", version.ref = \"coroutines\" }\n\n[plugins]\nkotlin-jvm = { id = \"org.jetbrains.kotlin.jvm\", version.ref = \"kotlin\" }",
+    "lang": "text"
+   },
+   {
+    "t": "Perintah Gradle sehari-hari",
+    "d": null,
+    "code": "./gradlew build            # kompilasi dan tes\n./gradlew run              # jalankan aplikasi\n./gradlew test             # tes saja\n./gradlew dependencies     # lihat pohon dependensi\n./gradlew build --scan     # laporan build lengkap",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Library Kotlin populer",
+    "h": [
+     "Kebutuhan",
+     "Library",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "HTTP client",
+      "Ktor Client, Retrofit",
+      "Ktor juga multiplatform"
+     ],
+     [
+      "JSON",
+      "kotlinx.serialization, Moshi",
+      "kotlinx.serialization tanpa reflection"
+     ],
+     [
+      "Database Android",
+      "Room",
+      "Ada versi KMP"
+     ],
+     [
+      "Dependency injection",
+      "Hilt, Koin",
+      "Koin lebih ringan"
+     ],
+     [
+      "Server",
+      "Ktor Server, Spring Boot",
+      "Spring didukung penuh Kotlin"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Kotlin tidak punya <i>checked exception</i>. Di Java, beberapa exception wajib ditangkap atau dideklarasikan, sedangkan di Kotlin semuanya bebas. Ini membuat kode lebih ringkas, tetapi kamu harus sadar sendiri bagian mana yang bisa gagal.",
+   "<code>require</code> melempar <code>IllegalArgumentException</code> (argumen salah), <code>check</code> melempar <code>IllegalStateException</code> (keadaan objek salah), dan <code>error(\"...\")</code> melempar <code>IllegalStateException</code> dengan pesan. <code>runCatching</code> menangkap exception dan membungkusnya menjadi <code>Result</code>.",
+   "### Praktik terbaik di industri",
+   "Validasi argumen di awal fungsi dengan <code>require</code>. Pakai <code>Result</code> atau sealed class untuk operasi yang wajar gagal, seperti panggilan jaringan, agar pemanggil dipaksa menangani kegagalan. Jangan menangkap <code>Exception</code> umum lalu diam; minimal catat. Di coroutines, jangan menelan <code>CancellationException</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menangkap semua exception sehingga bug tersembunyi. Memakai <code>!!</code> lalu mendapat <code>NullPointerException</code> tanpa pesan jelas. Melupakan <code>finally</code> untuk menutup sumber daya; gunakan <code>use { }</code> untuk file dan koneksi. Baca stack trace dari atas: baris pertama yang menyebut file kamu biasanya penyebabnya.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda require dan check?\"</b> Jawab: require memeriksa argumen yang dikirim ke fungsi dan melempar IllegalArgumentException, check memeriksa keadaan objek dan melempar IllegalStateException."
+  ],
+  "cara": [
+   {
+    "t": "require, check, dan error",
+    "d": null,
+    "code": "class Keranjang {\n    val isi = mutableListOf<Int>()\n    var dibayar = false\n\n    fun tambah(harga: Int) {\n        require(harga > 0) { \"Harga harus positif, dapat $harga\" }\n        check(!dibayar) { \"Keranjang sudah dibayar\" }\n        isi.add(harga)\n    }\n}\n\nfun main() {\n    val k = Keranjang()\n    k.tambah(18000)\n    try {\n        k.tambah(-5)\n    } catch (e: IllegalArgumentException) {\n        println(\"Ditolak: ${e.message}\")\n    }\n    k.dibayar = true\n    try {\n        k.tambah(5000)\n    } catch (e: IllegalStateException) {\n        println(\"Ditolak: ${e.message}\")\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Result dengan runCatching",
+    "d": null,
+    "code": "fun bacaJumlah(teks: String): Result<Int> = runCatching { teks.trim().toInt() }\n\nfun main() {\n    for (t in listOf(\"12\", \" 7 \", \"tiga\")) {\n        bacaJumlah(t)\n            .onSuccess { println(\"Jumlah: $it\") }\n            .onFailure { println(\"Gagal membaca \\\"$t\\\": ${it.javaClass.simpleName}\") }\n    }\n    println(bacaJumlah(\"x\").getOrDefault(0))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "try sebagai ekspresi dan finally",
+    "d": null,
+    "code": "fun main() {\n    val masukan = \"25a\"\n    val angka = try {\n        masukan.toInt()\n    } catch (e: NumberFormatException) {\n        0\n    } finally {\n        println(\"Selesai memeriksa \\\"$masukan\\\"\")\n    }\n    println(\"Angka: $angka\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fungsi pemeriksa",
+    "h": [
+     "Fungsi",
+     "Melempar",
+     "Dipakai untuk"
+    ],
+    "r": [
+     [
+      "require",
+      "IllegalArgumentException",
+      "Argumen tidak valid"
+     ],
+     [
+      "check",
+      "IllegalStateException",
+      "Keadaan objek tidak valid"
+     ],
+     [
+      "requireNotNull",
+      "IllegalArgumentException",
+      "Argumen tidak boleh null"
+     ],
+     [
+      "error(pesan)",
+      "IllegalStateException",
+      "Kondisi yang seharusnya tidak terjadi"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Di JVM, informasi tipe generik dihapus saat kompilasi (<i>type erasure</i>). <code>List&lt;String&gt;</code> dan <code>List&lt;Int&gt;</code> sama-sama menjadi <code>List</code> saat program berjalan, sehingga <code>x is List&lt;String&gt;</code> tidak bisa diperiksa. Kotlin memberi jalan keluar lewat fungsi <code>inline</code> dengan <code>reified</code>, yang dibahas di pelajaran lanjut.",
+   "<code>object</code> adalah <i>singleton</i>: dibuat sekali saat pertama kali dipakai, dan aman dipakai dari banyak thread. <code>companion object</code> adalah object yang menempel pada class, tempat menaruh fungsi pembuat seperti <code>fromJson</code>.",
+   "### Praktik terbaik di industri",
+   "Gunakan <code>enum class</code> untuk pilihan tetap dan simpan <code>name</code> (bukan <code>ordinal</code>) ke database. Pakai <code>entries</code> (bukan <code>values()</code>) yang lebih efisien sejak Kotlin 1.9. Batasi tipe generik dengan <code>&lt;T : Comparable&lt;T&gt;&gt;</code> bila butuh perbandingan. Simpan konstanta di <code>companion object</code> dengan <code>const val</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menyimpan <code>ordinal</code> enum ke database lalu urutan enum berubah. Memakai <code>object</code> untuk menyimpan state yang berubah-ubah sehingga sulit diuji. <i>Type mismatch</i> pada generik biasanya karena tipe yang dikirim tidak memenuhi batas <code>T : ...</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu companion object?\"</b> Jawab: object yang terikat pada class dan bisa dipanggil lewat nama class, mirip anggota static di Java, biasanya untuk konstanta dan fungsi pembuat objek."
+  ],
+  "cara": [
+   {
+    "t": "enum class dengan properti dan when",
+    "d": null,
+    "code": "enum class Status(val label: String) {\n    MENUNGGU(\"Menunggu pembayaran\"),\n    DIKIRIM(\"Dalam perjalanan\"),\n    SELESAI(\"Sudah diterima\");\n\n    fun aktif() = this != SELESAI\n}\n\nfun main() {\n    for (s in Status.entries) println(\"${s.name}: ${s.label}, aktif ${s.aktif()}\")\n    val dariDb = Status.valueOf(\"DIKIRIM\")\n    val ikon = when (dariDb) {\n        Status.MENUNGGU -> \"jam\"\n        Status.DIKIRIM -> \"truk\"\n        Status.SELESAI -> \"centang\"\n    }\n    println(ikon)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Generik dengan batas",
+    "d": null,
+    "code": "fun <T : Comparable<T>> terbesar(data: List<T>): T? {\n    if (data.isEmpty()) return null\n    var maks = data[0]\n    for (x in data) if (x > maks) maks = x\n    return maks\n}\n\nclass Halaman<T>(val isi: List<T>, val nomor: Int) {\n    fun kosong() = isi.isEmpty()\n}\n\nfun main() {\n    println(terbesar(listOf(3, 9, 4)))\n    println(terbesar(listOf(\"kopi\", \"teh\", \"susu\")))\n    println(Halaman(listOf(\"A\", \"B\"), 1).kosong())\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "object dan companion object",
+    "d": null,
+    "code": "object Konfigurasi {\n    const val PAJAK_PERSEN = 11\n    var modeGelap = false\n}\n\nclass Produk(val nama: String, val harga: Int) {\n    companion object {\n        fun dariTeks(teks: String): Produk {\n            val bagian = teks.split(\";\")\n            return Produk(bagian[0], bagian[1].toInt())\n        }\n    }\n}\n\nfun main() {\n    val p = Produk.dariTeks(\"Kopi;18000\")\n    println(\"${p.nama} + pajak ${Konfigurasi.PAJAK_PERSEN}% = ${p.harga * (100 + Konfigurasi.PAJAK_PERSEN) / 100}\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kapan memakai yang mana",
+    "h": [
+     "Fitur",
+     "Cocok untuk",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "enum class",
+      "Pilihan tetap",
+      "Status, ukuran gelas"
+     ],
+     [
+      "sealed class",
+      "Keadaan dengan data berbeda",
+      "Sukses(data), Gagal(pesan)"
+     ],
+     [
+      "object",
+      "Satu objek untuk seluruh aplikasi",
+      "Konfigurasi, logger"
+     ],
+     [
+      "companion object",
+      "Fungsi pembuat dan konstanta class",
+      "Produk.dariTeks"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Flow bersifat <i>cold</i>: kode di dalam <code>flow { }</code> baru berjalan saat <code>collect</code> dipanggil, dan berjalan ulang untuk setiap pengumpul. <code>StateFlow</code> dan <code>SharedFlow</code> bersifat <i>hot</i>: tetap hidup dan memancarkan nilai walau belum ada yang mengumpulkan. <code>StateFlow</code> selalu menyimpan satu nilai terakhir, sehingga cocok untuk state layar.",
+   "Operator seperti <code>map</code> dan <code>filter</code> membuat Flow baru tanpa menjalankan apa pun sampai ada <code>collect</code>.",
+   "### Praktik terbaik di industri",
+   "Ekspos <code>StateFlow</code> (read-only) dari ViewModel dan simpan <code>MutableStateFlow</code> di dalam. Gunakan <code>flowOn(Dispatchers.IO)</code> untuk memindahkan kerja hulu ke thread latar. Gunakan <code>debounce</code> untuk kolom pencarian agar tidak memanggil API di setiap ketukan. Tangkap error dengan operator <code>catch</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengira Flow berjalan tanpa <code>collect</code>. Memanggil <code>collect</code> di loop sehingga tidak pernah selesai lalu kode berikutnya tidak jalan. Mengubah <code>MutableStateFlow</code> dengan nilai yang sama lalu heran pengumpul tidak terpicu; StateFlow mengabaikan nilai yang sama berturut-turut.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda cold Flow dan StateFlow?\"</b> Jawab: cold Flow baru berjalan saat dikumpulkan dan diulang untuk setiap pengumpul, sedangkan StateFlow selalu hidup, menyimpan nilai terakhir, dan membagikannya ke semua pengumpul."
+  ],
+  "cara": [
+   {
+    "t": "Cold flow berjalan ulang untuk setiap pengumpul",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nfun main() = runBlocking {\n    val angka = flow {\n        println(\"  (flow mulai)\")\n        for (i in 1..3) {\n            delay(50)\n            emit(i)\n        }\n    }\n    angka.map { it * 10 }.collect { println(\"Pengumpul A: $it\") }\n    angka.filter { it % 2 == 1 }.collect { println(\"Pengumpul B: $it\") }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "StateFlow untuk state layar",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nclass Penghitung {\n    val jumlah = MutableStateFlow(0)   // di ViewModel nyata dibuat privat (pelajaran visibility)\n    fun tambah() { jumlah.value++ }\n}\n\nfun main() = runBlocking {\n    val p = Penghitung()\n    val job = launch { p.jumlah.collect { println(\"Layar menampilkan: $it\") } }\n    delay(50)\n    p.tambah(); delay(50)\n    p.tambah(); delay(50)\n    job.cancel()\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "debounce untuk kolom pencarian",
+    "d": null,
+    "code": "import kotlinx.coroutines.*\nimport kotlinx.coroutines.flow.*\n\nfun main() = runBlocking {\n    val ketikan = flow {\n        for (t in listOf(\"k\", \"ko\", \"kop\", \"kopi\")) {\n            emit(t)\n            delay(50)            // mengetik cepat\n        }\n        delay(400)\n        emit(\"kopi susu\")\n    }\n    ketikan.debounce(200).collect { println(\"Cari ke server: $it\") }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis Flow",
+    "h": [
+     "Jenis",
+     "Cold atau hot",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "flow { }",
+      "Cold",
+      "Data dari API atau database"
+     ],
+     [
+      "StateFlow",
+      "Hot, simpan 1 nilai",
+      "State layar"
+     ],
+     [
+      "SharedFlow",
+      "Hot, tanpa nilai awal",
+      "Kejadian sekali: toast, navigasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Proyek struk ini memisahkan data (<code>data class Item</code>), perhitungan (fungsi <code>hitung</code>), dan tampilan (fungsi <code>cetakStruk</code>). Pemisahan ini sama dengan arsitektur Android: model, logika di ViewModel, dan tampilan di Compose. Karena perhitungan terpisah, ia bisa diuji tanpa melihat struk.",
+   "### Praktik terbaik di industri",
+   "Simpan uang sebagai <code>Long</code> atau <code>Int</code> rupiah, bukan <code>Double</code>, agar tidak ada galat pembulatan. Simpan aturan seperti tarif pajak di konstanta bernama. Hitung pajak dari total setelah diskon dan bulatkan sekali. Tulis pemeriksaan otomatis untuk perhitungan sebelum merapikan tampilan.",
+   "### Kesalahan umum dan cara men-debug",
+   "Membulatkan setiap baris sehingga total selisih beberapa rupiah. Lebar kolom tidak cukup untuk nama barang panjang. Memakai <code>Double</code> untuk uang lalu mendapat angka seperti 54000.00000001. Bandingkan dengan hitungan manual untuk satu keranjang contoh.",
+   "### Catatan mentor",
+   "Taruh proyek ini di GitHub dengan README dan contoh keluaran. Pertanyaan wawancara: <b>\"Kenapa uang tidak disimpan sebagai Double?\"</b> Jawab: Double menyimpan pecahan dalam bentuk biner sehingga ada galat kecil. Uang disimpan sebagai bilangan bulat dalam satuan terkecil, atau dengan BigDecimal."
+  ],
+  "cara": [
+   {
+    "t": "Model dan perhitungan terpisah",
+    "d": null,
+    "code": "data class Item(val nama: String, val harga: Int, val qty: Int) {\n    val subtotal get() = harga * qty\n}\n\ndata class Ringkasan(val kotor: Int, val diskon: Int, val pajak: Int, val bersih: Int)\n\nconst val BATAS_DISKON = 100_000\nconst val PERSEN_DISKON = 10\nconst val PERSEN_PAJAK = 11\n\nfun hitung(k: List<Item>): Ringkasan {\n    val kotor = k.sumOf { it.subtotal }\n    val diskon = if (kotor >= BATAS_DISKON) kotor * PERSEN_DISKON / 100 else 0\n    val pajak = Math.round((kotor - diskon) * PERSEN_PAJAK / 100.0).toInt()\n    return Ringkasan(kotor, diskon, pajak, kotor - diskon + pajak)\n}\n\nfun main() {\n    println(hitung(listOf(Item(\"Kopi\", 18000, 4), Item(\"Roti\", 22500, 2))))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Pemeriksaan otomatis sederhana",
+    "d": null,
+    "code": "data class Item(val nama: String, val harga: Int, val qty: Int)\n\nfun total(k: List<Item>) = k.sumOf { it.harga * it.qty }\n\nfun periksa(nama: String, hasil: Any, harapan: Any) =\n    println(\"${if (hasil == harapan) \"LULUS\" else \"GAGAL\"} $nama: $hasil\")\n\nfun main() {\n    periksa(\"keranjang kosong\", total(emptyList()), 0)\n    periksa(\"satu barang\", total(listOf(Item(\"Kopi\", 18000, 2))), 36000)\n    periksa(\"dua barang\", total(listOf(Item(\"Kopi\", 18000, 1), Item(\"Teh\", 15000, 2))), 48000)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Double dibanding BigDecimal untuk uang",
+    "d": null,
+    "code": "import java.math.BigDecimal\n\nfun main() {\n    println(0.1 + 0.2)\n    println(BigDecimal(\"0.1\") + BigDecimal(\"0.2\"))\n    val harga = 18000L\n    println(harga * 3)\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lapisan proyek kasir",
+    "h": [
+     "Lapisan",
+     "Isi",
+     "Padanan di Android"
+    ],
+    "r": [
+     [
+      "Model",
+      "data class Item",
+      "Model / Entity"
+     ],
+     [
+      "Logika",
+      "fun hitung()",
+      "ViewModel / use case"
+     ],
+     [
+      "Tampilan",
+      "fun cetakStruk()",
+      "Composable"
+     ],
+     [
+      "Tes",
+      "fun periksa()",
+      "Unit test JUnit"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Class Kotlin dikompilasi sebagai class <code>final</code> di JVM, sehingga tidak bisa diwarisi kecuali ditandai <code>open</code>. Keputusan ini sengaja: pewarisan yang tidak dirancang sering merusak class induk ketika diubah. Interface boleh punya isi bawaan untuk method; di JVM itu menjadi <i>default method</i>.",
+   "Visibility <code>internal</code> berarti terlihat di seluruh modul Gradle yang sama, tetapi tersembunyi dari modul lain. Ini tidak ada padanannya di Java dan sangat berguna untuk library.",
+   "### Praktik terbaik di industri",
+   "Pilih interface untuk kemampuan (<code>Bisa dibayar</code>, <code>Bisa dicetak</code>) dan komposisi daripada pewarisan bertingkat. Buat semua anggota <code>private</code> dulu, lalu buka seperlunya. Di modul library, pakai <code>internal</code> untuk detail implementasi. Ekspos <code>List</code> read-only ke luar dan simpan <code>MutableList</code> secara privat.",
+   "### Kesalahan umum dan cara men-debug",
+   "<i>This type is final, so it cannot be inherited from</i> berarti class induk belum <code>open</code>. <i>'x' hides member of supertype and needs 'override' modifier</i> berarti lupa <code>override</code>. Memanggil method <code>open</code> dari constructor induk bisa membaca properti turunan yang belum diisi, sehingga nilainya null.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa class Kotlin final secara bawaan?\"</b> Jawab: agar pewarisan hanya terjadi pada class yang memang dirancang untuk itu, mengikuti prinsip Effective Java <i>design for inheritance or prohibit it</i>."
+  ],
+  "cara": [
+   {
+    "t": "Interface dengan isi bawaan",
+    "d": null,
+    "code": "interface BisaDicetak {\n    fun teks(): String\n    fun cetak() = println(\"[CETAK] ${teks()}\")\n}\n\ninterface BisaDibayar {\n    val total: Int\n}\n\nclass Faktur(val nomor: String, override val total: Int) : BisaDicetak, BisaDibayar {\n    override fun teks() = \"Faktur $nomor sebesar $total\"\n}\n\nfun main() {\n    val f = Faktur(\"INV-001\", 250000)\n    f.cetak()\n    val tagihan: BisaDibayar = f\n    println(tagihan.total)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "abstract class dan open method",
+    "d": null,
+    "code": "abstract class Pembayaran(val jumlah: Int) {\n    abstract fun proses(): String\n    open fun biaya(): Int = 0\n    fun ringkas() = \"${proses()} (biaya ${biaya()})\"\n}\n\nclass Qris(jumlah: Int) : Pembayaran(jumlah) {\n    override fun proses() = \"QRIS $jumlah\"\n}\n\nclass Kartu(jumlah: Int) : Pembayaran(jumlah) {\n    override fun proses() = \"Kartu $jumlah\"\n    override fun biaya() = jumlah * 2 / 100 + super.biaya()\n}\n\nfun main() {\n    listOf(Qris(100000), Kartu(100000)).forEach { println(it.ringkas()) }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menyembunyikan data yang bisa diubah",
+    "d": null,
+    "code": "class Keranjang {\n    private val _isi = mutableListOf<String>()\n    val isi: List<String> get() = _isi       // luar hanya bisa membaca\n\n    var diskon: Int = 0\n        private set                          // hanya class ini yang boleh mengubah\n\n    fun tambah(menu: String) {\n        _isi.add(menu)\n        if (_isi.size >= 3) diskon = 10\n    }\n}\n\nfun main() {\n    val k = Keranjang()\n    listOf(\"Kopi\", \"Teh\", \"Roti\").forEach { k.tambah(it) }\n    println(\"${k.isi}, diskon ${k.diskon}%\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Visibility Kotlin",
+    "h": [
+     "Modifier",
+     "Terlihat dari",
+     "Contoh pemakaian"
+    ],
+    "r": [
+     [
+      "public (bawaan)",
+      "Di mana saja",
+      "API publik"
+     ],
+     [
+      "internal",
+      "Modul yang sama",
+      "Detail library"
+     ],
+     [
+      "protected",
+      "Class itu dan turunannya",
+      "Hook untuk turunan"
+     ],
+     [
+      "private",
+      "File atau class itu saja",
+      "State internal"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>by</code> memindahkan pekerjaan getter dan setter ke objek <i>delegate</i>. Untuk <code>val x by lazy { }</code>, kompiler membuat objek <code>Lazy</code> yang menyimpan hasil setelah perhitungan pertama. Secara bawaan <code>lazy</code> aman untuk banyak thread (<i>synchronized</i>). Untuk class delegation, kompiler membuat method penerus yang memanggil objek delegate untuk setiap anggota interface.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>lazy</code> untuk objek mahal yang belum tentu dipakai, misalnya koneksi atau parser besar. Pakai <code>Delegates.vetoable</code> untuk menolak nilai tidak valid. Gunakan class delegation untuk menambah perilaku (log, cache) pada objek yang sudah ada tanpa pewarisan. Di Android, <code>by viewModels()</code> dan <code>by remember</code> adalah contoh delegate yang sering dipakai.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>lazy</code> pada <code>var</code>; <code>lazy</code> hanya untuk <code>val</code>. Mengira <code>lazy</code> dihitung ulang setiap dibaca. Membaca properti <code>lateinit</code> sebelum diisi (<i>lateinit property has not been initialized</i>). Tambahkan <code>println</code> di dalam blok <code>lazy</code> untuk melihat kapan benar-benar dihitung.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda lazy dan lateinit?\"</b> Jawab: lazy untuk val dan dihitung otomatis saat pertama dibaca, lateinit untuk var bertipe non-primitif yang diisi manual nanti, misalnya oleh dependency injection."
+  ],
+  "cara": [
+   {
+    "t": "lazy dihitung sekali saat pertama dipakai",
+    "d": null,
+    "code": "class Laporan {\n    val dataBesar: List<Int> by lazy {\n        println(\"  (memuat data besar...)\")\n        (1..1_000_000).toList()\n    }\n}\n\nfun main() {\n    val l = Laporan()\n    println(\"Laporan dibuat\")\n    println(\"Jumlah: ${l.dataBesar.size}\")\n    println(\"Terakhir: ${l.dataBesar.last()}\")   // tidak dimuat ulang\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "observable dan vetoable",
+    "d": null,
+    "code": "import kotlin.properties.Delegates\n\nclass Profil {\n    var nama: String by Delegates.observable(\"\") { _, lama, baru ->\n        println(\"Nama berubah: \\\"$lama\\\" -> \\\"$baru\\\"\")\n    }\n    var umur: Int by Delegates.vetoable(0) { _, _, baru -> baru in 0..120 }\n}\n\nfun main() {\n    val p = Profil()\n    p.nama = \"Rina\"\n    p.umur = 25\n    p.umur = -3          // ditolak\n    println(\"Umur: ${p.umur}\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Class delegation untuk menambah log",
+    "d": null,
+    "code": "interface Repository {\n    fun ambil(id: Int): String\n    fun jumlah(): Int\n}\n\nclass RepositoryDb : Repository {\n    override fun ambil(id: Int) = \"Produk #$id\"\n    override fun jumlah() = 42\n}\n\nclass RepositoryBerLog(private val asli: Repository) : Repository by asli {\n    override fun ambil(id: Int): String {\n        println(\"[LOG] ambil($id)\")\n        return asli.ambil(id)\n    }\n}\n\nfun main() {\n    val repo = RepositoryBerLog(RepositoryDb())\n    println(repo.ambil(7))\n    println(repo.jumlah())    // diteruskan otomatis tanpa ditulis ulang\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Delegate bawaan",
+    "h": [
+     "Delegate",
+     "Kegunaan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "lazy",
+      "Hitung sekali saat pertama dibaca",
+      "Objek mahal"
+     ],
+     [
+      "Delegates.observable",
+      "Reaksi setiap nilai berubah",
+      "Log, perbarui tampilan"
+     ],
+     [
+      "Delegates.vetoable",
+      "Tolak nilai tidak valid",
+      "Umur 0..120"
+     ],
+     [
+      "by map",
+      "Baca properti dari Map",
+      "Konfigurasi dari JSON"
+     ],
+     [
+      "class ... by objek",
+      "Teruskan interface ke objek lain",
+      "Menambah log atau cache"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>val (a, b) = x</code> diterjemahkan menjadi <code>val a = x.component1(); val b = x.component2()</code>. Data class, <code>Pair</code>, <code>Triple</code>, dan <code>Map.Entry</code> sudah punya fungsi ini. Operator overloading juga hanya pemetaan nama: <code>a + b</code> menjadi <code>a.plus(b)</code>, <code>a[i]</code> menjadi <code>a.get(i)</code>, dan <code>x in daftar</code> menjadi <code>daftar.contains(x)</code>.",
+   "### Praktik terbaik di industri",
+   "Gunakan operator hanya bila artinya jelas secara alami, seperti <code>+</code> untuk uang atau vektor. Jangan memakai <code>+</code> untuk hal yang tidak berarti \"menambah\". Destructuring cocok untuk Pair dan entri Map, tetapi untuk data class dengan banyak properti lebih jelas memakai nama properti. Gunakan <code>_</code> untuk bagian yang tidak dipakai.",
+   "### Kesalahan umum dan cara men-debug",
+   "Urutan destructuring mengikuti urutan properti di constructor, bukan nama variabel. Jika urutan properti diubah, kode destructuring diam-diam tertukar. Lupa kata kunci <code>operator</code> sehingga muncul <i>'operator' modifier is required</i>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana destructuring bekerja di Kotlin?\"</b> Jawab: kompiler memanggil fungsi component1, component2, dan seterusnya. Data class membuatnya otomatis sesuai urutan properti di constructor."
+  ],
+  "cara": [
+   {
+    "t": "Destructuring Map dan Pair",
+    "d": null,
+    "code": "fun minMax(data: List<Int>): Pair<Int, Int> = data.min() to data.max()\n\nfun main() {\n    val (terkecil, terbesar) = minMax(listOf(7, 2, 9, 4))\n    println(\"min $terkecil, max $terbesar\")\n\n    val stok = mapOf(\"kopi\" to 12, \"teh\" to 0)\n    for ((menu, jumlah) in stok) println(\"$menu: $jumlah\")\n    stok.forEach { (menu, _) -> print(\"$menu \") }\n    println()\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Operator untuk tipe Uang",
+    "d": null,
+    "code": "data class Uang(val rupiah: Long) {\n    operator fun plus(lain: Uang) = Uang(rupiah + lain.rupiah)\n    operator fun times(n: Int) = Uang(rupiah * n)\n    operator fun compareTo(lain: Uang) = rupiah.compareTo(lain.rupiah)\n    override fun toString() = \"Rp$rupiah\"\n}\n\nfun main() {\n    val kopi = Uang(18000)\n    val roti = Uang(22500)\n    val total = kopi * 2 + roti\n    println(total)\n    println(total > Uang(50000))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Operator get dan infix",
+    "d": null,
+    "code": "class Rak(val isi: List<String>) {\n    operator fun get(i: Int) = isi.getOrElse(i) { \"(kosong)\" }\n    operator fun contains(menu: String) = menu in isi\n}\n\ninfix fun Int.persenDari(nilai: Int) = nilai * this / 100\n\nfun main() {\n    val rak = Rak(listOf(\"kopi\", \"teh\"))\n    println(rak[0])\n    println(rak[5])\n    println(\"teh\" in rak)\n    println(10 persenDari 250000)\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Operator dan nama fungsinya",
+    "h": [
+     "Ditulis",
+     "Diterjemahkan menjadi",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "a + b",
+      "a.plus(b)",
+      "Uang + Uang"
+     ],
+     [
+      "a * n",
+      "a.times(n)",
+      "Uang * 2"
+     ],
+     [
+      "a[i]",
+      "a.get(i)",
+      "rak[0]"
+     ],
+     [
+      "x in a",
+      "a.contains(x)",
+      "\"teh\" in rak"
+     ],
+     [
+      "a > b",
+      "a.compareTo(b) > 0",
+      "total > batas"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Lambda biasa menjadi objek di memori. Fungsi <code>inline</code> menyalin isi dirinya dan isi lambda ke tempat pemanggilan, sehingga tidak ada objek yang dibuat. Karena kodenya disalin, tipe generik pada fungsi inline bisa ditandai <code>reified</code>, artinya tipe aslinya tetap diketahui saat program berjalan dan bisa dipakai untuk <code>is T</code> atau <code>T::class</code>.",
+   "Di dalam lambda fungsi inline, <code>return</code> biasa keluar dari fungsi luar (<i>non-local return</i>). Untuk keluar hanya dari lambda, pakai <code>return@label</code>.",
+   "### Praktik terbaik di industri",
+   "Tandai <code>inline</code> hanya untuk fungsi kecil yang menerima lambda, karena kode yang disalin memperbesar ukuran program. Gunakan referensi fungsi (<code>::formatHarga</code>) agar kode lebih ringkas. Tulis tipe fungsi dengan nama yang jelas memakai <code>typealias</code>, misalnya <code>typealias Aturan = (Int) -&gt; Int</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai <code>reified</code> tanpa <code>inline</code> (<i>Only type parameters of inline functions can be reified</i>). <code>return</code> di dalam <code>forEach</code> keluar dari seluruh fungsi tanpa disadari. Lambda dengan banyak parameter tertukar urutannya; beri nama parameter yang jelas.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa reified hanya bisa di fungsi inline?\"</b> Jawab: karena generik JVM dihapus saat kompilasi. Fungsi inline disalin ke tempat pemanggilan, sehingga kompiler bisa menuliskan tipe aslinya langsung di sana."
+  ],
+  "cara": [
+   {
+    "t": "Fungsi yang mengembalikan fungsi",
+    "d": null,
+    "code": "typealias Aturan = (Int) -> Int\n\nfun diskonPersen(p: Int): Aturan = { harga -> harga - harga * p / 100 }\n\nfun terapkan(harga: Int, vararg aturan: Aturan): Int = aturan.fold(harga) { h, a -> a(h) }\n\nfun main() {\n    val member = diskonPersen(10)\n    val promo: Aturan = { it - 5000 }\n    println(terapkan(100000, member, promo))\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "reified untuk menyaring berdasarkan tipe",
+    "d": null,
+    "code": "inline fun <reified T> List<Any>.ambilTipe(): List<T> = filter { it is T }.map { it as T }\n\nfun main() {\n    val campur: List<Any> = listOf(1, \"kopi\", 2.5, \"teh\", 3)\n    println(campur.ambilTipe<String>())\n    println(campur.ambilTipe<Int>())\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Referensi fungsi dan return berlabel",
+    "d": null,
+    "code": "fun formatHarga(h: Int) = \"Rp$h\"\n\nfun cariPertamaHabis(stok: Map<String, Int>): String? {\n    stok.forEach { (menu, jml) ->\n        if (jml == 0) return menu          // keluar dari fungsi\n    }\n    return null\n}\n\nfun main() {\n    println(listOf(18000, 22500).map(::formatHarga))\n    println(cariPertamaHabis(mapOf(\"kopi\" to 3, \"teh\" to 0, \"roti\" to 0)))\n    listOf(1, 2, 3).forEach {\n        if (it == 2) return@forEach        // lewati 2 saja\n        println(\"Angka $it\")\n    }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fitur fungsi tingkat lanjut",
+    "h": [
+     "Fitur",
+     "Gunanya",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Tipe fungsi",
+      "Menyimpan dan mengirim fungsi",
+      "(Int) -> Int"
+     ],
+     [
+      "inline",
+      "Tanpa objek lambda",
+      "inline fun ukurWaktu(blok: () -> Unit)"
+     ],
+     [
+      "reified",
+      "Tipe generik tetap diketahui",
+      "ambilTipe<String>()"
+     ],
+     [
+      "Referensi fungsi",
+      "Mengirim fungsi yang sudah ada",
+      "map(::formatHarga)"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Lambda dengan receiver (<code>Builder.() -&gt; Unit</code>) adalah lambda yang dijalankan seolah-olah menjadi method milik <code>Builder</code>. Di dalam kurung kurawal, <code>this</code> adalah objek builder, sehingga fungsinya bisa dipanggil tanpa awalan. <code>@DslMarker</code> mencegah memanggil fungsi builder luar dari dalam builder dalam secara tidak sengaja.",
+   "### Praktik terbaik di industri",
+   "Buat DSL untuk konfigurasi yang sering ditulis dan bertingkat, seperti HTML, rute server, atau konfigurasi tes. Pastikan hasil akhirnya objek biasa yang bisa diuji. Pakai <code>buildString</code>, <code>buildList</code>, dan <code>buildMap</code> bawaan untuk kasus sederhana sebelum membuat DSL sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa memanggil <code>blok()</code> di dalam fungsi builder sehingga isi DSL tidak pernah dijalankan. Tanpa <code>@DslMarker</code>, fungsi dari builder luar bisa terpanggil di level dalam dan menghasilkan struktur yang salah. Cetak hasil builder dalam bentuk teks untuk memeriksa strukturnya.",
+   "### Catatan mentor",
+   "Gradle Kotlin DSL, Ktor routing, Jetpack Compose, dan kotlinx.html semuanya memakai teknik ini. Pertanyaan wawancara: <b>\"Apa itu lambda dengan receiver?\"</b> Jawab: lambda yang punya objek <code>this</code>, sehingga di dalamnya fungsi dan properti objek itu bisa dipanggil langsung."
+  ],
+  "cara": [
+   {
+    "t": "buildString dan buildList bawaan",
+    "d": null,
+    "code": "fun main() {\n    val struk = buildString {\n        appendLine(\"TOKO KOPI SENJA\")\n        appendLine(\"-\".repeat(15))\n        append(\"Total: \").append(54000)\n    }\n    println(struk)\n\n    val menu = buildList {\n        add(\"Kopi\")\n        if (true) add(\"Teh\")\n        addAll(listOf(\"Roti\", \"Susu\"))\n    }\n    println(menu)\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "DSL menu dengan @DslMarker",
+    "d": null,
+    "code": "@DslMarker\nannotation class MenuDsl\n\n@MenuDsl\nclass Kategori(val nama: String) {\n    val item = mutableListOf<Pair<String, Int>>()\n    fun menu(nama: String, harga: Int) { item.add(nama to harga) }\n}\n\n@MenuDsl\nclass DaftarMenu {\n    val kategori = mutableListOf<Kategori>()\n    fun kategori(nama: String, blok: Kategori.() -> Unit) {\n        kategori.add(Kategori(nama).apply(blok))\n    }\n}\n\nfun daftarMenu(blok: DaftarMenu.() -> Unit) = DaftarMenu().apply(blok)\n\nfun main() {\n    val m = daftarMenu {\n        kategori(\"Minuman\") {\n            menu(\"Kopi susu\", 18000)\n            menu(\"Teh tarik\", 15000)\n        }\n        kategori(\"Makanan\") { menu(\"Roti bakar\", 22500) }\n    }\n    for (k in m.kategori) println(\"${k.nama}: ${k.item}\")\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Contoh DSL nyata yang sudah kamu kenal",
+    "d": null,
+    "code": "// Gradle Kotlin DSL\ndependencies {\n    implementation(\"io.ktor:ktor-client-core:3.0.0\")\n}\n\n// Ktor routing di server\nrouting {\n    get(\"/produk\") { call.respond(semuaProduk()) }\n}\n\n// Jetpack Compose\nColumn {\n    Text(\"Halo\")\n    Button(onClick = { }) { Text(\"Beli\") }\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "DSL di ekosistem Kotlin",
+    "h": [
+     "DSL",
+     "Dipakai untuk",
+     "Receiver"
+    ],
+    "r": [
+     [
+      "Gradle Kotlin DSL",
+      "Konfigurasi build",
+      "Project, DependencyHandler"
+     ],
+     [
+      "Ktor routing",
+      "Rute server",
+      "Route"
+     ],
+     [
+      "Jetpack Compose",
+      "Tampilan Android",
+      "ColumnScope, RowScope"
+     ],
+     [
+      "kotlinx.html",
+      "Membuat HTML",
+      "Tag HTML"
+     ]
+    ]
+   }
+  ]
+ },
+ "kotlin-7-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "JUnit menemukan fungsi bertanda <code>@Test</code>, menjalankannya satu per satu dalam objek class tes yang baru, lalu mencatat lulus atau gagal. <code>assertEquals</code> melempar <code>AssertionError</code> bila hasil berbeda, dan JUnit menangkapnya sebagai tes gagal. MockK membuat objek palsu saat program berjalan yang mencatat setiap panggilan, sehingga bisa diatur jawabannya (<code>every</code>) dan diperiksa pemanggilannya (<code>verify</code>).",
+   "### Praktik terbaik di industri",
+   "Ikuti pola <b>Arrange-Act-Assert</b>: siapkan data, jalankan satu aksi, periksa hasil. Satu tes memeriksa satu perilaku dengan nama kalimat yang jelas. Pakai <i>fake</i> buatan sendiri untuk interface sederhana dan MockK untuk kasus rumit. Untuk coroutines, pakai <code>runTest</code> dari <code>kotlinx-coroutines-test</code> agar <code>delay</code> tidak benar-benar menunggu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tes saling bergantung lewat data bersama sehingga urutan menentukan hasil. Terlalu banyak mock sehingga tes hanya menguji mock itu sendiri. Lupa <code>coEvery</code> untuk fungsi <code>suspend</code>. Bila tes gagal, baca bagian <i>expected</i> dan <i>actual</i> di laporan, lalu jalankan tes itu saja dengan debugger.",
+   "### Catatan mentor",
+   "Lowongan Android dan backend Kotlin hampir selalu meminta pengalaman unit test. Pertanyaan wawancara: <b>\"Apa beda mock dan fake?\"</b> Jawab: fake adalah implementasi sederhana yang benar-benar bekerja, seperti repository di memori. Mock adalah objek yang perilakunya diatur per tes dan bisa diperiksa panggilannya."
+  ],
+  "cara": [
+   {
+    "t": "Arrange-Act-Assert dengan kotlin.test",
+    "d": null,
+    "code": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nimport kotlin.test.assertFailsWith\n\nclass KeranjangTest {\n    @Test\n    fun `total dua barang dijumlahkan`() {\n        // Arrange\n        val k = Keranjang()\n        k.tambah(18000)\n        k.tambah(22500)\n        // Act\n        val total = k.total()\n        // Assert\n        assertEquals(40500, total)\n    }\n\n    @Test\n    fun `harga negatif ditolak`() {\n        assertFailsWith<IllegalArgumentException> { Keranjang().tambah(-1) }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Fake repository dan MockK",
+    "d": null,
+    "code": "class RepositoryPalsu : ProdukRepository {\n    override suspend fun semua() = listOf(Produk(\"Kopi\", 18000))\n}\n\nclass LayananTest {\n    @Test\n    fun `memakai fake`() = runTest {\n        val layanan = Layanan(RepositoryPalsu())\n        assertEquals(1, layanan.jumlahProduk())\n    }\n\n    @Test\n    fun `memakai mockk`() = runTest {\n        val repo = mockk<ProdukRepository>()\n        coEvery { repo.semua() } returns emptyList()\n        assertEquals(0, Layanan(repo).jumlahProduk())\n        coVerify(exactly = 1) { repo.semua() }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Gaya kotest dan dependensi tes",
+    "d": null,
+    "code": "// gaya spesifikasi kotest\nclass DiskonSpec : StringSpec({\n    \"diskon 10 persen dari 100 ribu adalah 90 ribu\" {\n        hargaSetelahDiskon(100_000, 10) shouldBe 90_000\n    }\n})\n\n// build.gradle.kts\ndependencies {\n    testImplementation(kotlin(\"test\"))\n    testImplementation(\"io.mockk:mockk:1.13.13\")\n    testImplementation(\"org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2\")\n}",
+    "lang": "kotlin"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Alat pengujian Kotlin",
+    "h": [
+     "Alat",
+     "Gunanya",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "kotlin.test / JUnit 5",
+      "Menulis dan menjalankan tes",
+      "assertEquals"
+     ],
+     [
+      "MockK",
+      "Objek palsu yang bisa diatur",
+      "every, coEvery, verify"
+     ],
+     [
+      "kotest",
+      "Gaya spesifikasi, property test",
+      "shouldBe"
+     ],
+     [
+      "kotlinx-coroutines-test",
+      "Tes coroutine tanpa menunggu",
+      "runTest"
+     ]
+    ]
+   }
+  ]
+ }
+}

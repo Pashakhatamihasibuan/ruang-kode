@@ -1,0 +1,1736 @@
+{
+ "flutter-1-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Flutter tidak memakai tombol atau teks bawaan Android dan iOS. Ia menggambar setiap piksel sendiri memakai mesin render <b>Impeller</b> (penerus Skia), langsung ke GPU. Karena itu tampilan aplikasi sama persis di semua perangkat. Kode Dart dikompilasi AOT menjadi kode mesin saat rilis, dan memakai JIT saat pengembangan sehingga <i>hot reload</i> bisa memperbarui layar dalam hitungan detik tanpa kehilangan state.",
+   "Arsitekturnya berlapis: kode aplikasi dan widget (Dart) di atas, <i>engine</i> (C++) di tengah, dan <i>embedder</i> per platform di bawah yang menghubungkan ke jendela, input, dan plugin sistem.",
+   "### Praktik terbaik di industri",
+   "Pilih Flutter bila satu tim ingin merilis ke Android dan iOS sekaligus dengan tampilan yang sama. Pelajari Dart lebih dulu, terutama null safety, async, dan class. Ikuti panduan arsitektur resmi di docs.flutter.dev, dan pakai package populer yang terawat dari pub.dev.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menganggap Flutter otomatis terasa native padahal beberapa detail platform (gestur kembali iOS, tipografi) perlu diperhatikan. Memasukkan logika bisnis ke dalam widget sehingga sulit dirawat. Mengira hot reload memuat ulang semua; perubahan di <code>main()</code> atau <code>initState</code> butuh <i>hot restart</i>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda hot reload dan hot restart?\"</b> Jawab: hot reload menyuntikkan kode baru dan membangun ulang widget sambil mempertahankan state, sedangkan hot restart menjalankan ulang aplikasi dari awal sehingga state hilang."
+  ],
+  "cara": [
+   {
+    "t": "Aplikasi Flutter paling kecil",
+    "d": null,
+    "code": "import 'package:flutter/material.dart';\n\nvoid main() {\n  runApp(const MaterialApp(\n    home: Scaffold(\n      body: Center(child: Text('Halo dari Flutter')),\n    ),\n  ));\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Lapisan arsitektur Flutter",
+    "d": null,
+    "code": "Aplikasi kamu (Dart)  : widget, logika, package\nFramework (Dart)      : Material, Cupertino, Widgets, Rendering\nEngine (C++)          : Impeller, Dart runtime, teks\nEmbedder (per platform): Android, iOS, web, Windows, macOS, Linux",
+    "lang": "text"
+   },
+   {
+    "t": "Kapan hot reload dan kapan hot restart",
+    "d": null,
+    "code": "Ubah teks atau warna di build()     -> hot reload (r)\nTambah widget baru di build()        -> hot reload (r)\nUbah isi main() atau initState()     -> hot restart (R)\nUbah nilai awal variabel global      -> hot restart (R)\nTambah package atau aset baru        -> berhenti lalu flutter run lagi",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Flutter dibanding pilihan lain",
+    "h": [
+     "Pilihan",
+     "Bahasa",
+     "Cara menggambar UI"
+    ],
+    "r": [
+     [
+      "Flutter",
+      "Dart",
+      "Mesin render sendiri (Impeller)"
+     ],
+     [
+      "React Native",
+      "JavaScript/TypeScript",
+      "Komponen native"
+     ],
+     [
+      "Kotlin Multiplatform",
+      "Kotlin",
+      "Native atau Compose Multiplatform"
+     ],
+     [
+      "Native",
+      "Kotlin / Swift",
+      "Komponen sistem masing-masing"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-1-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>flutter create</code> membuat satu proyek berisi kode Dart di folder <code>lib/</code> dan proyek native di folder <code>android/</code>, <code>ios/</code>, <code>web/</code>, dan lainnya. Saat <code>flutter run</code>, alat Flutter membangun proyek native itu (Gradle untuk Android, Xcode untuk iOS), memasukkan engine dan kode Dart, lalu memasangnya di perangkat. <code>flutter doctor</code> memeriksa semua alat yang dibutuhkan.",
+   "### Praktik terbaik di industri",
+   "Pakai FVM (Flutter Version Management) agar setiap proyek mengunci versi Flutter-nya sendiri. Beri nama paket organisasi yang benar sejak awal dengan <code>--org id.namaperusahaan</code>, karena sulit diganti setelah rilis. Commit <code>pubspec.lock</code> untuk aplikasi. Biasakan <code>flutter analyze</code> dan <code>dart format .</code> sebelum commit.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lisensi Android belum disetujui (<code>flutter doctor --android-licenses</code>). Emulator tidak terdeteksi karena belum dinyalakan. Build iOS gagal karena CocoaPods belum terpasang atau perlu <code>pod install</code> ulang. Jika build aneh setelah ganti versi, jalankan <code>flutter clean</code> lalu <code>flutter pub get</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa isi folder android dan ios di proyek Flutter?\"</b> Jawab: proyek native pembungkus yang memuat engine Flutter dan kode Dart, tempat mengatur izin, ikon, nama aplikasi, dan kode native bila dibutuhkan."
+  ],
+  "cara": [
+   {
+    "t": "Membuat dan menjalankan proyek",
+    "d": null,
+    "code": "flutter doctor                       # periksa alat\nflutter create --org id.tokokopi toko_kopi\ncd toko_kopi\nflutter devices                      # daftar perangkat terhubung\nflutter run                          # jalankan di perangkat pertama\nflutter run -d chrome                # jalankan di browser",
+    "lang": "bash"
+   },
+   {
+    "t": "Struktur folder proyek",
+    "d": null,
+    "code": "toko_kopi/\n├─ lib/main.dart        ← kode Dart aplikasi\n├─ test/                ← tes\n├─ android/  ios/  web/ ← proyek native pembungkus\n├─ assets/              ← gambar dan font (dibuat sendiri)\n├─ pubspec.yaml         ← nama, versi, package, aset\n└─ analysis_options.yaml",
+    "lang": "text"
+   },
+   {
+    "t": "Perintah perawatan yang sering dipakai",
+    "d": null,
+    "code": "flutter pub get          # unduh package\nflutter pub outdated     # cek versi package yang lebih baru\nflutter analyze          # cari masalah di kode\ndart format .            # rapikan kode\nflutter clean            # hapus hasil build lama\nflutter upgrade          # perbarui Flutter SDK",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Kebutuhan per target",
+    "h": [
+     "Target",
+     "Alat",
+     "Sistem operasi"
+    ],
+    "r": [
+     [
+      "Android",
+      "Android Studio, Android SDK",
+      "Windows, macOS, Linux"
+     ],
+     [
+      "iOS",
+      "Xcode, CocoaPods",
+      "macOS saja"
+     ],
+     [
+      "Web",
+      "Chrome",
+      "Semua"
+     ],
+     [
+      "Desktop",
+      "Visual Studio / Xcode / paket Linux",
+      "Sesuai sistem target"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-1-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Widget adalah deskripsi ringan yang tidak bisa diubah. Pada <code>StatefulWidget</code>, yang bertahan bukan widget-nya, melainkan objek <code>State</code> yang dibuat sekali oleh <code>createState()</code>. Saat <code>setState</code> dipanggil, Flutter menandai widget itu kotor, lalu di frame berikutnya memanggil <code>build()</code> lagi dan membandingkan hasilnya dengan sebelumnya untuk menentukan apa yang perlu digambar ulang.",
+   "Urutan lifecycle State: <code>initState</code> (sekali), <code>didChangeDependencies</code>, <code>build</code> (berkali-kali), <code>didUpdateWidget</code> (saat induk mengirim parameter baru), dan <code>dispose</code> (saat dibuang).",
+   "### Praktik terbaik di industri",
+   "Mulai dari StatelessWidget dan ubah ke Stateful hanya bila perlu. Tambahkan <code>const</code> pada constructor dan widget yang tidak berubah agar Flutter bisa melewati pembangunan ulang. Pecah <code>build()</code> yang panjang menjadi widget kecil, bukan fungsi pembantu, agar Flutter bisa mengoptimalkan rebuild. Bersihkan controller dan langganan di <code>dispose</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil <code>setState</code> setelah widget dibuang (<i>setState() called after dispose()</i>); periksa <code>mounted</code> sebelum <code>setState</code> di kode async. Mengubah variabel tanpa <code>setState</code> sehingga layar tidak berubah. Menaruh kerja berat di <code>build()</code> yang dipanggil berkali-kali.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa State dipisah dari StatefulWidget?\"</b> Jawab: widget dibuat ulang setiap kali induknya build, sedangkan State harus bertahan. Memisahkan keduanya membuat widget tetap ringan dan immutable, sementara data yang berubah disimpan di State."
+  ],
+  "cara": [
+   {
+    "t": "StatelessWidget dengan const constructor",
+    "d": null,
+    "code": "class LabelHarga extends StatelessWidget {\n  const LabelHarga({super.key, required this.nama, required this.harga});\n\n  final String nama;\n  final int harga;\n\n  @override\n  Widget build(BuildContext context) {\n    return Text('$nama - Rp$harga');\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "StatefulWidget dan setState",
+    "d": null,
+    "code": "class TombolSuka extends StatefulWidget {\n  const TombolSuka({super.key});\n\n  @override\n  State<TombolSuka> createState() => _TombolSukaState();\n}\n\nclass _TombolSukaState extends State<TombolSuka> {\n  var _jumlah = 0;\n\n  @override\n  Widget build(BuildContext context) {\n    return TextButton(\n      onPressed: () => setState(() => _jumlah++),\n      child: Text('Suka ($_jumlah)'),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Lifecycle dan cek mounted",
+    "d": null,
+    "code": "class _ProfilState extends State<Profil> {\n  String _nama = 'Memuat...';\n\n  @override\n  void initState() {\n    super.initState();               // dijalankan sekali\n    _muat();\n  }\n\n  Future<void> _muat() async {\n    await Future.delayed(const Duration(seconds: 1));\n    if (!mounted) return;            // widget sudah ditutup\n    setState(() => _nama = 'Rina');\n  }\n\n  @override\n  void dispose() {\n    // lepaskan controller atau langganan di sini\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) => Text(_nama);\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Lifecycle State",
+    "h": [
+     "Method",
+     "Dipanggil",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "initState",
+      "Sekali saat dibuat",
+      "Mulai muat data, buat controller"
+     ],
+     [
+      "build",
+      "Setiap rebuild",
+      "Menyusun tampilan saja"
+     ],
+     [
+      "didUpdateWidget",
+      "Induk kirim parameter baru",
+      "Bereaksi pada parameter baru"
+     ],
+     [
+      "dispose",
+      "Sekali saat dibuang",
+      "Lepaskan controller dan langganan"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-2-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aturan tata letak Flutter: <b>constraints turun, ukuran naik, induk menentukan posisi</b>. Induk memberi batas minimum dan maksimum ke anak, anak memilih ukuran di dalam batas itu, lalu induk menempatkannya. <code>Row</code> dan <code>Column</code> memberi anak lebar (atau tinggi) tak terbatas di arah utamanya, kecuali anak dibungkus <code>Expanded</code> atau <code>Flexible</code>, yang membagi sisa ruang.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>SizedBox</code> untuk jarak dan ukuran tetap, karena lebih ringan dari <code>Container</code>. Pakai <code>Container</code> hanya bila butuh dekorasi (warna, sudut, bayangan). Gunakan <code>spacing</code> pada Row dan Column (Flutter 3.27 ke atas) atau <code>SizedBox</code> untuk jarak antaranak. Simpan nilai jarak di konstanta (8, 12, 16, 24) agar konsisten.",
+   "### Kesalahan umum dan cara men-debug",
+   "Garis kuning-hitam <i>A RenderFlex overflowed by 42 pixels</i> berarti isi lebih besar dari ruang; bungkus teks dengan <code>Expanded</code> atau buat bisa digulir. <code>Expanded</code> di luar Row, Column, atau Flex menyebabkan error. Aktifkan <i>Debug Paint</i> di DevTools untuk melihat batas setiap widget.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa arti constraints go down, sizes go up?\"</b> Jawab: induk memberi batas ukuran ke anak, anak memilih ukurannya dalam batas itu dan melapor ke induk, lalu induk menentukan posisi anak."
+  ],
+  "cara": [
+   {
+    "t": "Kartu produk dengan Row dan Expanded",
+    "d": null,
+    "code": "class KartuProduk extends StatelessWidget {\n  const KartuProduk({super.key, required this.nama, required this.harga});\n  final String nama;\n  final int harga;\n\n  @override\n  Widget build(BuildContext context) {\n    return Container(\n      padding: const EdgeInsets.all(16),\n      decoration: BoxDecoration(\n        color: Colors.white,\n        borderRadius: BorderRadius.circular(12),\n        boxShadow: const [BoxShadow(blurRadius: 8, color: Colors.black12)],\n      ),\n      child: Row(\n        children: [\n          const Icon(Icons.coffee, size: 40),\n          const SizedBox(width: 12),\n          Expanded(\n            child: Column(\n              crossAxisAlignment: CrossAxisAlignment.start,\n              children: [\n                Text(nama, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),\n                Text('Rp$harga'),\n              ],\n            ),\n          ),\n          FilledButton(onPressed: () {}, child: const Text('Beli')),\n        ],\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Expanded dengan flex untuk membagi ruang",
+    "d": null,
+    "code": "Row(\n  children: [\n    Expanded(flex: 2, child: Container(height: 40, color: Colors.brown)),   // 2 bagian\n    Expanded(flex: 1, child: Container(height: 40, color: Colors.amber)),   // 1 bagian\n  ],\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Stack untuk lencana di atas gambar",
+    "d": null,
+    "code": "Stack(\n  children: [\n    Container(width: 120, height: 120, color: Colors.brown.shade100),\n    Positioned(\n      top: 8,\n      right: 8,\n      child: Container(\n        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),\n        decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(8)),\n        child: const Text('PROMO', style: TextStyle(color: Colors.white, fontSize: 11)),\n      ),\n    ),\n  ],\n)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Widget tata letak",
+    "h": [
+     "Widget",
+     "Gunanya",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "Row / Column",
+      "Menyusun horizontal / vertikal",
+      "mainAxis dan crossAxis"
+     ],
+     [
+      "Expanded / Flexible",
+      "Membagi sisa ruang",
+      "Hanya di dalam Row/Column"
+     ],
+     [
+      "SizedBox",
+      "Jarak atau ukuran tetap",
+      "Lebih ringan dari Container"
+     ],
+     [
+      "Container",
+      "Dekorasi, padding, ukuran",
+      "Pakai bila butuh dekorasi"
+     ],
+     [
+      "Stack + Positioned",
+      "Menumpuk",
+      "Lencana, teks di atas gambar"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-2-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>ListView.builder</code> hanya memanggil <code>itemBuilder</code> untuk item yang terlihat ditambah sedikit cadangan di luar layar. Item yang keluar layar dibuang dari memori. <code>Image.network</code> mengunduh gambar, mendekodenya, lalu menyimpannya di <i>ImageCache</i> dalam memori. Aset yang didaftarkan di <code>pubspec.yaml</code> dibundel ke dalam aplikasi saat build.",
+   "### Praktik terbaik di industri",
+   "Selalu pakai <code>ListView.builder</code> atau <code>ListView.separated</code> untuk daftar dari data. Sediakan <code>loadingBuilder</code> dan <code>errorBuilder</code> untuk gambar dari internet, atau pakai <code>cached_network_image</code> agar gambar tersimpan di disk. Sediakan aset 2x dan 3x untuk layar padat.",
+   "### Kesalahan umum dan cara men-debug",
+   "Menaruh <code>ListView</code> di dalam <code>Column</code> tanpa <code>Expanded</code> (<i>Vertical viewport was given unbounded height</i>). Lupa mendaftarkan folder aset di pubspec (<i>Unable to load asset</i>). Lupa <code>flutter pub get</code> atau restart setelah menambah aset. Gambar besar membuat aplikasi tersendat; periksa memori di DevTools.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa ListView.builder lebih efisien dari ListView biasa?\"</b> Jawab: ListView biasa membuat semua anak sekaligus, sedangkan builder membuat item hanya saat akan tampil sehingga daftar ribuan item tetap ringan."
+  ],
+  "cara": [
+   {
+    "t": "ListView.separated dari data",
+    "d": null,
+    "code": "class DaftarMenu extends StatelessWidget {\n  const DaftarMenu({super.key, required this.menu});\n  final List<String> menu;\n\n  @override\n  Widget build(BuildContext context) {\n    return ListView.separated(\n      padding: const EdgeInsets.all(16),\n      itemCount: menu.length,\n      separatorBuilder: (_, __) => const Divider(),\n      itemBuilder: (context, i) => ListTile(\n        leading: CircleAvatar(child: Text('${i + 1}')),\n        title: Text(menu[i]),\n        trailing: const Icon(Icons.chevron_right),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Gambar dari internet dengan status memuat dan gagal",
+    "d": null,
+    "code": "Image.network(\n  'https://contoh.id/foto/kopi.jpg',\n  width: 120,\n  height: 120,\n  fit: BoxFit.cover,\n  loadingBuilder: (context, child, progres) =>\n      progres == null ? child : const SizedBox(width: 120, height: 120, child: Center(child: CircularProgressIndicator())),\n  errorBuilder: (context, error, stack) => const Icon(Icons.broken_image, size: 48),\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Mendaftarkan aset dan font",
+    "d": null,
+    "code": "# pubspec.yaml\nflutter:\n  uses-material-design: true\n  assets:\n    - assets/gambar/\n  fonts:\n    - family: Poppins\n      fonts:\n        - asset: assets/font/Poppins-Regular.ttf\n        - asset: assets/font/Poppins-Bold.ttf\n          weight: 700\n\n# folder kepadatan layar\n# assets/gambar/logo.png      (1x)\n# assets/gambar/2.0x/logo.png (2x)\n# assets/gambar/3.0x/logo.png (3x)",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis daftar dan grid",
+    "h": [
+     "Widget",
+     "Kegunaan",
+     "Catatan"
+    ],
+    "r": [
+     [
+      "ListView.builder",
+      "Daftar panjang dari data",
+      "Hanya item terlihat yang dibuat"
+     ],
+     [
+      "ListView.separated",
+      "Daftar dengan pemisah",
+      "separatorBuilder"
+     ],
+     [
+      "GridView.builder",
+      "Galeri produk",
+      "gridDelegate mengatur kolom"
+     ],
+     [
+      "CustomScrollView + Sliver",
+      "Campuran header, daftar, grid",
+      "Satu area gulir"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-2-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Form</code> mengumpulkan semua <code>FormField</code> di bawahnya. <code>GlobalKey&lt;FormState&gt;</code> memberi akses ke objek State milik Form dari luar, sehingga <code>validate()</code> bisa memanggil validator setiap field dan menampilkan pesan error. <code>TextEditingController</code> menyimpan teks dan posisi kursor, dan memberi tahu pendengarnya setiap kali teks berubah.",
+   "### Praktik terbaik di industri",
+   "Validasi di sisi aplikasi untuk pengalaman pengguna, tetapi tetap validasi lagi di server. Pakai <code>autovalidateMode: AutovalidateMode.onUserInteraction</code> agar error muncul setelah pengguna mulai mengisi, bukan sebelum. Atur <code>keyboardType</code> dan <code>textInputAction</code> sesuai isi kolom. Nonaktifkan tombol kirim saat proses berjalan agar tidak terkirim dua kali.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>dispose()</code> controller sehingga memori bocor. Membuat <code>GlobalKey</code> di dalam <code>build()</code> sehingga Form kehilangan state setiap rebuild. Keyboard menutupi kolom; bungkus isi dengan <code>SingleChildScrollView</code>. Validator mengembalikan string kosong, padahal untuk valid harus <code>null</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Untuk apa GlobalKey<FormState>?\"</b> Jawab: untuk mengakses State milik Form dari luar, misalnya memanggil validate() dan save() saat tombol kirim ditekan."
+  ],
+  "cara": [
+   {
+    "t": "Form daftar dengan validator",
+    "d": null,
+    "code": "class FormDaftar extends StatefulWidget {\n  const FormDaftar({super.key});\n  @override\n  State<FormDaftar> createState() => _FormDaftarState();\n}\n\nclass _FormDaftarState extends State<FormDaftar> {\n  final _kunci = GlobalKey<FormState>();\n  final _email = TextEditingController();\n  var _mengirim = false;\n\n  @override\n  void dispose() {\n    _email.dispose();\n    super.dispose();\n  }\n\n  Future<void> _kirim() async {\n    if (!_kunci.currentState!.validate()) return;\n    setState(() => _mengirim = true);\n    await Future.delayed(const Duration(seconds: 1));    // pura-pura kirim ke server\n    if (mounted) setState(() => _mengirim = false);\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Form(\n      key: _kunci,\n      autovalidateMode: AutovalidateMode.onUserInteraction,\n      child: Column(children: [\n        TextFormField(\n          controller: _email,\n          keyboardType: TextInputType.emailAddress,\n          decoration: const InputDecoration(labelText: 'Email'),\n          validator: (v) => (v == null || !v.contains('@')) ? 'Email tidak valid' : null,\n        ),\n        TextFormField(\n          obscureText: true,\n          decoration: const InputDecoration(labelText: 'Kata sandi'),\n          validator: (v) => (v ?? '').length < 8 ? 'Minimal 8 karakter' : null,\n        ),\n        const SizedBox(height: 16),\n        FilledButton(\n          onPressed: _mengirim ? null : _kirim,\n          child: Text(_mengirim ? 'Mengirim...' : 'Daftar'),\n        ),\n      ]),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Validator yang bisa dipakai ulang",
+    "d": null,
+    "code": "class Validator {\n  static String? wajib(String? v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null;\n\n  static String? nomorHp(String? v) {\n    final s = (v ?? '').replaceAll(RegExp(r'[^0-9]'), '');\n    if (s.length < 10 || s.length > 13) return 'Nomor HP 10 sampai 13 digit';\n    if (!s.startsWith('08')) return 'Nomor HP diawali 08';\n    return null;\n  }\n}\n\n// pemakaian\nTextFormField(validator: Validator.nomorHp, keyboardType: TextInputType.phone)",
+    "lang": "dart"
+   },
+   {
+    "t": "Keyboard tidak menutupi kolom",
+    "d": null,
+    "code": "Scaffold(\n  body: SafeArea(\n    child: SingleChildScrollView(\n      padding: const EdgeInsets.all(16),\n      child: FormDaftar(),\n    ),\n  ),\n)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pengaturan kolom input",
+    "h": [
+     "Properti",
+     "Contoh",
+     "Gunanya"
+    ],
+    "r": [
+     [
+      "keyboardType",
+      "TextInputType.emailAddress",
+      "Keyboard yang sesuai"
+     ],
+     [
+      "textInputAction",
+      "TextInputAction.next",
+      "Tombol pindah ke kolom berikut"
+     ],
+     [
+      "obscureText",
+      "true",
+      "Menyembunyikan kata sandi"
+     ],
+     [
+      "validator",
+      "(v) => ...",
+      "Pesan error atau null"
+     ],
+     [
+      "autovalidateMode",
+      "onUserInteraction",
+      "Kapan error ditampilkan"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-3-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>Navigator</code> menyimpan tumpukan <i>route</i>. <code>push</code> menaruh layar baru di atas, <code>pop</code> mengambilnya. go_router membangun tumpukan itu dari alamat URL: <code>context.go('/produk/7')</code> menghitung ulang seluruh tumpukan sesuai pohon rute, sedangkan <code>context.push</code> hanya menambah satu layar. Pendekatan berbasis URL ini membuat <i>deep link</i> dan tombol kembali di browser bekerja otomatis.",
+   "### Praktik terbaik di industri",
+   "Definisikan semua rute di satu tempat dan beri nama konstanta. Kirim ID lewat path, bukan objek besar lewat <code>extra</code>, agar deep link dan refresh web tetap jalan. Pakai <code>redirect</code> untuk melindungi halaman yang butuh login. Gunakan <code>StatefulShellRoute</code> untuk tab bawah yang masing-masing menyimpan tumpukan sendiri.",
+   "### Kesalahan umum dan cara men-debug",
+   "Tertukar <code>go</code> dan <code>push</code>: <code>go</code> mengganti tumpukan sehingga tombol kembali tidak kembali ke layar sebelumnya. Memanggil <code>context.pop()</code> di layar pertama sehingga aplikasi keluar. Redirect berulang tanpa henti karena kondisinya selalu benar. Aktifkan <code>debugLogDiagnostics: true</code> untuk melihat rute yang dicocokkan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda context.go dan context.push di go_router?\"</b> Jawab: go membangun ulang tumpukan sesuai URL tujuan, cocok untuk pindah bagian aplikasi. push menambah satu layar di atas tumpukan, cocok untuk membuka detail lalu kembali."
+  ],
+  "cara": [
+   {
+    "t": "Navigator bawaan: push dan pop dengan hasil",
+    "d": null,
+    "code": "Future<void> pilihUkuran(BuildContext context) async {\n  final ukuran = await Navigator.push<String>(\n    context,\n    MaterialPageRoute(builder: (_) => const LayarUkuran()),\n  );\n  if (ukuran != null) debugPrint('Dipilih: $ukuran');\n}\n\nclass LayarUkuran extends StatelessWidget {\n  const LayarUkuran({super.key});\n  @override\n  Widget build(BuildContext context) => Scaffold(\n        body: ListView(children: [\n          for (final u in ['Kecil', 'Sedang', 'Besar'])\n            ListTile(title: Text(u), onTap: () => Navigator.pop(context, u)),\n        ]),\n      );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "go_router dengan parameter dan redirect login",
+    "d": null,
+    "code": "final router = GoRouter(\n  initialLocation: '/',\n  redirect: (context, state) {\n    final masuk = sesi.sudahLogin;\n    final keLogin = state.matchedLocation == '/login';\n    if (!masuk && !keLogin) return '/login';\n    if (masuk && keLogin) return '/';\n    return null;\n  },\n  routes: [\n    GoRoute(path: '/login', builder: (_, __) => const LayarLogin()),\n    GoRoute(\n      path: '/',\n      builder: (_, __) => const LayarBeranda(),\n      routes: [\n        GoRoute(\n          path: 'produk/:id',\n          builder: (_, state) => LayarDetail(id: int.parse(state.pathParameters['id']!)),\n        ),\n      ],\n    ),\n  ],\n);\n\n// main: MaterialApp.router(routerConfig: router)\n// buka detail: context.push('/produk/7')",
+    "lang": "dart"
+   },
+   {
+    "t": "Tab bawah dengan StatefulShellRoute",
+    "d": null,
+    "code": "StatefulShellRoute.indexedStack(\n  builder: (context, state, shell) => Scaffold(\n    body: shell,\n    bottomNavigationBar: NavigationBar(\n      selectedIndex: shell.currentIndex,\n      onDestinationSelected: shell.goBranch,\n      destinations: const [\n        NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),\n        NavigationDestination(icon: Icon(Icons.receipt), label: 'Pesanan'),\n      ],\n    ),\n  ),\n  branches: [\n    StatefulShellBranch(routes: [GoRoute(path: '/beranda', builder: (_, __) => const LayarBeranda())]),\n    StatefulShellBranch(routes: [GoRoute(path: '/pesanan', builder: (_, __) => const LayarPesanan())]),\n  ],\n)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara berpindah layar",
+    "h": [
+     "Perintah",
+     "Efek pada tumpukan",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Navigator.push",
+      "Tambah satu layar",
+      "Pilih ukuran gelas"
+     ],
+     [
+      "Navigator.pop",
+      "Ambil layar teratas",
+      "Kembali dengan hasil"
+     ],
+     [
+      "context.go",
+      "Bangun ulang sesuai URL",
+      "Pindah ke beranda setelah login"
+     ],
+     [
+      "context.push",
+      "Tambah satu layar",
+      "Buka detail produk"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-3-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>ChangeNotifierProvider</code> menaruh objek <code>Keranjang</code> di pohon widget, di atas semua layar yang membutuhkannya. Saat sebuah widget memanggil <code>context.watch&lt;Keranjang&gt;()</code>, Provider mencatat widget itu sebagai pendengar. Begitu <code>notifyListeners()</code> dipanggil, hanya widget pendengar itu yang dibangun ulang, bukan seluruh aplikasi. <code>context.read</code> mengambil objek tanpa mendengarkan, cocok di dalam <code>onPressed</code>.",
+   "Provider sebenarnya dibangun di atas <code>InheritedWidget</code>, mekanisme bawaan Flutter untuk mengoper data ke bawah pohon. Provider hanya membuatnya lebih mudah dipakai dan otomatis membuang objek saat tidak dipakai lagi.",
+   "### Praktik terbaik di industri",
+   "Simpan list di dalam class sebagai privat (<code>_isi</code>) dan berikan versi yang tidak bisa diubah lewat getter, agar layar tidak bisa mengubah data tanpa lewat method. Pakai <code>context.select</code> bila widget hanya butuh satu nilai (misalnya jumlah item), supaya tidak ikut rebuild saat bagian lain berubah. Taruh provider setinggi yang dibutuhkan saja, tidak selalu di paling atas.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>ProviderNotFoundException</code> muncul bila provider dipasang di bawah widget yang membacanya, atau di rute lain. Pindahkan provider ke atas <code>MaterialApp</code>. Lupa memanggil <code>notifyListeners()</code> membuat data berubah tetapi layar diam. Memakai <code>context.watch</code> di dalam <code>onPressed</code> memicu error; di sana pakai <code>context.read</code>.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda context.watch dan context.read?\"</b> Jawab: <code>watch</code> membaca nilai dan membuat widget dibangun ulang saat nilainya berubah, dipakai di <code>build</code>. <code>read</code> hanya mengambil objek sekali tanpa mendengarkan, dipakai di callback seperti tombol."
+  ],
+  "cara": [
+   {
+    "t": "Model keranjang dengan ChangeNotifier",
+    "d": null,
+    "code": "class Keranjang extends ChangeNotifier {\n  final Map<String, int> _isi = {}; // nama produk -> jumlah\n\n  Map<String, int> get isi => Map.unmodifiable(_isi);\n  int get totalItem => _isi.values.fold(0, (a, b) => a + b);\n\n  void tambah(String produk) {\n    _isi[produk] = (_isi[produk] ?? 0) + 1;\n    notifyListeners(); // beri tahu widget yang mendengarkan\n  }\n\n  void kurangi(String produk) {\n    final n = _isi[produk] ?? 0;\n    if (n <= 1) {\n      _isi.remove(produk);\n    } else {\n      _isi[produk] = n - 1;\n    }\n    notifyListeners();\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Memasang dan membaca provider",
+    "d": null,
+    "code": "void main() {\n  runApp(\n    ChangeNotifierProvider(\n      create: (_) => Keranjang(),\n      child: const MaterialApp(home: HalamanProduk()),\n    ),\n  );\n}\n\nclass HalamanProduk extends StatelessWidget {\n  const HalamanProduk({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    // select: rebuild hanya saat totalItem berubah\n    final total = context.select<Keranjang, int>((k) => k.totalItem);\n    return Scaffold(\n      appBar: AppBar(title: Text('Keranjang: $total')),\n      body: Center(\n        child: ElevatedButton(\n          onPressed: () => context.read<Keranjang>().tambah('Kopi Susu'),\n          child: const Text('Tambah Kopi Susu'),\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Beberapa provider sekaligus",
+    "d": null,
+    "code": "MultiProvider(\n  providers: [\n    ChangeNotifierProvider(create: (_) => Keranjang()),\n    ChangeNotifierProvider(create: (_) => Pengguna()),\n  ],\n  child: const MaterialApp(home: HalamanProduk()),\n)",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Cara membaca provider",
+    "h": [
+     "Cara",
+     "Mendengarkan?",
+     "Dipakai di"
+    ],
+    "r": [
+     [
+      "context.watch<T>()",
+      "Ya, seluruh objek",
+      "build"
+     ],
+     [
+      "context.select<T, R>(...)",
+      "Ya, satu nilai saja",
+      "build"
+     ],
+     [
+      "context.read<T>()",
+      "Tidak",
+      "onPressed, initState"
+     ],
+     [
+      "Consumer<T>",
+      "Ya, hanya bagian kecil",
+      "build, untuk membatasi rebuild"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-3-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Riverpod menyimpan state di luar pohon widget. <code>ProviderScope</code> di paling atas menjadi wadah semua provider. Provider dibuat saat pertama kali dibaca dan dibuang otomatis bila tidak ada yang membaca (dengan <code>autoDispose</code>). Karena tidak bergantung pada <code>BuildContext</code>, provider bisa dibaca dari provider lain dan mudah diganti saat pengujian.",
+   "BLoC/Cubit bekerja dengan aliran: Cubit punya method yang memanggil <code>emit(stateBaru)</code>, lalu <code>BlocBuilder</code> membangun ulang tampilan untuk setiap state baru. State sebaiknya immutable, jadi setiap perubahan membuat objek baru.",
+   "### Praktik terbaik di industri",
+   "Pilih satu pendekatan per proyek dan konsisten. Riverpod populer di startup karena ringkas; BLoC banyak dipakai di perusahaan besar dan perbankan karena alurnya ketat dan mudah diaudit. Pisahkan logika ke Notifier atau Cubit, jangan di widget. Untuk data dari API, pakai <code>AsyncNotifier</code> sehingga status loading, data, dan error tertangani rapi.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa membungkus aplikasi dengan <code>ProviderScope</code> menghasilkan error \"No ProviderScope found\". Memakai <code>ref.watch</code> di dalam callback tombol; di sana pakai <code>ref.read</code>. Pada Cubit, mengubah isi list lalu <code>emit</code> objek yang sama membuat layar tidak berubah karena state dianggap sama; buat list baru.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa memilih Riverpod dibanding Provider?\"</b> Jawab: Riverpod tidak bergantung pada BuildContext, aman saat kompilasi (tidak ada ProviderNotFoundException), mudah di-override untuk tes, dan punya dukungan bawaan untuk data async."
+  ],
+  "cara": [
+   {
+    "t": "Riverpod: Notifier untuk keranjang",
+    "d": null,
+    "code": "class KeranjangNotifier extends Notifier<List<String>> {\n  @override\n  List<String> build() => [];\n\n  void tambah(String produk) => state = [...state, produk]; // list baru\n  void hapus(String produk) =>\n      state = state.where((p) => p != produk).toList();\n}\n\nfinal keranjangProvider =\n    NotifierProvider<KeranjangNotifier, List<String>>(KeranjangNotifier.new);\n\nclass IkonKeranjang extends ConsumerWidget {\n  const IkonKeranjang({super.key});\n\n  @override\n  Widget build(BuildContext context, WidgetRef ref) {\n    final isi = ref.watch(keranjangProvider);\n    return TextButton(\n      onPressed: () => ref.read(keranjangProvider.notifier).tambah('Teh'),\n      child: Text('Keranjang (${isi.length})'),\n    );\n  }\n}\n\nvoid main() => runApp(const ProviderScope(\n      child: MaterialApp(home: Scaffold(body: Center(child: IkonKeranjang()))),\n    ));",
+    "lang": "dart"
+   },
+   {
+    "t": "Cubit: penghitung dengan flutter_bloc",
+    "d": null,
+    "code": "class PenghitungCubit extends Cubit<int> {\n  PenghitungCubit() : super(0);\n  void tambah() => emit(state + 1);\n  void kurang() => emit(state > 0 ? state - 1 : 0);\n}\n\nclass HalamanAngka extends StatelessWidget {\n  const HalamanAngka({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return BlocProvider(\n      create: (_) => PenghitungCubit(),\n      child: BlocBuilder<PenghitungCubit, int>(\n        builder: (context, n) => Column(\n          mainAxisSize: MainAxisSize.min,\n          children: [\n            Text('$n', style: const TextStyle(fontSize: 40)),\n            ElevatedButton(\n              onPressed: () => context.read<PenghitungCubit>().tambah(),\n              child: const Text('Tambah'),\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Memilih pendekatan state",
+    "d": null,
+    "code": "State hanya dipakai satu widget        -> setState\nBeberapa layar, aplikasi kecil         -> Provider\nAplikasi menengah-besar, banyak async  -> Riverpod\nTim besar, alur harus ketat dan teraudit -> BLoC / Cubit",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Riverpod dibanding BLoC",
+    "h": [
+     "Aspek",
+     "Riverpod",
+     "BLoC/Cubit"
+    ],
+    "r": [
+     [
+      "Pembungkus aplikasi",
+      "ProviderScope",
+      "BlocProvider per fitur"
+     ],
+     [
+      "Membaca di widget",
+      "ref.watch",
+      "BlocBuilder / context.watch"
+     ],
+     [
+      "Mengubah state",
+      "state = ... di Notifier",
+      "emit(...) di Cubit"
+     ],
+     [
+      "Jumlah kode",
+      "Lebih sedikit",
+      "Lebih banyak, lebih terstruktur"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-4-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>http.get</code> mengirim permintaan lewat jaringan tanpa menghentikan tampilan, karena hasilnya berupa <code>Future</code>. Saat jawaban datang, <code>res.body</code> berisi teks JSON. <code>jsonDecode</code> mengubah teks itu menjadi <code>Map</code> atau <code>List</code> Dart, lalu <code>fromJson</code> mengubahnya menjadi objek dengan tipe yang jelas. <code>FutureBuilder</code> membangun ulang widget sesuai status Future: menunggu, berhasil, atau gagal.",
+   "### Praktik terbaik di industri",
+   "Jangan membuat Future di dalam <code>build</code>, karena setiap rebuild akan memanggil API lagi. Simpan Future di <code>initState</code> atau di state management. Pisahkan pemanggilan API ke class tersendiri (service/repository). Selalu tangani timeout dan error jaringan, dan tampilkan pesan yang ramah. Pakai dio bila butuh interceptor untuk token, retry, atau log.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa izin internet di Android rilis (<code>&lt;uses-permission android:name=\"android.permission.INTERNET\"/&gt;</code> di AndroidManifest). Mengakses <code>localhost</code> dari emulator Android; pakai <code>10.0.2.2</code>. Error tipe seperti <code>int is not a subtype of String</code> berarti bentuk JSON tidak sesuai model; cetak <code>res.body</code> untuk memeriksanya. Di web, error CORS berasal dari server, bukan Flutter.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Future tidak boleh dibuat di dalam build?\"</b> Jawab: build bisa dipanggil berkali-kali, jadi permintaan API ikut terulang dan FutureBuilder kembali ke status loading. Future harus dibuat sekali dan disimpan."
+  ],
+  "cara": [
+   {
+    "t": "Model dan service API",
+    "d": null,
+    "code": "class Produk {\n  final int id;\n  final String nama;\n  final int harga;\n  Produk({required this.id, required this.nama, required this.harga});\n\n  factory Produk.fromJson(Map<String, dynamic> j) => Produk(\n        id: j['id'] as int,\n        nama: j['nama'] as String,\n        harga: j['harga'] as int,\n      );\n}\n\nclass ProdukApi {\n  static const _base = 'https://api.contoh.id';\n\n  Future<List<Produk>> semua() async {\n    final res = await http\n        .get(Uri.parse('$_base/produk'))\n        .timeout(const Duration(seconds: 10));\n    if (res.statusCode != 200) {\n      throw Exception('Gagal memuat produk (${res.statusCode})');\n    }\n    final data = jsonDecode(res.body) as List;\n    return data.map((e) => Produk.fromJson(e as Map<String, dynamic>)).toList();\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "FutureBuilder dengan Future yang disimpan",
+    "d": null,
+    "code": "class HalamanProduk extends StatefulWidget {\n  const HalamanProduk({super.key});\n  @override\n  State<HalamanProduk> createState() => _HalamanProdukState();\n}\n\nclass _HalamanProdukState extends State<HalamanProduk> {\n  late Future<List<Produk>> _muat;\n\n  @override\n  void initState() {\n    super.initState();\n    _muat = ProdukApi().semua(); // dibuat sekali saja\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return FutureBuilder<List<Produk>>(\n      future: _muat,\n      builder: (context, snap) {\n        if (snap.connectionState != ConnectionState.done) {\n          return const Center(child: CircularProgressIndicator());\n        }\n        if (snap.hasError) {\n          return Center(child: Text('Terjadi kesalahan: ${snap.error}'));\n        }\n        final produk = snap.data!;\n        return ListView.builder(\n          itemCount: produk.length,\n          itemBuilder: (_, i) => ListTile(\n            title: Text(produk[i].nama),\n            trailing: Text('Rp${produk[i].harga}'),\n          ),\n        );\n      },\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "dio dengan interceptor token",
+    "d": null,
+    "code": "final dio = Dio(BaseOptions(\n  baseUrl: 'https://api.contoh.id',\n  connectTimeout: const Duration(seconds: 10),\n));\n\nvoid pasangToken(String token) {\n  dio.interceptors.add(InterceptorsWrapper(\n    onRequest: (opsi, lanjut) {\n      opsi.headers['Authorization'] = 'Bearer $token';\n      lanjut.next(opsi);\n    },\n  ));\n}\n\nFuture<Produk> detail(int id) async {\n  final res = await dio.get('/produk/$id'); // JSON langsung jadi Map\n  return Produk.fromJson(res.data as Map<String, dynamic>);\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "http dibanding dio",
+    "h": [
+     "Kebutuhan",
+     "http",
+     "dio"
+    ],
+    "r": [
+     [
+      "GET/POST sederhana",
+      "Cukup",
+      "Bisa"
+     ],
+     [
+      "Interceptor (token, log)",
+      "Tulis sendiri",
+      "Bawaan"
+     ],
+     [
+      "Timeout",
+      ".timeout() pada Future",
+      "Opsi connectTimeout"
+     ],
+     [
+      "Unggah file + progres",
+      "Repot",
+      "Bawaan (FormData)"
+     ],
+     [
+      "Ukuran package",
+      "Kecil",
+      "Lebih besar"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-4-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>SharedPreferences</code> menulis ke penyimpanan bawaan platform: <code>SharedPreferences</code> XML di Android dan <code>NSUserDefaults</code> di iOS. Semua nilai dimuat ke memori saat <code>getInstance()</code>, sehingga cocok untuk data kecil saja. <code>flutter_secure_storage</code> mengenkripsi data dengan Keystore (Android) dan Keychain (iOS).",
+   "Firebase adalah layanan backend siap pakai dari Google. <code>Firebase.initializeApp</code> membaca konfigurasi proyek yang dibuat oleh <code>flutterfire configure</code>. Firebase Auth mengurus login, dan Cloud Firestore menyimpan dokumen JSON yang bisa disinkronkan secara langsung (realtime) ke semua perangkat.",
+   "### Praktik terbaik di industri",
+   "Bungkus akses penyimpanan dalam satu class agar nama kunci tidak tersebar. Jangan simpan token atau kata sandi di SharedPreferences. Untuk Firestore, tulis Security Rules sejak awal, karena aturan bawaan mode uji membuka database untuk siapa saja. Jalankan <code>flutterfire configure</code> per lingkungan (dev, prod) agar data uji tidak bercampur dengan data asli.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memanggil Firebase sebelum <code>WidgetsFlutterBinding.ensureInitialized()</code> dan <code>await Firebase.initializeApp()</code>. Lupa menambahkan SHA-1 di Firebase Console sehingga login Google gagal di Android. Data SharedPreferences hilang saat uninstall, itu normal. Error <code>permission-denied</code> di Firestore berarti Security Rules menolak; periksa di tab Rules.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Di mana kamu menyimpan token login?\"</b> Jawab: di flutter_secure_storage yang terenkripsi oleh Keystore/Keychain, bukan SharedPreferences yang berupa teks biasa."
+  ],
+  "cara": [
+   {
+    "t": "Class pengaturan dengan SharedPreferences",
+    "d": null,
+    "code": "class Pengaturan {\n  static const _kunciTema = 'tema_gelap';\n  static const _kunciOnboarding = 'sudah_onboarding';\n\n  Future<void> simpanTema(bool gelap) async {\n    final prefs = await SharedPreferences.getInstance();\n    await prefs.setBool(_kunciTema, gelap);\n  }\n\n  Future<bool> temaGelap() async {\n    final prefs = await SharedPreferences.getInstance();\n    return prefs.getBool(_kunciTema) ?? false;\n  }\n\n  Future<bool> sudahOnboarding() async {\n    final prefs = await SharedPreferences.getInstance();\n    return prefs.getBool(_kunciOnboarding) ?? false;\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Menyimpan token dengan aman",
+    "d": null,
+    "code": "const _aman = FlutterSecureStorage();\n\nFuture<void> simpanToken(String token) =>\n    _aman.write(key: 'token', value: token);\n\nFuture<String?> bacaToken() => _aman.read(key: 'token');\n\nFuture<void> keluar() => _aman.delete(key: 'token');",
+    "lang": "dart"
+   },
+   {
+    "t": "Firebase Auth dan Firestore",
+    "d": null,
+    "code": "Future<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);\n  runApp(const MaterialApp(home: Scaffold()));\n}\n\nFuture<String?> daftar(String email, String sandi) async {\n  try {\n    final hasil = await FirebaseAuth.instance\n        .createUserWithEmailAndPassword(email: email, password: sandi);\n    return hasil.user?.uid;\n  } on FirebaseAuthException catch (e) {\n    if (e.code == 'email-already-in-use') return null;\n    rethrow;\n  }\n}\n\nFuture<void> simpanPesanan(String uid, int total) {\n  return FirebaseFirestore.instance.collection('pesanan').add({\n    'uid': uid,\n    'total': total,\n    'dibuat': FieldValue.serverTimestamp(),\n  });\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih tempat menyimpan data",
+    "h": [
+     "Data",
+     "Tempat",
+     "Alasan"
+    ],
+    "r": [
+     [
+      "Tema, bahasa, onboarding",
+      "shared_preferences",
+      "Kecil, kunci-nilai"
+     ],
+     [
+      "Token login",
+      "flutter_secure_storage",
+      "Terenkripsi"
+     ],
+     [
+      "Riwayat, catatan offline",
+      "sqflite / drift / Isar",
+      "Banyak dan terstruktur"
+     ],
+     [
+      "Data bersama antar pengguna",
+      "Firestore / API sendiri",
+      "Tersimpan di server"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-4-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>testWidgets</code> menjalankan widget di lingkungan uji tanpa perangkat. <code>tester.pumpWidget</code> merender widget, <code>tester.tap</code> mensimulasikan sentuhan, dan <code>tester.pump()</code> memproses satu frame agar perubahan dari <code>setState</code> terlihat. <code>find</code> mencari widget berdasarkan teks, ikon, tipe, atau key, lalu <code>expect</code> memeriksa hasilnya. Waktu di tes widget palsu, jadi animasi bisa dimajukan dengan <code>pump(Duration)</code>.",
+   "Saat rilis, <code>flutter build appbundle</code> menghasilkan file .aab yang ditandatangani dengan keystore milikmu. Google Play memakai file itu untuk membuat APK yang pas untuk setiap perangkat.",
+   "### Praktik terbaik di industri",
+   "Ikuti piramida tes: paling banyak unit test, cukup banyak widget test, dan sedikit integration test untuk alur utama (login, checkout). Beri <code>Key</code> pada widget penting agar mudah dicari di tes. Pakai mocktail untuk mengganti API sungguhan. Simpan keystore dan kata sandinya di tempat aman di luar repo; kehilangan keystore berarti tidak bisa memperbarui aplikasi lama (kecuali memakai Play App Signing).",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>await tester.pump()</code> setelah <code>tap</code> sehingga teks belum berubah. Widget yang butuh <code>MaterialApp</code> atau <code>Scaffold</code> diuji tanpa pembungkus, lalu muncul error \"No Material widget found\". <code>pumpAndSettle</code> macet karena ada animasi tanpa akhir seperti <code>CircularProgressIndicator</code>. Versi build sama dengan sebelumnya sehingga ditolak Play Console; naikkan angka setelah <code>+</code> di pubspec.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda pump dan pumpAndSettle?\"</b> Jawab: <code>pump</code> memproses satu frame, <code>pumpAndSettle</code> terus memproses frame sampai tidak ada animasi atau frame terjadwal lagi."
+  ],
+  "cara": [
+   {
+    "t": "Unit test untuk logika",
+    "d": null,
+    "code": "// test/keranjang_test.dart\nimport 'package:flutter_test/flutter_test.dart';\n\nint totalHarga(Map<String, int> isi, Map<String, int> harga) =>\n    isi.entries.fold(0, (s, e) => s + (harga[e.key] ?? 0) * e.value);\n\nvoid main() {\n  test('total dihitung dari jumlah kali harga', () {\n    final total = totalHarga({'kopi': 2, 'teh': 1}, {'kopi': 18000, 'teh': 12000});\n    expect(total, 48000);\n  });\n\n  test('produk tanpa harga dihitung nol', () {\n    expect(totalHarga({'roti': 3}, {}), 0);\n  });\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Widget test: isi form lalu tekan tombol",
+    "d": null,
+    "code": "void main() {\n  testWidgets('menampilkan error bila nomor HP terlalu pendek', (tester) async {\n    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FormDaftar())));\n\n    await tester.tap(find.text('Daftar'));\n    await tester.pump();\n    expect(find.text('Nomor HP minimal 10 digit'), findsOneWidget);\n\n    await tester.enterText(find.byType(TextFormField), '081234567890');\n    await tester.tap(find.text('Daftar'));\n    await tester.pump();\n    expect(find.text('Nomor HP minimal 10 digit'), findsNothing);\n  });\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Langkah rilis Android",
+    "d": null,
+    "code": "# 1. naikkan versi di pubspec.yaml -> version: 1.2.0+12\n# 2. buat keystore (sekali saja, simpan baik-baik)\nkeytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA \\\n  -keysize 2048 -validity 10000 -alias upload\n# 3. isi android/key.properties (jangan di-commit)\n# 4. build dan unggah ke Play Console\nflutter test\nflutter build appbundle --release --obfuscate --split-debug-info=build/symbols",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga jenis tes Flutter",
+    "h": [
+     "Jenis",
+     "Menguji",
+     "Kecepatan"
+    ],
+    "r": [
+     [
+      "Unit test",
+      "Fungsi dan class",
+      "Sangat cepat"
+     ],
+     [
+      "Widget test",
+      "Satu widget di memori",
+      "Cepat"
+     ],
+     [
+      "Integration test",
+      "Aplikasi utuh di perangkat",
+      "Lambat"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-5-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>ThemeData</code> disimpan di pohon widget lewat widget <code>Theme</code> yang dibuat oleh <code>MaterialApp</code>. Setiap widget Material (tombol, AppBar, kartu) membaca <code>Theme.of(context)</code> untuk mengambil warnanya. <code>ColorScheme.fromSeed</code> memakai algoritma warna Material You (HCT) untuk menghasilkan palet lengkap dengan kontras yang memenuhi standar aksesibilitas, baik untuk mode terang maupun gelap.",
+   "### Praktik terbaik di industri",
+   "Jangan menulis warna langsung seperti <code>Colors.brown</code> di banyak widget. Ambil dari <code>Theme.of(context).colorScheme</code> agar mode gelap otomatis benar. Atur gaya teks lewat <code>textTheme</code> dan komponen lewat <code>filledButtonTheme</code>, <code>cardTheme</code>, dan sejenisnya. Simpan pilihan mode tema pengguna di SharedPreferences.",
+   "### Kesalahan umum dan cara men-debug",
+   "Teks tidak terbaca di mode gelap karena warnanya ditulis tetap (misalnya hitam). Memanggil <code>Theme.of(context)</code> memakai context di atas <code>MaterialApp</code> sehingga yang terbaca tema bawaan. Warna yang dihasilkan <code>fromSeed</code> terlihat berbeda dari warna merek karena itu memang palet turunan; bila perlu, timpa <code>primary</code> secara manual.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana mendukung mode gelap di Flutter?\"</b> Jawab: isi <code>theme</code> dan <code>darkTheme</code> di MaterialApp dengan ColorScheme masing-masing, atur <code>themeMode</code>, dan pastikan widget mengambil warna dari <code>Theme.of(context)</code>, bukan warna tetap."
+  ],
+  "cara": [
+   {
+    "t": "Tema terang dan gelap dari satu warna benih",
+    "d": null,
+    "code": "class AplikasiKopi extends StatelessWidget {\n  const AplikasiKopi({super.key, required this.mode});\n  final ThemeMode mode;\n\n  @override\n  Widget build(BuildContext context) {\n    const benih = Color(0xFF8B4A2B);\n    return MaterialApp(\n      themeMode: mode,\n      theme: ThemeData(\n        colorScheme: ColorScheme.fromSeed(seedColor: benih),\n      ),\n      darkTheme: ThemeData(\n        colorScheme: ColorScheme.fromSeed(\n          seedColor: benih,\n          brightness: Brightness.dark,\n        ),\n      ),\n      home: const HalamanUtama(),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Mengambil warna dan teks dari tema",
+    "d": null,
+    "code": "class KartuHarga extends StatelessWidget {\n  const KartuHarga({super.key, required this.harga});\n  final int harga;\n\n  @override\n  Widget build(BuildContext context) {\n    final warna = Theme.of(context).colorScheme;\n    final teks = Theme.of(context).textTheme;\n    return Container(\n      padding: const EdgeInsets.all(16),\n      decoration: BoxDecoration(\n        color: warna.primaryContainer,\n        borderRadius: BorderRadius.circular(12),\n      ),\n      child: Text('Rp$harga',\n          style: teks.titleLarge?.copyWith(color: warna.onPrimaryContainer)),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Mengatur gaya komponen sekali untuk semua",
+    "d": null,
+    "code": "ThemeData temaKopi(ColorScheme warna) => ThemeData(\n      colorScheme: warna,\n      appBarTheme: const AppBarTheme(centerTitle: true),\n      cardTheme: const CardThemeData(margin: EdgeInsets.all(8)),\n      filledButtonTheme: FilledButtonThemeData(\n        style: FilledButton.styleFrom(\n          minimumSize: const Size.fromHeight(48),\n          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),\n        ),\n      ),\n    );",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Pasangan warna ColorScheme",
+    "h": [
+     "Latar",
+     "Teks di atasnya",
+     "Dipakai untuk"
+    ],
+    "r": [
+     [
+      "primary",
+      "onPrimary",
+      "Tombol utama"
+     ],
+     [
+      "primaryContainer",
+      "onPrimaryContainer",
+      "Kartu yang ditonjolkan"
+     ],
+     [
+      "surface",
+      "onSurface",
+      "Latar layar dan kartu biasa"
+     ],
+     [
+      "error",
+      "onError",
+      "Pesan dan tombol bahaya"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-5-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Widget <code>Animated...</code> menyimpan nilai lama. Saat build berikutnya memberi nilai baru, ia membuat <code>AnimationController</code> di dalam dirinya dan mengisi nilai antara (tween) di setiap frame selama <code>duration</code>. Animasi eksplisit memakai <code>AnimationController</code> sendiri sehingga bisa diulang, dibalik, atau dihentikan. Controller butuh <code>vsync</code> (dari <code>SingleTickerProviderStateMixin</code>) agar hanya berdetak saat layar terlihat.",
+   "<code>Hero</code> bekerja saat pindah rute: Flutter mencari Hero dengan <code>tag</code> yang sama di layar lama dan baru, lalu menerbangkan salinannya di lapisan atas.",
+   "### Praktik terbaik di industri",
+   "Mulai dari animasi implisit; pakai eksplisit hanya jika perlu kendali penuh. Durasi 150 sampai 300 ms terasa responsif untuk interaksi kecil. Pakai <code>Curves.easeOutCubic</code> atau kurva Material agar gerakan terasa alami. Hormati pengaturan aksesibilitas \"kurangi gerakan\" lewat <code>MediaQuery.disableAnimationsOf(context)</code> (dibahas di modul berikutnya).",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>dispose()</code> pada AnimationController sehingga muncul peringatan ticker bocor. Dua Hero dengan tag sama di satu layar memicu error. <code>AnimatedSwitcher</code> tidak beranimasi karena anak baru dianggap widget yang sama; beri <code>key: ValueKey(nilai)</code>. Pakai mode lambat animasi di DevTools untuk memeriksa gerakan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kapan memakai animasi implisit dan kapan eksplisit?\"</b> Jawab: implisit untuk transisi sekali antara dua nilai saat state berubah; eksplisit dengan AnimationController untuk animasi yang berulang, bisa dikendalikan, atau digabung beberapa."
+  ],
+  "cara": [
+   {
+    "t": "AnimatedContainer saat kartu dipilih",
+    "d": null,
+    "code": "class KartuPilih extends StatefulWidget {\n  const KartuPilih({super.key, required this.label});\n  final String label;\n  @override\n  State<KartuPilih> createState() => _KartuPilihState();\n}\n\nclass _KartuPilihState extends State<KartuPilih> {\n  bool dipilih = false;\n\n  @override\n  Widget build(BuildContext context) {\n    final warna = Theme.of(context).colorScheme;\n    return GestureDetector(\n      onTap: () => setState(() => dipilih = !dipilih),\n      child: AnimatedContainer(\n        duration: const Duration(milliseconds: 250),\n        curve: Curves.easeOutCubic,\n        padding: EdgeInsets.all(dipilih ? 20 : 12),\n        decoration: BoxDecoration(\n          color: dipilih ? warna.primaryContainer : warna.surface,\n          border: Border.all(color: dipilih ? warna.primary : warna.outline),\n          borderRadius: BorderRadius.circular(dipilih ? 20 : 12),\n        ),\n        child: Text(widget.label),\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "AnimatedSwitcher untuk angka yang berganti",
+    "d": null,
+    "code": "AnimatedSwitcher(\n  duration: const Duration(milliseconds: 200),\n  transitionBuilder: (anak, animasi) =>\n      ScaleTransition(scale: animasi, child: anak),\n  child: Text(\n    '$jumlah',\n    key: ValueKey(jumlah), // key berbeda -> dianggap widget baru\n    style: const TextStyle(fontSize: 32),\n  ),\n)",
+    "lang": "dart"
+   },
+   {
+    "t": "Animasi eksplisit yang berulang",
+    "d": null,
+    "code": "class Detak extends StatefulWidget {\n  const Detak({super.key});\n  @override\n  State<Detak> createState() => _DetakState();\n}\n\nclass _DetakState extends State<Detak> with SingleTickerProviderStateMixin {\n  late final AnimationController _c = AnimationController(\n    vsync: this,\n    duration: const Duration(milliseconds: 800),\n  )..repeat(reverse: true);\n\n  @override\n  void dispose() {\n    _c.dispose(); // wajib\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) => ScaleTransition(\n        scale: Tween(begin: 0.9, end: 1.1)\n            .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),\n        child: const Icon(Icons.favorite, size: 48),\n      );\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis animasi di Flutter",
+    "h": [
+     "Jenis",
+     "Contoh",
+     "Kendali"
+    ],
+    "r": [
+     [
+      "Implisit",
+      "AnimatedContainer, AnimatedOpacity",
+      "Otomatis saat nilai berubah"
+     ],
+     [
+      "Transisi",
+      "AnimatedSwitcher",
+      "Saat anak berganti"
+     ],
+     [
+      "Eksplisit",
+      "AnimationController + ScaleTransition",
+      "Penuh: ulang, balik, henti"
+     ],
+     [
+      "Antar layar",
+      "Hero",
+      "Otomatis saat navigasi"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-5-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>MediaQuery</code> menyimpan informasi layar: ukuran, kepadatan piksel, ukuran teks pilihan pengguna, dan area aman (notch). Memakai <code>MediaQuery.sizeOf(context)</code> lebih hemat daripada <code>MediaQuery.of(context).size</code>, karena widget hanya rebuild saat ukurannya berubah. <code>LayoutBuilder</code> memberi <code>constraints</code> dari induknya, yaitu ruang yang benar-benar tersedia untuk widget itu.",
+   "### Praktik terbaik di industri",
+   "Tentukan breakpoint di satu tempat (misalnya 600 dan 840 sesuai Material 3). Pakai <code>LayoutBuilder</code> untuk komponen yang dipakai ulang, dan <code>MediaQuery</code> untuk keputusan tingkat layar. Batasi lebar konten di layar lebar dengan <code>ConstrainedBox(maxWidth: ...)</code> agar baris teks tidak terlalu panjang. Uji di beberapa ukuran dengan emulator tablet atau jendela web yang diubah ukurannya.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai ukuran piksel tetap (misalnya lebar 400) sehingga terpotong di ponsel kecil dan kosong di tablet. Teks meluap (overflow kuning-hitam) saat pengguna memperbesar ukuran huruf; uji dengan ukuran teks besar. Lupa <code>SafeArea</code> sehingga konten tertutup notch atau garis navigasi.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda LayoutBuilder dan MediaQuery?\"</b> Jawab: MediaQuery memberi ukuran seluruh layar, sedangkan LayoutBuilder memberi ruang yang diberikan induk kepada widget itu, sehingga lebih tepat untuk komponen yang bisa diletakkan di mana saja."
+  ],
+  "cara": [
+   {
+    "t": "Breakpoint di satu tempat",
+    "d": null,
+    "code": "enum Ukuran { ponsel, tablet, lebar }\n\nUkuran ukuranDari(double lebar) {\n  if (lebar < 600) return Ukuran.ponsel;\n  if (lebar < 840) return Ukuran.tablet;\n  return Ukuran.lebar;\n}\n\nclass HalamanUtama extends StatelessWidget {\n  const HalamanUtama({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    final ukuran = ukuranDari(MediaQuery.sizeOf(context).width);\n    return Scaffold(\n      body: SafeArea(child: Text('Mode: ${ukuran.name}')),\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Grid yang jumlah kolomnya menyesuaikan",
+    "d": null,
+    "code": "class GridProduk extends StatelessWidget {\n  const GridProduk({super.key, required this.produk});\n  final List<String> produk;\n\n  @override\n  Widget build(BuildContext context) {\n    return LayoutBuilder(\n      builder: (context, batas) {\n        final kolom = (batas.maxWidth / 180).floor().clamp(2, 6);\n        return GridView.count(\n          crossAxisCount: kolom,\n          padding: const EdgeInsets.all(8),\n          children: [for (final p in produk) Card(child: Center(child: Text(p)))],\n        );\n      },\n    );\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "NavigationBar atau NavigationRail sesuai lebar",
+    "d": null,
+    "code": "Widget kerangka(BuildContext context, int indeks, ValueChanged<int> pilih, Widget isi) {\n  final lebar = MediaQuery.sizeOf(context).width;\n  if (lebar < 600) {\n    return Scaffold(\n      body: isi,\n      bottomNavigationBar: NavigationBar(\n        selectedIndex: indeks,\n        onDestinationSelected: pilih,\n        destinations: const [\n          NavigationDestination(icon: Icon(Icons.home), label: 'Beranda'),\n          NavigationDestination(icon: Icon(Icons.person), label: 'Profil'),\n        ],\n      ),\n    );\n  }\n  return Scaffold(\n    body: Row(children: [\n      NavigationRail(\n        selectedIndex: indeks,\n        onDestinationSelected: pilih,\n        labelType: NavigationRailLabelType.all,\n        destinations: const [\n          NavigationRailDestination(icon: Icon(Icons.home), label: Text('Beranda')),\n          NavigationRailDestination(icon: Icon(Icons.person), label: Text('Profil')),\n        ],\n      ),\n      Expanded(child: isi),\n    ]),\n  );\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Breakpoint Material 3",
+    "h": [
+     "Lebar",
+     "Kelas",
+     "Navigasi"
+    ],
+    "r": [
+     [
+      "< 600",
+      "Compact (ponsel)",
+      "NavigationBar di bawah"
+     ],
+     [
+      "600 sampai 839",
+      "Medium (tablet tegak)",
+      "NavigationRail"
+     ],
+     [
+      "840 ke atas",
+      "Expanded (tablet, desktop)",
+      "NavigationRail atau drawer tetap"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-6-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "<code>flutter pub add</code> menambahkan nama package ke <code>pubspec.yaml</code> lalu menjalankan <code>pub get</code>, yang mengunduh package dari pub.dev ke cache lokal dan mencatat versi persisnya di <code>pubspec.lock</code>. Tanda <code>^2.1.0</code> artinya boleh memakai versi 2.x terbaru, tetapi tidak 3.0 yang mungkin tidak cocok. Package yang ditambah dengan <code>--dev</code> hanya dipakai saat pengembangan (generator kode, lint, tes) dan tidak ikut ke aplikasi.",
+   "### Praktik terbaik di industri",
+   "Satu kebutuhan, satu package. Periksa di pub.dev: tanda Verified publisher, Pub Points, popularitas, tanggal rilis terakhir, dan platform yang didukung. Hindari package yang tidak diperbarui lebih dari setahun. Jalankan <code>flutter pub outdated</code> secara rutin, dan perbarui satu per satu sambil menjalankan tes.",
+   "### Kesalahan umum dan cara men-debug",
+   "Konflik versi (\"version solving failed\") karena dua package butuh versi dependensi yang berbeda; baca pesan errornya, lalu naikkan atau turunkan salah satu. Lupa <code>--dev</code> untuk build_runner. Menambah package native lalu hanya hot reload; plugin native butuh build ulang penuh.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu memilih package dari pub.dev?\"</b> Jawab: lihat penerbit, Pub Points, popularitas, aktivitas rilis dan issue di GitHub, dukungan platform, serta lisensi. Pilih yang terawat dan dipakai luas."
+  ],
+  "cara": [
+   {
+    "t": "Isi pubspec.yaml yang umum",
+    "d": null,
+    "code": "name: toko_kopi\nversion: 1.0.0+1\n\nenvironment:\n  sdk: ^3.5.0\n\ndependencies:\n  flutter:\n    sdk: flutter\n  go_router: ^14.0.0\n  flutter_riverpod: ^2.5.0\n  dio: ^5.4.0\n  intl: ^0.19.0\n\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n  flutter_lints: ^4.0.0\n  build_runner: ^2.4.0\n\nflutter:\n  assets:\n    - assets/gambar/",
+    "lang": "yaml"
+   },
+   {
+    "t": "Perintah mengelola package",
+    "d": null,
+    "code": "flutter pub add dio                  # tambah package\nflutter pub add --dev mocktail       # tambah untuk tes saja\nflutter pub remove dio               # hapus package\nflutter pub outdated                 # lihat versi yang lebih baru\nflutter pub upgrade --major-versions # naikkan ke versi besar baru\nflutter pub deps                     # pohon dependensi",
+    "lang": "bash"
+   },
+   {
+    "t": "Daftar periksa sebelum memasang package",
+    "d": null,
+    "code": "[ ] Verified publisher atau penulis dikenal\n[ ] Pub Points tinggi dan Likes banyak\n[ ] Rilis terakhir kurang dari setahun\n[ ] Mendukung Android, iOS, web sesuai target\n[ ] Lisensi cocok (MIT, BSD, Apache)\n[ ] Tidak bisa dibuat sendiri dengan mudah",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Package populer per kebutuhan",
+    "h": [
+     "Kebutuhan",
+     "Package"
+    ],
+    "r": [
+     [
+      "Navigasi",
+      "go_router"
+     ],
+     [
+      "State management",
+      "flutter_riverpod, flutter_bloc, provider"
+     ],
+     [
+      "HTTP",
+      "dio, http"
+     ],
+     [
+      "Model data",
+      "freezed, json_serializable"
+     ],
+     [
+      "Penyimpanan",
+      "shared_preferences, flutter_secure_storage, drift"
+     ],
+     [
+      "Gambar",
+      "cached_network_image"
+     ],
+     [
+      "Format angka dan tanggal",
+      "intl"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-6-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "freezed dan json_serializable adalah generator kode. <code>build_runner</code> membaca anotasi seperti <code>@freezed</code> dan <code>@JsonKey</code>, lalu menulis file <code>.freezed.dart</code> dan <code>.g.dart</code> yang berisi <code>copyWith</code>, <code>==</code>, <code>hashCode</code>, <code>toString</code>, <code>fromJson</code>, dan <code>toJson</code>. Baris <code>part</code> menyambungkan file hasil itu ke file aslimu, sehingga class <code>_$Produk</code> yang dibuat generator bisa dipakai. Hasilnya objek immutable: setiap perubahan membuat salinan baru lewat <code>copyWith</code>.",
+   "### Praktik terbaik di industri",
+   "Jalankan <code>dart run build_runner watch -d</code> selama mengembangkan agar file selalu terbarui. Putuskan bersama tim apakah file hasil generator di-commit; banyak tim meng-commit-nya agar CI lebih cepat. Pakai <code>@JsonKey(name: ...)</code> untuk menyesuaikan nama kolom API (snake_case) tanpa mengubah nama di Dart. Untuk status yang punya beberapa bentuk (loading, sukses, gagal), pakai union freezed dan <code>switch</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Error \"Target of URI hasn't been generated\" berarti build_runner belum dijalankan. Nama di baris <code>part</code> harus sama persis dengan nama file. Konflik file lama: jalankan dengan <code>-d</code> (<code>--delete-conflicting-outputs</code>). Pada freezed 3, class harus ditulis <code>abstract class</code> atau <code>sealed class</code>; ikuti versi di dokumentasi package yang kamu pakai.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa model data sebaiknya immutable?\"</b> Jawab: data tidak bisa berubah diam-diam dari tempat lain, perbandingan state menjadi mudah, dan state management bisa tahu kapan harus rebuild."
+  ],
+  "cara": [
+   {
+    "t": "Model produk dengan freezed",
+    "d": null,
+    "code": "import 'package:freezed_annotation/freezed_annotation.dart';\n\npart 'produk.freezed.dart';\npart 'produk.g.dart';\n\n@freezed\nabstract class Produk with _$Produk {\n  const factory Produk({\n    required int id,\n    required String nama,\n    required int harga,\n    @Default(0) int stok,\n    @JsonKey(name: 'gambar_url') String? gambar,\n  }) = _Produk;\n\n  factory Produk.fromJson(Map<String, dynamic> json) => _$ProdukFromJson(json);\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Memakai copyWith, ==, dan JSON",
+    "d": null,
+    "code": "void contoh() {\n  const a = Produk(id: 1, nama: 'Kopi Susu', harga: 18000);\n  final b = a.copyWith(stok: 5);      // salinan baru, a tidak berubah\n\n  print(a == const Produk(id: 1, nama: 'Kopi Susu', harga: 18000)); // true\n  print(b.toJson()); // {id: 1, nama: Kopi Susu, harga: 18000, stok: 5, gambar_url: null}\n\n  final c = Produk.fromJson({'id': 2, 'nama': 'Teh', 'harga': 12000});\n  print(c.stok); // 0, dari @Default\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Union untuk status muat data",
+    "d": null,
+    "code": "@freezed\nsealed class StatusMuat with _$StatusMuat {\n  const factory StatusMuat.memuat() = Memuat;\n  const factory StatusMuat.berhasil(List<Produk> data) = Berhasil;\n  const factory StatusMuat.gagal(String pesan) = Gagal;\n}\n\nWidget tampilkan(StatusMuat s) => switch (s) {\n      Memuat() => const CircularProgressIndicator(),\n      Berhasil(:final data) => Text('${data.length} produk'),\n      Gagal(:final pesan) => Text('Gagal: $pesan'),\n    };",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Perintah build_runner",
+    "h": [
+     "Perintah",
+     "Kegunaan"
+    ],
+    "r": [
+     [
+      "dart run build_runner build -d",
+      "Buat sekali, hapus file konflik"
+     ],
+     [
+      "dart run build_runner watch -d",
+      "Terus memantau dan membuat ulang"
+     ],
+     [
+      "dart run build_runner clean",
+      "Bersihkan cache generator"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-6-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "sqflite dan drift menyimpan data di file SQLite di folder aplikasi. Query berjalan lewat plugin native (atau FFI pada drift), sehingga tidak memblokir tampilan selama kamu memakai <code>await</code>. drift menghasilkan kode dari definisi tabel Dart dan memeriksa query saat kompilasi. Hive dan Isar menyimpan objek dalam format biner sendiri dan membaca langsung dari file yang dipetakan ke memori, jadi sangat cepat.",
+   "### Praktik terbaik di industri",
+   "Pola <i>offline-first</i>: tampilkan data dari database lokal lebih dulu, lalu perbarui dari API di belakang dan simpan hasilnya. Tulis migrasi setiap kali struktur tabel berubah dan naikkan <code>schemaVersion</code>. Bungkus database dalam repository agar layar tidak tahu database apa yang dipakai. Untuk data yang sangat besar, buat index pada kolom yang sering dicari.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengubah tabel tanpa migrasi sehingga aplikasi pengguna lama crash setelah update. Membuka database berkali-kali; cukup satu instance untuk seluruh aplikasi. Lupa <code>await</code> saat menulis sehingga data belum tersimpan saat layar ditutup. Untuk memeriksa isi database, unduh file <code>.db</code> lewat Device Explorer Android Studio lalu buka dengan DB Browser for SQLite.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa itu offline-first?\"</b> Jawab: aplikasi membaca dan menulis ke database lokal sebagai sumber utama, lalu menyinkronkan dengan server saat ada koneksi, sehingga tetap bisa dipakai tanpa internet."
+  ],
+  "cara": [
+   {
+    "t": "sqflite: SQL biasa",
+    "d": null,
+    "code": "Future<Database> bukaDb() async {\n  final folder = await getDatabasesPath();\n  return openDatabase(\n    '$folder/catatan.db',\n    version: 1,\n    onCreate: (db, versi) => db.execute(\n      'CREATE TABLE catatan (id INTEGER PRIMARY KEY AUTOINCREMENT, '\n      'judul TEXT NOT NULL, isi TEXT)',\n    ),\n  );\n}\n\nFuture<void> tambahCatatan(Database db, String judul, String isi) =>\n    db.insert('catatan', {'judul': judul, 'isi': isi});\n\nFuture<List<Map<String, Object?>>> semuaCatatan(Database db) =>\n    db.query('catatan', orderBy: 'id DESC');",
+    "lang": "dart"
+   },
+   {
+    "t": "drift: tabel dan query bertipe",
+    "d": null,
+    "code": "class Catatan extends Table {\n  IntColumn get id => integer().autoIncrement()();\n  TextColumn get judul => text().withLength(min: 1, max: 80)();\n  TextColumn get isi => text().nullable()();\n  DateTimeColumn get dibuat => dateTime().withDefault(currentDateAndTime)();\n}\n\n@DriftDatabase(tables: [Catatan])\nclass AppDb extends _$AppDb {\n  AppDb(super.e);\n\n  @override\n  int get schemaVersion => 1;\n\n  Future<int> tambah(String judul) =>\n      into(catatan).insert(CatatanCompanion.insert(judul: judul));\n\n  Stream<List<CatatanData>> pantauSemua() =>\n      (select(catatan)..orderBy([(t) => OrderingTerm.desc(t.dibuat)])).watch();\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Hive: simpan objek kunci-nilai",
+    "d": null,
+    "code": "Future<void> contohHive() async {\n  await Hive.initFlutter();\n  final kotak = await Hive.openBox<String>('favorit');\n\n  await kotak.put('p1', 'Kopi Susu');\n  await kotak.put('p2', 'Teh Tarik');\n  print(kotak.get('p1'));     // Kopi Susu\n  print(kotak.values.length); // 2\n  await kotak.delete('p2');\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Memilih database lokal",
+    "h": [
+     "Database",
+     "Jenis",
+     "Cocok untuk"
+    ],
+    "r": [
+     [
+      "sqflite",
+      "SQLite, query SQL tulisan sendiri",
+      "Tim yang sudah paham SQL"
+     ],
+     [
+      "drift",
+      "SQLite bertipe, diperiksa saat kompilasi",
+      "Data relasional, aplikasi besar"
+     ],
+     [
+      "Hive",
+      "NoSQL kunci-nilai",
+      "Data sederhana, cepat dipasang"
+     ],
+     [
+      "Isar",
+      "NoSQL dengan query dan index",
+      "Objek banyak, pencarian cepat"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-6-4": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Plugin seperti image_picker terdiri dari kode Dart dan kode native (Kotlin dan Swift). Kode Dart memanggil kode native lewat platform channel, lalu kode native membuka kamera, galeri, atau GPS milik sistem dan mengirim hasilnya kembali. Sistem operasi menolak akses ke fitur sensitif sampai pengguna memberi izin, dan izin itu harus dideklarasikan lebih dulu di AndroidManifest dan Info.plist.",
+   "### Praktik terbaik di industri",
+   "Minta izin tepat saat dibutuhkan, bukan semuanya saat aplikasi dibuka, dan jelaskan alasannya lebih dulu di layar sendiri. Tangani tiga keadaan: diizinkan, ditolak, dan ditolak permanen (arahkan ke pengaturan dengan <code>openAppSettings()</code>). Kompres foto sebelum diunggah (<code>maxWidth</code>, <code>imageQuality</code>). Tulis alasan izin yang jelas di Info.plist; Apple menolak aplikasi dengan alasan yang samar.",
+   "### Kesalahan umum dan cara men-debug",
+   "Aplikasi iOS langsung crash saat membuka kamera karena <code>NSCameraUsageDescription</code> belum ada di Info.plist. Lokasi selalu null di emulator karena belum diberi lokasi palsu; atur di menu emulator. <code>launchUrl</code> gagal membuka WhatsApp di Android 11+ karena butuh deklarasi <code>&lt;queries&gt;</code> di AndroidManifest.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana menangani izin yang ditolak permanen?\"</b> Jawab: tampilkan penjelasan mengapa fitur butuh izin, lalu tawarkan tombol yang membuka pengaturan aplikasi lewat openAppSettings, karena dialog izin tidak akan muncul lagi."
+  ],
+  "cara": [
+   {
+    "t": "Mengambil foto dan memeriksa izin",
+    "d": null,
+    "code": "Future<String?> ambilFoto() async {\n  final status = await Permission.camera.request();\n  if (status.isPermanentlyDenied) {\n    await openAppSettings(); // arahkan pengguna ke pengaturan\n    return null;\n  }\n  if (!status.isGranted) return null;\n\n  final foto = await ImagePicker().pickImage(\n    source: ImageSource.camera,\n    maxWidth: 1080,\n    imageQuality: 80,\n  );\n  return foto?.path; // null bila pengguna membatalkan\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Membaca lokasi GPS",
+    "d": null,
+    "code": "Future<Position?> lokasiSaya() async {\n  if (!await Geolocator.isLocationServiceEnabled()) return null;\n\n  var izin = await Geolocator.checkPermission();\n  if (izin == LocationPermission.denied) {\n    izin = await Geolocator.requestPermission();\n  }\n  if (izin == LocationPermission.denied ||\n      izin == LocationPermission.deniedForever) {\n    return null;\n  }\n  return Geolocator.getCurrentPosition();\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Membuka WhatsApp dan berbagi",
+    "d": null,
+    "code": "Future<void> chatPenjual(String nomor, String pesan) async {\n  final url = Uri.parse(\n      'https://wa.me/$nomor?text=${Uri.encodeComponent(pesan)}');\n  if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {\n    throw Exception('Tidak bisa membuka WhatsApp');\n  }\n}\n\nFuture<void> bagikanProduk(String nama, String tautan) =>\n    Share.share('Cek $nama di Tokoku: $tautan');",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Deklarasi izin yang sering dibutuhkan",
+    "h": [
+     "Fitur",
+     "Android (AndroidManifest)",
+     "iOS (Info.plist)"
+    ],
+    "r": [
+     [
+      "Kamera",
+      "android.permission.CAMERA",
+      "NSCameraUsageDescription"
+     ],
+     [
+      "Galeri",
+      "READ_MEDIA_IMAGES (Android 13+)",
+      "NSPhotoLibraryUsageDescription"
+     ],
+     [
+      "Lokasi",
+      "ACCESS_FINE_LOCATION",
+      "NSLocationWhenInUseUsageDescription"
+     ],
+     [
+      "Notifikasi",
+      "POST_NOTIFICATIONS (Android 13+)",
+      "Diminta lewat kode"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-7-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dependency injection berarti sebuah class menerima objek yang dibutuhkannya dari luar, lewat constructor, bukan membuatnya sendiri. Repository menerima <code>ProdukApi</code>, ViewModel menerima repository. Di Riverpod, setiap lapisan menjadi provider yang membaca provider lain dengan <code>ref.watch</code>, dan <code>overrides</code> di <code>ProviderScope</code> bisa mengganti provider mana pun dengan versi palsu, misalnya saat pengujian atau mode demo.",
+   "### Praktik terbaik di industri",
+   "Ikuti panduan arsitektur resmi Flutter: UI layer (View + ViewModel) dan data layer (Repository + Service). Repository adalah satu-satunya sumber kebenaran untuk satu jenis data dan memutuskan kapan memakai cache atau API. Kelompokkan folder per fitur bila aplikasi besar. Buat abstract class untuk repository agar mudah diganti implementasi palsu.",
+   "### Kesalahan umum dan cara men-debug",
+   "Widget memanggil dio langsung sehingga logika tersebar dan sulit diuji. Repository yang terlalu gemuk berisi logika tampilan. Membuat instance service baru di setiap layar sehingga cache tidak berguna. Ketergantungan melingkar antar provider memicu error; periksa arah ketergantungan yang harus selalu UI → data.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa manfaat repository pattern?\"</b> Jawab: memisahkan asal data dari tampilan, menjadi satu tempat untuk cache dan aturan sinkronisasi, dan mudah diganti dengan versi palsu saat pengujian."
+  ],
+  "cara": [
+   {
+    "t": "Lapisan data: service dan repository",
+    "d": null,
+    "code": "abstract class ProdukRepository {\n  Future<List<Produk>> semua();\n}\n\nclass ProdukRepositoryApi implements ProdukRepository {\n  ProdukRepositoryApi(this._api);\n  final ProdukApi _api;\n  List<Produk>? _cache;\n\n  @override\n  Future<List<Produk>> semua() async {\n    return _cache ??= await _api.semua(); // ambil dari API sekali, lalu cache\n  }\n}\n\nclass ProdukRepositoryPalsu implements ProdukRepository {\n  @override\n  Future<List<Produk>> semua() async =>\n      [Produk(id: 1, nama: 'Kopi Contoh', harga: 10000)];\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Menyambungkan lapisan dengan Riverpod",
+    "d": null,
+    "code": "final produkApiProvider = Provider((ref) => ProdukApi());\n\nfinal produkRepoProvider = Provider<ProdukRepository>(\n  (ref) => ProdukRepositoryApi(ref.watch(produkApiProvider)),\n);\n\nclass DaftarProdukViewModel extends AsyncNotifier<List<Produk>> {\n  @override\n  Future<List<Produk>> build() => ref.watch(produkRepoProvider).semua();\n\n  Future<void> muatUlang() async {\n    state = const AsyncLoading();\n    state = await AsyncValue.guard(() => ref.read(produkRepoProvider).semua());\n  }\n}\n\nfinal daftarProdukProvider =\n    AsyncNotifierProvider<DaftarProdukViewModel, List<Produk>>(\n        DaftarProdukViewModel.new);",
+    "lang": "dart"
+   },
+   {
+    "t": "Mengganti repository untuk mode demo atau tes",
+    "d": null,
+    "code": "void main() {\n  const modeDemo = true;\n  runApp(ProviderScope(\n    overrides: [\n      if (modeDemo)\n        produkRepoProvider.overrideWithValue(ProdukRepositoryPalsu()),\n    ],\n    child: const MaterialApp(home: Scaffold()),\n  ));\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tugas tiap lapisan",
+    "h": [
+     "Lapisan",
+     "Isi",
+     "Boleh memanggil"
+    ],
+    "r": [
+     [
+      "View (widget)",
+      "Tampilan dan input",
+      "ViewModel"
+     ],
+     [
+      "ViewModel / Notifier",
+      "State layar, logika tampilan",
+      "Repository"
+     ],
+     [
+      "Repository",
+      "Sumber kebenaran, cache",
+      "Service, database lokal"
+     ],
+     [
+      "Service",
+      "HTTP, plugin, database",
+      "Package luar"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-7-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Aplikasi Todo ini memakai alur satu arah. Widget membaca daftar tugas dari <code>tugasProvider</code>. Saat pengguna menambah atau mencentang tugas, widget memanggil method Notifier. Notifier membuat list baru, menyimpan ke shared_preferences dalam bentuk JSON, lalu mengganti <code>state</code>. Riverpod melihat state baru dan membangun ulang widget yang membacanya. Filter dibuat sebagai provider turunan yang menghitung ulang otomatis saat daftar atau pilihan filter berubah.",
+   "### Praktik terbaik di industri",
+   "Mulai dari model dan logika, lalu tampilan. Beri setiap tugas id unik agar <code>Dismissible</code> dan <code>ListView</code> memakai key yang stabil. Simpan data setiap kali berubah, bukan hanya saat aplikasi ditutup, karena sistem bisa mematikan aplikasi kapan saja. Pisahkan file: <code>models/</code>, <code>providers/</code>, <code>ui/</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Memakai indeks list sebagai key <code>Dismissible</code> sehingga item yang salah terhapus. Mengubah list di tempat (<code>state.add</code>) sehingga layar tidak berubah. Data hilang setelah restart karena lupa memuat dari penyimpanan di <code>build()</code>. Bila JSON lama tidak cocok dengan model baru, tangkap error saat membaca dan mulai dengan list kosong.",
+   "### Catatan mentor",
+   "Untuk portofolio, tambahkan fitur kecil yang menunjukkan kedewasaan: tes unit untuk Notifier, mode gelap, dan README dengan tangkapan layar. Pertanyaan wawancara: <b>\"Kenapa memakai provider turunan untuk filter?\"</b> Jawab: hasilnya dihitung ulang otomatis dari sumber data, sehingga tidak ada dua salinan list yang bisa tidak sinkron."
+  ],
+  "cara": [
+   {
+    "t": "Model dan Notifier dengan penyimpanan",
+    "d": null,
+    "code": "class Tugas {\n  final String id, judul;\n  final bool selesai;\n  const Tugas(this.id, this.judul, {this.selesai = false});\n\n  Tugas toggle() => Tugas(id, judul, selesai: !selesai);\n  Map<String, Object> toJson() => {'id': id, 'judul': judul, 'selesai': selesai};\n  factory Tugas.fromJson(Map<String, dynamic> j) =>\n      Tugas(j['id'] as String, j['judul'] as String, selesai: j['selesai'] as bool);\n}\n\nclass TugasNotifier extends AsyncNotifier<List<Tugas>> {\n  static const _kunci = 'daftar_tugas';\n\n  @override\n  Future<List<Tugas>> build() async {\n    final prefs = await SharedPreferences.getInstance();\n    final teks = prefs.getString(_kunci);\n    if (teks == null) return [];\n    try {\n      return (jsonDecode(teks) as List)\n          .map((e) => Tugas.fromJson(e as Map<String, dynamic>))\n          .toList();\n    } catch (_) {\n      return []; // data lama rusak: mulai dari kosong\n    }\n  }\n\n  Future<void> _simpan(List<Tugas> baru) async {\n    state = AsyncData(baru);\n    final prefs = await SharedPreferences.getInstance();\n    await prefs.setString(_kunci, jsonEncode(baru.map((t) => t.toJson()).toList()));\n  }\n\n  List<Tugas> get _isi => state.value ?? [];\n\n  Future<void> tambah(String judul) => _simpan(\n      [..._isi, Tugas(DateTime.now().microsecondsSinceEpoch.toString(), judul)]);\n  Future<void> toggle(String id) =>\n      _simpan([for (final t in _isi) t.id == id ? t.toggle() : t]);\n  Future<void> hapus(String id) =>\n      _simpan(_isi.where((t) => t.id != id).toList());\n}\n\nfinal tugasProvider =\n    AsyncNotifierProvider<TugasNotifier, List<Tugas>>(TugasNotifier.new);",
+    "lang": "dart"
+   },
+   {
+    "t": "Filter sebagai provider turunan",
+    "d": null,
+    "code": "enum Filter { semua, aktif, selesai }\n\nfinal filterProvider = StateProvider((ref) => Filter.semua);\n\nfinal tugasTerfilterProvider = Provider<List<Tugas>>((ref) {\n  final semua = ref.watch(tugasProvider).value ?? [];\n  return switch (ref.watch(filterProvider)) {\n    Filter.semua => semua,\n    Filter.aktif => semua.where((t) => !t.selesai).toList(),\n    Filter.selesai => semua.where((t) => t.selesai).toList(),\n  };\n});",
+    "lang": "dart"
+   },
+   {
+    "t": "Layar daftar dengan geser untuk hapus",
+    "d": null,
+    "code": "class HalamanTugas extends ConsumerWidget {\n  const HalamanTugas({super.key});\n\n  @override\n  Widget build(BuildContext context, WidgetRef ref) {\n    final daftar = ref.watch(tugasTerfilterProvider);\n    final aksi = ref.read(tugasProvider.notifier);\n    return Scaffold(\n      appBar: AppBar(title: const Text('Tugasku')),\n      body: ListView.builder(\n        itemCount: daftar.length,\n        itemBuilder: (_, i) {\n          final t = daftar[i];\n          return Dismissible(\n            key: ValueKey(t.id), // id stabil, bukan indeks\n            onDismissed: (_) => aksi.hapus(t.id),\n            background: Container(color: Theme.of(context).colorScheme.error),\n            child: CheckboxListTile(\n              value: t.selesai,\n              title: Text(t.judul),\n              onChanged: (_) => aksi.toggle(t.id),\n            ),\n          );\n        },\n      ),\n      bottomNavigationBar: SegmentedButton<Filter>(\n        segments: const [\n          ButtonSegment(value: Filter.semua, label: Text('Semua')),\n          ButtonSegment(value: Filter.aktif, label: Text('Aktif')),\n          ButtonSegment(value: Filter.selesai, label: Text('Selesai')),\n        ],\n        selected: {ref.watch(filterProvider)},\n        onSelectionChanged: (s) =>\n            ref.read(filterProvider.notifier).state = s.first,\n      ),\n    );\n  }\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Fitur dan materi yang dipakai",
+    "h": [
+     "Fitur",
+     "Materi"
+    ],
+    "r": [
+     [
+      "Model Tugas dan JSON",
+      "Mengambil data API (fromJson, jsonEncode)"
+     ],
+     [
+      "State dan filter",
+      "Riverpod"
+     ],
+     [
+      "Data tetap tersimpan",
+      "Penyimpanan lokal (shared_preferences)"
+     ],
+     [
+      "Daftar dan geser hapus",
+      "ListView, Dismissible dengan key"
+     ],
+     [
+      "Warna latar hapus",
+      "Tema Material 3"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap kali <code>build</code> dipanggil, Flutter membandingkan widget baru dengan widget lama di posisi yang sama. Jika tipe dan key-nya sama, Element lama dipakai ulang dan hanya diperbarui. Jika berbeda, Element lama dibuang beserta State-nya dan dibuat yang baru. Inilah alasan Key penting di daftar yang bisa diurutkan atau dihapus: tanpa key, State ikut posisi, bukan ikut datanya.",
+   "RenderObject melalui tiga tahap setiap frame: layout (induk memberi batas ukuran, anak memilih ukuran, induk menentukan posisi), paint, dan composite. Aturannya: <i>constraints go down, sizes go up, parent sets position</i>.",
+   "### Praktik terbaik di industri",
+   "Pakai <code>ValueKey(id)</code> untuk item daftar yang bisa berubah urutan, <code>ObjectKey</code> bila tidak ada id, dan <code>GlobalKey</code> hanya jika benar-benar perlu mengakses State dari luar (misalnya <code>FormState</code>), karena GlobalKey lebih mahal. Pecah widget besar menjadi class kecil dengan konstruktor <code>const</code>, bukan method yang mengembalikan widget, agar Flutter bisa melewati rebuild.",
+   "### Kesalahan umum dan cara men-debug",
+   "Centang di daftar berpindah ke item lain setelah menghapus karena tidak ada key. Error \"RenderFlex overflowed\" berarti anak meminta ukuran lebih besar dari batas; bungkus dengan <code>Expanded</code> atau buat bisa digulir. \"Vertical viewport was given unbounded height\" muncul saat ListView di dalam Column tanpa <code>Expanded</code>. Pakai Widget Inspector untuk melihat batas setiap widget.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Kenapa Key dibutuhkan?\"</b> Jawab: Key membantu Flutter mencocokkan widget lama dan baru saat posisinya berubah, sehingga State tetap menempel pada data yang benar."
+  ],
+  "cara": [
+   {
+    "t": "Daftar dengan State per item: perlu Key",
+    "d": null,
+    "code": "class ItemTugas extends StatefulWidget {\n  const ItemTugas({super.key, required this.judul});\n  final String judul;\n  @override\n  State<ItemTugas> createState() => _ItemTugasState();\n}\n\nclass _ItemTugasState extends State<ItemTugas> {\n  bool selesai = false; // State ini harus ikut datanya\n\n  @override\n  Widget build(BuildContext context) => CheckboxListTile(\n        value: selesai,\n        title: Text(widget.judul),\n        onChanged: (v) => setState(() => selesai = v ?? false),\n      );\n}\n\n// di layar induk:\nWidget daftar(List<({int id, String judul})> tugas) => ListView(\n      children: [\n        for (final t in tugas) ItemTugas(key: ValueKey(t.id), judul: t.judul),\n      ],\n    );",
+    "lang": "dart"
+   },
+   {
+    "t": "Constraints turun, ukuran naik",
+    "d": null,
+    "code": "Widget contohBatas() {\n  return Column(\n    children: [\n      const Text('Judul'),\n      // ListView butuh tinggi terbatas: Expanded memberi sisa ruang Column\n      Expanded(\n        child: ListView(children: const [Text('a'), Text('b')]),\n      ),\n      Row(\n        children: [\n          const Icon(Icons.info),\n          // tanpa Expanded, teks panjang akan overflow ke kanan\n          Expanded(child: Text('Teks panjang sekali ' * 5)),\n        ],\n      ),\n    ],\n  );\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Widget class kecil dibanding method",
+    "d": null,
+    "code": "// kurang baik: method, selalu ikut rebuild bersama induk\nWidget _judul() => const Text('Promo Hari Ini');\n\n// lebih baik: class const, bisa dilewati saat induk rebuild\nclass JudulPromo extends StatelessWidget {\n  const JudulPromo({super.key});\n  @override\n  Widget build(BuildContext context) => const Text('Promo Hari Ini');\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga pohon Flutter",
+    "h": [
+     "Pohon",
+     "Sifat",
+     "Tugas"
+    ],
+    "r": [
+     [
+      "Widget",
+      "Ringan, immutable, dibuat ulang",
+      "Deskripsi tampilan"
+     ],
+     [
+      "Element",
+      "Bertahan, menyimpan State",
+      "Menghubungkan widget dan render"
+     ],
+     [
+      "RenderObject",
+      "Berat, dipakai ulang",
+      "Layout, paint, hit test"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-8-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Dart menjalankan kode di satu thread dengan <i>event loop</i>. Saat menemui <code>await</code>, fungsi berhenti sejenak dan thread bebas mengerjakan hal lain, misalnya menggambar frame. Tetapi perhitungan berat yang tidak menunggu apa pun (mengurai JSON besar, memproses gambar) tetap memblokir thread itu sehingga tampilan patah-patah. Isolate adalah thread terpisah dengan memori sendiri; data dikirim lewat pesan. <code>Isolate.run</code> dan <code>compute</code> membuat isolate, menjalankan fungsi, lalu mengembalikan hasilnya.",
+   "### Praktik terbaik di industri",
+   "Satu frame pada 60 fps hanya 16 ms. Pindahkan pekerjaan yang lebih lama dari itu ke isolate. Pakai <code>StreamBuilder</code> untuk data yang terus berubah seperti chat atau Firestore, dan simpan Stream di state, bukan dibuat di <code>build</code>. Selalu batalkan <code>StreamSubscription</code> di <code>dispose</code> agar tidak bocor memori.",
+   "### Kesalahan umum dan cara men-debug",
+   "Lupa <code>cancel()</code> pada langganan Stream sehingga <code>setState</code> dipanggil setelah widget hilang (error \"setState called after dispose\"). Mengirim objek yang tidak bisa disalin (misalnya objek yang memegang socket) ke isolate. Menganggap <code>async</code> otomatis membuat kode berjalan di thread lain; tidak, ia tetap di thread yang sama.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apakah async di Dart berarti multithread?\"</b> Jawab: tidak. Async berjalan di satu thread dengan event loop. Untuk paralel sungguhan dipakai isolate yang punya memori terpisah."
+  ],
+  "cara": [
+   {
+    "t": "Future, Stream, dan await for",
+    "d": null,
+    "code": "import 'dart:async';\n\nFuture<String> ambilNama() async {\n  await Future.delayed(const Duration(milliseconds: 100));\n  return 'Rina';\n}\n\nStream<int> hitungMundur(int dari) async* {\n  for (var i = dari; i > 0; i--) {\n    await Future.delayed(const Duration(milliseconds: 50));\n    yield i;\n  }\n}\n\nFuture<void> main() async {\n  print('Halo, ${await ambilNama()}');\n  await for (final n in hitungMundur(3)) {\n    print(n); // 3, 2, 1\n  }\n  print('Mulai!');\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Pekerjaan berat di isolate",
+    "d": null,
+    "code": "import 'dart:isolate';\n\nint jumlahPrima(int batas) {\n  var n = 0;\n  for (var i = 2; i <= batas; i++) {\n    var prima = true;\n    for (var j = 2; j * j <= i; j++) {\n      if (i % j == 0) {\n        prima = false;\n        break;\n      }\n    }\n    if (prima) n++;\n  }\n  return n;\n}\n\nFuture<void> main() async {\n  // berjalan di thread lain, tampilan tetap mulus\n  final hasil = await Isolate.run(() => jumlahPrima(200000));\n  print('Ada $hasil bilangan prima'); // Ada 17984 bilangan prima\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "StreamBuilder untuk jam yang berdetak",
+    "d": null,
+    "code": "class Jam extends StatefulWidget {\n  const Jam({super.key});\n  @override\n  State<Jam> createState() => _JamState();\n}\n\nclass _JamState extends State<Jam> {\n  // Stream dibuat sekali, bukan di build\n  final Stream<DateTime> _detik =\n      Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now());\n\n  @override\n  Widget build(BuildContext context) {\n    return StreamBuilder<DateTime>(\n      stream: _detik,\n      builder: (context, snap) {\n        if (!snap.hasData) return const Text('--:--:--');\n        final t = snap.data!;\n        String dua(int n) => n.toString().padLeft(2, '0');\n        return Text('${dua(t.hour)}:${dua(t.minute)}:${dua(t.second)}');\n      },\n    );\n  }\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Future, Stream, dan isolate",
+    "h": [
+     "Konsep",
+     "Arti",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "Future",
+      "Satu nilai nanti",
+      "Respons HTTP"
+     ],
+     [
+      "Stream",
+      "Banyak nilai berturut-turut",
+      "Pesan chat, lokasi GPS"
+     ],
+     [
+      "Isolate",
+      "Thread terpisah, memori sendiri",
+      "Mengurai JSON 5 MB"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-8-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "MethodChannel mengirim pesan berisi nama method dan argumen dari Dart ke native. Pesan disandikan dengan <code>StandardMessageCodec</code> menjadi byte, dikirim ke sisi native lewat engine, lalu handler Kotlin atau Swift menjalankan kode dan mengirim jawaban. Semua panggilan bersifat asinkron, jadi di Dart hasilnya berupa Future. EventChannel bekerja ke arah sebaliknya: native mengirim aliran event, dan Dart menerimanya sebagai Stream.",
+   "### Praktik terbaik di industri",
+   "Cari plugin di pub.dev lebih dulu sebelum menulis channel sendiri. Untuk kebutuhan yang besar, pakai package Pigeon yang membuat kode channel bertipe aman untuk Dart, Kotlin, dan Swift dari satu definisi. Beri nama channel unik dengan awalan domain (<code>id.tokoku/baterai</code>). Tangani <code>PlatformException</code> dan <code>MissingPluginException</code> di Dart.",
+   "### Kesalahan umum dan cara men-debug",
+   "<code>MissingPluginException</code> muncul karena kode native baru belum dibangun; hentikan aplikasi lalu <code>flutter run</code> ulang, hot reload tidak cukup. Nama channel atau method berbeda satu huruf antara Dart dan native. Menjalankan kerja berat di thread utama native sehingga UI ikut macet.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana Flutter memanggil API native?\"</b> Jawab: lewat platform channel. Dart mengirim pesan melalui MethodChannel, kode Kotlin atau Swift menanganinya, lalu hasil dikembalikan sebagai Future."
+  ],
+  "cara": [
+   {
+    "t": "Sisi Dart: MethodChannel",
+    "d": null,
+    "code": "import 'package:flutter/services.dart';\n\nclass Baterai {\n  static const _ch = MethodChannel('id.tokoku/baterai');\n\n  static Future<int> level() async {\n    try {\n      final n = await _ch.invokeMethod<int>('levelBaterai');\n      return n ?? -1;\n    } on PlatformException catch (e) {\n      print('Gagal membaca baterai: ${e.message}');\n      return -1;\n    }\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Sisi Android: Kotlin",
+    "d": null,
+    "code": "class MainActivity : FlutterActivity() {\n    override fun configureFlutterEngine(engine: FlutterEngine) {\n        super.configureFlutterEngine(engine)\n        MethodChannel(engine.dartExecutor.binaryMessenger, \"id.tokoku/baterai\")\n            .setMethodCallHandler { call, result ->\n                if (call.method == \"levelBaterai\") {\n                    val bm = getSystemService(BATTERY_SERVICE) as BatteryManager\n                    result.success(bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))\n                } else {\n                    result.notImplemented()\n                }\n            }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "EventChannel: aliran dari native",
+    "d": null,
+    "code": "class Langkah {\n  static const _ev = EventChannel('id.tokoku/langkah');\n\n  // native mengirim jumlah langkah setiap kali berubah\n  static Stream<int> pantau() =>\n      _ev.receiveBroadcastStream().map((e) => e as int);\n}",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Jenis channel",
+    "h": [
+     "Channel",
+     "Arah",
+     "Contoh"
+    ],
+    "r": [
+     [
+      "MethodChannel",
+      "Dart memanggil native, sekali",
+      "Level baterai, info perangkat"
+     ],
+     [
+      "EventChannel",
+      "Native ke Dart, terus-menerus",
+      "Sensor, langkah kaki"
+     ],
+     [
+      "BasicMessageChannel",
+      "Dua arah, pesan bebas",
+      "Protokol khusus"
+     ],
+     [
+      "Pigeon",
+      "Generator kode bertipe",
+      "API native yang besar"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-9-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap frame dikerjakan oleh dua thread: UI thread menjalankan kode Dart (build, layout, paint menjadi daftar perintah), dan raster thread mengubah perintah itu menjadi piksel di GPU. Grafik Performance di DevTools menampilkan keduanya; batang merah berarti frame melewati batas waktu (jank). Mode debug sengaja lambat karena memakai JIT dan banyak pemeriksaan, jadi ukur di mode profile.",
+   "<code>ValueListenableBuilder</code> dan <code>RepaintBoundary</code> membatasi area kerja: yang pertama membatasi rebuild, yang kedua membatasi repaint ke lapisan sendiri.",
+   "### Praktik terbaik di industri",
+   "Ukur dulu, baru optimasi. Kebiasaan yang paling berpengaruh: konstruktor <code>const</code>, <code>ListView.builder</code> untuk daftar panjang, menurunkan ukuran gambar dengan <code>cacheWidth</code>, memindahkan state sedekat mungkin ke widget yang memakainya, dan menghindari <code>Opacity</code> atau <code>saveLayer</code> yang mahal pada animasi. Pantau ukuran aplikasi dengan <code>flutter build apk --analyze-size</code>.",
+   "### Kesalahan umum dan cara men-debug",
+   "Mengukur performa di mode debug lalu panik. Memuat gambar 4000 px untuk thumbnail 100 px sehingga memori membengkak. <code>setState</code> di widget paling atas setiap detik. Aktifkan \"Highlight repaints\" dan \"Track widget rebuilds\" di DevTools untuk melihat bagian yang terus digambar ulang.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Bagaimana kamu mencari penyebab jank?\"</b> Jawab: jalankan mode profile di perangkat nyata, buka tab Performance di DevTools, cari frame merah, lihat apakah UI thread atau raster thread yang lambat, lalu periksa timeline untuk build atau paint yang berat."
+  ],
+  "cara": [
+   {
+    "t": "Membatasi rebuild dengan ValueListenableBuilder",
+    "d": null,
+    "code": "class HalamanTimer extends StatefulWidget {\n  const HalamanTimer({super.key});\n  @override\n  State<HalamanTimer> createState() => _HalamanTimerState();\n}\n\nclass _HalamanTimerState extends State<HalamanTimer> {\n  final detik = ValueNotifier<int>(0);\n\n  @override\n  void dispose() {\n    detik.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Column(children: [\n      const JudulBesar(), // tidak ikut rebuild\n      ValueListenableBuilder<int>(\n        valueListenable: detik,\n        builder: (_, n, __) => Text('$n detik'), // hanya ini yang rebuild\n      ),\n      ElevatedButton(onPressed: () => detik.value++, child: const Text('+1')),\n    ]);\n  }\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Gambar hemat memori dan RepaintBoundary",
+    "d": null,
+    "code": "Widget thumbnail(String url) => Image.network(\n      url,\n      width: 96,\n      height: 96,\n      fit: BoxFit.cover,\n      cacheWidth: 192, // decode sesuai ukuran tampil x2, bukan ukuran asli\n    );\n\nWidget grafikBergerak(Widget grafik) => RepaintBoundary(\n      child: grafik, // repaint grafik tidak memaksa seluruh layar digambar ulang\n    );",
+    "lang": "dart"
+   },
+   {
+    "t": "Perintah ukur performa",
+    "d": null,
+    "code": "flutter run --profile                 # mode profile di perangkat nyata\nflutter build apk --analyze-size      # rincian ukuran aplikasi\nflutter build appbundle --release --tree-shake-icons\ndart devtools                         # buka DevTools",
+    "lang": "bash"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Gejala dan tab DevTools",
+    "h": [
+     "Gejala",
+     "Tab DevTools",
+     "Penyebab umum"
+    ],
+    "r": [
+     [
+      "Gulir patah-patah",
+      "Performance",
+      "Build atau paint berat"
+     ],
+     [
+      "Aplikasi panas, baterai boros",
+      "CPU Profiler",
+      "Perhitungan di UI thread"
+     ],
+     [
+      "Crash kehabisan memori",
+      "Memory",
+      "Gambar besar, kebocoran"
+     ],
+     [
+      "Layar lambat terisi",
+      "Network",
+      "API lambat atau berulang"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-9-2": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Setiap pemasangan aplikasi mendapat token FCM unik. Server kamu mengirim pesan ke token itu lewat FCM, lalu FCM meneruskannya ke perangkat (lewat APNs untuk iOS). Bila aplikasi tertutup atau di latar belakang, sistem yang menampilkan notifikasi dari bagian <code>notification</code> pesan. Bila aplikasi terbuka, pesan datang ke <code>onMessage</code> dan kamu yang memutuskan cara menampilkannya. Crashlytics memasang penangkap error, menyimpan laporan di perangkat, dan mengirimnya saat aplikasi dibuka berikutnya.",
+   "### Praktik terbaik di industri",
+   "Minta izin notifikasi setelah pengguna paham manfaatnya, bukan saat pertama dibuka. Simpan token di server dan perbarui saat <code>onTokenRefresh</code>. Pakai topik (<code>subscribeToTopic('promo')</code>) untuk siaran massal. Beri nama event Analytics yang konsisten (snake_case) dan dokumentasikan. Unggah file simbol saat build dengan <code>--obfuscate</code> agar laporan Crashlytics tetap terbaca.",
+   "### Kesalahan umum dan cara men-debug",
+   "Notifikasi tidak muncul di iOS karena kunci APNs belum diunggah ke Firebase Console atau capability Push Notifications belum aktif. Handler latar belakang harus fungsi tingkat atas dengan anotasi <code>@pragma('vm:entry-point')</code>. Crash tidak terlihat di dashboard karena aplikasi belum dibuka ulang setelah crash. Uji pengiriman dari Firebase Console memakai token perangkat.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda pesan notification dan data di FCM?\"</b> Jawab: pesan notification ditampilkan otomatis oleh sistem saat aplikasi di latar belakang, sedangkan pesan data selalu diteruskan ke kode aplikasi untuk diproses sendiri."
+  ],
+  "cara": [
+   {
+    "t": "Inisialisasi Firebase dan Crashlytics",
+    "d": null,
+    "code": "@pragma('vm:entry-point')\nFuture<void> pesanLatar(RemoteMessage pesan) async {\n  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);\n  print('Pesan latar: ${pesan.messageId}');\n}\n\nFuture<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();\n  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);\n\n  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;\n  PlatformDispatcher.instance.onError = (e, s) {\n    FirebaseCrashlytics.instance.recordError(e, s, fatal: true);\n    return true;\n  };\n\n  FirebaseMessaging.onBackgroundMessage(pesanLatar);\n  runApp(const MaterialApp(home: Scaffold()));\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Izin, token, dan pesan saat aplikasi terbuka",
+    "d": null,
+    "code": "Future<void> siapkanNotifikasi(Future<void> Function(String) kirimKeServer) async {\n  final fcm = FirebaseMessaging.instance;\n  final izin = await fcm.requestPermission();\n  if (izin.authorizationStatus == AuthorizationStatus.denied) return;\n\n  final token = await fcm.getToken();\n  if (token != null) await kirimKeServer(token);\n  fcm.onTokenRefresh.listen(kirimKeServer);\n\n  await fcm.subscribeToTopic('promo');\n\n  FirebaseMessaging.onMessage.listen((pesan) {\n    print('Pesan saat terbuka: ${pesan.notification?.title}');\n  });\n}",
+    "lang": "dart"
+   },
+   {
+    "t": "Mencatat event Analytics",
+    "d": null,
+    "code": "final analytics = FirebaseAnalytics.instance;\n\nFuture<void> catatTambahKeranjang(String id, int harga) =>\n    analytics.logEvent(\n      name: 'tambah_keranjang',\n      parameters: {'produk_id': id, 'harga': harga},\n    );\n\nFuture<void> catatLayar(String nama) =>\n    analytics.logScreenView(screenName: nama);",
+    "lang": "dart"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Layanan Firebase untuk aplikasi rilis",
+    "h": [
+     "Layanan",
+     "Fungsi",
+     "Package"
+    ],
+    "r": [
+     [
+      "Cloud Messaging",
+      "Notifikasi push",
+      "firebase_messaging"
+     ],
+     [
+      "Analytics",
+      "Perilaku pengguna, funnel",
+      "firebase_analytics"
+     ],
+     [
+      "Crashlytics",
+      "Laporan crash",
+      "firebase_crashlytics"
+     ],
+     [
+      "Remote Config",
+      "Ubah pengaturan tanpa rilis",
+      "firebase_remote_config"
+     ]
+    ]
+   }
+  ]
+ },
+ "flutter-9-3": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "Flavor Android didefinisikan sebagai <code>productFlavors</code> di <code>build.gradle.kts</code>, masing-masing dengan <code>applicationIdSuffix</code> dan nama aplikasi sendiri. Di iOS setara dengan <i>scheme</i> dan <i>build configuration</i> di Xcode. <code>--dart-define-from-file</code> menanamkan nilai dari file JSON ke dalam aplikasi saat kompilasi, yang dibaca di Dart dengan <code>String.fromEnvironment</code>. CI/CD menjalankan langkah yang sama dengan yang kamu jalankan manual, tetapi di server setiap kali ada push.",
+   "### Praktik terbaik di industri",
+   "Minimal dua flavor: dev dan prod. Jangan taruh rahasia sungguhan (kunci API server) di aplikasi, karena nilai <code>dart-define</code> bisa dibongkar; simpan di backend. Simpan keystore dan kredensial toko di <i>secrets</i> CI, bukan di repo. Pipeline umum: format, analyze, test, build, lalu kirim ke Firebase App Distribution atau TestFlight. Fastlane atau Codemagic memudahkan unggahan ke toko.",
+   "### Kesalahan umum dan cara men-debug",
+   "Nama flavor di perintah tidak sama dengan di Gradle. Lupa membuat file konfigurasi Firebase terpisah per flavor sehingga data dev masuk ke proyek prod. CI gagal karena versi Flutter berbeda dengan lokal; kunci versinya di workflow. <code>dart format --set-exit-if-changed</code> gagal karena kode belum dirapikan sebelum push.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa isi pipeline CI untuk aplikasi Flutter?\"</b> Jawab: pasang Flutter dengan versi terkunci, <code>pub get</code>, cek format, <code>flutter analyze</code>, <code>flutter test</code>, build per flavor dengan tanda tangan dari secrets, lalu distribusikan ke tester atau toko aplikasi."
+  ],
+  "cara": [
+   {
+    "t": "Flavor di Android",
+    "d": null,
+    "code": "// android/app/build.gradle.kts\nandroid {\n    flavorDimensions += \"env\"\n    productFlavors {\n        create(\"dev\") {\n            dimension = \"env\"\n            applicationIdSuffix = \".dev\"\n            resValue(\"string\", \"app_name\", \"Tokoku Dev\")\n        }\n        create(\"prod\") {\n            dimension = \"env\"\n            resValue(\"string\", \"app_name\", \"Tokoku\")\n        }\n    }\n}",
+    "lang": "kotlin"
+   },
+   {
+    "t": "Menjalankan flavor dengan konfigurasi",
+    "d": null,
+    "code": "# config/dev.json  -> {\"API_URL\": \"https://staging.tokoku.id\"}\n# config/prod.json -> {\"API_URL\": \"https://api.tokoku.id\"}\n\nflutter run --flavor dev --dart-define-from-file=config/dev.json\nflutter build appbundle --flavor prod --dart-define-from-file=config/prod.json\n\n# di Dart:\n# const apiUrl = String.fromEnvironment('API_URL');",
+    "lang": "bash"
+   },
+   {
+    "t": "Workflow GitHub Actions",
+    "d": null,
+    "code": "# .github/workflows/flutter.yml\nname: flutter\non: [push, pull_request]\njobs:\n  uji:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: subosito/flutter-action@v2\n        with: { flutter-version: 3.27.0, channel: stable, cache: true }\n      - run: flutter pub get\n      - run: dart format --set-exit-if-changed .\n      - run: flutter analyze\n      - run: flutter test\n      - run: flutter build apk --flavor dev --dart-define-from-file=config/dev.json",
+    "lang": "yaml"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tahap CI/CD",
+    "h": [
+     "Tahap",
+     "Perintah",
+     "Gagal jika"
+    ],
+    "r": [
+     [
+      "Format",
+      "dart format --set-exit-if-changed .",
+      "Kode belum dirapikan"
+     ],
+     [
+      "Analisis",
+      "flutter analyze",
+      "Ada error atau peringatan lint"
+     ],
+     [
+      "Tes",
+      "flutter test",
+      "Ada tes gagal"
+     ],
+     [
+      "Build",
+      "flutter build appbundle --flavor prod",
+      "Kompilasi atau tanda tangan gagal"
+     ],
+     [
+      "Distribusi",
+      "Firebase App Distribution / Play Console",
+      "Kredensial salah"
+     ]
+    ]
+   }
+  ]
+ }
+}

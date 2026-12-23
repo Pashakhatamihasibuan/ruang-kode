@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${t.name}: ${t.h}`,
     description: clip(strip(`${t.h}. ${t.d}`)),
     alternates: { canonical: `/belajar/${t.k}` },
-    openGraph: { title: `${t.name} · Ruang Kode`, url: `/belajar/${t.k}` },
+    openGraph: { type: "website", siteName: "Ruang Kode", locale: "id_ID", title: `${t.name} · Ruang Kode`, description: clip(strip(`${t.h}. ${t.d}`)), url: `/belajar/${t.k}`, images: ["/icons/og.png"] },
   };
 }
 
