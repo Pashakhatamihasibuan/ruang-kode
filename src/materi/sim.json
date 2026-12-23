@@ -397,5 +397,64 @@
     ]
    }
   ]
+ },
+ "sim-8-1": {
+  "tambah": [
+   "### Cara kerjanya di balik layar",
+   "SIM mini mengikuti siklus data menjadi informasi: transaksi dicatat lewat formulir dengan format tetap, tersimpan sebagai baris di spreadsheet atau tabel, lalu diolah menjadi tiga jenis laporan manajemen. Laporan terjadwal muncul rutin (mingguan atau bulanan), laporan pengecualian hanya menampilkan yang melewati batas, dan ringkasan yang bisa dirinci (drill-down) memungkinkan manajer turun dari total ke detail. Validasi di formulir menjaga kualitas data sejak awal.",
+   "### Praktik terbaik di industri",
+   "Pakai pilihan (dropdown) alih-alih teks bebas untuk kolom seperti kategori. Tulis definisi setiap angka dan waktu pengambilan data di laporan. Uji laporan dengan pengguna sungguhan dan tanyakan keputusan apa yang mereka ambil darinya. Jangan memakai data pribadi asli untuk contoh.",
+   "### Kesalahan umum dan cara men-debug",
+   "Formulir dengan teks bebas sehingga \"Snack\", \"snack\", dan \"Snek\" dihitung berbeda. Laporan berisi semua baris sehingga hal penting tenggelam. Tidak ada keterangan periode data sehingga angka diragukan.",
+   "### Catatan mentor",
+   "Pertanyaan wawancara: <b>\"Apa beda laporan terjadwal dan laporan pengecualian?\"</b> Jawab: laporan terjadwal dibuat rutin dengan format tetap untuk memantau kinerja, sedangkan laporan pengecualian hanya muncul atau hanya menampilkan data saat ada yang melewati batas, sehingga manajer langsung tahu apa yang perlu ditindak."
+  ],
+  "cara": [
+   {
+    "t": "Rumus laporan di spreadsheet",
+    "d": null,
+    "code": "Laporan mingguan (sheet Ringkasan), data di sheet Transaksi kolom A:tanggal B:kategori C:jumlah\n  Total minggu ini  : =SUMIFS(Transaksi!C:C, Transaksi!A:A, \">=\"&B1, Transaksi!A:A, \"<\"&B1+7)\n  Per kategori      : =QUERY(Transaksi!A:C, \"select B, sum(C) where A >= date '\"&TEXT(B1,\"yyyy-mm-dd\")&\"' group by B\", 1)\n\nLaporan pengecualian (stok di bawah minimum)\n  =FILTER(Stok!A:C, Stok!B:B < Stok!C:C)\n\nDrill-down: klik kategori di pivot table untuk melihat baris transaksinya",
+    "lang": "text"
+   },
+   {
+    "t": "Versi SQL",
+    "d": null,
+    "code": "-- laporan terjadwal: penjualan per minggu\nSELECT strftime('%Y-%W', tanggal) AS minggu, kategori, SUM(jumlah) AS total\nFROM transaksi GROUP BY 1, 2 ORDER BY 1, 3 DESC;\n\n-- laporan pengecualian: stok di bawah minimum\nSELECT nama, stok, stok_minimum FROM barang WHERE stok < stok_minimum ORDER BY stok - stok_minimum;",
+    "lang": "sql"
+   },
+   {
+    "t": "Keterangan di setiap laporan",
+    "d": null,
+    "code": "Laporan Penjualan Mingguan Kantin OSIS\nPeriode   : 5–11 Mei 2026 (data diambil 12 Mei 2026 07.00)\nOmzet     : jumlah pembayaran yang diterima, sebelum dikurangi modal\nSumber    : formulir kasir (Google Form), 214 transaksi",
+    "lang": "text"
+   }
+  ],
+  "tb": [
+   {
+    "c": "Tiga laporan wajib",
+    "h": [
+     "Laporan",
+     "Contoh",
+     "Untuk keputusan"
+    ],
+    "r": [
+     [
+      "Terjadwal",
+      "Penjualan mingguan per kategori",
+      "Apa yang dibeli minggu depan"
+     ],
+     [
+      "Pengecualian",
+      "Barang di bawah stok minimum",
+      "Pesan ulang hari ini"
+     ],
+     [
+      "Drill-down",
+      "Total bulan → kategori → transaksi",
+      "Mencari penyebab selisih"
+     ]
+    ]
+   }
+  ]
  }
 }

@@ -218,6 +218,11 @@ export default async function LessonPage({ params }: P) {
                 </Section>
                 {l.feats && <Section id="fitur" ic="★" bg="var(--mint)" title="Fitur yang dibuat"><ul className="prose">{l.feats.map((f, i) => <H key={i} as="li" html={f} />)}</ul></Section>}
                 {l.steps && <Section id="langkah" ic="➜" bg="var(--sky)" title="Langkah kerja"><ol className="prose">{l.steps.map((s, i) => <H key={i} as="li" html={s} />)}</ol></Section>}
+                {l.b && l.b.length > 0 && (
+                  <Section id="materi" ic="✎" bg="var(--butter)" title="Materi">
+                    <div className="prose">{l.b.map((p, i) => p.startsWith("### ") ? <H key={i} as="h3" className="prose-h" html={p.slice(4)} /> : <H key={i} html={p} />)}</div>
+                  </Section>
+                )}
                 {l.files && (
                   <Section id="berkas" ic="▤" bg="var(--lilac)" title="Kode proyek">
                     <Files files={l.files} />
