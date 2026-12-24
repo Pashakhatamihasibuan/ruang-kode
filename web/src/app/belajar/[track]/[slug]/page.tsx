@@ -17,7 +17,7 @@ import { WebArena } from "@/components/WebArena";
 import { GitArena } from "@/components/GitArena";
 import { WebLab } from "@/components/WebLab";
 import { SqlConsole, SqlTasks } from "@/components/SqlLab";
-import { DoneBar, SideToggle } from "@/components/LessonClient";
+import { DoneBar, LessonGate, SideToggle } from "@/components/LessonClient";
 import { DoneMarks } from "@/components/ProgressMarks";
 
 export const dynamicParams = false;
@@ -94,7 +94,7 @@ function Sidebar({ t, l }: { t: Track; l: Body }) {
   return (
     <nav className="clay side" id="side" aria-label={`Daftar materi ${t.name}`}>
       <span className="eyebrow">{t.name} · {t.mods.length} materi · {total} sub materi</span>
-      <ol className="mods">
+      <ol className="mods" data-order="">
         {t.mods.map((m, mi) => {
           const ids = m.lessons.map((x) => (x.k === "see" ? x.srcId : x.id)).filter(Boolean) as string[];
           const now = mi === l.mi;
@@ -161,6 +161,7 @@ export default async function LessonPage({ params }: P) {
       <div className="lesson">
         <Sidebar t={t} l={l} />
         <article className="lmain" aria-labelledby="l-h">
+          <LessonGate prevId={prev ? (prev.l.k === "see" ? prev.l.srcId : prev.l.id) : undefined} prevHref={prev?.href} prevTitle={prev?.l.title} />
           <header className="card lhead">
             <div className="meta">
               <span className="blob" aria-hidden="true" style={{ width: 40, height: 40, borderRadius: "50%", fontSize: "0.75rem" }}>{t.mark}</span>
@@ -484,7 +485,7 @@ export default async function LessonPage({ params }: P) {
               </Section>
             )}
 
-            <DoneBar lid={l.id} track={t.k} last={isLastInMod} />
+            <DoneBar lid={l.id} track={t.k} last={isLastInMod} qn={l.q?.length ?? 0} />
 
             <nav className="pn" aria-label="Pelajaran sebelum dan sesudah">
               {prev ? <Link className="card" href={prev.href}><small>← Sebelumnya</small><b>{prev.l.title}</b></Link> : <span />}

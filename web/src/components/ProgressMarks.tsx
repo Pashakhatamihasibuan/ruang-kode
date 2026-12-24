@@ -10,6 +10,16 @@ export function DoneMarks() {
       document.querySelectorAll<HTMLElement>("[data-lid]").forEach((a) => {
         if (s.done[a.dataset.lid!]) a.setAttribute("data-done", ""); else a.removeAttribute("data-done");
       });
+      // kunci berurutan: di setiap daftar ber-data-order, tautan terbuka bila tautan sebelumnya selesai
+      document.querySelectorAll<HTMLElement>("[data-order]").forEach((box) => {
+        let prevDone = true;
+        box.querySelectorAll<HTMLElement>("[data-lid]").forEach((a) => {
+          const lock = !prevDone && !s.done[a.dataset.lid!];
+          a.toggleAttribute("data-locked", lock);
+          if (lock) a.setAttribute("title", "Terkunci: selesaikan sub materi sebelumnya dulu"); else a.removeAttribute("title");
+          prevDone = !!s.done[a.dataset.lid!];
+        });
+      });
       // hitungan selesai per materi di sidebar, misalnya "3/7"; penuh diberi tanda centang
       document.querySelectorAll<HTMLElement>("[data-ids]").forEach((c) => {
         const ids = (c.dataset.ids || "").split(",").filter(Boolean);
