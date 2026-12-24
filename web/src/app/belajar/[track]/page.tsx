@@ -70,7 +70,7 @@ export default async function TrackPage({ params }: P) {
       <LevelStepper t={t} />
       <TrackRoadmap t={t} />
       <h2 className="sr-only">Daftar modul</h2>
-      <div className="mods">
+      <div className="mods" data-order="">
         {t.mods.map((m, mi) => (
           <details className="card mod" key={mi} id={`m-${mi + 1}`} style={{ scrollMarginTop: 96 }} open={mi < 2}>
             <summary>
